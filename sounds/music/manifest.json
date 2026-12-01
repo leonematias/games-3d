@@ -685,6 +685,105 @@
    ],
    "score": "scores/voyager/island-morning.json",
    "rendered": "2026-11-06T14:30:08"
+  },
+  "golden-fare/meter-on-lexington": {
+   "title": "Meter on Lexington",
+   "game": "golden-fare",
+   "about": "A cab-radio quintet in F. The tenor comes in on the and of one, the bass walks through rhythm changes, and a muted trumpet trades with the tenor over the bridge.",
+   "tags": [
+    "jazz",
+    "hard bop",
+    "driving"
+   ],
+   "files": {
+    "base": "golden-fare/meter-on-lexington.mp3"
+   },
+   "loop": [
+    5.147891,
+    55.674218
+   ],
+   "body": [
+    3.157891,
+    53.684218
+   ],
+   "duration": 53.684,
+   "bpm": 152.0,
+   "key": "F major",
+   "barSeconds": 1.578947,
+   "lufs": -16.56,
+   "bytes": 1158965,
+   "sections": [
+    [
+     "Flag drop",
+     0.0
+    ],
+    [
+     "First chorus",
+     3.158
+    ],
+    [
+     "Second chorus",
+     15.789
+    ],
+    [
+     "Trading fours",
+     28.421
+    ],
+    [
+     "Back to Lexington",
+     41.053
+    ]
+   ],
+   "score": "scores/golden-fare/meter-on-lexington.json",
+   "rendered": "2026-11-29T18:10:57"
+  },
+  "golden-fare/under-the-el": {
+   "title": "Under the El",
+   "game": "golden-fare",
+   "about": "A minor-key chase beneath the elevated tracks. A three-hit electric bass figure and clipped brass share the downbeat. Muted guitar scratches split the snare hits and the middle eight drops to a half-time break.",
+   "tags": [
+    "jazz funk",
+    "pursuit",
+    "action"
+   ],
+   "files": {
+    "base": "golden-fare/under-the-el.base.mp3",
+    "band": "golden-fare/under-the-el.band.mp3"
+   },
+   "loop": [
+    1.99,
+    45.626372
+   ],
+   "body": [
+    0.0,
+    43.636372
+   ],
+   "duration": 43.636,
+   "bpm": 176.0,
+   "key": "D minor",
+   "barSeconds": 1.363636,
+   "lufs": -16.01,
+   "bytes": 1743631,
+   "sections": [
+    [
+     "In the mirror",
+     0.0
+    ],
+    [
+     "Across traffic",
+     10.909
+    ],
+    [
+     "Under the tracks",
+     21.818
+    ],
+    [
+     "Full throttle",
+     32.727
+    ]
+   ],
+   "score": "scores/golden-fare/under-the-el.json",
+   "rendered": "2026-11-29T19:43:14"
   }
  }
 }

@@ -72,8 +72,9 @@ export function createMusic({ context = null, base = '/games-3d/sounds/music/', 
   // layers: { name: level } for the start; a layer that is not named starts silent, except "base".
   async function play(id, { fade = 1.2, layers = null, offset = 0, loop = true } = {}) {
     ensure();
-    if (current && current.id === id) return current;
+    // Selecting the audible track again cancels a pending switch while its replacement decodes.
     const token = ++request;
+    if (current && current.id === id) return current;
     const entry = await info(id);
     const names = Object.keys(entry.files);
     const decoded = await Promise.all(names.map((name) => load(entry.files[name])));

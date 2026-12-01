@@ -284,6 +284,12 @@
 
   <main>
     <div class="games" id="gamesPanel" role="tabpanel" aria-labelledby="tabGames">
+    <section class="game mars" aria-labelledby="goldenFareTitle">
+      <div class="hero"><img src="/games-3d/static/images/golden-fare.jpg" alt="Cab 018 on a palm-lined avenue in San Paloma"><span class="tag">City driving</span><h2 id="goldenFareTitle">Golden Fare</h2></div>
+      <div class="body"><p>Six fares until showtime. Get the crew, costumes and master recording from the harbor to the Orpheum’s stage door.</p><div class="record" id="goldenFareBest" hidden></div>
+      <div class="controls"><kbd>WASD</kbd> drive · <kbd>Space</kbd> handbrake · <kbd>H</kbd> horn</div><div class="actions"><a class="primary wide" href="/games-3d/golden-fare/">Drive a shift</a></div></div>
+    </section>
+    <script>window.addEventListener('pageshow',()=>{try{const best=Number(localStorage.getItem('golden-fare.best'));if(best>0){const label=document.getElementById('goldenFareBest');label.textContent='Best shift · $'+best.toFixed(2);label.hidden=false;}}catch{}});</script>
     <section class="game box" aria-labelledby="boxTitle">
       <div class="hero">
         <img src="/games-3d/static/images/box-physics.jpg" alt="First-person view of crates in the glowing planetary outpost">
