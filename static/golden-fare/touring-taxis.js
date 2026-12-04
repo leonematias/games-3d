@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {cabSpecs} from './cab-specs.js';
 import {canvasTexture} from './city.js';
-import {driverParts,glazing} from './fleet-finish.js';
+import {cabinTrim,glazing} from './fleet-finish.js';
 import {paintMat,box,mesh,rail,batch} from './mesh-parts.js';
 
 const estate={
@@ -242,8 +242,7 @@ function build(d,paint=paintMat(cabSpecs(d.id).paint,.37,.25)){
   for(const x of [-.38,.38]){
     box(body,fabric,x,.743,-.08,.50,.14,.48);box(body,fabric,x,.932,.12,.50,.42,.12).rotation.x=.12;
   }
-  body.add(driverParts(false,-.45));
-  mesh(body,new T.TorusGeometry(.142,.017,8,28),dark,-.38,1.045,-.514).rotation.x=.30;
+  body.add(cabinTrim(d.id,-.45));
   const setHired=roofMeter(body,sport?1.526:1.61,dark);
   batch(body);
   const names=new Map([[paint,'Paint'],[glass,'Glass'],[dark,'Body'],[alloy,'Chrome'],[graphic,'Door livery']]);

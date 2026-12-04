@@ -53,14 +53,14 @@ function nearby(a){
 export function dockPath(a){
   const stop=nearby(a);
   if(!stop)return;
-  return berthPose((stop.position-a.position)*a.dir,a.avoid||0);
+  return berthPose((stop.position-a.position)*a.dir);
 }
-function berthPose(remaining,avoid){
+function berthPose(remaining){
   // Fit a chord through the nose and tail targets. A tangent at the
   // midpoint swings a six-metre overhang across the sidewalk on entry.
   const nose=lateralAt(remaining-halfLength),tail=lateralAt(remaining+halfLength);
   const blend=(nose+tail)/2;
-  return {offset:shift*blend+avoid*(1-blend),
+  return {offset:shift*blend,
     angle:Math.atan2((nose-tail)*shift,2*halfLength)};
 }
 // Compare the swept coach body with the parked cab's beveled outline. A
@@ -87,7 +87,7 @@ export function speedPastCab(bus,cab,desired){
   const target=vehiclePolygon(cab),horizon=Math.max(7,bus.speed*1.6+3);
   function bodyAt(distance){
     const position=bus.position+distance*bus.dir;
-    const path=berthPose((stop.position-position)*bus.dir,bus.avoid||0);
+    const path=berthPose((stop.position-position)*bus.dir);
     const side=(vertical?-bus.dir:bus.dir)*(2.45+path.offset);
     coachProbe.x=vertical?bus.road+side:position;
     coachProbe.z=vertical?position:bus.road+side;

@@ -9,6 +9,7 @@ const profiles={ // front and rear fascia reach, half width, mirror centre heigh
   sedan:[2.29,2.28,.91,1.145,-1.20],parcel:[2.23,2.26,.90,1.018,-.656],
   marina:[2.09,1.98,.93,1.018,-.656],meridian:[2.37,2.32,.97,1.046,-.60],gt:[2.29,2.23,1.01,.93,-.56]
 };
+profiles.ion=profiles.vxr=profiles.gt;
 const clamp=T.MathUtils.clamp;
 const housing=new T.MeshStandardMaterial({color:0x302b29,roughness:.64,metalness:.32,side:T.DoubleSide});
 const steel=new T.MeshStandardMaterial({color:0x655f53,roughness:.7,metalness:.58});

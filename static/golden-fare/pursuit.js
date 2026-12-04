@@ -1,9 +1,12 @@
+import {inHeights} from './heights-road.js';
 import {clamp,BLOCK,EDGE,nearest,roadZ,BRIDGE_X,districtZ,onBridge,streetRoute} from './streets.js';
-import {segmentBlocked} from './traffic-space.js';
+import {seesCab} from './police-sight.js';
+export {seesCab};
 import {onQuay,quayRoad} from './quay-road.js';
 
-export const ESCAPE_SECONDS=5, BUST_SECONDS=3;
-export const speedLimitAt=(x,z)=>onBridge(z)?45:districtZ(z)?25:30;
+export const ESCAPE_SECONDS=5;
+const bumpGrace=1.5;
+export const speedLimitAt=(x,z)=>inHeights(x,z)?30:onBridge(z)?45:districtZ(z)?25:30;
 export const mph=speed=>Math.round(Math.abs(speed)/.44704);
 const posts=[
   [7.15,85,0],[-76,-7.15,-Math.PI/2],[64.85,-85,Math.PI],
@@ -11,36 +14,6 @@ const posts=[
 ];
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 
-// Clip a finite sight line to a rectangle, in the block or vehicle's frame.
-function crossesBox(x,z,dx,dz,w,d){
-  let near=0,far=1;
-  if(Math.abs(dx)<.0001){if(Math.abs(x)>w)return false;}
-  else{
-    const a=(-w-x)/dx,b=(w-x)/dx;
-    near=Math.max(near,Math.min(a,b));far=Math.min(far,Math.max(a,b));
-  }
-  if(Math.abs(dz)<.0001){if(Math.abs(z)>d)return false;}
-  else{
-    const a=(-d-z)/dz,b=(d-z)/dz;
-    near=Math.max(near,Math.min(a,b));far=Math.min(far,Math.max(a,b));
-  }
-  return near<=far;
-}
-export function seesCab(unit,cab,walls,tallVehicles=[],isWall){
-  const dx=cab.x-unit.x,dz=cab.z-unit.z,range=Math.hypot(dx,dz);
-  if(range>(unit.chasing?108:76))return false;
-  if(!unit.chasing&&dx*Math.sin(unit.yaw)-dz*Math.cos(unit.yaw)<range*.18)return false;
-  if(segmentBlocked(walls,unit,cab,w=>(!isWall||isWall(w))&&
-    crossesBox(unit.x-w.x,unit.z-w.z,dx,dz,w.w/2,w.d/2)))return false;
-  for(const vehicle of tallVehicles){
-    const x=unit.x-vehicle.x,z=unit.z-vehicle.z;
-    if(Math.abs(x)>range+7||Math.abs(z)>range+7)continue;
-    const co=Math.cos(vehicle.yaw),si=Math.sin(vehicle.yaw);
-    if(crossesBox(x*co+z*si,z*co-x*si,dx*co+dz*si,dz*co-dx*si,
-      vehicle.line?1.18:1.0,vehicle.line?5.8:2.9))return false;
-  }
-  return true;
-}
 function roadPath(unit,target){
   if(onQuay(target.x,target.z)){
     if(onQuay(unit.x,unit.z))return [{x:quayRoad.spine,z:unit.z},{x:quayRoad.spine,z:target.z}];
@@ -49,6 +22,10 @@ function roadPath(unit,target){
   return streetRoute(unit,target);
 }
 function aimAlongRoad(unit,target){
+  if(unit.chasing&&distance(unit,target)<10){
+    unit.bendSpeed=32;
+    return target;
+  }
   const path=roadPath(unit,target),look=clamp(5+unit.speed*.42,5,14);
   // The first point is the projection onto the current street centreline.
   // Walk ahead along it so a turn leads into the next street's driving lane.
@@ -72,7 +49,7 @@ function aimAlongRoad(unit,target){
   }
   return target;
 }
-function steer(unit,destination,dt,traffic){
+function steer(unit,destination,dt,traffic,velocity){
   unit.replan-=dt;
   if(unit.replan<=0){
     unit.aim=aimAlongRoad(unit,destination);unit.replan=.16;
@@ -80,9 +57,10 @@ function steer(unit,destination,dt,traffic){
   const dx=unit.aim.x-unit.x,dz=unit.aim.z-unit.z,range=distance(unit,destination);
   const heading=Math.atan2(dx,-dz)-unit.yaw;
   const angle=Math.atan2(Math.sin(heading),Math.cos(heading));
-  let desired=Math.min(unit.chasing?32:10,unit.bendSpeed,range*.85,4+30/(1+7*angle*angle));
-  if(unit.chasing&&range<5)desired=0;
   const fx=Math.sin(unit.yaw),fz=-Math.cos(unit.yaw);
+  // Close the gap to a moving taxi without overshooting a stationary target.
+  const lead=velocity?Math.max(0,velocity.vx*fx+velocity.vz*fz):0;
+  let desired=Math.min(unit.chasing?32:10,unit.bendSpeed,lead+range*.85,4+30/(1+7*angle*angle));
   for(const other of traffic){
     if(other===unit)continue;
     const x=other.x-unit.x,z=other.z-unit.z,front=x*fx+z*fz;
@@ -115,23 +93,23 @@ function searchStreet(unit,report){
 }
 export function createPursuit(isWall){
   const units=posts.map(([x,z,yaw])=>({home:{x,z,yaw},police:true,style:5}));
-  let active=false,unseen=0,held=0,lastSeen=null;
+  let active=false,unseen=0,lastSeen=null;
   function reset(){
-    active=false;unseen=0;held=0;lastSeen=null;
-    for(const u of units)Object.assign(u,u.home,{chasing:false,search:null,returning:false,speed:0,vx:0,vz:0,spin:0,travel:0,replan:0,wheelSteer:0,roll:0,pitch:0});
+    active=false;unseen=0;lastSeen=null;
+    for(const u of units)Object.assign(u,u.home,{chasing:false,grace:0,search:null,returning:false,speed:0,vx:0,vz:0,spin:0,travel:0,replan:0,wheelSteer:0,roll:0,pitch:0});
   }
   reset();
-  function observe(dt,cab,walls,bridgeOpen,tallVehicles=[]){
+  function observe(dt,cab,walls,bridgeOpen,tallVehicles=[],struck=null){
     const speeding=Math.abs(cab.speed)>speedLimitAt(cab.x,cab.z)*.44704;
-    let visible=false,pinned=false;
+    let visible=false;
     for(const u of units){
       if(!bridgeOpen&&districtZ(u.z)!==districtZ(cab.z))continue;
-      if((active||speeding)&&seesCab(u,cab,walls,tallVehicles,isWall)){
+      // Give the driver room to pull away from the bump that started the chase.
+      if(u.grace)u.grace=distance(u,cab)>6?0:Math.max(0,u.grace-dt);
+      if(u===struck&&!u.chasing)u.grace=bumpGrace;
+      if(u===struck||(active||struck||speeding)&&seesCab(u,cab,walls,tallVehicles,isWall)){
         if(!u.chasing)u.replan=0;
         u.chasing=true;u.returning=false;u.search=null;visible=true;
-        const dx=cab.x-u.x,dz=cab.z-u.z,co=Math.cos(u.yaw),si=Math.sin(u.yaw);
-        // A close, slow cruiser must physically cover a side or bumper.
-        if(Math.abs(u.speed)<3.5&&Math.abs(dx*co+dz*si)<2.9&&Math.abs(dx*si-dz*co)<5.9)pinned=true;
       }
     }
     if(visible){
@@ -139,16 +117,13 @@ export function createPursuit(isWall){
       active=true;unseen=0;lastSeen={x:cab.x,z:cab.z};
     }
     else if(active)unseen+=dt;
-    const stopped=Math.max(Math.abs(cab.speed),Math.hypot(cab.vx||0,cab.vz||0))<1.15;
-    held=pinned&&stopped?held+dt:0;
-    const busted=held>=BUST_SECONDS-1e-8;
-    if(busted||unseen>=ESCAPE_SECONDS-1e-8){
-      active=false;unseen=0;held=0;lastSeen=null;
-      for(const u of units)if(u.chasing){u.chasing=false;u.returning=true;u.replan=0;u.search=null;}
-      return busted?'busted':'escaped';
-    }
+    if(unseen>=ESCAPE_SECONDS-1e-8){end();return 'escaped';}
   }
-  function move(dt,traffic){
+  function end(){
+    active=false;unseen=0;lastSeen=null;
+    for(const u of units)if(u.chasing){u.chasing=false;u.grace=0;u.returning=true;u.replan=0;u.search=null;}
+  }
+  function move(dt,traffic,cab=null){
     for(const u of units){
       u.pitch*=Math.exp(-6*dt);u.roll*=Math.exp(-6*dt);u.spin*=Math.exp(-4*dt);
       if(!u.chasing&&!u.returning&&(distance(u,u.home)>1.2||Math.hypot(u.vx,u.vz)>1.5))u.returning=true;
@@ -159,22 +134,22 @@ export function createPursuit(isWall){
           if(u.chasing&&unseen>0&&distance(u,u.search??lastSeen)<9){
             u.search=searchStreet(u,u.search??lastSeen);u.replan=0;
           }
-          steer(u,u.chasing?(u.search??lastSeen):u.home,dt,traffic);
+          steer(u,u.chasing?(u.search??lastSeen):u.home,dt,traffic,u.chasing&&!unseen?cab:null);
         }
       }
     }
   }
   function saved(){
     if(!active)return null;
-    return {lastSeen,unseen,held,units:units.map(u=>u.chasing?{x:u.x,z:u.z,yaw:u.yaw,speed:u.speed}:null)};
+    return {lastSeen,unseen,units:units.map(u=>u.chasing?{x:u.x,z:u.z,yaw:u.yaw,speed:u.speed,grace:u.grace}:null)};
   }
   function restore(data){
     if(!Array.isArray(data?.units)||!Number.isFinite(data.lastSeen?.x)||!Number.isFinite(data.lastSeen?.z))return;
     data.units.forEach((pose,i)=>{
       if(!units[i]||!pose||![pose.x,pose.z,pose.yaw,pose.speed].every(Number.isFinite))return;
-      Object.assign(units[i],{x:pose.x,z:pose.z,yaw:pose.yaw,speed:pose.speed,chasing:true,vx:Math.sin(pose.yaw)*pose.speed,vz:-Math.cos(pose.yaw)*pose.speed});
+      Object.assign(units[i],{x:pose.x,z:pose.z,yaw:pose.yaw,speed:pose.speed,grace:clamp(Number(pose.grace)||0,0,bumpGrace),chasing:true,vx:Math.sin(pose.yaw)*pose.speed,vz:-Math.cos(pose.yaw)*pose.speed});
     });
-    held=clamp(Number(data.held)||0,0,BUST_SECONDS);active=units.some(u=>u.chasing);lastSeen=data.lastSeen;unseen=clamp(Number(data.unseen)||0,0,ESCAPE_SECONDS);
+    active=units.some(u=>u.chasing);lastSeen=data.lastSeen;unseen=clamp(Number(data.unseen)||0,0,ESCAPE_SECONDS);
   }
-  return {units,observe,move,reset,saved,restore,get active(){return active;},get unseen(){return unseen;},get held(){return held;},get lastSeen(){return lastSeen;}};
+  return {units,observe,move,end,reset,saved,restore,get active(){return active;},get unseen(){return unseen;},get lastSeen(){return lastSeen;}};
 }

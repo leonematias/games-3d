@@ -83,9 +83,9 @@ export function outerStreets(b,solids,formed){
         b.part(front-.22,3.05,zz+depth*.083,.16,.095,depth*.15,iron);
       }
       b.part(front-.45,3.38,z+1.76,1.06,.16,7.8,iron);
-      b.part(front-.76,3.26,z+1.76,.36,.39,7.75,iron);
-      const plaque=b.label(names[i],'EAST BANK',iron,'#efe3c5','sans-serif');
-      b.part(front-.95,3.26,z+1.76,7.53,.365,1,'white',-Math.PI/2,{g:b.flat,m:plaque,nearby:true});
+      b.part(front-.98,3.58,z+1.76,.29,1.45,7.75,iron);
+      const plaque=b.label(names[i],'EAST BANK','#163b40','#ffedc2','sans-serif',48);
+      b.part(front-1.15,3.58,z+1.76,7.62,1.38,1,'white',-Math.PI/2,{g:b.flat,m:plaque,shadow:false});
     }
     for(let k=-1;k<=1;k++){
       const zz=z+k*5.3;const tile=(i+k+5)%4;

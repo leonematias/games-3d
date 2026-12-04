@@ -142,6 +142,38 @@ export function buildDowntown(scene,solids,streetTrees,tram,transitRiders,crossi
       b.part(cx+sign*24.2,1.33,cz+7,.57,.1,.57,'#89938a',0,{g:b.cylinder,nearby:true});
     }
   }
+  // North Esplanade's station gardens sit between the low wall and the
+  // viaduct. Leave both stair approaches and the rail envelope open.
+  const stationWalks=[];
+  function footpath(x,z,span,count){
+    b.part(x,.046,z,span+1,.28,2.25,'#d7c7b1',0,{m:caisson});
+    for(let i=0;i<count;i++)stationWalks.push({axis:'x',x,z:z+(i%2?.42:-.42),
+      span,ground:.19,sideRoom:.1,offset:span*(.18+i*.49),speed:.97+.14*(i%3)});
+  }
+  for(const [a,c] of [[-148,-98],[-76,-43],[-39,3],[5,47],[50,87],[90,117],[128,152]])
+    footpath((a+c)/2,-587.55,c-a,4);
+  for(const x of [-139,-118,-64,-49,-30,-8,18,31,61,83,102,142]){
+    const low=x>-104&&x<-40;
+    b.part(x,.08,-590,6.35,.42,1.93,'#a5947e');
+    b.part(x,.28,-590,6.11,.035,1.72,'#5b5137');
+    tree(x,-590,low?4.2:6.3+(Math.abs(x)%3)*.65,Math.abs(x)+1);
+    for(const d of [-2,2])b.part(x+d,-.64,-590,2.15,2.03,1.68,'#cada99',x,
+      {g:trees.plane[0].leaves,m:trees.leaf,nearby:true});
+  }
+  // Low planters on the basin wall clear both the quay footpath and rail deck.
+  for(const z of [-539,-515,-490,-466,-444,-409,-393,-368]){
+    b.part(194.25,1.22,z,.89,.35,3.18,'#986345');
+    b.part(194.25,1.42,z,.96,.085,3.25,'#cf9461');
+    const form=trees.plane[Math.abs(z)%2];
+    for(const [g,m] of [[form.wood,form.bark],[form.leaves,trees.leaf]])
+      b.part(194.25,1.46,z,2.41,3.02,2.41,'#e3dea3',z,{g,m,nearby:true});
+    for(const t of [-1,1])b.part(194.25,.82,z+t,.92,1.31,1.32,'#cada99',0,{g:form.leaves,m:trees.leaf,nearby:true});
+  }
+  // Populate the office side of the railway too.
+  for(const x of [-121,-71,-21,29,79,129]){
+    footpath(x,-608.3,34,3);
+    tree(x-8,-610.55,5.8,Math.abs(x)+1);
+  }
   // Continuous parapets define the quays, with a full-width gap at the bridge.
   for(const side of [-1,1]){
     if(side<0)b.part(-154,.47,DOWNTOWN_Z,.46,.95,308,'#e4dfd1',0,{m:caisson});
@@ -167,7 +199,7 @@ export function buildDowntown(scene,solids,streetTrees,tram,transitRiders,crossi
       for(const [from,to] of [[-154,-84.65],[-77.97,154]])b.part((from+to)/2,.47,edgeZ,to-from,.95,.46,'#e4dfd1',0,{m:caisson});
       for(const x of [-83.36,-81.48,-79.60])solids.push({x,z:DOWNTOWN_Z-153.93,w:.18,d:.18,postRadius:.09});
     }
-    else for(const [from,to] of [[-154,12.6],[25.2,72-ROAD],[72+ROAD,154]])b.part((from+to)/2,.47,edgeZ,to-from,.95,.46,'#e4dfd1',0,{m:caisson});
+    else for(const [from,to] of [[-154,12.6],[25.2,72-ROAD],[72+ROAD,136]])b.part((from+to)/2,.47,edgeZ,to-from,.95,.46,'#e4dfd1',0,{m:caisson});
   }
   const updateLanding=ferryLanding(scene,b,solids);outerStreets(b,solids,caisson);
   for(let x=13.1;x<25;x+=1.72){
@@ -195,5 +227,5 @@ export function buildDowntown(scene,solids,streetTrees,tram,transitRiders,crossi
     }
     for(const name of Object.keys(bulbs)){bulbs[name].count=count[name];bulbs[name].instanceMatrix.needsUpdate=true;}
   }
-  return {update,storyRail:quayside.storyRail,setOpen,marketGuests,tenderDuty:quayside.tenderDuty,withDetailAt:b.withDetailAt,ready:quayside.ready};
+  return {update,stationWalks,storyRail:quayside.storyRail,setOpen,marketGuests,tenderDuty:quayside.tenderDuty,withDetailAt:b.withDetailAt,ready:quayside.ready};
 }

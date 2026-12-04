@@ -1,6 +1,8 @@
 import * as T from 'three';
+import {walkStructure} from './sightseeing.js';
 import {baySky} from './bay-sky.js';
 import {cityVisibility} from './city-visibility.js';
+import {gardenFinishes} from './ferry-gardens.js';
 import {streetSun} from './street-sun.js';
 import {loadStreetTrees} from './tree-library.js';
 import {facadeGeometry,makeTrees,makeRoadDetails} from './street-detail.js';
@@ -43,6 +45,7 @@ export async function buildCity(scene){
   const batches=new Map(),materialCache=new Map(),dummy=new T.Object3D(),solids=[],signals=[];
   function mat(color){if(!materialCache.has(color))materialCache.set(color,new T.MeshLambertMaterial({color}));return materialCache.get(color);}
   function stamp(g,m,x,y,z,w,h,d,ry=0,rx=0,rz=0){
+    if(g===geo&&!rx&&!rz&&y-h/2<3)walkStructure(scene,x,y,z,w,h,d,ry);
     const key=g.uuid+m.uuid;
     if(!batches.has(key))batches.set(key,{g,m,matrices:[]});
     dummy.position.set(x,y,z);dummy.rotation.set(rx,ry,rz,'YXZ');dummy.scale.set(w,h,d);dummy.updateMatrix();
@@ -55,7 +58,7 @@ export async function buildCity(scene){
   }
   function solid(x,z,w,d){solids.push({x,z,w,d});}
   const concrete=mat('#a7a092'),trim=mat('#9f9182'),roof=mat('#766e62'),tarmac=texture('/games-3d/meshes/files/Textures/Generated/city-asphalt.png',[86,86]);
-  const road=new T.Mesh(new T.PlaneGeometry(315,315),new T.MeshLambertMaterial({map:tarmac}));road.rotation.x=-Math.PI/2;road.receiveShadow=true;scene.add(road);
+  const road=new T.Mesh(new T.PlaneGeometry(315,315),new T.MeshLambertMaterial({map:tarmac}));road.name='Harbor pavement';road.rotation.x=-Math.PI/2;road.receiveShadow=true;scene.add(road);
   const {white,yellow,iron,cover}=makeRoadDetails(canvasTexture);
   const steel=mat('#465457'),lightSteel=mat('#687475');
   const fronts=Array.from({length:8},(_,i)=>facadeGeometry(i));
@@ -283,6 +286,153 @@ export async function buildCity(scene){
   box(border+3.5,-.081,0,7,.17,border*2,'#a69e8e');
   box(border+8.3,-.098,0,2.6,.15,border*2,'#76746c');
   box(0,-.081,border+3.5,border*2+14,.17,7,'#a69e8e');
+  // Two connected promenades follow the inland edges of the harbor.
+  // The front lawn stops at the sales deck; the walk follows its public forecourt.
+  const turf=new T.MeshLambertMaterial({map:texture(A+'wharf-grass.webp',[2,6])});
+  const sandstone='#bcaf94',timber='#986840';
+  const {tufts,foliage}=gardenFinishes();
+  const parkPaving=new T.MeshLambertMaterial({map:texture(A+'wharf-setts.webp',[1,1]),color:0xd7c4b0});
+  // Lay the stone at one scale and orientation across the walk and its turns.
+  parkPaving.onBeforeCompile=shader=>{
+    shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',
+      '#include <uv_vertex>\n vMapUv=(instanceMatrix*vec4(position,1.)).xz*.8;');
+  };
+  const frontX=border+3.85,walkX=border+7.6,rearX=border+12.2;
+  const gates=coordinates.map(z=>z+2);
+  const walkRoutes=[];
+  // Two staggered lanes let residents pass each other. Break routes at each
+  // sales or service deck so nobody walks through the cars or mechanics.
+  function addWalkers(axis,lane,start,end){
+    const count=Math.ceil((end-start)/24),length=(end-start)/count;
+    for(let i=0;i<count;i++)for(const side of [-1,1]){
+      const along=start+(i+.5)*length,across=lane+side*.46;
+      walkRoutes.push({axis,x:axis==='x'?along:across,z:axis==='x'?across:along,
+        span:length-1.6,offset:i*8.7+(side+1)*length*.64,
+        speed:1.04+.13*((i+side+4)%4),ground:.065,sideRoom:.08});
+    }
+  }
+  // Ocean Drive has a narrow quay on either side of Ocean Motor Works.
+  for(const [start,end] of [[-151,26],[42,151]]){
+    box(-156.4,.015,(start+end)/2,2,.1,end-start,parkPaving);
+    addWalkers('z',-156.4,start,end);
+  }
+  // Local x points away from the road and local z runs along the promenade.
+  // A quarter turn puts the same beds, benches and gates on Cabrillo Way.
+  function promenade(south,sections){
+    const yaw=south?-Math.PI/2:0;
+    function point(x,y,z){return south?[-z,y,x]:[x,y,z];}
+    function piece(x,y,z,w,h,d,material,angle=0){
+      box(...point(x,y,z),w,h,d,material,yaw+angle);
+    }
+    function plant(x,z,h,species){
+      const [px,,pz]=point(x,0,z);
+      treeSpots.push([px,pz,h,1,species]);
+    }
+    for(const [start,end] of sections){
+      if(south)addWalkers('x',walkX,-end,148);
+      else addWalkers('z',walkX,start+2,end-2);
+      piece(walkX,.015,(start+end)/2,3.7,.1,end-start,parkPaving);
+      // A continuous stone apron connects every shop door to the public path.
+      piece(rearX+.70,.019,(start+end)/2,7.3,.09,end-start,parkPaving);
+      const cuts=[start,...gates.filter(z=>z>start&&z<end),end];
+      for(let block=1;block<cuts.length;block++){
+        const from=cuts[block-1]+1.65,to=cuts[block]-1.65;
+        if(to-from<5)continue;
+        const count=Math.ceil((to-from)/27);
+        for(let i=0;i<count;i++){
+          const span=(to-from)/count,z=from+(i+.5)*span;
+          // Short paved cross paths link the bench pockets to the shopfronts.
+          const pocket=span>15&&(block+i)%2===0;
+          piece(frontX,.092,z,5.36,.25,span-2.1,sandstone);
+          piece(frontX,.223,z,5.1,.045,span-2.38,turf);
+          // Keep both the pit and the root flare well inside the raised lawn.
+          const besideClub=start===46 && block===1 && i===0;
+          const besideMarketSignal=!south&&z<0&&z>-20;
+          const treeZ=z-Math.min(besideClub||besideMarketSignal?9:3.2,span*.37);
+          const height=besideClub?4.4:7.9+(i%3)*.85;
+          plant(frontX+.45,treeZ,height,south&&pocket?'maple':null);
+          if(i%2===0){
+            const rearZ=z+Math.min(4,span*.19);
+            piece(rearX,.108,rearZ,2.3,.23,2.3,sandstone);
+            piece(rearX,.224,rearZ,2.06,.04,2.06,turf);
+            plant(rearX,rearZ,9.3,south?'elm':null);
+          }
+          if(pocket){
+            for(let j=0;j<19;j++){
+              const phase=j*2.40,r=Math.sqrt(j/19),size=1.15+.28*Math.cos(j);
+              stamp(tufts[j%2],foliage,...point(frontX+1.2*r*Math.cos(phase),.246,z+3.6+2.55*r*Math.sin(phase)),
+                size,size,size,phase);
+            }
+          }
+          if(span<8||(!pocket&&i===1))continue;
+          // The bench backs follow the rear bed, with the seats facing the walk.
+          const seatX=walkX+1.32,seatZ=z+Math.min(2.7,span*.15);
+          for(const offset of [-.80,.80])piece(seatX,.27,seatZ+offset,.55,.4,.11,steel);
+          for(const offset of [-.18,0,.18])piece(seatX+offset,.50,seatZ,.15,.095,2.28,timber);
+          for(const offset of [-.88,.88])piece(seatX+.25,.70,seatZ+offset,.075,.68,.084,steel);
+          for(const y of [.78,.99])piece(seatX+.25,y,seatZ,.095,.16,2.28,timber);
+        }
+      }
+    }
+    // Paved thresholds meet the crosswalks; a center bollard keeps each entrance pedestrian-scale.
+    const pavingStartX=EDGE+10.1+1.15+.12; // beyond the outer end of the painted bars
+    for(const z of gates){
+      piece((pavingStartX+walkX)/2,.032,z,walkX-pavingStartX,.075,3.25,parkPaving);
+      for(const side of [-1,1]){
+        const edgeZ=z+side*2.15;
+        piece(pavingStartX+.46,.49,edgeZ,.66,.98,.64,'#b19071');
+        piece(pavingStartX+.46,.18,edgeZ,.72,.36,.70,'#716358');
+        piece(pavingStartX+.46,1.02,edgeZ,.75,.10,.74,'#d4c6aa');
+      }
+    }
+    // Taller signs on Cabrillo stay legible above passing walkers.
+    const trailSign=new T.MeshLambertMaterial({map:canvasTexture(512,128,c=>{
+      c.fillStyle='#38564c';c.fillRect(0,0,512,128);
+      c.strokeStyle='#afba98';c.lineWidth=4;c.strokeRect(7,7,498,114);
+      c.fillStyle='#fff1ca';c.font=south?'bold 72px sans-serif':'bold 48px sans-serif';c.textAlign='center';c.textBaseline='middle';
+      c.fillText(south?'←  HARBOR WALK  →':'←  FOUNDRY WALK  →',256,65,471);
+    })});
+    for(const z of south?[-70,2,74]:[2,74]){
+      // Edge courses split at the threshold and carry the eye down both arms.
+      for(const side of [-1,1]){
+        piece(walkX-1.75,.079,z+side*5.75,.22,.024,8.3,'#dfcbae');
+        piece((pavingStartX+walkX-1.75)/2,.08,z+side*1.6,walkX-1.75-pavingStartX,.024,.22,'#dfcbae');
+        piece(walkX+1.75,.079,z+side*5.75,.22,.024,11.5,'#dfcbae');
+      }
+      const x=walkX+2.25,y=south?2.22:1.48,width=south?4.4:3,height=south?1.02:.71;
+      for(const side of [-1,1])post(...point(x,y/2+.07,z+side*1.25),.10,y+.14,'#48574e');
+      piece(x,y,z,.14,height+.05,width+.08,'#48574e');
+      piece(x-.078,y,z,width,height,.012,trailSign,-Math.PI/2);
+    }
+  }
+  promenade(false,[[-151,26],[46,151]]);
+  promenade(true,[[-151,151]]);
+  // A paved corner joins the two walks around a raised garden.
+  // Leave the outermost zebra bars exposed at the inside of the L.
+  box(162.25,.015,160,13.5,.10,18,parkPaving);
+  box(153.25,.015,162.25,4.5,.10,13.5,parkPaving);
+  box(frontX,.092,frontX,4.9,.25,4.9,sandstone);
+  box(frontX,.223,frontX,4.64,.045,4.64,turf);
+  treeSpots.push([frontX,frontX,8.2,1,'elm']);
+  // Connect the two pedestrian lanes around the corner planter. The bend
+  // stays outside its raised rim and meets both straight paths tangentially.
+  const corner=new T.CurvePath(),a=new T.Vector2(frontX,walkX),b=new T.Vector2(walkX,frontX);
+  corner.add(new T.LineCurve(new T.Vector2(149,walkX),a));
+  corner.add(new T.QuadraticBezierCurve(a,new T.Vector2(walkX,walkX),b));
+  corner.add(new T.LineCurve(b,new T.Vector2(walkX,150)));
+  walkRoutes.push({x:walkX,z:walkX,span:corner.getLength(),curve:corner,speed:1.25,offset:8,ground:.065});
+  // Cross the existing forecourt at deck height, between the display and the rail.
+  const forecourtX=155.1,borderStone='#dfcfad';
+  for(const [z,side] of [[26,-1],[46,1]]){
+    box((walkX+forecourtX)/2,.076,z,walkX-forecourtX+2.5,.15,2.9,parkPaving);
+    box((walkX+forecourtX)/2,.156,z+side*1.33,walkX-forecourtX+2.5,.025,.22,borderStone);
+  }
+  box(forecourtX,.107,36,2.5,.18,20,parkPaving);
+  for(const side of [-1,1])box(forecourtX+side*1.09,.203,36,.32,.018,20,borderStone);
+  // Bands across the path distinguish the paving from the parallel roadside rail.
+  for(let z=28;z<=44;z+=4){
+    box(forecourtX,.204,z,1.87,.019,.18,borderStone);
+  }
   const officeTex=canvasTexture(256,512,c=>{
     c.fillStyle='#525c63';c.fillRect(0,0,256,512);
     for(let row=0;row<32;row++)for(let col=0;col<12;col++){
@@ -295,8 +445,10 @@ export async function buildCity(scene){
   const officeFloors=geo.clone(),floorUV=officeFloors.attributes.uv;
   for(let i=0;i<floorUV.count;i++)floorUV.setXY(i,.51+floorUV.getX(i)*.48,.16+floorUV.getY(i)*.29);
   for(let i=0;i<38;i++){
-    const angle=i*2.39996,rad=216+(i%4)*24,x=Math.sin(angle)*rad,z=Math.cos(angle)*rad;
-    if(z<-130||x<-145)continue;
+    const angle=i*2.39996,rad=216+(i%4)*24,x=Math.sin(angle)*rad;
+    // Set the southeast office back behind the shops to clear the corner walk.
+    const z=i===16?201:Math.cos(angle)*rad;
+    if(z<-130||x<-145||x>220&&z<42)continue;
     const h=30+(i*29)%84,w=14+(i*7)%16;
     // Two setback towers terminate Ocean Drive behind the south-side street wall.
     if(x<-95&&z>155){
@@ -315,12 +467,12 @@ export async function buildCity(scene){
   }
   const streetTrees=await loadStreetTrees(library);
   const trees=makeTrees(texture(A+'street-foliage.webp'),canvasTexture);
-  for(const [i,[x,z,h,spread=1]] of treeSpots.entries()){
-    const palm=Math.abs(x)<14||Math.abs(z)>120||i%7===0;
+  for(const [i,[x,z,h,spread=1,variety]] of treeSpots.entries()){
+    const palm=!variety&&(Math.abs(x)<14||Math.abs(z)>120||i%7===0);
     const form=(palm?trees.palm:trees.plane)[spread!==1?0:(i+Math.floor(i/3))%2],height=palm?h:h*.86;
     box(x,.245,z,1.35,.02,1.35,'#696456');solid(x,z,.36,.36);
-    if(!palm&&i%5!==0){
-      const species=z>40?0:i%4===1?2:3;
+    if(variety||(!palm&&i%5!==0)){
+      const species=variety?{maple:2,elm:3}[variety]:z>40?0:i%4===1?2:3;
       const size=height*(species===2?.76:1);
       for(const {g,m} of streetTrees[species]){g.userData.streetTree=true;stamp(g,m,x,.24,z,size,size,size,i*1.78);}
       continue;
@@ -332,9 +484,23 @@ export async function buildCity(scene){
   // Guarded waterfront edges close the driveable grid. Open railings keep the bay visible.
   for(const side of [-1,1])for(const axis of ['x','z']){
     for(let t=-154;t<=154;t+=4){
-      if(side===-1&&axis==='x'&&Math.abs(t-BRIDGE_X)<ROAD+1.8)continue;
+      if(side===-1&&axis==='x'&&(Math.abs(t-BRIDGE_X)<ROAD+1.8||t>=134))continue;
       const coord=side*(EDGE+ROAD+.3),x=axis==='z'?coord:t,z=axis==='z'?t:coord;
       post(x,.55,z,.13,1.1,'#596b68');
+      // The dealership uses capped perimeter posts so drivers can see the
+      // display and the paving across its forecourt from the stopping bay.
+      if(side===1&&axis==='z'&&t>=26&&t<=46){
+        post(x,.57,z,.34,1.14,'#415754');
+        post(x,.88,z,.347,.14,'#c9b589');
+        post(x,1.16,z,.36,.08,'#a4aa99');
+        if(t===26||t===46)post(x,.55,z+(t===26?-2:2),.13,1.1,'#596b68');
+        continue;
+      }
+      if(side===1&&gates.includes(axis==='z'?t:-t)){
+        post(x,.91,z,.148,.13,'#dec49c');
+        for(const end of [-2,2])post(x+(axis==='x'?end:0),.55,z+(axis==='z'?end:0),.13,1.1,'#596b68');
+        continue;
+      }
       box(x,.89,z,axis==='z'?.08:4,.09,axis==='z'?4:.08,steel);
       box(x,.42,z,axis==='z'?.06:4,.06,axis==='z'?4:.06,steel);
     }
@@ -370,7 +536,7 @@ export async function buildCity(scene){
   let phase=-1;
   function update(c,time,camera,bridgeOpen=false){
     sidewalk.update(camera);
-    trackSun(c.x,c.z);
+    trackSun(c.x,c.z,c.y||0);
     if(Math.floor(time*5)===phase)return;phase=Math.floor(time*5);
     const counts={red:0,amber:0,green:0};
     for(const s of signals)if((s.gate&&!bridgeOpen?'red':lightState(s.ix,s.iz,s.axis,time))===s.col){
@@ -379,5 +545,5 @@ export async function buildCity(scene){
     }
     for(const [col,m] of Object.entries(lit)){m.count=counts[col];m.instanceMatrix.needsUpdate=true;}
   }
-  return {solids,update,streetTrees,trees};
+  return {solids,update,streetTrees,trees,walkRoutes};
 }

@@ -3,7 +3,9 @@ import {batch} from './mesh-parts.js';
 import {canvasTexture} from './city.js';
 import {parcelLX,marinaSport} from './touring-taxis.js';
 import {meridianRS} from './meridian-rs.js';
+import {hyperTaxi} from './hyper-taxis.js';
 import {sportsTaxi} from './veloce.js';
+import {carShadow,contactPlane} from './contact-shadows.js';
 import {sites} from './fleet-care.js';
 
 function sign(group,text,subtitle,w,h,x,y,z,color){
@@ -42,7 +44,6 @@ export function motorShops(scene,displaySedan){
     block(dealer?dark:glazing,0,2,.45,12.5,3.65,.1);
     if(dealer){
       for(const x of [-6.1,-3,0,3,6.1])block(steel,x,2.1,.56,.09,3.8,.16);
-      block(dark,0,.28,3.7,7.4,.20,3.05);
     }else{
       for(const x of [-2.6,2.6]){
         block(steel,x,1.65,.62,4.6,2.9,.16);
@@ -60,12 +61,33 @@ export function motorShops(scene,displaySedan){
     const curb=block(dealer?dark:red,0,.12,7.8,11,.21,.24);curb.castShadow=false;
     batch(g);scene.add(g);
     if(dealer){
-      const models={sedan:displaySedan,parcel:parcelLX().root,marina:marinaSport().root,meridian:meridianRS().root,gt:sportsTaxi().root};
+      const turntable=new T.Group();
+      turntable.position.set(0,.38,3.7);
+      const disc=new T.Mesh(new T.CylinderGeometry(2.87,2.90,.21,96),dark);
+      disc.position.y=-.105;turntable.add(disc);
+      const band=new T.Mesh(new T.CylinderGeometry(2.89,2.892,.023,96,1,true),warm);
+      band.position.y=-.103;turntable.add(band);
+      for(let i=0;i<24;i++){
+        const a=i*Math.PI/12,mark=new T.Mesh(cube,i%6===0?warm:steel);
+        mark.position.set(2.77*Math.sin(a),.002,2.77*Math.cos(a));mark.rotation.y=a;
+        mark.scale.set(.032,.003,i%6===0?.155:.075);turntable.add(mark);
+      }
+      batch(turntable);
+      const shadow=new T.Mesh(contactPlane,carShadow);shadow.scale.set(3.24,1,5.88);
+      shadow.position.y=.007;turntable.add(shadow);g.add(turntable);
+      const start=.94;
+      turntable.rotation.y=start;
+      const models={sedan:displaySedan,parcel:parcelLX().root,marina:marinaSport().root,meridian:meridianRS().root,ion:hyperTaxi('ion').root,vxr:hyperTaxi('vxr').root,gt:sportsTaxi().root};
       for(const [id,car] of Object.entries(models)){
         if(id!=='sedan')batch(car);
-        car.position.set(0,.39,3.7);car.rotation.y=.94;car.visible=id==='gt';g.add(car);
+        car.position.set(0,.01,0);car.visible=id==='gt';turntable.add(car);
       }
-      preview=spec=>{for(const [id,car] of Object.entries(models))car.visible=id===spec.id;};
+      preview={
+        select(id){for(const [key,car] of Object.entries(models))car.visible=key===id;},
+        rotate(dt){turntable.rotation.y=(turntable.rotation.y+dt*2*Math.PI/12)%(2*Math.PI);},
+        reset(){turntable.rotation.y=start;this.select('gt');}
+      };
+      turntable.name='Foundry turntable';
     }
   }
   return preview;

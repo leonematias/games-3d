@@ -1,8 +1,9 @@
 import * as T from 'three';
+import {seatAnchor} from './cabin-people.js';
 import {rig} from './city-stories.js';
 
 // Both hero cars reuse the detailed vehicle assets, with distinct finishes and real indicators.
-export function storyVehicles(scene,taxi,sedan,seated){
+export function storyVehicles(scene,taxi,sedan,seated,drivers){
   function vehicle(source,paint){
     const root=source.clone(true),wheels=[],signals=[];
     root.traverse(o=>{
@@ -22,9 +23,11 @@ export function storyVehicles(scene,taxi,sedan,seated){
     root.visible=false;scene.add(root);return {root,wheels,signals};
   }
   const val=vehicle(taxi,'#2987aa'),picture=vehicle(sedan,'#9c496c');
-  const passenger=seated[1].clone(),driver=seated[0].clone();
+  const passenger=seated[1].clone();
   passenger.position.set(.375,.715,.53);val.root.add(passenger);
-  driver.position.set(-.37,.66,-.4);picture.root.add(driver);
+  for(const [car,model] of [[val,drivers[0]],[picture,drivers[2]]]){
+    const driver=model.clone();driver.position.set(...(car===val?seatAnchor.cab:seatAnchor.sedan));car.root.add(driver);
+  }
   return (skill,actor,time)=>{
     val.root.visible=!!actor&&skill==='race';picture.root.visible=!!actor&&skill==='tail';
     if(!actor)return;

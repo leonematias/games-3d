@@ -1,3 +1,4 @@
+import {inHeights,roadHeight} from './heights-road.js';
 import * as T from 'three';
 import {groundHeight} from './curb-support.js';
 import {clamp} from './streets.js';
@@ -102,6 +103,7 @@ export function createSkidMarks(scene, axles) {
     if (fromX !== lastX || fromZ !== lastZ) connected = false;
     lastX = cab.x;
     lastZ = cab.z;
+    if(cab.lift){connected=false;return;}
     const load = rubberLoad(cab, input);
     if (load < .06 || Math.hypot(cab.x - fromX, cab.z - fromZ) > .85) {
       connected = false;
@@ -117,7 +119,7 @@ export function createSkidMarks(scene, axles) {
         const u = side * 2 - 1;
         const x = cab.x + (pivot.x + u * halfWidth) * cos - pivot.z * sin;
         const z = cab.z + (pivot.x + u * halfWidth) * sin + pivot.z * cos;
-        const ground = groundHeight(x, z);
+        const ground = inHeights(x,z)?roadHeight(x,z,cab.y):groundHeight(x,z);
         const offset = (wheel * 2 + side) * stride;
         next[offset] = x;
         next[offset+1] = Math.max(.032, ground + .005);

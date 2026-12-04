@@ -1,9 +1,10 @@
+import {inHeights,hillPose,project,width,stepJump,roadHeight,rampSlope} from './heights-road.js';
 import {cabSpecs,citySedan,MPS_PER_MPH} from './cab-specs.js';
 import {quayRoad,onQuay} from './quay-road.js';
 import {streetSolids} from './traffic-space.js';
-import {postContact,occupiesRecoveryGap,wreckImpactSpeed} from './vehicle-contacts.js';
+import {cabReach,postContact,occupiesRecoveryGap,wreckImpactSpeed} from './vehicle-contacts.js';
 import {clamp,nearest,EDGE,ROAD,onSidewalk,roadZ,districtZ,drivingBounds,onBridge,BRIDGE_X} from './streets.js';
-export const newCab=()=>({x:6.1,z:49,yaw:0,speed:0,nitroCycle:0,vx:0,vz:0,steer:0,roll:0,pitch:0,reverseWait:0,gripRecovery:.26,scrub:0,shock:0,spin:0,contacts:0,cooldown:0});
+export const newCab=()=>({x:6.1,z:49,y:0,lift:0,flight:false,upSpeed:0,yaw:0,speed:0,nitroCycle:0,vx:0,vz:0,steer:0,roll:0,pitch:0,reverseWait:0,gripRecovery:.26,scrub:0,shock:0,spin:0,contacts:0,cooldown:0});
 const smooth=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 const serviceBrakeAt = speed => 8.95 + Math.min(speed, 12) * .18;
 export const MAX_CAB_SPEED = citySedan.topMph*MPS_PER_MPH;
@@ -47,6 +48,11 @@ export function serviceStopDistance(speed, forwardVelocity, model) {
   return distance + Math.max(0, forwardVelocity) * step / Math.expm1(spec.roadGrip * step);
 }
 export function recover(c,bodies=[],solids=[]){
+  if(inHeights(c.x,c.z)){
+    const p=project(c.x,c.z,c.y);if(!p)return false;
+    Object.assign(c,newCab(),{x:p.x,y:p.y,z:p.z,yaw:p.yaw+(Math.cos(p.yaw-c.yaw)<0?Math.PI:0)});
+    return true;
+  }
   const current={x:c.x,z:c.z,yaw:c.yaw};
   const center=districtZ(c.z);
   const quay=onQuay(c.x,c.z);
@@ -110,18 +116,24 @@ export function drive(c,input,dt,world,onContact,onDebris,damage=0){
   else if(forward)force=forward*(c.speed<-.15?13:enginePull(abs,spec,thrust,damage));
   else if(brake)force=brake*(c.speed>.12?-serviceBrake:c.reverseWait>.32?-4.2:0);
   const resistance=roadDragAt(abs)+(input.hand?6.1:0);
+  let slope=inHeights(c.x,c.z)?hillPose(c).pitch:0;
+  if(c.lift&&!c.flight)slope=Math.atan(Math.tan(slope)+rampSlope(c.yaw));
+  // Hill hold only takes over at walking speed. Braking while rolling
+  // still has to work against gravity, including overlapping pedal inputs.
+  if(abs>.3)force-=9.81*Math.sin(slope);
   c.speed+=force*dt;
   c.speed=Math.sign(c.speed)*Math.max(0,Math.abs(c.speed)-resistance*dt);
   // Bleed off excess speed when the bottle runs out, even at full throttle.
   const limit=boosting?spec.nitroMph*MPS_PER_MPH:Math.max(spec.topMph*MPS_PER_MPH,oldSpeed-4.5*dt);
   c.speed=clamp(c.speed,-6.8,limit);
   if(brake&&oldSpeed>0&&c.speed<0)c.speed=0;
+  if(c.flight)c.speed=oldSpeed;
   c.steer=smooth(c.steer,turn*(.57/(1+.047*abs)),turn?5.1:7.2,dt);
   const demand=c.speed*Math.tan(c.steer)/2.72;
   const cornerLoad=clamp((Math.abs(demand)*abs-spec.cornerGrip)/25,0,1)*clamp((abs-13)/14,0,1);
   const scrub=slide?0:cornerLoad*(.40+.60*Number(forward||0));
   c.scrub=smooth(c.scrub??0,scrub,scrub>(c.scrub??0)?4.8:7,dt);
-  const yawRate=clamp(demand,-1.85,1.85)*(slide?1.27:1-.39*c.scrub);
+  const yawRate=c.flight?0:clamp(demand,-1.85,1.85)*(slide?1.27:1-.39*c.scrub);
   c.yaw+=(yawRate+(c.spin||0))*dt;c.spin=(c.spin||0)*Math.exp(-3.5*dt);
   const fx=Math.sin(c.yaw),fz=-Math.cos(c.yaw);
   // Ease the tire force in first. Once the slip is smaller, finish aligning
@@ -135,7 +147,10 @@ export function drive(c,input,dt,world,onContact,onDebris,damage=0){
   const rise=build*build*(3-2*build);
   const catchup=.625*Math.sin(Math.PI*settle)**2;
   const grip=2.45+(spec.roadGrip-2.45)*(rise+catchup);
-  c.vx=smooth(c.vx,fx*c.speed,grip,dt);c.vz=smooth(c.vz,fz*c.speed,grip,dt);
+  if(!c.flight){
+    const horizontal=c.speed*Math.cos(slope);
+    c.vx=smooth(c.vx,fx*horizontal,grip,dt);c.vz=smooth(c.vz,fz*horizontal,grip,dt);
+  }
   let x=c.x+c.vx*dt,z=c.z+c.vz*dt;
   c.cooldown=Math.max(0,c.cooldown-dt);
   let wreckSpeed=0;
@@ -168,11 +183,42 @@ export function drive(c,input,dt,world,onContact,onDebris,damage=0){
     }
 
   }
-  const [west,east,north,south]=drivingBounds(x,z,.9);
-  if(x<west)hit(1,0,west-x);else if(x>east)hit(-1,0,x-east);
-  if(z<north)hit(0,1,north-z);else if(z>south)hit(0,-1,z-south);
+  let [west,east,north,south]=drivingBounds(x,z,.9);
+  // At the two park edges, stop the bumper at the rail even on an oblique approach.
+  const rail=EDGE+ROAD+.3;
+  if(z>rail-3)south=Math.min(south,rail-.09-cabReach(spec.id,fz));
+  if(x>rail-3&&districtZ(z)===0){
+    const radius=z>24&&z<48?.21:.09; // wider dealership bollards
+    east=Math.min(east,rail-radius-cabReach(spec.id,fx));
+  }
+  if(world.heightsOpen&&x>137&&x<151){
+    if(z<-275)south=Math.max(south,-274);
+    if(z>-157)north=Math.min(north,-158);
+  }
+  if(world.heightsOpen&&inHeights(x,z)){
+    const tram=world.trolley;
+    if(tram&&Math.abs((c.y??0)-tram.y)<3){
+      const nx=Math.cos(tram.yaw),nz=Math.sin(tram.yaw),u=x-tram.x,v=z-tram.z;
+      const side=u*nx+v*nz,along=u*nz-v*nx;
+      const margin=2.37+1.35*Math.abs(Math.sin(c.yaw-tram.yaw));
+      if(Math.abs(along)<6.65&&Math.abs(side)<margin){
+        const sign=side<0?-1:1;hit(sign*nx,sign*nz,Math.min(.24,margin-Math.abs(side)));
+      }
+    }
+    for(const off of [-1.35,1.35]){
+      const px=x+fx*off,pz=z+fz*off,p=project(px,pz,c.y);
+      if(p&&p.dist>width-1)hit((p.x-px)/p.dist,(p.z-pz)/p.dist,p.dist-width+1);
+    }
+    const oldHeight=c.y;
+    c.y=roadHeight(x,z,oldHeight);
+    if(world.cup)stepJump(c,project(x,z,c.y),dt,oldHeight,x,z);
+  }else{
+    c.y=0;
+    if(x<west)hit(1,0,west-x);else if(x>east)hit(-1,0,x-east);
+    if(z<north)hit(0,1,north-z);else if(z>south)hit(0,-1,z-south);
+  }
   c.x=x;c.z=z;
-  if(onSidewalk(x,z))c.speed*=Math.exp(-.9*dt);
+  if(!inHeights(x,z)&&onSidewalk(x,z))c.speed*=Math.exp(-.9*dt);
   c.roll=smooth(c.roll,clamp(yawRate*c.speed*.008,-.085,.085),7,dt);
   c.pitch=smooth(c.pitch,clamp((c.speed-oldSpeed)/dt*.004,-.055,.029),6,dt);
   c.shock*=Math.exp(-8*dt);

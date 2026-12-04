@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {GLTFLoader} from '../castle-siege/vendor/GLTFLoader.js';
+import {waterShade} from './harbor-boats.js';
 
 // The launch uses the east side of the harbor pier and the south face of the
 // downtown pontoon. Its two crossing legs pass east of the larger car ferry.
@@ -104,7 +105,7 @@ export function harborLaunch(scene,residents){
     }
     const console=new T.Mesh(new T.BoxGeometry(.43,.34,.77),new T.MeshLambertMaterial({color:'#3c5356'}));
     console.position.set(2.22,2.06,.38);cabin.add(console);hull.add(cabin);
-    hull.position.y=-.74;frame.add(hull);
+    hull.position.y=-.74;frame.add(hull);waterShade(frame,10.2,3);
   });
   function update(time,cab){
     if(!hull)return;

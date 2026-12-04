@@ -12,5 +12,5 @@ export function followTurn(a,dt){
   t.u=Math.min(1,u+a.speed*dt/Math.max(2,Math.hypot(dx,dz)));
   const v=t.u,r=1-v;a.x=r*r*t.x0+2*r*v*t.x1+v*v*t.x2;a.z=r*r*t.z0+2*r*v*t.z1+v*v*t.z2;
   a.yaw=Math.atan2(dx,-dz);
-  if(v===1){a.axis=t.axis;a.road=t.road;a.dir=t.dir;a.position=a.axis==='x'?a.x:a.z;a.avoid=0;a.turn=null;}
+  if(v===1){a.axis=t.axis;a.road=t.road;a.dir=t.dir;a.position=a.axis==='x'?a.x:a.z;a.turn=null;}
 }

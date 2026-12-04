@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {walkStructure} from './sightseeing.js';
 import {cityVisibility} from './city-visibility.js';
 import {canvasTexture} from './city.js';
 
@@ -55,6 +56,7 @@ export function districtBatches(scene){
     const batch=groups.get(key);batch.poses.push(dummy.matrix.clone());batch.colors.push(col);
   }
   function part(x,y,z,w,h,d,col,yaw=0,{g=cube,m=ordinary,nearby=false,detailRange=nearby?133:0,shadow=true}={}){
+    if((g===cube||g===cylinder)&&y-h/2<(z< -580?10:3))walkStructure(scene,x,y,z,w,h,d,yaw,g===cylinder);
     dummy.rotation.set(0,yaw,0);dummy.scale.set(w,h,d);submit(g,m,col,x,y,z,detailRange,shadow);
   }
   function beam(x0,y0,z0,x1,y1,z1,width,depth,col,nearby=false){
@@ -62,14 +64,14 @@ export function districtBatches(scene){
     dummy.scale.set(width,b.length(),depth);dummy.quaternion.setFromUnitVectors(up,b.normalize());
     submit(cube,ordinary,col,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,nearby?133:0,true);
   }
-  function label(title,subtitle,bg,fg,font='serif'){
-    const key=[title,subtitle,bg,fg,font].join('/');
+  function label(title,subtitle,bg,fg,font='serif',subSize=30){
+    const key=[title,subtitle,bg,fg,font,subSize].join('/');
     if(labelMaps.has(key))return labelMaps.get(key);
     const tex=canvasTexture(1024,192,c=>{
       c.fillStyle=bg;c.fillRect(0,0,1024,192);c.strokeStyle=fg;c.lineWidth=2;c.strokeRect(11,10,1002,172);
       c.textAlign='center';c.textBaseline='middle';c.fillStyle=fg;c.font='600 '+(subtitle?67:81)+'px '+font;
       c.fillText(title,512,subtitle?77:98,962);
-      if(subtitle){c.font='500 30px sans-serif';c.fillText(subtitle,512,145,950);}
+      if(subtitle){c.font=(subSize>30?'700 ':'500 ')+subSize+'px sans-serif';c.fillText(subtitle,512,145,950);}
     });
     const m=new T.MeshLambertMaterial({map:tex});labelMaps.set(key,m);return m;
   }

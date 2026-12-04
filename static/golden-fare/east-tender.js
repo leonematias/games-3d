@@ -2,8 +2,9 @@ import * as T from 'three';
 import {GLTFLoader} from '../castle-siege/vendor/GLTFLoader.js';
 import {mergeGeometries} from '../destructable-meshes/vendor/BufferGeometryUtils.js';
 import {propellerWash} from './harbor-launch.js';
+import {waterShade} from './harbor-boats.js';
 
-function tenderRoute(){
+export function tenderRoute(){
   const points=[[207.13,-433],[207.13,-445],[211,-457],[222,-468],[237,-476],
     [252,-468],[261,-444],[256,-414],[247,-391],[231,-382],[218,-388],[210,-405],[207.13,-421]];
   const path=new T.CatmullRomCurve3(points.map(([x,z])=>new T.Vector3(x,0,z)),true,'centripetal');
@@ -40,9 +41,9 @@ export function eastTender(scene,b){
     b.part(205.23,-.69,z,.13,.20,.34,'#49514d');
   }
   const ring=new T.TorusGeometry(.32,.075,7,21),ringBand=new T.TorusGeometry(.32,.081,7,3,.38);
-  const flat={g:ring,nearby:true};b.part(194.67,1.40,-430.7,1,1,1,'#c45533',Math.PI/2,flat);
-  b.part(194.61,1.40,-430.7,.085,.81,.81,'#8a8170',0,near);
-  b.part(194.73,1.40,-430.7,1,1,1,'#e9dbc4',Math.PI/2,{g:ringBand,nearby:true});
+  const flat={g:ring,nearby:true};b.part(194.53,.63,-429.61,1,1,1,'#c45533',Math.PI/2,flat);
+  b.part(194.47,.63,-429.61,.085,.81,.81,'#8a8170',0,near);
+  b.part(194.59,.63,-429.61,1,1,1,'#e9dbc4',Math.PI/2,{g:ringBand,nearby:true});
   const name=b.label('BASIN TENDERS','HARBOUR OFFICE','#254f50','#f0e5c6','sans-serif');
   for(const x of [195.25,197.35])b.part(x,1.64,-434.1,.12,3.31,.12,'#64766e');
   b.part(196.3,2.68,-434.1,2.43,.91,.14,iron);
@@ -65,7 +66,7 @@ export function eastTender(scene,b){
       if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;
       if(o.material.map){o.material.transparent=true;o.material.opacity=.54;o.material.color.set('#92a3a3');o.material.roughness=.21;o.material.metalness=.22;o.material.depthWrite=false;}
     });
-    boat.add(hull);
+    boat.add(hull);waterShade(boat,6,2.35);
   });
   // A bow profile and outboard silhouette keep the launch visible when its
   // cockpit hardware is smaller than a pixel in the normal driving lens.
@@ -130,7 +131,7 @@ export function eastTender(scene,b){
     const position=service(Math.min(t,route.dwell));
     // Only swing while the attendant is within the gate approach.
     const open=Math.max(blend(t,8.0,9.1)*(1-blend(t,10.7,11.8)),blend(t,14.5,15.4)*(1-blend(t,17.3,18.3)));
-    hinge.rotation.y=open*Math.PI*.48;
+    hinge.rotation.y=(cab.sightseeing?1:open)*Math.PI*.48;
     if(duty.hand){
       boat.updateMatrixWorld(true);
       helmAnchor.set(-.042,1.31,0).applyMatrix4(boat.matrixWorld);

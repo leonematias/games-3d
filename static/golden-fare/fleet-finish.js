@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {seatAnchor,steering} from './cabin-people.js';
 import {mergeGeometries} from '../destructable-meshes/vendor/BufferGeometryUtils.js';
 import {deliveryLettering,reeferUnit} from './delivery-lettering.js';
 import {canvasTexture} from './city.js';
@@ -19,14 +20,13 @@ const black=new T.MeshStandardMaterial({color:0x222723,roughness:.67}),alloy=new
 function add(parent,g,m,x,y,z){
   const mesh=new T.Mesh(g,m);mesh.position.set(x,y,z);parent.add(mesh);return mesh;
 }
-export function driverParts(compact=false,mirrorZ=-.75){
-  const group=new T.Group(),skin=new T.MeshStandardMaterial({color:0x99765e,roughness:.9}),cloth=new T.MeshStandardMaterial({color:0x3a4443,roughness:.94});
-  function oval(x,y,z,a,b,c,m){const o=add(group,new T.SphereGeometry(1,12,9),m,x,y,z);o.scale.set(a,b,c);o.userData.occupant=true;}
-  const lift=compact?-.12:0;
-  oval(-.38,1.00+lift,-.23,.21,.24,.135,cloth);oval(-.38,1.28+lift,-.27,.10,.139,.104,skin);
-  oval(-.38,1.349+lift,-.257,.103,.083,.106,black);
+export function cabinTrim(type='sedan',mirrorZ=-.75){
+  const group=new T.Group(),cloth=new T.MeshStandardMaterial({color:0x3a4443,roughness:.94});
+  if(['parcel','meridian','marina'].includes(type))group.add(steering(type));
+  if(type==='courier')return group;
+  const lift=seatAnchor[type][1]-1.44;
   for(const side of [-1,1]){
-    const rest=add(group,rounded(.236,.172,.115),cloth,side*.38,1.225+lift,-.05);rest.rotation.x=.12;
+    const rest=add(group,rounded(.236,.172,.115),cloth,side*-seatAnchor[type][0],1.225+lift,seatAnchor[type][2]+.21);rest.rotation.x=.12;
     
     add(group,rounded(.225,.145,.1),cloth,side*.4,1.16+lift,.81);
   }
@@ -49,7 +49,7 @@ export function finishTaxi(body){
   const paint=body.getObjectByName('Paint'),glass=body.getObjectByName('Glass');
   paint.material=enamel;glass.material=glazing();glass.castShadow=false;body.updateMatrixWorld(true);
   const upholstery=body.getObjectByName('Upholstery');upholstery.material.color.set('#514f49');
-  body.add(driverParts());
+  body.add(cabinTrim('cab'));
   const livery=canvasTexture(1024,224,c=>{
     c.clearRect(0,0,1024,224);c.fillStyle='#201e19';
     for(let x=0;x<22;x++)for(let y=0;y<2;y++)if((x+y)%2===0)c.fillRect(x*1024/22,y*30,1024/22,30);
@@ -151,16 +151,11 @@ function piece(o,color,finish){
   for(let i=0;i<n;i++)surface.setXYZ(i,...finish);
   g.setAttribute('finish',surface);g.deleteAttribute('uv');return g;
 }
-export function fleetModel(scene,asset,color,capacity,type,number){
+export function fleetModel(scene,asset,color,capacity,type,number,occupant){
   const compact=type==='hatch';
-  const interior=driverParts(compact);
-  if(type==='courier'){
-    // The delivery cab sits over the front axle. The mesh already contains its seats.
-    for(const child of [...interior.children])if(!child.userData.occupant)interior.remove(child);
-    interior.position.set(-.08,.41,-1.04);
-  }
+  const interior=cabinTrim(type);
   asset.updateMatrixWorld(true);interior.updateMatrixWorld(true);
-  const parts=[],windows=[],wheelParts=[],driver=[];const axles=[];
+  const parts=[],windows=[],wheelParts=[];const axles=[];
   if(type==='courier'){
     const unit=reeferUnit(rounded);unit.updateMatrixWorld(true);
     unit.traverse(o=>{if(o.isMesh)parts.push(piece(o,null,[.56,.13,0]));});
@@ -185,12 +180,13 @@ export function fleetModel(scene,asset,color,capacity,type,number){
       parts.push(piece(o,paint?color:null,[paint?.255:chrome?.23:lens?.20:.72,paint?.4:chrome?.88:.08,kind==='Tail'?.22:lens?.14:0]));
     }
   });
-  interior.traverse(o=>{if(o.isMesh)(o.userData.occupant?driver:parts).push(piece(o,null,[.89,0,0]));});
+  interior.traverse(o=>{if(o.isMesh)parts.push(piece(o,null,[.89,0,0]));});
   function batch(g,m,n){const o=new T.InstancedMesh(g,m,n);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;scene.add(o);return o;}
   const shell=batch(mergeGeometries(parts),opaqueMaterial(),capacity);
   shell.geometry.setAttribute('stopLamp',new T.InstancedBufferAttribute(new Float32Array(capacity),1));
   const glass=batch(mergeGeometries(windows),glazing(),capacity);glass.castShadow=false;
-  const person=batch(mergeGeometries(driver),new T.MeshLambertMaterial({vertexColors:true}),capacity);driver.forEach(g=>g.dispose());
+  const person=batch(occupant.geometry.clone().translate(...seatAnchor[type]),occupant.material,capacity);
+  person.name=occupant.name;person.castShadow=false;
   const plate=plateMaterial(number);
   const markings=type==='courier'?deliveryLettering(plate):{geometry:platePair(type),material:plate};
   const plates=batch(markings.geometry,markings.material,capacity);plates.castShadow=false;

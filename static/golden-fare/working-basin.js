@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {GLTFLoader} from '../castle-siege/vendor/GLTFLoader.js';
+import {trawler,waterShade} from './harbor-boats.js';
 import {library} from './city.js';
 import {DOWNTOWN_Z} from './streets.js';
 
@@ -63,22 +64,26 @@ export function workingBasin(scene,b){
     group.position.set(x,y,z);group.rotation.y=yaw;
     model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});return group;
   }
-  const ready=Promise.all([library('Industry/PortWarehouse'),library('Industry/HarbourCrane'),library('Watercraft/FishingBoat'),
+  const ready=Promise.all([library('Industry/PortWarehouse'),library('Industry/HarbourCrane'),
     new GLTFLoader().loadAsync('/games-3d/static/golden-fare/assets/harbor-tug.glb')])
-    .then(([shed,crane,boat,tug])=>{
+    .then(([shed,crane,tug])=>{
       const sheds=[[-186,-102,29],[-184,-10,32],[-179,82,24]];
       for(const [i,[x,z,span]] of sheds.entries())scaled(shed,span,x,-.07,Z+z,(i%2?-.5:.5)*Math.PI,'Cold store '+(i+1));
       for(const [x,z,yaw,span] of [[-207,-75,-Math.PI/2,12.8],[-207,23,-1.42,10.1]])
         scaled(crane,span,x,-.08,Z+z,yaw,'Quayside gantry');
-      for(const [x,z,size,yaw] of [[-228,-85,15.9,1.57],[-225,10,13.3,-1.56]]){
-        const hull=scaled(boat,size,x,-2.37,Z+z,yaw,'Moored fishing boat');boats.push(hull);
+      // The trawlers' long axis runs along X, parallel to the finger piers.
+      for(const [i,[x,z,size,yaw]] of [[-228,-84,15.9,Math.PI],[-225,10.6,13.3,0]].entries()){
+        const hull=trawler(i);waterShade(hull,10.2,3.05);
+        hull.name='Moored fishing boat';hull.scale.setScalar(size/10.53);
+        hull.position.set(x,-1.8,Z+z);hull.rotation.y=yaw;
+        hull.userData.waterline=-1.8;root.add(hull);boats.push(hull);
       }
       for(const [x,z,size,heading] of [[-231,-48,23.3,0],[-229,57,20.5,Math.PI]]){
-        const hull=scaled(tug.scene,size,x,-3.72,Z+z,heading,'Harbor tug');hull.userData.waterline=-3.72;boats.push(hull);
+        const hull=scaled(tug.scene,size,x,-3.72,Z+z,heading,'Harbor tug');waterShade(hull,size,size*.32);hull.userData.waterline=-3.72;boats.push(hull);
       }
     });
   return {ready,update(time,cab){
     root.visible=Math.abs(cab.z-Z)<360;
-    if(root.visible)boats.forEach((hull,i)=>{hull.position.y=(hull.userData.waterline??-2.37)+.045*Math.sin(time*.78+i);hull.rotation.z=.012*Math.sin(time*.61+i*1.7);});
+    if(root.visible)boats.forEach((hull,i)=>{hull.position.y=hull.userData.waterline+.045*Math.sin(time*.78+i);hull.rotation.z=.012*Math.sin(time*.61+i*1.7);});
   }};
 }

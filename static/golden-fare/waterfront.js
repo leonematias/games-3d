@@ -1,15 +1,30 @@
 import * as T from 'three';
+import {marinaBerths,waterShade} from './harbor-boats.js';
 import {coastalModel} from './coastal-model.js';
-import {library} from './city.js';
+import {library,canvasTexture} from './city.js';
 export async function waterfront(scene){
-  const [ferry,tower,sailboat]=await Promise.all([coastalModel('bay-ferry'),library('Civic/SetbackTower'),library('Watercraft/SailBoat')]);
+  const [ferry,tower]=await Promise.all([coastalModel('bay-ferry'),library('Civic/SetbackTower')]);
   ferry.traverse(part=>{
     if(!part.isMesh)return;
     for(const m of [].concat(part.material))if(m.userData.tgc?.name.toLowerCase().includes('glazing')){
       m.color.set('#335965');m.opacity=1;m.transparent=false;m.depthWrite=true;
     }
   });
-  ferry.scale.setScalar(.012);ferry.position.set(-18,-2.3,-195);scene.add(ferry);
+  // Sink the propeller and lower hull to the loaded draft. The imported
+  // mesh uses library units; fit the lettering and water patch in metres.
+  const ferryScale=.012,keel=-3.46;
+  const lettering=canvasTexture(768,100,c=>{
+    c.fillStyle='#f1e4c9';c.font='bold 72px serif';c.textAlign='center';
+    c.fillText('SAN PALOMA',384,76);
+  });
+  const namePlate=new T.MeshLambertMaterial({map:lettering,transparent:true,depthWrite:false});
+  for(const side of [-1,1]){
+    const name=new T.Mesh(new T.PlaneGeometry(5.6/ferryScale,.73/ferryScale),namePlate);
+    name.position.set(-1/ferryScale,2.95/ferryScale,side*4.51/ferryScale);
+    name.rotation.y=side>0?0:Math.PI;ferry.add(name);
+  }
+  waterShade(ferry,30/ferryScale,9/ferryScale);
+  ferry.scale.setScalar(ferryScale);ferry.position.set(-18,keel,-195);scene.add(ferry);
   for(const [x,z,s] of [[-40,-43,.0044],[40,-104,.0033],[-108,38,.0027]]){
     const office=tower.clone(true);office.scale.setScalar(s);office.position.set(x,0,z);scene.add(office);
   }
@@ -124,21 +139,12 @@ export async function waterfront(scene){
   sea.rotation.x=-Math.PI/2;sea.position.set(0,-1.81,-450);scene.add(sea);
   const marina=new T.Mesh(new T.PlaneGeometry(486,510),sea.material);
   marina.rotation.x=-Math.PI/2;marina.position.set(-400,-1.8,98);scene.add(marina);
-  const moorings=[[-170,-93,.27,.019],[-164,-27,2.93,.016],[-175,86,.41,.018]].map(([x,z,yaw,scale])=>{
-    const hull=sailboat.clone(true);hull.position.set(x,-2.44,z);hull.rotation.y=yaw;hull.scale.setScalar(scale);scene.add(hull);return hull;
-  });
+  const moorings=marinaBerths(scene);
   const deck=new T.MeshLambertMaterial({color:0x837868}),pile=new T.MeshLambertMaterial({color:0x5c554a});
   for(const x of [-73,14,102]){
     const pier=new T.Mesh(new T.BoxGeometry(4.4,.65,24),deck);pier.position.set(x,-.31,-168);scene.add(pier);
     for(const dz of [-8,0,8])for(const dx of [-1.8,1.8]){
       const leg=new T.Mesh(new T.CylinderGeometry(.2,.21,3.1,7),pile);leg.position.set(x+dx,-.6,-168+dz);scene.add(leg);
-    }
-  }
-  // Sparse finger piers keep the westward sightline across the harbor open.
-  for(const z of [-96,-24,89]){
-    const pier=new T.Mesh(new T.BoxGeometry(24,.48,2.7),deck);pier.position.set(-166,-.27,z);scene.add(pier);
-    for(const dx of [-9,0,9])for(const dz of [-1.05,1.05]){
-      const leg=new T.Mesh(new T.CylinderGeometry(.19,.22,3.3,8),pile);leg.position.set(-166+dx,-.53,z+dz);scene.add(leg);
     }
   }
   function capture(renderer){
@@ -168,5 +174,13 @@ export async function waterfront(scene){
     const dt=Math.max(0,Math.min(.25,t-(lastT??t)));lastT=t;
     connection=Math.max(0,Math.min(1,connection+(rerouted?dt/19:-dt/32)));
     const berth=connection*connection*(3-2*connection);
-    ferry.position.x=(-18+Math.sin(t*.009)*37)*(1-berth)-105*berth;ferry.position.y=-2.45+Math.sin(t*.8)*.05;ferry.rotation.z=Math.sin(t*.64)*.009;water.uniforms.clock.value=t;moorings.forEach((boat,i)=>{boat.rotation.z=Math.sin(t*.72+i)*.016;boat.position.y=-2.44+Math.sin(t*.6+i)*.044;});}};
+    ferry.position.x=(-18+Math.sin(t*.009)*37)*(1-berth)-105*berth;
+    ferry.position.y=keel+Math.sin(t*.8)*.05;
+    ferry.rotation.z=Math.sin(t*.64)*.009;
+    water.uniforms.clock.value=t;
+    moorings.forEach((boat,i)=>{
+      boat.rotation.x=Math.sin(t*.72+i)*.009;
+      boat.position.y=-1.8+Math.sin(t*.6+i)*.032;
+    });
+  }};
 }

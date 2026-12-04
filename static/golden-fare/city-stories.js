@@ -13,9 +13,9 @@ export const stations=[stop('Esplanade East',123,-582),stop('Northline · Platfo
 const studio=stop('Foundry backlot',137.1,39);
 const way=(...points)=>points.map(([x,z])=>({x,z}));
 const race=way([-4,-113],[-4,-8],[3,2.7],[138,2.7],[142,9],[142,66],[136,76],[111,77]);
-const backlotA=way([-69,40],[-69,4],[-63,-2.6],[67,-2.6],[76,4],[76,67],[82,75],[138,75],[146,68],[146,40]);
+const backlotA=way([-69,40],[-69,8],[-63,2.45],[64,2.45],[69.55,8],[69.55,67],[77,75],[138,75],[146,68],[146,40]);
 const backlotB=way([-69,40],[-69,-65],[-63,-70],[137,-70],[142,-63],[142,39]);
-const rematch=way([72,119],[72,-349],[70,-358],[38,-357]);
+const rematch=way([72,119],[72,-349],[69,-362.45],[45,-362.45],[38,-360.3]);
 export const stories=[
   {id:'double-fare',skill:'race',title:'Double Fare',rider:'Lena',cast:0,pickup:stop('Ferry taxi rank',-6.8,-119),drop:stop('Marlowe stage door',105,78.9),
     base:43,award:15,deadline:66,paths:[race],pace:13,brief:'Val in the blue cab has the other lead actor. Face south. First taxi stopped at the Marlowe wins.',line:'“Val takes Foundry Road. The market streets could save us a turn.”'},
@@ -28,7 +28,7 @@ export const stories=[
   {id:'one-good-take',skill:'film',title:'One Good Take',rider:'Bea',cast:2,pickup:stop('East Basin camera stand',188.8,-542),drop:stop('Quayside cutting room',188.8,-370),
     base:74,award:26,deadline:47,brief:'Face south on East Basin Road. Film three shots from the left window while driving beside the elevated train.',line:'“Match the train near 13 mph. Keep it in the frame through each shot.”'},
   {id:'val-rematch',skill:'race',title:'Double Fare · The Rematch',rider:'Lena',cast:0,pickup:stop('Mercer starting grid',78.9,125),drop:stop('Orpheum stage door',35,-353.1),
-    base:105,award:38,deadline:34,paths:[rematch],pace:43,brief:'Val is back. Stage facing north and race across the bridge to the Orpheum. Marina Sport or Meridian RS recommended.',line:'“Save your boost for the bridge. We still have to stop at the stage door.”'}
+    base:105,award:38,deadline:34,paths:[rematch],pace:31.5,brief:'Val is back. Stage facing north and race across the bridge to the Orpheum. Marina Sport or Meridian RS recommended.',line:'“Save your boost for the bridge. We still have to stop at the stage door.”'}
 ];
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const roads=new Map(stories.flatMap(f=>(f.paths??[]).map(path=>{
@@ -45,7 +45,7 @@ export function newStory(fare,variant=0){
   if(fare.paths){
     const {a,dx,dz}=pathFor(fare,s).segments[0];
     const yaw=Math.atan2(dx,-dz);
-    s.car={x:a.x,z:a.z,yaw,pathX:a.x,pathZ:a.z,pathYaw:yaw,style:5,speed:0,vx:0,vz:0,travel:0,along:0,stalled:0,pass:0};
+    s.car={x:a.x,z:a.z,yaw,pathX:a.x,pathZ:a.z,pathYaw:yaw,style:5,speed:0,vx:0,vz:0,travel:0,along:0};
     s.sighting={name:'Picture car',x:a.x,z:a.z};
   }
   return s;
@@ -98,15 +98,20 @@ export function advanceCar(f,s,dt,bodies){
     const gap=front-(b.line?9:5.5);
     trafficSpeed=Math.min(trafficSpeed,Math.max(0,(b.vx||0)*segment.dx+(b.vz||0)*segment.dz)+Math.max(0,gap)*.85);
   }
-  c.stalled=trafficSpeed<target*.7?Math.min(4,c.stalled+dt):Math.max(0,c.stalled-dt);
-  c.pass+=clamp((c.stalled>.8?2.9:0)-c.pass,-1.5*dt,2*dt);
-  if(c.pass<1.8)target=Math.min(target,trafficSpeed);
+  target=Math.min(target,trafficSpeed);
   const old={x:c.x,z:c.z,yaw:c.yaw,pathX:c.pathX,pathZ:c.pathZ,pathYaw:c.pathYaw,speed:c.speed};
+  // Older saves could be partway through a scripted slide. Rejoin from the
+  // actual position just like a displaced traffic vehicle.
+  if(c.pass!==undefined){
+    const u=clamp(c.along-segment.start,0,segment.len);
+    old.pathX=segment.a.x+segment.dx*u;old.pathZ=segment.a.z+segment.dz*u;
+    delete c.pass;delete c.stalled;
+  }
   c.speed+=clamp(target-c.speed,-11*dt,(f.pace>30?12:4.2)*dt);
   // Roll the final few centimetres into the bay, then settle before claiming a win.
   c.along=Math.min(total,c.along+Math.max(c.speed,left<.4?.6:0)*dt);
   const p=c.along>segment.end&&next?next:segment,u=c.along-p.start;
-  c.x=p.a.x+p.dx*u+p.dz*c.pass;c.z=p.a.z+p.dz*u-p.dx*c.pass;
+  c.x=p.a.x+p.dx*u;c.z=p.a.z+p.dz*u;
   const desired=Math.atan2(p.dx,-p.dz),base=c.pathYaw??c.yaw;
   c.yaw=base+clamp(Math.atan2(Math.sin(desired-base),Math.cos(desired-base)),-2.4*dt,2.4*dt);
   if(c.along>=total)c.speed=0;

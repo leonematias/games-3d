@@ -1,6 +1,8 @@
 import * as T from 'three';
 import {groundHeight} from './curb-support.js';
 
+export const secondFlashDelay=.24;
+
 export function plumeTexture(){
   const canvas=document.createElement('canvas');canvas.width=canvas.height=128;
   const ctx=canvas.getContext('2d');
@@ -16,10 +18,10 @@ export function plumeTexture(){
 
 // Only the loose shell sections own their geometry. Wheels and hinged doors
 // borrow their original meshes so the same cab can return on the next shift.
-export function explodeCab(scene,root){
+export function explodeCab(scene,root,paintColor){
   const parts=[],clouds=[],owned=[],texture=plumeTexture();
   const center=root.position.clone(),worldPos=new T.Vector3();
-  const group=new T.Group();group.name='Scattered taxi';scene.add(group);
+  const group=new T.Group();group.name=paintColor?'Scattered traffic':'Scattered taxi';scene.add(group);
   function launch(mesh,radius){
     const dx=mesh.position.x-center.x,dz=mesh.position.z-center.z;
     const angle=Math.atan2(dz,dx)+(Math.random()-.5)*.6,speed=2+Math.random()*4;
@@ -51,7 +53,7 @@ export function explodeCab(scene,root){
         bucket.push(worldPos.x,worldPos.y,worldPos.z);
       }
     }
-    const material=new T.MeshStandardMaterial({color:name==='Paint'?source.material.color:0x627b83,side:T.DoubleSide,metalness:.46,roughness:.37});
+    const material=new T.MeshStandardMaterial({color:name==='Paint'?(paintColor??source.material.color):0x627b83,side:T.DoubleSide,metalness:.46,roughness:.37});
     owned.push(material);
     for(const vertices of buckets){
       if(!vertices.length)continue;
@@ -80,14 +82,16 @@ export function explodeCab(scene,root){
         const m=p.mesh;m.position.x+=p.vx*dt;m.position.z+=p.vz*dt;
         p.vy-=12*dt;m.position.y+=p.vy*dt;
         m.rotation.x+=p.spin.x*dt;m.rotation.y+=p.spin.y*dt;m.rotation.z+=p.spin.z*dt;
-        const floor=groundHeight(m.position.x,m.position.z)+p.radius;
+        const floor=(center.y>1?center.y:0)+groundHeight(m.position.x,m.position.z)+p.radius;
         if(m.position.y<=floor){
           m.position.y=floor;p.vy=Math.abs(p.vy)*.22;
           const drag=Math.exp(-8*dt);p.vx*=drag;p.vz*=drag;p.spin.multiplyScalar(drag);
         }
       }
       for(const {sprite,smoke,dx,dz,rise,life,core} of clouds){
-        const t=Math.min(1,age/life);sprite.visible=t<1;
+        // Stagger the second flash so both impacts read from behind the taxi.
+        const t=Math.min(1,(age-(paintColor ? secondFlashDelay : 0))/life);sprite.visible=t>=0&&t<1;
+        if(!sprite.visible)continue;
         sprite.position.x+=dx*dt;sprite.position.z+=dz*dt;sprite.position.y+=rise*dt;
         sprite.scale.setScalar(smoke?1+t*4:1.2+4*Math.sin(t*Math.PI*.68));
         sprite.material.opacity=smoke?.7*Math.min(1,age*6)*(1-t):(core?.82:.46)*(1-t*t);

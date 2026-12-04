@@ -1,10 +1,16 @@
+import {hillPose,project,roadHeight,inHeights,rampSlope} from './heights-road.js';
+import {dressPippa} from './pippa-outfit.js';
+import {chooseWalk} from './find-pippa.js';
 import {storyVehicles} from './story-view.js';
 import {cabSpecs} from './cab-specs.js';
 import * as T from 'three';
 import {prepareResident} from './resident-batches.js';
+import {seatAnchor,cabinPeople,wheelPose} from './cabin-people.js';
 import {wardrobe,seatModels,passengerCast} from './cab-occupants.js';
 import {parcelLX,marinaSport} from './touring-taxis.js';
 import {meridianRS} from './meridian-rs.js';
+import {explodeCab} from './cab-wreck.js';
+import {hyperTaxi} from './hyper-taxis.js';
 import {sportsTaxi} from './veloce.js';
 import {cabDoors} from './cab-doors.js';
 import {streetLods,middleTraffic,residentLods} from './street-lods.js';
@@ -67,24 +73,26 @@ export async function makeVehicles(scene,renderer,traffic){
   const showroomPaint=cabPaint.clone();showroomPaint.color.set(cabSpecs('sedan').paint);
   displaySedan.getObjectByName('Paint').material=showroomPaint;
   let lastSpec;
-  const seated=seatModels(await loadResidents());
-  const drawStoryCar=storyVehicles(scene,displaySedan,sedan.scene,seated);
+  const rigs=await loadResidents(),seated=seatModels(rigs),occupants=cabinPeople(rigs);
+  const playerDriver=occupants.drivers[1].clone();
+  const drawStoryCar=storyVehicles(scene,displaySedan,sedan.scene,seated,occupants.drivers);
   for(const model of seated){model.position.set(.375,.715,.53);model.visible=false;rider.add(model);}
   const guests=seated.map(model=>{
     const guest=model.clone();guest.visible=false;rider.add(guest);return guest;
   });
   const palette=['#b55f47','#e0d7bc','#60827b','#333e49','#82423b','#466d8d','#bdafa0','#e6e0cc'];
-  const variants=palette.map((color,i)=>fleetModel(scene,[suv,hatch,van,suv,van,sedan,suv,courier][i].scene,color,traffic.length,['suv','hatch','van','suv','van','sedan','suv','courier'][i],['LBN 904','QYF 682','RKT 257','FJP 518','ULS 843','CDW 375','MSP 694','RFR 620'][i]));
+  const sources=[suv,hatch,van,suv,van,sedan,suv,courier];
+  const variants=palette.map((color,i)=>fleetModel(scene,sources[i].scene,color,traffic.length,['suv','hatch','van','suv','van','sedan','suv','courier'][i],['LBN 904','QYF 682','RKT 257','FJP 518','ULS 843','CDW 375','MSP 694','RFR 620'][i],i===7?occupants.operator:occupants.drivers[[0,1,0,2,1,2,1][i]]));
   const patrols=traffic.filter(car=>car.police);
   const markings=patrolEquipment(scene,sedan.scene,patrols);
   const patrolSlot=variants.length;
-  variants.push(fleetModel(scene,sedan.scene,'#1e2a32',Math.max(1,patrols.length),'sedan','SP POLICE'));
+  variants.push(fleetModel(scene,sedan.scene,'#1e2a32',Math.max(1,patrols.length),'sedan','SP POLICE',occupants.drivers[2]));
   const middle=middleTraffic(scene,lods,traffic.length,palette);
   const far=distantFleet(scene,outerFleet,traffic.length);
   const doors=cabDoors(body);
-  const transit=transitFleet(scene,coach.scene,traffic.filter(c=>c.line));
+  const transit=transitFleet(scene,coach.scene,traffic.filter(c=>c.line),occupants);
   const wear=panelWear(body.getObjectByName('Paint').material,variants,traffic.length,transit.paints);
-  const customCabs={parcel:parcelLX(cabPaint),marina:marinaSport(cabPaint),meridian:meridianRS(cabPaint),gt:sportsTaxi(cabPaint)};
+  const customCabs={parcel:parcelLX(cabPaint),marina:marinaSport(cabPaint),meridian:meridianRS(cabPaint),ion:hyperTaxi('ion',cabPaint),vxr:hyperTaxi('vxr',cabPaint),gt:sportsTaxi(cabPaint)};
   const upgrades=Object.values(customCabs);
   for(const car of upgrades){
     car.root.visible=false;root.add(car.root);
@@ -144,12 +152,29 @@ export async function makeVehicles(scene,renderer,traffic){
   }
   const trafficFrustum=new T.Frustum(),viewProjection=new T.Matrix4(),carBounds=new T.Sphere(new T.Vector3(),8);
   const warmTransit=camera=>Promise.all([transit.previewModel,shelter.scene].filter(Boolean).map(model=>renderer.compileAsync(model,camera,scene)));
-  let updateStops;
-  return {root,wear,bodywork,displaySedan,drawStoryCar,cabAxles,skidAxles,warmTransit,transitRiders:seated,installStops(solids){updateStops=transitStops(scene,shelter.scene,seated,solids,traffic.filter(a=>a.line));},
-    update(c,dt,input,camera,riderIndex=-1,service=0,goal=null,time=0,party=null,boarding=riderIndex<0){
+  let updateStops,destroyed=null;
+  function wreckCar(car,storySkill){
+    if(car.line)return null; // Buses have a separate passenger and door simulation.
+    const slot=car.style===8?7:car.style;
+    const source=storySkill==='tail'?displaySedan:car.police?sedan.scene:sources[slot].scene;
+    const color=storySkill==='tail'?'#2987aa':storySkill?'#9c496c':car.police?'#1e2a32':palette[slot];
+    // Traffic shares instanced meshes. Scatter a temporary copy of only the
+    // struck model, and omit that instance from every level of detail.
+    const copy=source.clone();
+    copy.visible=true;copy.position.set(car.x,groundHeight(car.x,car.z),car.z);
+    copy.rotation.set(car.pitch||0,-car.yaw,car.roll||0,'YXZ');
+    const burst=explodeCab(scene,copy,color);
+    destroyed=car;
+    return {center:copy.position,step:burst.step,dispose(){burst.dispose();destroyed=null;}};
+  }
+  return {root,wear,bodywork,wreckCar,displaySedan,drawStoryCar,cabAxles,skidAxles,warmTransit,transitRiders:seated,installStops(solids){updateStops=transitStops(scene,shelter.scene,seated,solids,traffic.filter(a=>a.line));},
+    update(c,dt,input,camera,riderIndex=-1,service=0,goal=null,time=0,party=null,boarding=riderIndex<0,eye=c){
     const spec=cabSpecs(c.model??c.sport);
     const custom=customCabs[spec.id];
+    playerDriver.visible=!!seatAnchor[spec.id]&&!eye.sightseeing;
     if(lastSpec!==spec){
+      (custom?.body??body).add(playerDriver);
+      if(seatAnchor[spec.id])playerDriver.position.set(...(custom?seatAnchor[spec.id]:seatAnchor.cab));
       cabPaint.color.set(spec.paint);(custom?.doors?custom.body:body).add(rider);
       for(const car of upgrades)car.root.visible=car===custom;
       for(const [i,p] of cabAxles.entries())skidAxles[i].copy(p);
@@ -175,7 +200,24 @@ export async function makeVehicles(scene,renderer,traffic){
     viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
     trafficFrustum.setFromProjectionMatrix(viewProjection);
     wheelSupport(c.x,c.z,c.yaw,custom?.axles??cabAxles,ground,custom?.profiles??cabProfiles,c.steer);
-    root.position.set(c.x,0,c.z);root.rotation.y=-c.yaw;
+    const grade=hillPose(c);
+    let pitch=grade.pitch;
+    if(c.flight){
+      const nose=Math.atan2(c.upSpeed,Math.max(10,Math.hypot(c.vx,c.vz)));
+      pitch+=(nose-pitch)*Math.min(1,c.lift/.6);
+    }else if(c.lift)pitch=Math.atan(Math.tan(pitch)+rampSlope(c.yaw));
+    root.position.set(c.x,(c.flight?c.y:grade.y)+(c.lift||0),c.z);
+    root.rotation.set(pitch,-c.yaw,grade.roll,'YXZ');
+    if(inHeights(c.x,c.z)&&!c.lift){
+      // Suspension travel at each contact compensates for road twist and
+      // different wheelbases. Transform the tread point through the tilted chassis.
+      root.updateMatrix();const m=root.matrix.elements;
+      for(const [i,axle] of skidAxles.entries()){
+        const x=c.x+m[0]*axle.x+m[8]*axle.z,z=c.z+m[2]*axle.x+m[10]*axle.z;
+        const plane=grade.y+m[1]*axle.x+m[9]*axle.z;
+        ground.wheels[i]=(roadHeight(x,z,c.y)-plane)*m[5];
+      }
+    }
     body.position.y=ground.height;body.rotation.z=c.roll+ground.roll;body.rotation.x=c.pitch+ground.pitch;
     for(let k=0;k<wheels.length;k++){
       const w=wheels[k];w.visible=!custom;w.position.y=cabAxles[k].y+ground.wheels[k];w.rotation.x-=c.speed*dt/.32;
@@ -192,7 +234,7 @@ export async function makeVehicles(scene,renderer,traffic){
       });
     }
     bodywork.update(c,spec.id,time);
-    dummy.position.set(c.x,ground.height,c.z);dummy.rotation.set(ground.pitch,-c.yaw,ground.roll,'YXZ');dummy.updateMatrix();
+    dummy.position.set(c.x,ground.height+grade.y,c.z);dummy.rotation.set(ground.pitch+grade.pitch,-c.yaw,ground.roll+grade.roll,'YXZ');dummy.updateMatrix();
     shadowCount=0;tirePads.begin();underbody.begin();if(root.visible)vehicleShade(dummy.matrix,custom?.footprint??cabFootprint,c.yaw);
     const braking=input.brake||input.hand;
     centerStop.color.setHex(braking?0xf11a18:0x671318);
@@ -200,7 +242,8 @@ export async function makeVehicles(scene,renderer,traffic){
     const count=variants.map(()=>0),occupied=variants.map(()=>0);
     transit.begin();middle.begin();far.begin(camera);markings.begin();
     for(const a of traffic){
-      const dx=a.x-c.x,dz=a.z-c.z,range=dx*dx+dz*dz;
+      if(c.racing||(c.guest&&a.police)||a===destroyed)continue;
+      const dx=a.x-eye.x,dz=a.z-eye.z,range=dx*dx+dz*dz;
       if(range>430**2)continue;
       // Retain a generous shadow margin beyond the view, while keeping unseen
       // vehicles in the full simulation for the next turn of the camera.
@@ -346,7 +389,7 @@ export async function makePeople(scene,walkerSlots=56){
       crossers.push(actor);actors.push(actor);
     }
   }
-  const capacity=(actors.length+busStops.length+crossingSites.length*2+3)*5,geometry=contactPlane.clone(),material=supportShadow.clone();
+  const capacity=(actors.length+1+busStops.length+crossingSites.length*2+3)*5,geometry=contactPlane.clone(),material=supportShadow.clone();
   material.vertexColors=true;
   const tint=new T.InstancedBufferAttribute(new Float32Array(capacity*4).fill(1),4);
   tint.setUsage(T.DynamicDrawUsage);geometry.setAttribute('color',tint);
@@ -454,8 +497,8 @@ export async function makePeople(scene,walkerSlots=56){
     }
   }
   function updateSoles(){
-    let count=0,onCrossing=false;
-    const surface=p=>onCrossing?groundHeight(p.x,p.z):curbDistance(p.x,p.z)>0?.2325:0;
+    let count=0,onCrossing=false,walkGround;
+    const surface=p=>walkGround??(onCrossing?groundHeight(p.x,p.z):curbDistance(p.x,p.z)>0?.2325:0);
     function shade(point,angle,width,length,opacity){
       const ground=surface(point);
       sole.position.set(point.x,ground+(ground>.01?.010:.033),point.z);
@@ -470,7 +513,7 @@ export async function makePeople(scene,walkerSlots=56){
     }
     for(const actor of actors){
       if(!actor.pivot.visible)continue;
-      onCrossing=!!actor.walker;
+      onCrossing=!!actor.walker;walkGround=actor.path?.ground;
       // Diffuse occlusion from the legs. Fade it where the curb breaks the plane.
       if(actor.middle){
         shade(actor.pivot.position,actor.pivot.rotation.y,.87,1.05,.36);continue;
@@ -511,9 +554,26 @@ export async function makePeople(scene,walkerSlots=56){
     p.speed=Math.max(1.05,p.speed*1.26);
     p.span=38;p.sideRoom=p.ground===undefined?.38:.16;
   }
-  let nearestRoutes;
-  function installSidewalkRoutes(solids){
-    for(let i=paths.length-1;i>=0;i--)if(!fitSidewalkRoute(paths[i],solids))paths.splice(i,1);
+  let nearestRoutes,pippa,searchWalk,previousWalk;
+  function beginSearch(cab,bridgeOpen){
+    searchWalk=chooseWalk(paths,cab,bridgeOpen,previousWalk);
+    if(!searchWalk)return false;
+    previousWalk=searchWalk;
+    if(!pippa){
+      pippa=person(0,'walk');dressPippa(pippa);actors.push(pippa);
+    }
+    return true;
+  }
+  function searchPosition(cab,time){
+    walkerPosition(searchWalk,cab,time);
+    return {x:searchWalk.footX,z:searchWalk.footZ,y:searchWalk.ground??0};
+  }
+  function endSearch(){searchWalk=null;if(pippa)pippa.pivot.visible=false;}
+  function installSidewalkRoutes(solids,walkRoutes=[]){
+    paths.push(...walkRoutes);
+    for(let i=paths.length-1;i>=0;i--){
+      if(!paths[i].heights&&!paths[i].curve&&!fitSidewalkRoute(paths[i],solids))paths.splice(i,1);
+    }
     nearestRoutes=indexSidewalkRoutes(paths);tick=-1;
   }
   let active=Array(walkers.length).fill(null),tick=-1,centerX=Infinity,centerZ=Infinity;
@@ -527,8 +587,17 @@ export async function makePeople(scene,walkerSlots=56){
   }
   function walkerPosition(p,c,time){
     const phase=(p.offset+time*p.speed)%(2*p.span);
-    const step=Math.min(phase,2*p.span-phase)-p.span/2;
+    const distance=Math.min(phase,2*p.span-phase);
+    if(p.curve){
+      const point=p.curve.getPoint(distance/p.span);
+      p.footX=point.x;p.footZ=point.y;
+      return phase;
+    }
+    const step=distance-p.span/2;
     p.footX=p.x+(p.axis==='x'?step:0);p.footZ=p.z+(p.axis==='z'?step:0);
+    if(p.heights){
+      p.ground=p.stairs?p.base+p.rise*distance/p.span:project(p.footX,p.footZ,p.ground)?.y+.19;
+    }
     const px=p.footX-c.x,pz=p.footZ-c.z,separation=Math.hypot(px,pz);
     const desired=separation>.01?Math.min(1.15,Math.max(0,3.4-separation)):0;
     const tx=desired?desired*px/separation:0,tz=desired?desired*pz/separation:0;
@@ -551,7 +620,7 @@ export async function makePeople(scene,walkerSlots=56){
     const rightX=Math.cos(cab.yaw),rightZ=Math.sin(cab.yaw);
     function check(body,x,z,i){
       const dx=x-cab.x,dz=z-cab.z;
-      if(Math.abs(dx)>4.5||Math.abs(dz)>4.5){body.touched=false;return;}
+      if(Math.abs((body.ground||0)-(cab.y||0))>3||Math.abs(dx)>4.5||Math.abs(dz)>4.5){body.touched=false;return;}
       const side=dx*rightX+dz*rightZ,along=dx*rightZ-dz*rightX;
       const advance=(cab.x-oldX)*rightZ-(cab.z-oldZ)*rightX;
       const overlap=Math.abs(side)<1.12&&along<2.38+Math.max(0,-advance)&&along> -2.38-Math.max(0,advance);
@@ -595,25 +664,7 @@ export async function makePeople(scene,walkerSlots=56){
     // Seat animation supplies the torso and legs. Fit each two-bone arm to
     // the wheel in the moving launch's coordinate frame.
     const arms=['Left','Right'].map(side=>['Arm','ForeArm','Hand'].map(joint=>hand.pivot.getObjectByName('mixamorig'+side+joint)));
-    const shoulder=new T.Vector3(),elbow=new T.Vector3(),wrist=new T.Vector3(),reach=new T.Vector3(),bend=new T.Vector3();
-    const desired=new T.Vector3(),from=new T.Vector3(),towards=new T.Vector3(),turnJoint=new T.Quaternion(),parentRotation=new T.Quaternion();
-    function aim(bone,tip,target,amount){
-      bone.getWorldPosition(shoulder);tip.getWorldPosition(from).sub(shoulder).normalize();
-      towards.copy(target).sub(shoulder).normalize();turnJoint.setFromUnitVectors(from,towards);
-      bone.getWorldQuaternion(parentRotation);turnJoint.multiply(parentRotation);
-      bone.parent.getWorldQuaternion(parentRotation).invert();turnJoint.premultiply(parentRotation);
-      bone.quaternion.slerp(turnJoint,amount);bone.updateWorldMatrix(false,true);
-    }
-    function reachWheel(arm,target,weight){
-      const [upper,lower,palm]=arm;
-      upper.getWorldPosition(shoulder);lower.getWorldPosition(elbow);palm.getWorldPosition(wrist);
-      const upperLength=shoulder.distanceTo(elbow),lowerLength=elbow.distanceTo(wrist);
-      reach.copy(target).sub(shoulder);const d=Math.min(reach.length(),upperLength+lowerLength-.0001);reach.normalize();
-      const along=(d*d+upperLength*upperLength-lowerLength*lowerLength)/(2*d);
-      bend.copy(elbow).sub(shoulder);bend.addScaledVector(reach,-bend.dot(reach)).normalize();
-      desired.copy(shoulder).addScaledVector(reach,along).addScaledVector(bend,Math.sqrt(Math.max(0,upperLength*upperLength-along*along)));
-      aim(upper,lower,desired,weight);aim(lower,palm,target,weight);
-    }
+    const {reachWheel}=wheelPose();
     const solePoint=new T.Vector3();
     duty.hand=(visible,p,helm,time,underway)=>{
       const root=hand.pivot;root.visible=visible;if(!visible)return;
@@ -642,13 +693,12 @@ export async function makePeople(scene,walkerSlots=56){
       }
     };
   }
-  return {repairCrew,contacts,updatePassenger,installSidewalkRoutes,installTenderCrew,installCrossings,warmCostumes,installMarketGuests,installStopQueues(cars){
+  return {beginSearch,searchPosition,endSearch,repairCrew,contacts,updatePassenger,installSidewalkRoutes,installTenderCrew,installCrossings,warmCostumes,installMarketGuests,installStopQueues(cars){
     queues=stopQueues((...args)=>{const rider=person(...args);actors.push(rider);return rider;},cars);
   },update(c,time,dt,goal,pickup,service,camera,cast=0){
     if(camera)frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     selectPaths(c,time);
-    active.forEach((p,i)=>{
-      const actor=walkers[i];
+    function drawWalker(actor,p){
       if(!p){actor.path=null;actor.pivot.visible=false;return;}
       const phase=walkerPosition(p,c,time),x=p.footX,z=p.footZ;
       const dx=x-actor.pivot.position.x,dz=z-actor.pivot.position.z;
@@ -656,8 +706,13 @@ export async function makePeople(scene,walkerSlots=56){
       actor.path=p;
       actor.pivot.position.set(x,p.ground??.24,z);
       // The walk rigs face local +Z. The outbound leg travels along the positive street axis.
-      actor.pivot.rotation.y=moved?Math.atan2(dx,dz):(p.axis==='x'?Math.PI/2:0)+(phase<p.span?0:Math.PI);
-      bounds.center.set(x,1,z);
+      if(moved)actor.pivot.rotation.y=Math.atan2(dx,dz);
+      else{
+        const tangent=p.curve?.getTangent(Math.min(phase,2*p.span-phase)/p.span);
+        const heading=tangent?Math.atan2(tangent.x,tangent.y):p.axis==='x'?Math.PI/2:0;
+        actor.pivot.rotation.y=heading+(phase<p.span?0:Math.PI);
+      }
+      bounds.center.set(x,(p.ground??0)+1,z);
       actor.pivot.visible=Math.hypot(x-c.x,z-c.z)<62&&(!camera||frustum.intersectsSphere(bounds));
       // Advance offscreen stride time without evaluating the skeleton. On return
       // the planted foot matches the distance this resident walked out of view.
@@ -667,11 +722,13 @@ export async function makePeople(scene,walkerSlots=56){
       }else{
         actor.hiddenStride=((actor.hiddenStride||0)+stride)%actor.action.getClip().duration;
       }
-    });
+    }
+    if(searchWalk)drawWalker(pippa,searchWalk);
+    active.forEach((p,i)=>drawWalker(walkers[i],p===(searchWalk?.source??searchWalk)?null:p));
     for(const actor of crossers){
       const w=actor.walker,pivot=actor.pivot;
       bounds.center.set(w.x,1,w.z);
-      pivot.visible=Math.hypot(w.x-c.x,w.z-c.z)<62&&(!camera||frustum.intersectsSphere(bounds));
+      pivot.visible=!c.racing&&Math.hypot(w.x-c.x,w.z-c.z)<62&&(!camera||frustum.intersectsSphere(bounds));
       if(!pivot.visible)continue;
       pivot.position.set(w.x,groundHeight(w.x,w.z)+.007,w.z);
       pivot.rotation.y=w.yaw;
@@ -691,7 +748,7 @@ export async function makePeople(scene,walkerSlots=56){
       actor.animate(0,camera?pivot.position.distanceToSquared(camera.position):0,dt);
     }
     queues?.update(c,time,dt,camera && frustum,bounds);
-    updatePassenger(c,time,dt,goal,pickup,service,cast);
+    if(!c.sightseeing)updatePassenger(c,time,dt,goal,pickup,service,cast);
     updateSoles();
   }};
 }

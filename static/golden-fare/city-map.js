@@ -1,8 +1,8 @@
 import {drawStreets} from './navigation.js';
 import {BRIDGE_X,DOWNTOWN_Z,EDGE,routeFrom,streetRoute} from './streets.js';
 
-const colors={mission:'#f7c352',garage:'#a4dbbf',dealer:'#b9c8ee'};
-const letters={mission:'◆',garage:'G',dealer:'D'};
+const colors={vista:'#ffb68e',mission:'#f7c352',garage:'#a4dbbf',dealer:'#b9c8ee'};
+const letters={vista:'★',mission:'◆',garage:'G',dealer:'D'};
 
 export function cityMap(dialog,apply,close){
   const canvas=dialog.querySelector('#atlas'),ctx=canvas.getContext('2d');
@@ -13,8 +13,8 @@ export function cityMap(dialog,apply,close){
     const w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(devicePixelRatio,2);
     if(!w||!h)return;
     canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);
-    const scale=Math.min((w-50)/405,(h-52)/(2*EDGE-DOWNTOWN_Z+30));
-    const xx=x=>w/2+(x-15)*scale,zz=z=>h/2+(z-DOWNTOWN_Z/2)*scale;
+    const scale=Math.min((w-32)/800,(h-52)/(2*EDGE-DOWNTOWN_Z+30));
+    const xx=x=>w/2+(x-220)*scale,zz=z=>h/2+(z-DOWNTOWN_Z/2)*scale;
     drawStreets(ctx,w,h,scale,xx,zz);
     // Draw the same building footprints and bridge landings used by the driver.
     ctx.fillStyle='#69796d';ctx.strokeStyle='#40554c';ctx.lineWidth=.65;
@@ -33,6 +33,7 @@ export function cityMap(dialog,apply,close){
       ctx.fillStyle=color;ctx.fillText(text,x,y);
     }
     ctx.font='700 15px Georgia';
+    label('Paloma Heights',xx(416),zz(-455));
     label('Downtown',xx(0),zz(DOWNTOWN_Z-EDGE)-10);
     label('Harbor District',xx(0),zz(EDGE)+20);
     ctx.font='600 12px sans-serif';
@@ -50,9 +51,9 @@ export function cityMap(dialog,apply,close){
       if(choice===selected){ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.strokeStyle='#ffe9a6';ctx.stroke();}
       ctx.fillStyle='#1c332d';ctx.textAlign='center';ctx.font='bold 10px sans-serif';ctx.fillText(letters[choice.type],x,y+3.5);
       if(w>520&&choice.type!=='mission'){
-        const left=choice.point.x<0;
+        const left=choice.point.x<0||choice.site?.id==='vista-2'||choice.site?.id==='vista-0';
         ctx.font='600 13px sans-serif';
-        label(choice.point.name,x+(left?-15:15),y+4,left?'right':'left');
+        label(choice.point.name,x+(left?-15:15),y+(choice.site?.id==='vista-1'?-9:4),left?'right':'left');
       }
     }
     ctx.save();ctx.translate(xx(cab.x),zz(cab.z));ctx.rotate(cab.yaw);

@@ -117,3 +117,22 @@ export function trafficPairs(bodies){
   }
   return pairs;
 }
+
+// Clip a finite sight line to a rectangle, in the block or vehicle's frame.
+export function boxEntry(x,z,dx,dz,w,d){
+  let near=0,far=1;
+  if(Math.abs(dx)<.0001){if(Math.abs(x)>w)return Infinity;}
+  else{
+    const a=(-w-x)/dx,b=(w-x)/dx;
+    near=Math.max(near,Math.min(a,b));far=Math.min(far,Math.max(a,b));
+  }
+  if(Math.abs(dz)<.0001){if(Math.abs(z)>d)return Infinity;}
+  else{
+    const a=(-d-z)/dz,b=(d-z)/dz;
+    near=Math.max(near,Math.min(a,b));far=Math.min(far,Math.max(a,b));
+  }
+  return near<=far?near:Infinity;
+}
+export function crossesBox(x,z,dx,dz,w,d){
+  return boxEntry(x,z,dx,dz,w,d)!==Infinity;
+}

@@ -1,3 +1,4 @@
+import {inHeights} from './heights-road.js';
 import {cabSpecs,citySedan,fleetModels} from './cab-specs.js';
 import {streetSolids,trafficPairs} from './traffic-space.js';
 // Dimensions exclude mirrors. Convex bumper corners let offset vehicles glance
@@ -18,6 +19,7 @@ function shape([w,l,m]){
   ]};
 }
 const shapes=types.map(shape);
+cabDimensions.ion=cabDimensions.vxr=cabDimensions.gt;
 const cabShapes=new Map(fleetModels.map(spec=>{
   const dims=cabDimensions[spec.id];
   return [spec.id,shape([...dims,spec.massKg])];
@@ -73,6 +75,9 @@ function supportRange(points,nx,nz,limit,sign){
 export function vehicleContact(a,b){
   const range=(a.line?6.19:a.style===8?3.23:2.8)+(b.line?6.19:b.style===8?3.23:2.8);
   if(Math.abs(b.x-a.x)>range||Math.abs(b.z-a.z)>range)return null;
+  const dy=(b.y||0)+(b.lift||0)-(a.y||0)-(a.lift||0);
+  const below=dy>0?a:b;
+  if(Math.abs(dy)>(below.line||below.style===8?4:1.8))return null;
   const pa=vehiclePolygon(a),pb=vehiclePolygon(b);
   let depth=Infinity,nx=0,nz=0;
   for(const poly of [pa,pb])for(let i=0;i<poly.length;i++){
@@ -153,12 +158,24 @@ export function stepParked(c,dt){
 export function finishTrafficStep(c,old,dt){
   c.pitch=(c.pitch||0)*Math.exp(-7*dt);c.roll=(c.roll||0)*Math.exp(-6*dt);
   const dx=old.x-(old.pathX??old.x),dz=old.z-(old.pathZ??old.z);
-  const angle=old.yaw-(old.pathYaw??old.yaw),offset=Math.atan2(Math.sin(angle),Math.cos(angle));
+  const priorSteer=c.rejoinYaw||0,angle=old.yaw-(old.pathYaw??old.yaw)-priorSteer;
+  const impactYaw=Math.atan2(Math.sin(angle),Math.cos(angle));
   c.pathX=c.x;c.pathZ=c.z;c.pathYaw=c.yaw;
-  const recovery=dt*(c.settle>0?.35:1.65);
-  c.x+=dx-clamp(dx*recovery,-1.5*dt,1.5*dt)+(c.slipX||0)*dt;
-  c.z+=dz-clamp(dz*recovery,-1.5*dt,1.5*dt)+(c.slipZ||0)*dt;
-  c.yaw+=offset*Math.exp(-dt*1.8)+(c.spin||0)*dt;
+  // Correct contact displacement by rolling forward. At rest only a real
+  // impulse can carry the body sideways. Keep its heading tangent to the merge.
+  const travel=c.speed*dt;
+  c.x+=dx+(c.slipX||0)*dt;c.z+=dz+(c.slipZ||0)*dt;
+  c.rejoinYaw=priorSteer;
+  if(travel>0&&(dx||dz||priorSteer)){
+    const fx=Math.sin(c.yaw),fz=-Math.cos(c.yaw);
+    const lateral=dx*(-fz)+dz*fx,along=dx*fx+dz*fz;
+    const steerToLane=clamp(-Math.atan(lateral/6),-.24,.24);
+    c.rejoinYaw+=clamp(steerToLane-priorSteer,-travel*.12,travel*.12);
+    const forward=travel*(1-clamp(along/6,-.24,.24));
+    const across=forward*Math.tan(c.rejoinYaw);
+    c.x+=fx*(forward-travel)-fz*across;c.z+=fz*(forward-travel)+fx*across;
+  }
+  c.yaw+=c.rejoinYaw+impactYaw*Math.exp(-travel*.25)+(c.spin||0)*dt;
   const turn=Math.atan2(Math.sin(c.yaw-old.yaw),Math.cos(c.yaw-old.yaw))/dt;
   c.wheelSteer=clamp(Math.atan(turn*2.65/Math.max(1,c.speed)),-.54,.54);
   c.travel=(c.travel||0)+c.speed*dt;c.braking=c.speed<old.speed-.018||c.speed<.18;
@@ -179,11 +196,20 @@ const postHulls=[
   [3.022,3.044,2.696,1.995,1.259,2.081,2.811,3.142,3.022]
 ];
 const cabPostHulls={
+  gt:[2.306,2.466,2.252,1.697,1.141,1.723,2.259,2.467,2.329],
   parcel:[2.316,2.460,2.242,1.685,1.065,1.705,2.263,2.477,2.325],
   marina:[2.132,2.241,2.043,1.564,1.065,1.558,2.007,2.177,2.103],
   meridian:[2.466,2.584,2.357,1.772,1.123,1.739,2.311,2.532,2.394]
 };
+cabPostHulls.ion=cabPostHulls.vxr=[2.32,2.48,2.27,1.71,1.14,1.79,2.29,2.51,2.33];
 const postNormals=Array.from({length:16},(_,i)=>[Math.sin(i*Math.PI/8),-Math.cos(i*Math.PI/8)]);
+// Support distance along a continuous barrier's normal, using the same
+// polygon as postContact. Intersect the two neighboring support lines.
+export function cabReach(model,forward){
+  const hull=cabPostHulls[model]??postHulls[0],step=Math.PI/8;
+  const angle=Math.acos(forward),i=Math.min(7,Math.floor(angle/step)),t=angle-i*step;
+  return (hull[i]*Math.sin(step-t)+hull[i+1]*Math.sin(t))/Math.sin(step);
+}
 export function postContact(car,x,z,fx,fz,post){
   const dx=post.x-x,dz=post.z-z;
   const reach=car.line?6.65:car.style===8?3.68:3.4;
@@ -231,12 +257,13 @@ function constrain(c,solids,onDebris){
       c.vx-=dx*into;c.vz-=dz*into;
     }
   }
+  if(inHeights(c.x,c.z))return;
   const [west,east,north,south]=drivingBounds(c.x,c.z,0);
   const hx=Math.abs(fx)*s.l+Math.abs(fz)*s.w,hz=Math.abs(fz)*s.l+Math.abs(fx)*s.w;
   const x=clamp(c.x,west+hx,east-hx),z=clamp(c.z,north+hz,south-hz);
   if(x!==c.x)c.vx=0;if(z!==c.z)c.vz=0;c.x=x;c.z=z;
 }
-export function solveVehicles(bodies,cab,solids,onImpact,onDebris){
+export function solveVehicles(bodies,cab,solids,onImpact,onDebris,onWreck,onPoliceHit){
   // A struck vehicle can reach the curb after it has separated from the other car.
   for(const c of bodies){
     if(c===cab)continue;
@@ -254,8 +281,19 @@ export function solveVehicles(bodies,cab,solids,onImpact,onDebris){
       const a=bodies[pairs[i]],b=bodies[pairs[i+1]],c=vehicleContact(a,b);
       if(!c||c.depth<.0021)continue;
       const hitsCab=a===cab||b===cab,oldX=hitsCab?cab.vx:0,oldZ=hitsCab?cab.vz:0;
+      const other=a===cab?b:a,sign=a===cab?1:-1;
+      // Read the cruiser's approach before the impulse changes its velocity.
+      const catching=hitsCab&&other.police&&other.chasing&&!other.grace&&
+        sign*(other.vx*c.nx+other.vz*c.nz)<0;
       const closing=impact(a,b,c);
-      if(hitsCab)wreckSpeed ||= wreckImpactSpeed(oldX,oldZ,closing);
+      if(hitsCab&&other.police&&closing>0&&onPoliceHit){
+        if(catching){onPoliceHit(other,true);return 0;}
+        if(sign*(oldX*c.nx+oldZ*c.nz)>0)onPoliceHit(other,false);
+      }
+      if(hitsCab&&!wreckSpeed){
+        wreckSpeed=wreckImpactSpeed(oldX,oldZ,closing);
+        if(wreckSpeed)onWreck?.(a===cab?b:a);
+      }
       if(closing>1.2)onDebris?.({kind:'vehicle',a,b,strength:closing,wearSpeed:c.wearSpeed,x:c.x,z:c.z,nx:c.nx,nz:c.nz});
       overlap=true;touched.add(a);touched.add(b);
       if(hitsCab)peak=Math.max(peak,Math.hypot(cab.vx-oldX,cab.vz-oldZ));

@@ -1,3 +1,4 @@
+import {inHeights} from './heights-road.js';
 import {streetAt,streetRoute,SERVICE_RADIUS,nearest,EDGE,BLOCK,streets,avenues,districtZ,downtownStreets,downtownAvenues,onBridge} from './streets.js';
 import {serviceStopDistance} from './driving.js';
 
@@ -50,6 +51,10 @@ export function guidance(cab,goal,path=streetRoute(cab,goal)){
   if(approach&&path.length<=2){
     const course=path.length===2?heading(path[0],path[1]):cab.yaw;
     if(approach[1]==='Brake for the curb'||Math.abs(delta(course,cab.yaw))<.30)return approach;
+  }
+  if(inHeights(cab.x,cab.z)&&path.length){
+    const next=path.find(p=>distance(cab,p)>17)??goal,angle=delta(heading(cab,next),cab.yaw);
+    return Math.abs(angle)>.58?dir(angle):['↑',streetAt(next.x,next.z)];
   }
   if(onBridge(cab.z)&&near>45){
     const intended=goal.z<cab.z?0:Math.PI;

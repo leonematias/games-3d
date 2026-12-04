@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {canvasTexture} from './city.js';
 import {cabSpecs} from './cab-specs.js';
-import {glazing,driverParts} from './fleet-finish.js';
+import {glazing,cabinTrim} from './fleet-finish.js';
 import {paintMat,mesh,box,shell,rail,batch} from './mesh-parts.js';
 
 // Front is -Z. The axle shoulders and wheel openings are cut into the sheet metal.
@@ -188,8 +188,7 @@ export function meridianRS(paint=paintMat(cabSpecs('meridian').paint,.46,.24)){
     box(body,fabric,x,.73,-.025,.53,.13,.53);
     box(body,fabric,x,.948,.12,.49,.44,.125).rotation.x=.15;
   }
-  const steering=mesh(body,new T.TorusGeometry(.147,.016,8,26),dark,-.38,1.05,-.52);steering.rotation.x=.32;
-  body.add(driverParts(false,-.42));
+  body.add(cabinTrim('meridian',-.42));
   for(let i=1;i<=7;i++){
     const t=i/8,z=.92+.72*t,y=1.452-.412*t;
     rail(body,dark,[-.58,y,z+.012],[.58,y,z+.012],.0035);

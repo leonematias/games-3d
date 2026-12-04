@@ -3,7 +3,7 @@ import {downtownTexture} from './downtown-batches.js';
 import {wharfMarket} from './wharf-market.js';
 
 let finishes;
-function landscaping(){
+export function gardenFinishes(){
   if(finishes)return finishes;
   const paving=downtownTexture('wharf-setts.webp'),grass=downtownTexture('wharf-grass.webp');
   paving.wrapS=paving.wrapT=grass.wrapS=grass.wrapT=T.MirroredRepeatWrapping;
@@ -43,7 +43,7 @@ export function ferryGardens(b,solids,x,z,garden,riders){
   const bronze='#688178';
   const cream='#d2c2a6';
   const near={nearby:true};
-  const finish=landscaping();
+  const finish=gardenFinishes();
   b.part(x,.252,z,48,.035,48,'#e2dfd4',0,{m:finish.stone});
   for(const side of [-1,1]){
     for(const end of [-1,1]){

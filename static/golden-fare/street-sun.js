@@ -16,7 +16,7 @@ export function streetSun(scene){
   scene.add(sun,sun.target);
 
   const southLanding=-EDGE-ROAD,northLanding=DOWNTOWN_Z+EDGE+ROAD;
-  return (x,z)=>{
+  return (x,z,y=0)=>{
     const crossing=T.MathUtils.smoothstep(-z,-southLanding,-northLanding);
     // Another 256 m along the ray puts even the low corner of the near plane
     // above the landmark's crown. Slide the far plane equally to keep the
@@ -27,7 +27,7 @@ export function streetSun(scene){
       shadow.bias=harborBias*(harborFar-cam.near)/(cam.far-cam.near);
       cam.updateProjectionMatrix();
     }
-    const target=sun.target.position.set(x,0,z);
+    const target=sun.target.position.set(x,y,z);
     if(crossing>0){
       const texel=(cam.right-cam.left)/shadow.mapSize.x;
       const u=target.dot(right),v=target.dot(up);

@@ -39,7 +39,7 @@ export function createTraffic(perLane=7){
   }
   function place(a){
     const dock=a.line&&dockPath(a);
-    const lane=(a.axis==='z'?-a.dir:a.dir)*(2.45+(dock?dock.offset:(a.avoid||0)));
+    const lane=(a.axis==='z'?-a.dir:a.dir)*(2.45+(dock?.offset??0));
     a.x=a.axis==='z'?a.road+lane:a.position;a.z=a.axis==='z'?a.position:a.road+lane;
     a.yaw=a.axis==='z'?(a.dir<0?0:Math.PI):a.dir*Math.PI/2;
     if(dock)a.yaw+=dock.angle;
@@ -103,23 +103,21 @@ export function createTraffic(perLane=7){
         desired=Math.min(desired,Math.max(0,(gap-stop)*.89));
       }
       const fx=Math.sin(a.yaw),fz=-Math.cos(a.yaw);
-      // Oncoming drivers ease away from a cab that encroaches on their lane.
+      // An oncoming cab in this lane calls for braking along the lane tangent.
       const cx=cab.x-a.x,cz=cab.z-a.z,front=cx*fx+cz*fz;
-      const side=cx*(-fz)+cz*fx+(a.avoid||0);
+      const side=cx*(-fz)+cz*fx;
       const approaching=cab.vx*fx+cab.vz*fz< -1.5&&front>0&&front<28&&Math.abs(side)<2.8;
-      const clearance=approaching?(Math.abs(side)<.15?1:-Math.sign(side))*.95:0;
-      a.avoid=(a.avoid||0)+(clearance-(a.avoid||0))*(1-Math.exp(-dt*(approaching?3.5:1.8)));
       // A driver approaching a crossing yields if the taxi will occupy the
       // conflict point before the driver's rear bumper clears it.
-      const lateral=cx*(-fz)+cz*fx,lateralRate=cab.vx*(-fz)+cab.vz*fx;
+      const lateralRate=cab.vx*(-fz)+cab.vz*fx;
       if(Math.abs(lateralRate)>2){
-        const eta=-lateral/lateralRate,conflict=front+eta*(cab.vx*fx+cab.vz*fz);
+        const eta=-side/lateralRate,conflict=front+eta*(cab.vx*fx+cab.vz*fz);
         if(eta>-.18&&eta<3.6&&conflict>0&&conflict<29&&
            conflict/Math.max(3,a.speed)<eta+1.55&&conflict/Math.max(5,a.desired)>eta-1.6){
           desired=Math.min(desired,Math.max(0,(conflict-5.2)*.48));
         }
       }
-      if(approaching)desired=Math.min(desired,Math.max(.7,(front-5)*.53));
+      if(approaching)desired=Math.min(desired,Math.max(0,(front-5-clearanceAllowance(a))*.53));
       const docking=a.line&&dockPath(a);
       if(docking)desired=speedPastCab(a,cab,desired);
       for(const index of obstacles){

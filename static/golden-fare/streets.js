@@ -1,3 +1,4 @@
+import {inHeights,hillRoute,project} from './heights-road.js';
 import {curbRoute} from './curb-route.js';
 import {quayRoad,onQuay,quayMouth} from './quay-road.js';
 import {harborJobs as fares,downtownJobs as downtownFares} from './campaign.js';
@@ -28,6 +29,7 @@ export function onSidewalk(x, z) {
   return cx * cx + cz * cz <= CURB_RETURN * CURB_RETURN;
 }
 export function streetAt(x,z){
+  if(inHeights(x,z))return project(x,z)?.road.name??'Paloma Heights';
   if(onQuay(x,z))return 'East Basin Road';
   if(onBridge(z))return 'Meridian Bridge';
   const center=districtZ(z),local=z-center;
@@ -69,6 +71,7 @@ function gridRoute(start, goal){
   return path.filter((p,i,list)=>i===0||Math.hypot(p.x-list[i-1].x,p.z-list[i-1].z)>.05);
 }
 export function streetRoute(start,goal){
+  if(inHeights(start.x,start.z)||inHeights(goal.x,goal.z))return hillRoute(start,goal,streetRoute);
   if(onQuay(goal.x,goal.z)){
     if(!onQuay(start.x,start.z))return streetRoute(goal,start).reverse();
     const from=quayMouth(start.z),to=quayMouth(goal.z);

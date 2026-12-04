@@ -93,7 +93,8 @@ export function createImpactDebris(scene){
     const force=Math.min(24,e.strength),side=seamSide||(Math.random()<.5?-1:1);
     const along=side*(seamSide?rand(6.4,8.1):puff?rand(.5,wall?1.9:3.8):rand(.4,1.3+force*.27));
     const out=wall?rand(.25,.85+force*.135):rand(-1,1)*force*.16;
-    const edge=seamSide?side*.29:rand(-.3,.3),lift=groundHeight(e.x,e.z);
+    const edge=seamSide?side*.29:rand(-.3,.3),lift=groundHeight(e.x,e.z)+(e.a.y||0);
+    p.deck=e.a.y||0;
     p.x=e.x-e.nz*edge+e.nx*(wall?.08:0);
     p.z=e.z+e.nx*edge+e.nz*(wall?.08:0);
     p.y=lift+rand(.46,wall?1.04:.78);
@@ -148,7 +149,7 @@ export function createImpactDebris(scene){
     let lowest=Infinity,highest=-Infinity,required=-Infinity;
     for(const [x,y,z] of fractureProfiles[p.shape]){
       local.set(x*radius,y*radius*p.thickness,z*radius*p.width).applyMatrix4(chipMatrix);
-      const at=groundHeight(p.x+local.x,p.z+local.z);
+      const at=p.deck+groundHeight(p.x+local.x,p.z+local.z);
       required=Math.max(required,at-local.y);highest=Math.max(highest,at);
       if(at<lowest){lowest=at;support.dx=local.x;support.dz=local.z;}
     }
@@ -171,7 +172,7 @@ export function createImpactDebris(scene){
     // can slide along a curb and leave the opposite tip on the sidewalk.
     let floor=underside(p);
     if(floor.high-floor.low>.055){
-      const x=p.x,z=p.z,preferred=groundHeight(x,z);
+      const x=p.x,z=p.z,preferred=p.deck+groundHeight(x,z);
       let bestX=x,bestZ=z,best=Infinity;
       for(let distance=.018;distance<=p.size*2.3+.04;distance+=.018){
         for(let i=0;i<16;i++){

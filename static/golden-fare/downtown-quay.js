@@ -39,13 +39,13 @@ export function northQuay(scene,b,tram,transitRiders){
       b.part(x+offset,1.5,z+side*4.65,3.6,3.05,.10,'#4f5c5a');
   }
   // Short cargo piers break up the quayside silhouette at the bridge approach.
-  for(const [x,z,yaw,length] of [[-104,175,-.11,27],[-156,157,-.52,29],[163,153,.45,22],[195,86,1.15,31]]){
+  for(const [x,z,yaw,length] of [[-104,175,-.11,27],[-156,157,-.52,29],[114,164,.08,22],[195,86,1.15,31]]){
     const dx=Math.sin(yaw),dz=Math.cos(yaw),px=x+dx*length/2,pz=DOWNTOWN_Z+z+dz*length/2;
     b.part(px,-.22,pz,6.5,.6,length,'#938472',yaw);
     for(let t=1;t<length;t+=6)for(const k of [-2.8,2.8])
       b.part(x+t*dx+k*dz,-.84,DOWNTOWN_Z+z+t*dz-k*dx,.39,3.1,.39,'#5c564c',yaw,{g:b.cylinder});
   }
-  for(const [x,z,yaw] of [[-133,157,-.65],[147,147,.38]]){
+  for(const [x,z,yaw] of [[-133,157,-.65],[114,160,1.24]]){
     const xx=x+7*Math.cos(yaw),zz=z+DOWNTOWN_Z+7*Math.sin(yaw);
     for(const side of [-1,1]){
       b.part(x+side*2.22,3.12,z+DOWNTOWN_Z, .44,6.25,.49,'#646b5e');

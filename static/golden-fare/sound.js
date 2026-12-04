@@ -5,6 +5,7 @@ const cruiseTrack='golden-fare/meter-on-lexington';
 const chaseTrack='golden-fare/under-the-el';
 export function soundSystem(){
   const road=roadAudio();
+  let echo;
   let ctx,master,osc,engine,filter,wind,rubber,air,radio,muted=false;
   let sirenOsc,sirenLevel;
   let cruiseOffset=0,searching=false,callToken=0,callVoice;
@@ -19,8 +20,12 @@ export function soundSystem(){
     searching=value;clearCall();
     radio?.setLayer('band',value?0:1,value ? .32 : .16);
     if(!value||!street||!master)return;
-    const token=callToken;
-    const file='./assets/sound/dispatch/'+street.toLowerCase().replaceAll(' ','-')+'.mp3';
+    transmit(street.toLowerCase().replaceAll(' ','-'));
+  }
+  function transmit(clip){
+    if(!master)return;
+    const token=++callToken;
+    const file='./assets/sound/dispatch/'+clip+'.mp3';
     if(!calls.has(file))calls.set(file,fetch(new URL(file,import.meta.url)).then(r=>{
       if(!r.ok)throw Error(r.status);return r.arrayBuffer();
     }).then(data=>ctx.decodeAudioData(data)).catch(()=>{calls.delete(file);return null;}));
@@ -58,6 +63,8 @@ export function soundSystem(){
     osc=ctx.createOscillator();osc.type='sawtooth';osc.frequency.value=30;
     filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=190;
     engine=ctx.createGain();engine.gain.value=.015;osc.connect(filter).connect(engine).connect(master);osc.start();
+    const delay=ctx.createDelay(.3);delay.delayTime.value=.145;
+    echo=ctx.createGain();echo.gain.value=0;engine.connect(delay).connect(echo).connect(master);
     const sample=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),data=sample.getChannelData(0);
     air=sample;
     for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
@@ -126,9 +133,12 @@ export function soundSystem(){
       source.start(t);source.stop(t+.57);
     }
   }
-  return {prepare,start,score,search,coachDoors,explosion,siren,mute(){muted=!muted;if(master)master.gain.setTargetAtTime(muted?0:.68,ctx.currentTime,.035);return muted;},
+  return {prepare,start,score,search,booking(){if(!searching){clearCall();transmit('next-fares');}},coachDoors,explosion,siren,mute(){muted=!muted;if(master)master.gain.setTargetAtTime(muted?0:.68,ctx.currentTime,.035);return muted;},
     pause(value){if(!master)return;if(value){road.releaseHorn();ctx.suspend();}else ctx.resume();},
-    update(c,i){if(!master)return;const v=Math.abs(c.speed),gear=Math.min(5,1+Math.floor(v/6)),rpm=30+v/(1+(gear-1)*.55)*5.4;
+    trolley(){for(const t of [0,.23]){tone(934,.41,.049,'sine',t);tone(1428,.37,.027,'sine',t);}},
+    update(c,i){if(!master)return;
+      echo.gain.setTargetAtTime(c.x>240&&c.x<280&&c.z<-86&&c.z>-141?.72:0,ctx.currentTime,.18);
+      const v=Math.abs(c.speed),gear=Math.min(5,1+Math.floor(v/6)),rpm=30+v/(1+(gear-1)*.55)*5.4;
       osc.frequency.setTargetAtTime(rpm,ctx.currentTime,.1);filter.frequency.setTargetAtTime(150+(i.gas?180:30)+v*6,ctx.currentTime,.16);
       engine.gain.setTargetAtTime(i.gas?.065:.028,ctx.currentTime,.1);const rush=Math.max(0,Math.min(1,(v-29)/15.7));
       wind.gain.setTargetAtTime(v*.0014+.13*rush*rush,ctx.currentTime,.17);

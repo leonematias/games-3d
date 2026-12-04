@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 130">
+<circle cx="117" cy="54" r="43" fill="#ffc676"/>
+<path fill="#63a899" d="M0 130l54-38 36 10 54-31 40-16v75"/>
+<path fill="#184642" d="M22 130q77-59 128-52l34 27v25"/>
+<path fill="#eed7a7" d="M46 130q7-10 56-18t-7-11q-14-4 24-16-23 13-5 14t18 10q-2 6-34 11t-27 10"/>
+<path fill="#e96a42" d="M27 109V90h13v20l5-2V81h16v21l4-2V76h16v18z"/>
+<path fill="#193e40" d="M30 96h6v8h-6zm20-9h6v9h-6zm20-6h6v9h-6z"/>
+<path fill="#255153" d="M99 81V58h40v23z"/>
+<g stroke="#fff0c6" stroke-width="4"><path d="M99 78V55m10 23V55m10 23V55m10 23V55m10 23V55"/></g>
+<path fill="#a6cac1" stroke="#244d54" stroke-width="2" d="M101 54a18 20 0 0 1 36 0zm11 0a7 20 0 0 1 14 0"/>
+<path fill="#fff0c3" d="M94 53h50v6H94zm0 25h50v5H94z"/>
+<path fill="#103e3c" d="M86 99q-6-12 0-38 7 24 0 38m68 1q-9-18 0-52 10 35 0 52m15 10q-8-22 0-46 7 27 0 46"/>
+<g fill="#ffebba"><path d="M63 36l2 6 5 2-5 1-2 6-1-6-5-1 5-2zm107-13 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><circle cx="48" cy="63" r="1.6"/></g>
+</svg>

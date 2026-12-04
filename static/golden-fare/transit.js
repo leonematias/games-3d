@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {canvasTexture} from './city.js';
+import {seatAnchor} from './cabin-people.js';
 import {wheelSupport} from './curb-support.js';
 import {boardingPhase,dwellSeconds,busDestination} from './bus-service.js';
 import {axleFootprint} from './contact-shadows.js';
@@ -20,30 +21,35 @@ const sideSign=canvasTexture(512,64,g=>{
   for(let i=0;i<3;i++)g.fillRect(10+i*10,12+i*7,28,5);
   g.font='600 26px sans-serif';g.textBaseline='middle';g.fillText('SAN PALOMA TRANSIT',65,34);
 });
-export function transitFleet(scene,source,buses){
+export function transitFleet(scene,source,buses,occupants){
   const byBus=new Map(),paints=new Map(),fleetMark=new T.MeshLambertMaterial({map:sideSign});
   const accent=new T.MeshStandardMaterial({color:'#d7ae64',metalness:.29,roughness:.42});
   const matrix=new T.Matrix4(),world=new T.Object3D();
-  // Passengers sit behind shared glazing. Batch coats, heads, hair and seat backs per coach.
-  const shells=new T.SphereGeometry(1,9,7),cloth=new T.MeshLambertMaterial({color:0xffffff});
   const commuter=new T.Object3D(),shade=new T.Color();
   function seated(coach,line){
-    const parts=[];
-    for(let row=0;row<8;row++)for(const side of [-1,1]){
-      const x=side*.83,z=-3.8+row*1.10;
-      parts.push([x,1.26,z+.14,.285,.38,.12,'#416463']);
-      if((row*3+side+line.length)%4===0)continue;
-      const height=.91+(row%3)*.045,face=['#b6815c','#d2a581','#895e48','#c09877'][(row+(side+1))%4];
-      parts.push([x,height+.49,z,.24,.33,.16,['#5d6766','#9c714e','#7c5d66','#395566'][row%4]],
-        [x,height+.91,z,.129,.174,.138,face],[x,height+1.01,z+.03,.135,.10,.142,'#49423d']);
-    }
-    parts.push([-.73,1.70,-4.91,.27,.38,.17,'#405963'],[-.73,2.15,-4.91,.15,.19,.15,'#b78565']);
-    const riders=new T.InstancedMesh(shells,cloth,parts.length);riders.name='Seated transit passengers';
-    parts.forEach(([x,y,z,w,h,d,col],index)=>{
-      commuter.position.set(x,y,z);commuter.scale.set(w,h,d);commuter.updateMatrix();
-      riders.setMatrixAt(index,commuter.matrix);riders.setColorAt(index,shade.set(col));
+    const seed=parseInt(line,10)||1;
+    const cast=occupants.riders.map(person=>{
+      const batch=new T.InstancedMesh(person.geometry,person.material,16);
+      batch.name='Seated transit passengers';batch.count=0;
+      return batch;
     });
-    coach.add(riders);
+    let i=0;
+    for(let row=0;row<9;row++)for(const side of [-1,1]){
+      const x=side*.83,z=-3.637+row;i++;
+      if(side===1&&row===4)continue; // Center door
+      if((row*3+side+seed)%4===0)continue;
+      const k=row+seed+(side+1)*2+Math.floor(row/3);
+      const riders=cast[k%3],index=riders.count++;
+      const height=.97+.075*Math.sin(i*7+seed);
+      commuter.position.set(x,1.02+.86*height,z-.02);
+      commuter.rotation.y=.34*Math.sin(k*3.7);
+      commuter.scale.setScalar(height);commuter.updateMatrix();
+      riders.setMatrixAt(index,commuter.matrix);
+      riders.setColorAt(index,shade.set(['#ce7459','#5d9395','#ddac58','#42719a','#a34d63','#658161','#d2b89f'][(i+seed)%7]));
+    }
+    commuter.rotation.y=0;
+    const driver=occupants.operator.clone();driver.position.set(...seatAnchor.bus);
+    coach.add(driver,...cast);
   }
   const lens=new T.SphereGeometry(1,12,8),signalFinish=new T.MeshBasicMaterial();
   const dark=new T.Color('#955128'),lit=new T.Color('#ffbd42');
@@ -77,7 +83,9 @@ export function transitFleet(scene,source,buses){
       placard(side<0?9.4:4.50,.077,accent,side*1.262,1.05,side<0?0:3.05,side*Math.PI/2);
     }
     coach.traverse(o=>{if(o.isMesh){
-        o.castShadow=true;o.receiveShadow=true;
+        o.castShadow=o.material!==occupants.operator.material&&o.material!==occupants.riders[0].material;
+        o.receiveShadow=true;
+        if(o.material.name==='glass'){o.material.opacity=.32;o.castShadow=false;}
         if(o.material.name==='brake'){stopLight??=o.material.clone();stopLight.emissive.setHex(0xce2015);o.material=stopLight;}
         if(o.material.name==='paint'){
           if(!paints.has(car))paints.set(car,o.material.clone());
