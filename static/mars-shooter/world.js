@@ -107,6 +107,21 @@ export async function createWorld(scene, level, environment) {
   return {terrain,sky,sunSprite,route,walkable,clearLine,isSolid,colony,update,sunDirection,glow};
 }
 
+const supplyLabels=new Map();
+function supplyLabel(kind){
+  if(!supplyLabels.has(kind)){
+    const name={ammo:'AMMO',fuel:'FUEL',health:'MED',grenade:'GREN'}[kind];
+    const canvas=document.createElement('canvas');canvas.width=128;canvas.height=48;
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#162023';ctx.fillRect(1,1,126,46);
+    ctx.strokeStyle='#cfbc98';ctx.lineWidth=3;ctx.strokeRect(2,2,124,44);
+    ctx.fillStyle='#fff4db';ctx.textAlign='center';ctx.font='bold 31px monospace';ctx.fillText(name,64,35);
+    const map=new THREE.CanvasTexture(canvas);map.name=name;map.colorSpace=THREE.SRGBColorSpace;
+    supplyLabels.set(kind,new THREE.SpriteMaterial({map,transparent:true,depthWrite:false}));
+  }
+  const label=new THREE.Sprite(supplyLabels.get(kind));label.name='Supply label';
+  label.scale.set(.88,.33,1);label.position.y=.99;return label;
+}
 export function makePickup(kind) {
   const root=new THREE.Group(),color=kind==='ammo'?0xffb24f:kind==='grenade'?0xa6b7ff:kind==='fuel'?0xff773c:0x6ee6df;
   const box=new THREE.Mesh(new THREE.BoxGeometry(.85,.52,.62),new THREE.MeshStandardMaterial({color:0x263333,metalness:.6,roughness:.35}));box.position.y=.45;box.castShadow=true;root.add(box);
@@ -118,6 +133,7 @@ export function makePickup(kind) {
   } else if(kind==='fuel'){const tank=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.48,16),mat);tank.position.set(0,.45,.34);root.add(tank);const cap=new THREE.Mesh(new THREE.BoxGeometry(.12,.09,.12),box.material);cap.position.set(0,.73,.34);root.add(cap);
   } else for(let i=-1;i<=1;i++){const mesh=new THREE.Mesh(new THREE.BoxGeometry(.1,.26,.65),mat);mesh.position.set(i*.2,.45,0);root.add(mesh);}
   const ring=new THREE.Mesh(new THREE.TorusGeometry(.7,.018,6,40),mat);ring.rotation.x=Math.PI/2;ring.position.y=.06;root.add(ring);
+  root.add(supplyLabel(kind));
   const light=new THREE.PointLight(color,1.8,4);light.position.y=.8;root.add(light);return root;
 }
 

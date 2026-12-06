@@ -1,7 +1,7 @@
 // X points east. The beach is south of the city, with the wall on z = 0.
 export const sites={
   deck:[0,114], sand:[0,91], breakers:[-7,84], standard:[12,68], road:[0,48],
-  cairn:[4,35], wallLine:[0,22], duel:[0,13], arrow:[1,8], yard:[-17,66],
+  cairn:[4,35], wallLine:[0,22], duel:[0,13], arrow:[1,8], yard:[-17,66], boarding:[-12,67.8],
   timber:[-43,46], wheels:[37,57], sail:[24,96], belly:[0,0],
   courtyard:[15,-29], arcade:[9,-19], lamp:[-2,-13], bar:[0,-4],
   threshold:[0,5], square:[0,-25], standardHill:[-5,-46]
@@ -15,7 +15,7 @@ const beat=(id,at,title,hint,verb='',entry=title)=>({id,at,title,hint,verb,entry
 export const chapters=[
  {name:'The black ships',scene:'First summer · Achilles',speaker:'Achilles',line:'There is sand beneath the bow. Down the plank, Myrmidons. Stay where I can see your shields.',steps:[
   beat('land','sand','Take Achilles down the gangplank','Walk forward from the deck. Meet the first Greek standard on the beach.','Plant the landing standard'),
-  beat('surf','breakers','Fight at the waterline','Follow the bronze marker to the warriors. Hold Space to strike nearby opponents. Guard the blow with Shift. Release Shift and strike at once for a double-damage counter.'),
+  beat('surf','breakers','Fight at the waterline','Fight beside the two blue shields. They can catch a blow for you. Face a Trojan and strike with Space. Guard with Shift, then release and strike to counter.'),
   beat('banner','standard','Recover the blue standard','Another band has reached the beached ships. Reach the fallen banner and defeat the warriors around it.'),
   beat('rise','road','Break through the last beach guard','Clear the rise above the surf so the rest of the ships can land.')]},
  {name:'The prince outside the walls',scene:'Years later · Achilles',speaker:'Achilles',line:'Once we measured this war in lengths of beach. Now Patroclus is gone, and Hector is waiting outside his own gate.',steps:[
@@ -28,7 +28,7 @@ export const chapters=[
  {name:'The carpenter’s yard',scene:'The Greek camp · Odysseus',speaker:'Epeius',line:'Odysseus, look at this frame. I can give it the shape of a horse. Bring me the ribs, the wheels and something to hush that hatch.',steps:[
   beat('plan','yard','Meet Epeius at the frame','You now play Odysseus. Hear the carpenter’s plan beside the wooden frame.','Speak to Epeius'),
   beat('build','yard','Outfit the wooden horse','Choose any supply mission on the map. Collect its part, then return to Epeius to fit it.'),
-  beat('board','yard','Climb into the horse','The horse is ready. Meet the crew at the belly hatch.','Board the horse')]},
+  beat('board','boarding','Climb into the horse','The horse is ready. Meet the crew at the belly hatch.','Board the horse')]},
  {name:'Inside the horse',scene:'From daylight to midnight · Odysseus',speaker:'Odysseus',line:'The wheels have started. A voice will carry through these boards. When you see my hand, steady whatever is loose.',steps:[
   beat('ride','belly','Ride through the gates in silence','Listen to the wheels. When the shield slips, hold Space to steady it until the cart stops.'),
   beat('voices','belly','A familiar voice outside','Someone outside is calling the hidden men by name. Listen, then use E to reassure the companion who leans forward.','Signal your companion'),
@@ -40,7 +40,7 @@ export const chapters=[
   beat('court','lamp','Cross the watch court','Watch the lantern, move quietly past the fountain and reach the shadow at the gate.','Gather the crew'),
   beat('gate','bar','Open the city gate','Reach the inner gate beam. Hold Space to lift it with the crew, then press E to swing the doors.','Open the gate')]},
  {name:'Two armies at dawn',scene:'The open gates · Odysseus',speaker:'Odysseus',line:'The men from the ships are here. I know that blue standard. Bring it through the gate.',steps:[
-  beat('host','threshold','Meet the army in the gateway','Join the advancing Greeks and face the first Trojan company. Space strikes. Shift guards.'),
+  beat('host','threshold','Meet the army in the gateway','Take the gateway with the two Greek shields beside you. Face a defender, guard with Shift and strike with Space.'),
   beat('square','square','Fight for the square','Both armies are engaged. Rally the Greek front in the square and defeat the defending company.'),
   beat('dawn','standardHill','Answer the dawn muster','Find the Greek standard. Give the final report as the fighting ebbs.','Sound the muster')]}
 ];

@@ -22,7 +22,13 @@ export function combatEffects(scene){
   function draw(b,dt){
     tells.count=0;sparks.count=0;
     if(b.activeFight)for(const e of b.enemies){
-      if(!e.hp||e.wind<=0)continue;
+      if(!e.hp)continue;
+      if(e.rally>0){
+        local.position.set(e.x,height(e.x,e.z)+.12,e.z);local.rotation.set(0,b.time*4,0);
+        local.scale.setScalar(1.4+(1.6-e.rally)*.9);local.updateMatrix();
+        tells.setMatrixAt(tells.count,local.matrix);tells.setColorAt(tells.count++,gold);
+      }
+      if(e.wind<=0)continue;
       const heavy=e.variant===1,ratio=e.wind/(heavy?.78:.42);
       for(let i=0;i<(heavy?2:1);i++){
         local.position.set(e.x,height(e.x,e.z)+.1,e.z);

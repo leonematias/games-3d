@@ -1,6 +1,6 @@
 // Layered, bounded WebAudio one-shots. OfflineAudioContext compatible for measurement.
 export function createSounds({context=null,ambient=1}={}) {
-  let ctx=context,master,muted=false,wind,voice;
+  let ctx=context,master,muted=false,wind;
   function ensure(){
     if(master)return;ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
     master=ctx.createGain();master.gain.value=muted?0:.7;
@@ -11,13 +11,7 @@ export function createSounds({context=null,ambient=1}={}) {
   function tone(freq,to,seconds,level,delay=0,pan=0){ensure();const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+delay;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(to,t+seconds);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(level,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+seconds);const stereo=ctx.createStereoPanner();stereo.pan.value=pan;o.connect(g);g.connect(stereo);stereo.connect(master);o.start(t);o.stop(t+seconds+.01);o.onended=()=>{o.disconnect();g.disconnect();stereo.disconnect();};}
   return {
     unlock(){ensure();if(ctx.state==='suspended')ctx.resume();},
-    setMuted(flag){muted=flag;if(flag&&voice){window.speechSynthesis?.cancel();voice=null;}if(master)master.gain.setTargetAtTime(flag?0:.7,ctx.currentTime,.03);},
-    coverCall(side){
-      noise(.09,.45,2300,'bandpass');noise(.06,.4,1900,'bandpass',.11);
-      if(muted||!window.speechSynthesis||window.speechSynthesis.speaking)return;
-      voice=new SpeechSynthesisUtterance(side+' wall dry. Cover me.');voice.rate=1.18;voice.volume=.65;
-      window.speechSynthesis.speak(voice);
-    },
+    setMuted(flag){muted=flag;if(master)master.gain.setTargetAtTime(flag?0:.7,ctx.currentTime,.03);},
     vaultAlarm(){tone(855,855,.17,.29);tone(560,560,.28,.32,.19);},
     engine(gain,pan){noise(.85,gain,490,'lowpass',0,pan);tone(68,60,.87,gain*.48,0,pan);},
     plasmaWhistle(u,pan){tone(480+u*520,590+u*650,.32,.09+u*.07,0,pan);},

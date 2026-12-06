@@ -50,7 +50,7 @@ export function createFlame({scene,world,enemies,player,damageEnemy,sounds}){
    while(emit>=1){emit--;const sprite=new THREE.Sprite(flameMaterial.clone());sprite.position.copy(start);sprite.material.rotation=Math.random()*6.28;sprite.scale.set(.22,.35,1);scene.add(sprite);
     const velocity=direction.clone().multiplyScalar(23).add(new THREE.Vector3((Math.random()-.5)*2.8,(Math.random()-.5)*2.2,(Math.random()-.5)*2.8));particles.push({sprite,velocity,age:0});
    }
-   for(const e of enemies){if(!e.active||e.hp<=0)continue;for(const point of e.hitPoints()){const delta=point.clone().sub(player),along=delta.dot(direction);if(along<0||along>13)continue;const off=delta.addScaledVector(direction,-along).length();if(off<.6+along*.22+e.hitRadius&&world.clearLine(player,point)){damageEnemy(e,170*dt,point);e.burn=2;break;}}}
+   for(const e of enemies){if(!e.active||e.hp<=0)continue;for(const point of e.hitPoints()){const delta=point.clone().sub(player),along=delta.dot(direction);if(along<0||along>13)continue;const off=delta.addScaledVector(direction,-along).length();if(off<.6+along*.22+e.hitRadius&&world.clearLine(player,point)){damageEnemy(e,170*dt,point);e.burn=2;e.crewBurn=false;break;}}}
   }else emit=0;
   for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.age+=dt;p.velocity.y+=dt*2;p.sprite.position.addScaledVector(p.velocity,dt);const size=.2+p.age*5;p.sprite.scale.set(size,size*1.3,1);p.sprite.material.opacity=Math.max(0,(1-p.age/.6)*.55);p.sprite.material.rotation+=dt*2;
    if(p.age>.6||world.isSolid(p.sprite.position,.04)){scene.remove(p.sprite);p.sprite.material.dispose();particles.splice(i,1);}}

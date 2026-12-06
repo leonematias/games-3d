@@ -154,11 +154,13 @@ export async function world(){
   loadTemplate('ford-roman-recruit'),loadTemplate('ford-roman-veteran'),dressField(scene)]);
  for(const rig of [ach,ody,prince,paris,builder,guardsman])scene.add(rig.model);
  function prop(m,x,z,a=0){const q=m.clone(true);q.position.set(x,land(x,z),z);q.rotation.y=a;scene.add(q);return q;}
- for(let i=0;i<10;i++)prop(tent,-37+(i%5)*6.6,77+Math.floor(i/5)*6.1,.2+i*.1);
+ for(let i=0;i<10;i++)prop(tent,-43+(i%5)*6.6,77+Math.floor(i/5)*6.1,.2+i*.1);
  for(let i=0;i<29;i++){const x=(i%2?1:-1)*(34+rng()*23);prop(pine,x,20+rng()*39,rng()*6.28);}
  prop(cart,sites.wheels[0]+1,sites.wheels[1]);prop(log,...sites.timber);prop(torch,...sites.lamp);prop(torch,-5,-5);prop(torch,5,-5);
  for(let i=0;i<4;i++)box(scene,i%2?cream:blue,sites.sail[0]+.3*i,land(...sites.sail)+.10+i*.22,sites.sail[1],2.8,.23,1.4);
- flag(scene,-2,land(0,91),91,blue);flag(scene,13,land(13,68),68,red);
+ flag(scene,-2,land(0,91),91,blue);
+ const beachBanner=new T.Group();flag(beachBanner,0,0,0,blue);
+ beachBanner.position.set(13,land(13,68),68);scene.add(beachBanner);
  for(let i=0;i<8;i++){const a=i*2.4,r=i*.17;mesh(scene,new T.IcosahedronGeometry(.85-i*.035,0),tan,sites.cairn[0]+Math.sin(a)*r,land(...sites.cairn)+.3,sites.cairn[1]+Math.cos(a)*r);}
  function armyVariant(base,color){
    const death=ach.template.clips.find(c=>c.name==='death');
@@ -179,7 +181,13 @@ export async function world(){
  });
  const heroShade=new T.Group();shadow(heroShade,1.3,1.1);scene.add(heroShade);
  const cue=mesh(scene,new T.TorusGeometry(.82,.055,8,48),new T.MeshBasicMaterial({color:'#ffdb85'}));cue.rotation.x=Math.PI/2;
- const patrolLamp=mesh(scene,new T.SphereGeometry(.19,10,8),new T.MeshBasicMaterial({color:'#ffc35c'}));
+ const patrolLamp=new T.Group();
+ const flame=mesh(patrolLamp,new T.SphereGeometry(.115,10,8),new T.MeshBasicMaterial({color:'#ffd078'}),0,-.18,0);
+ flame.scale.y=1.35;
+ for(const y of [-.34,-.025])mesh(patrolLamp,new T.CylinderGeometry(.15,.15,.045,8),bronze,0,y,0);
+ for(const side of [-1,1])rod(patrolLamp,bronze,[side*.13,-.32,0],[side*.13,-.02,0],.018);
+ rod(patrolLamp,bronze,[-.13,-.02,0],[0,.12,0],.018);rod(patrolLamp,bronze,[.13,-.02,0],[0,.12,0],.018);
+ guardsman.attach(patrolLamp,'leftHandTorch','watch-lantern');
  const glow=mesh(scene,new T.CircleGeometry(2.15,28),new T.MeshBasicMaterial({color:'#ffbf62',transparent:true,opacity:.29,depthWrite:false}));glow.rotation.x=-Math.PI/2;
  const arrow=rod(scene,planks[0],[0,0,-.55],[0,0,.55],.055);arrow.visible=false;
  const inside=new T.Scene(),interior=horseInterior();inside.add(interior.group);inside.background=new T.Color('#9d7643');
@@ -193,8 +201,16 @@ export async function world(){
  for(const g of Object.values(carriers))scene.add(g);
  const helpers=await Promise.all([actor('sailor-ewa',1.8),actor('blacksmith-hilde',1.7),actor('merchant-mara',1.69)]);
  for(const helper of helpers)scene.add(helper.model);
- const companions=await Promise.all([actor('ford-roman-recruit',1.66),actor('sailor-ewa',1.7)]);
- for(const rig of companions)inside.add(rig.model);
+ const escorts=await Promise.all([actor('ford-roman-recruit',1.75),actor('ford-roman-veteran',1.8)]);
+ for(const rig of escorts){
+   finishRig(rig,'#456f82');
+   // The crew uses the same Mixamo skeleton during the watch and in the dawn battle.
+   for(const name of ['crouch','push']){
+     const clip=builder.template.clips.find(clip=>clip.name===name);
+     rig.actions.set(name,rig.mixer.clipAction(clip));
+   }
+   scene.add(rig.model);
+ }
  let t=0,last='',gateAngle=0,processionTime=0;
  return {render(s,dt,mode,target){
    t+=dt;const st=current(s),night=s.chapter>=4&&s.chapter<6,death=st.id==='death',handed=s.chapter>=3;
@@ -202,9 +218,9 @@ export async function world(){
    const descending=st.id==='ladder';
    document.body.classList.toggle('horse-belly',s.chapter===4&&mode==='play');
    if(s.chapter===4&&!procession&&!descending&&mode!=='end'){
-     for(const rig of companions)if(rig.model.parent!==inside)inside.add(rig.model);
+     for(const rig of escorts){if(rig.model.parent!==inside)inside.add(rig.model);rig.model.visible=true;}
      const rolling=st.id==='ride',sway=rolling?.058*Math.sin(t*3.2):.008*Math.sin(t);
-     pose(companions[0],-1.1,0,-1.05,.7,'idle',dt);pose(companions[1],1.28,0,-1.7,-.8,'crouch',dt);
+     pose(escorts[0],-1.1,0,-1.05,.7,'idle',dt);pose(escorts[1],1.28,0,-1.7,-.8,'crouch',dt);
      interior.shield.rotation.z=rolling?.3*Math.sin(t*6)*(1-s.quiet/3.2):0;
      interior.flap.rotation.x=st.id==='hatch'?-s.work/2.4*1.3:0;
      lamplight.intensity=2.5+1.2*(1+Math.sin(t*(rolling?2.4:.8)));inside.background.set(st.id==='ride'?'#c3ab81':'#304354');
@@ -215,6 +231,7 @@ export async function world(){
    fill.intensity=night?.85:1.16;sun.intensity=night?.70:2.38;
    sun.position.set(s.x-29,land(s.x,s.z)+37,s.z+18);sun.target.position.set(s.x,land(s.x,s.z),s.z);sun.color.set(night?'#c4cbea':'#ffdcac');
    drawSea(t,night);drawArmies(s,st,t);
+   beachBanner.rotation.z=s.chapter===0&&s.step<=2?1.27:0;
    if(procession){if(last!=='procession')processionTime=0;processionTime+=dt;}
    const hp=procession?[-3,6-processionTime*2.5]:night||s.chapter===6?sites.courtyard:sites.yard;
    horse.root.visible=handed;horse.root.position.set(hp[0]+3,land(...hp),hp[1]+.8);horse.root.rotation.y=-.4;horse.fit(s.fitted,s.chapter>=4);
@@ -252,23 +269,33 @@ export async function world(){
      patrolYaw=Math.atan2(3*Math.sin(phase),1.1*Math.cos(phase));
    }
    guardsman.model.visible=patrolLamp.visible=glow.visible=s.chapter===5||descending;
-   if(guardsman.model.visible){pose(guardsman,gp[0],land(...gp),gp[1],patrolYaw,'walk',dt);patrolLamp.position.set(gp[0]+.5,land(...gp)+1.2,gp[1]);glow.position.set(gp[0],land(...gp)+.11,gp[1]);}
+   if(guardsman.model.visible){pose(guardsman,gp[0],land(...gp),gp[1],patrolYaw,'walk',dt);glow.position.set(gp[0],land(...gp)+.11,gp[1]);}
    greekRank.reset();trojanRank.reset();
    const front=s.foes.filter(n=>n.hp>0).slice(0,2);
    tells.forEach((m,i)=>{const n=front[i];m.visible=!!n&&(n.phase==='block'||n.phase==='attack');
      if(m.visible){m.position.set(n.x,land(n.x,n.z)+.09,n.z);m.material.color.set(n.phase==='attack'?'#df5934':'#ffd276');}
    });
    if(st.id!=='hector')for(const [i,n] of s.foes.entries())if(n.fall<2.3)soldier(trojanRank,n.x,n.z,n.yaw,n.phase==='block'?'attack':n.phase,n.phase==='block'?.10:t*1.6+i,n.fall);
-   if(s.chapter===0)for(let i=0;i<12;i++){const x=(i%2?1:-1)*(3+(i%3)*2),z=Math.max(50,s.z+3)+Math.floor(i/4)*2;soldier(greekRank,x,Math.min(92,z),0,s.speed?'walk':'idle',t+i);}
+   escorts.forEach((rig,i)=>{
+     const ally=s.allies?.[i];
+     if(rig.model.parent!==scene)scene.add(rig.model);
+     rig.model.visible=s.chapter===5||!!ally&&(s.chapter===0||s.chapter===1||s.chapter===6);
+     if(ally&&rig.model.visible&&s.chapter!==5)pose(rig,ally.x,land(ally.x,ally.z),ally.z,Math.PI-ally.yaw,ally.phase,dt);
+   });
+   // The landing party holds the beachhead. Only the two combat escorts follow the hero inland.
+   if(s.chapter===0)for(let i=0;i<10;i++){
+     const x=(i%2?1:-1)*(3+Math.floor(i/2)*1.65),z=89+(i%3)*1.3;
+     soldier(greekRank,x,z,Math.atan2(s.x-x,z-s.z),'idle',t+i);
+   }
    if(s.chapter===5){
-     companions.forEach((rig,i)=>{
-       if(rig.model.parent!==scene)scene.add(rig.model);
+     escorts.forEach((rig,i)=>{
        const atBeam=st.id==='gate'&&s.bar>0,side=i?1:-1;
        const x=atBeam?side*2:s.x-Math.sin(s.yaw)*2+Math.cos(s.yaw)*side*.94;
        const z=atBeam?-2.5:s.z+Math.cos(s.yaw)*2+Math.sin(s.yaw)*side*.94;
-       pose(rig,x,land(x,z),z,atBeam?0:Math.PI-s.yaw,atBeam?'push':s.speed?'walk':'crouch',dt);
+       const facing=st.id==='gate'&&s.stepTime<4?Math.atan2(sites.bar[0]-x,sites.bar[1]-z):Math.PI-s.yaw;
+       pose(rig,x,land(x,z),z,atBeam?0:facing,atBeam?'push':s.speed?'walk':'crouch',dt);
      });
-   }else for(const rig of companions)if(rig.model.parent===scene)inside.add(rig.model);
+   }
    if(procession)for(let i=0;i<12;i++)soldier(trojanRank,(i%2?1:-1)*2.15,hp[1]+Math.floor(i/2)*1.15-3,0,'walk',t*2+i);
    if(s.chapter===6){
      // Rear files march through the opening, then spread into two fighting wings.
@@ -299,11 +326,20 @@ export async function world(){
    }else if(mode==='film'||mode==='end'){
      const horseShot=s.chapter===3||s.chapter===5,focus=horseShot?hp:[s.x,s.z];
      camera.position.set(focus[0]+(horseShot?11:7),floor(...focus)+(horseShot?6.5:4.4),focus[1]+11);camera.lookAt(focus[0],floor(...focus)+(horseShot?4:1),focus[1]);
-   }else if((st.id==='plan'||st.id==='board')&&Math.hypot(s.x-sites.yard[0],s.z-sites.yard[1])<5){
+   }else if(st.id==='gate'&&Math.hypot(s.x-sites.bar[0],s.z-sites.bar[1])<4){
+     // Keep the camera on the courtyard side even if the player turns away from the doors.
+     camera.position.lerp(V(3.8,town.base+3.6,-9.4),last==='play'?1-Math.exp(-dt*6):1);
+     camera.lookAt(0,town.base+1.9,-2.3);
+   }else if((st.id==='plan'||st.id==='board')&&Math.hypot(s.x-target[0],s.z-target[1])<5){
      // Frame both figures from the open side of the carpenter’s platform.
      const height=floor(s.x,s.z);
-     camera.position.lerp(V(s.x-4.8,height+3.1,s.z+3.7),1-Math.exp(-dt*6));
-     camera.lookAt((s.x-18)/2,height+1.25,(s.z+65)/2);
+     if(st.id==='board'){
+       camera.position.lerp(V(s.x+4.3,height+3.4,s.z+4.1),1-Math.exp(-dt*6));
+       camera.lookAt(sites.boarding[0]-.6,height+2.3,sites.boarding[1]);
+     }else{
+       camera.position.lerp(V(s.x-4.8,height+3.1,s.z+3.7),1-Math.exp(-dt*6));
+       camera.lookAt((s.x-18)/2,height+1.25,(s.z+65)/2);
+     }
    }else{chase(camera,s.x,s.z,s.yaw,floor,s.wave?7.35:5.7,s.wave?4.45:3.05,last!=='play'?1:dt,1.4);}
    renderer.render(scene,camera);last=procession?'procession':mode;
  }};

@@ -1,8 +1,10 @@
+import { ballAtFoot } from "./touches.js";
 import { scenes } from "./story.js";
 import { createField } from "./field.js";
 import { clamp, shotSpec } from "../soccer/logic.js";
 
 const $ = (id) => document.getElementById(id);
+const shootButton = document.querySelector('#pad [data-key="Space"]');
 const keys = new Set(),
   saveKey = "eastchester-chargers-v1";
 const music = new Audio("/games-3d/sounds/music/soccer/kickoff.mp3");
@@ -15,22 +17,39 @@ try {
 } catch {}
 music.muted = muted;
 $("mute").textContent = muted ? "Sound off" : "Sound on";
-const synth = window.speechSynthesis;
-function readLine() {
-  if (!synth || muted) return;
-  synth.cancel();
-  const line = new SpeechSynthesisUtterance($("line").textContent);
-  const speaker = scene().who;
-  line.lang = "en-US";
-  line.rate = 0.98;
-  line.pitch = speaker === "Matias" ? 0.87 : speaker === "Liv" ? 1.16 : 1.08;
-  music.volume = 0.045;
-  line.onend = () => {
-    music.volume = 0.16;
-  };
-  line.onerror = line.onend;
-  synth.speak(line);
+const dialogue = new Audio();
+dialogue.preload = "none";
+let voices = true;
+try {
+  voices = localStorage.getItem("chargers-voices") !== "off";
+} catch {}
+function stopLine() {
+  dialogue.pause();
+  dialogue.currentTime = 0;
 }
+function readLine() {
+  if (muted || !voices || s.phase !== "intro") return;
+  const take = s.index === 7 && s.choice === "gloves" ? 9 : s.index + 1;
+  dialogue.src = "/games-3d/static/soccer_charger/audio/chapter-" + take + ".mp3";
+  dialogue.volume = 0.84;
+  dialogue.play().catch(() => {}); // Captions and field controls remain available.
+}
+function voiceSetting() {
+  $("voices").textContent = voices ? "Voices on" : "Voices off";
+  $("voices").setAttribute("aria-pressed", String(voices));
+}
+voiceSetting();
+$("voices").onclick = () => {
+  voices = !voices;
+  try {
+    localStorage.setItem("chargers-voices", voices ? "on" : "off");
+  } catch {}
+  voiceSetting();
+  if (s.phase === "intro") panel();
+  if (voices) readLine();
+  else stopLine();
+};
+addEventListener("pagehide", stopLine);
 function note(freq, end, duration) {
   if (muted || !audio) return;
   const o = audio.createOscillator(),
@@ -72,15 +91,16 @@ if (savedScene && ["play", "after"].includes(stored?.phase)) {
     : 0;
 }
 const scene = () => scenes[Math.min(s.index, scenes.length - 1)];
-function save() {
+function save(phase = s.phase) {
   try {
     localStorage.setItem(
       saveKey,
       JSON.stringify({
         index: s.index,
         choice: s.choice,
-        phase: s.phase,
+        phase,
         goals: s.goals,
+        gate: s.index === 0 && s.phase === "play" && s.gate,
       }),
     );
   } catch {}
@@ -90,28 +110,41 @@ function resetRun() {
     x: 455,
     y: 255,
     keeper: 255,
+    outcome: null,
+    keeperRead: 0,
+    wrongFoot: 0,
     defX: 628,
     defY: 255,
+    receiver: finisher() || (scene().team === "Thunder" ? "Sami" : "Liv"),
     mateX: 610,
     mateY: 205,
+    mateVX: 0,
+    mateVY: 0,
     charge: null,
+    aimY: 255,
     ball: null,
     pass: 0,
+    chaseReturn: false,
     linked: false,
     gate: false,
     boostUsed: false,
     boost: 0,
     moving: false,
+    vx: 0,
+    vy: 0,
+    facing: -Math.PI / 2,
+    stride: 0,
   });
 }
 function button(text, fn) {
   const b = document.createElement("button");
   b.textContent = text;
   b.onclick = fn;
+  if (fn === readLine) b.dataset.replay = "true";
   $("actions").append(b);
 }
 function controls(text) {
-  $("hint").textContent = text;
+  if ($("hint").textContent !== text) $("hint").textContent = text;
 }
 function finisher() {
   const c = scene();
@@ -128,14 +161,14 @@ function objective() {
   if (scene().mode === "duel")
     return "Dodge Liv and reach the box on the right. Run over the yellow bolt for three seconds of speed.";
   if (scene().team && s.x < 670)
-    return "Carry the ball past the dashed attacking line. E plays a one-two around the defender.";
+    return "Shoot now with Space, or carry past the dashed line for a closer shot. E plays a one-two.";
   if (finisher())
     return (
       "Find " +
       finisher() +
       " in the upper channel. Dribble above the middle of the goal, then press E for the cross."
     );
-  return "Line up with the right goal. Hold Space, then release to shoot.";
+  return "Line up with the right goal. Hold Space, aim with ↑ or ↓, then release to shoot.";
 }
 function pitchHud() {
   const c = scene();
@@ -145,7 +178,9 @@ function pitchHud() {
   $("location").textContent = c.label;
 }
 function panel() {
-  synth?.cancel();
+  document.body.dataset.phase = s.index === scenes.length ? "end" : s.phase;
+  document.body.dataset.opening = String(s.index === 0);
+  stopLine();
   music.volume = 0.16;
   keys.clear();
   s.charge = null;
@@ -157,6 +192,7 @@ function panel() {
     c.who + "  /  " + (c.who === "Matias" ? "Coach & Dad" : "Chargers");
   $("title").textContent = c.title;
   $("status").textContent = "FIELD NOTES";
+  $("results").hidden = s.index !== scenes.length;
   if (s.index === scenes.length) {
     s.phase = "end";
     $("location").textContent = "Tournament record";
@@ -165,9 +201,22 @@ function panel() {
     $("title").textContent = "Same field next Saturday?";
     $("line").textContent =
       "Dad folds the little goals. Thomas spots Sami still wearing one glove. “Keep it on,” he says, rolling him the last orange. Sami catches it one-handed.";
-    controls(
-      "Crew 3–2   ·   Metrostarts 1–3   ·   Storm 7–0   ·   Thunder 2–3",
+    $("results").replaceChildren(
+      ...scenes
+        .filter((match) => match.team)
+        .map((match) => {
+          const row = document.createElement("li");
+          const score = match.start + match.goals;
+          const name = document.createElement("span");
+          name.textContent = match.team;
+          const result = document.createElement("strong");
+          result.textContent =
+            score + "–" + match.away + "  " + (score > match.away ? "W" : "L");
+          row.append(name, result);
+          return row;
+        }),
     );
+    controls("Tournament complete · 2 wins, 2 losses");
     music.pause();
     button("Play again", () => {
       s.index = 0;
@@ -183,7 +232,7 @@ function panel() {
   if (s.phase === "intro") {
     $("line").textContent =
       c.team === "Thunder" && s.choice === "gloves"
-        ? "“Hey, Thomas! Still want my lucky glove?” Sami wiggles his fingers. Three down again, and this time Thomas laughs."
+        ? "Thomas! Still want my lucky glove? Come on. One more run."
         : c.line;
     controls(
       c.mode === "choice"
@@ -194,7 +243,7 @@ function panel() {
       button("Sit with Sami", () => choose("bench"));
       button("Ask about his gloves", () => choose("gloves"));
     } else button("Take the field  →", start);
-    if (synth && !muted) button("Hear " + c.who, readLine);
+    if (voices && !muted) button("Hear " + c.who, readLine);
   } else if (s.phase === "after") {
     $("speaker").textContent = "Touchline · " + c.label;
     $("line").textContent =
@@ -251,50 +300,65 @@ function finish() {
   note(loss ? 510 : 460, loss ? 330 : 920, 0.26);
   panel();
 }
+function playPass(from, toX, toY, leg) {
+  const metres = Math.hypot((toX - from.x) * 0.045, (toY - from.y) * 0.078);
+  s.pass = leg;
+  s.ball = {
+    kind: "pass",
+    x: from.x,
+    y: from.y,
+    ox: from.x,
+    oy: from.y,
+    toX,
+    toY,
+    duration: clamp(metres / (leg === 3 ? 18 : 16), 0.19, 0.76),
+    elapsed: 0,
+  };
+}
 function give() {
-  if (s.ball || s.pass || scene().mode === "duel") return;
-  if (finisher() && s.x >= 670) {
-    if (s.y > 249) {
-      controls("Carry into the upper channel to open the cross.");
-      return;
-    }
-    s.charge = null;
-    s.pass = 3;
-    s.ball = { x: s.x + 9, y: s.y, kind: "pass" };
-    controls("Cross to " + finisher() + "!");
+  if (s.ball?.kind === "loose") {
+    s.chaseReturn = true;
+    controls("Thomas is running onto the return.");
     return;
   }
+  if (s.ball || s.pass || scene().mode === "duel") return;
+  const crossing = finisher() && s.x >= 670;
+  if (crossing && s.y > 249) {
+    controls("Carry into the upper channel to open the cross.");
+    return;
+  }
+  const foot = ballAtFoot(s);
   s.charge = null;
-  s.pass = 1;
-  s.ball = { x: s.x + 9, y: s.y, kind: "pass" };
+  playPass(
+    foot,
+    s.mateX + s.mateVX * 0.14,
+    s.mateY + s.mateVY * 0.14,
+    crossing ? 3 : 1,
+  );
+  controls(
+    crossing
+      ? "Cross to " + finisher() + "!"
+      : "Give and go · keep running for the return.",
+  );
   note(230, 120, 0.1);
 }
 function kick() {
   if (s.charge === null || s.ball) return;
-  if (finisher() && s.x >= 670) {
-    s.charge = null;
-    controls(finisher() + " is open! Move up and press E to cross.");
-    return;
-  }
+  const contact = ballAtFoot(s);
   const power = s.charge;
   s.charge = null;
-  if (scene().mode === "gate" && !s.gate) {
-    controls("Through the cones first!");
-    return;
-  }
-  if (scene().mode === "pass" || scene().mode === "duel") {
-    controls(objective());
-    return;
-  }
-  if (scene().team && s.x < 670) {
-    controls("Too far out. Dribble across the dashed line first.");
-    return;
-  }
+  const mode = scene().mode;
+  const drill =
+    (mode === "gate" && !s.gate) || mode === "duel" || mode === "pass";
   s.ball = {
-    x: s.x + 9,
-    y: s.y,
+    ...contact,
     kind: "shot",
+    drill,
     hot: s.linked,
+    power,
+    fromX: contact.x,
+    fromY: contact.y,
+    targetY: s.aimY,
     speed: shotSpec(power).speed * (s.linked ? 25 : 19),
   };
   note(s.linked ? 650 : 200, 75, 0.18);
@@ -311,8 +375,6 @@ function retry(message) {
   controls(message);
 }
 function scored() {
-  s.goals++;
-  pitchHud();
   if (s.goals >= (scene().goals || 1)) {
     finish();
     return;
@@ -328,27 +390,121 @@ function update(dt) {
   s.time += dt;
   if (s.phase !== "play") return;
   const c = scene();
-  s.keeper = 254 + Math.sin(s.time * 1.85) * 30;
-  s.defY = 248 + Math.sin(s.time * (c.team === "Thunder" ? 2.1 : 1.45)) * 38;
-  const dx = Number(keys.has("ArrowRight")) - Number(keys.has("ArrowLeft")),
+  if (s.outcome) {
+    const r = s.outcome;
+    r.elapsed += dt;
+    if (r.elapsed >= 0.6) {
+      s.outcome = null;
+      if (s.ball?.drill) {
+        const result =
+          r.kind === "goal"
+            ? "In the net!"
+            : r.kind === "save"
+              ? "Saved."
+              : "Just wide.";
+        const next =
+          c.mode === "gate"
+            ? "Dribble through the gate, then shoot to finish practice."
+            : objective();
+        retry(result + " " + next);
+      } else if (r.kind === "goal") scored();
+      else
+        retry(
+          r.kind === "save"
+            ? "Keeper save! Try the far corner or a one-two."
+            : "Wide of the posts. Move up or down to aim.",
+        );
+    }
+    return;
+  }
+  if (s.ball?.kind === "shot") {
+    s.keeperRead += dt;
+    if (s.keeperRead > 0.2) {
+      const target = clamp(s.ball.targetY ?? s.ball.y, 225, 283);
+      s.keeper += clamp(target - s.keeper, -18 * dt, 18 * dt);
+    }
+  } else {
+    s.keeperRead = 0;
+    const patrol = 254 + Math.sin(s.time * 1.55) * 27;
+    s.keeper += clamp(patrol - s.keeper, -45 * dt, 45 * dt);
+  }
+  const patrolY =
+    248 + Math.sin(s.time * (c.team === "Thunder" ? 2.1 : 1.45)) * 38;
+  s.wrongFoot = Math.max(0, s.wrongFoot - dt);
+  if (c.team) {
+    // The defender closes on the carrier, then follows the outbound pass.
+    const followsWing = s.pass === 1 || s.wrongFoot > 0;
+    const pressing =
+      s.x > (c.team === "Metrostarts" ? 508 : 535) &&
+      s.x < 702 &&
+      s.x < s.defX + 18;
+    const closeSpeed = c.team === "Thunder" ? 61 : c.team === "Storm" ? 36 : 47;
+    // Bite sideways on the pass. Chasing the winger all the way toward
+    // goal would put the beaten defender ahead of the returning runner.
+    const markX = followsWing
+      ? Math.min(643, s.mateX - 18)
+      : pressing
+        ? s.x + 9
+        : 628;
+    const markY = followsWing ? s.mateY : pressing ? s.y : patrolY;
+    s.defX += clamp(markX - s.defX, -dt * closeSpeed, dt * closeSpeed);
+    s.defY += clamp(markY - s.defY, -dt * 37, dt * 37);
+  } else s.defY = patrolY;
+  let dx = Number(keys.has("ArrowRight")) - Number(keys.has("ArrowLeft")),
     dy = Number(keys.has("ArrowDown")) - Number(keys.has("ArrowUp"));
-  const speed =
-    ((s.boost > 0 ? 235 : 155) * dt) / Math.max(1, Math.hypot(dx, dy));
+
+  if (dx || dy) s.chaseReturn = false;
+  if (s.chaseReturn && s.ball?.kind === "loose") {
+    const mx = (s.ball.x - s.x) * 0.045,
+      mz = (s.ball.y - s.y) * 0.078;
+    const length = Math.max(0.01, Math.hypot(mx, mz));
+    dx = mx / length;
+    dy = mz / length;
+  }
   if (c.mode === "duel") {
     // Liv reads a run in her channel. An early cut leaves time to escape.
     const pressing = Math.abs(s.x - 628) < 75;
     s.defX += clamp((pressing ? s.x : 628) - s.defX, -dt * 48, dt * 48);
   }
   s.receiver = finisher() || (c.team === "Thunder" ? "Sami" : "Liv");
-  if (finisher()) {
-    s.mateX = 740 + Math.sin(s.time) * 16;
-    s.mateY = 225 + Math.sin(s.time * 1.8) * 8;
+  if (c.team || c.mode === "pass") {
+    const receiving = s.ball?.kind === "pass" && s.pass !== 2;
+    const targetX = receiving
+      ? s.ball.toX
+      : finisher()
+        ? 747 + Math.sin(s.time * 1.1) * 16
+        : clamp(s.x + 128, 540, 806);
+    const targetY = receiving
+      ? s.ball.toY
+      : finisher()
+        ? 230 + Math.sin(s.time * 1.3) * 10
+        : clamp(s.y - 51, 185, 280);
+    s.mateVX = clamp((targetX - s.mateX) * 3, -99, 99);
+    s.mateVY = clamp((targetY - s.mateY) * 3, -52, 52);
+    s.mateX += s.mateVX * dt;
+    s.mateY += s.mateVY * dt;
   }
   const wasOutside = s.x < 670;
-  s.moving = !!(dx || dy) && s.charge === null && s.ball?.kind !== "shot";
+  // Integrate in pitch metres so a diagonal cut and a touchline run have
+  // the same top speed, despite the two different map scales.
+  const free = s.charge === null && s.ball?.kind !== "shot";
+  const speed = (s.boost > 0 ? 10.6 : 7.35) / Math.max(1, Math.hypot(dx, dy));
+  const targetX = free ? dx * speed : 0,
+    targetZ = free ? dy * speed : 0;
+  const response = 1 - Math.exp(-dt * (dx || dy ? 17 : 28));
+  s.vx = free ? s.vx + (targetX - s.vx) * response : 0;
+  s.vy = free ? s.vy + (targetZ - s.vy) * response : 0;
+  const oldX = s.x,
+    oldY = s.y;
+  s.x = clamp(s.x + (s.vx * dt) / 0.045, 65, 840);
+  s.y = clamp(s.y + (s.vy * dt) / 0.078, 172, 350);
+  const travelX = (s.x - oldX) * 0.045,
+    travelZ = (s.y - oldY) * 0.078;
+  const travel = Math.hypot(travelX, travelZ);
+  s.moving = travel > dt * 0.2;
   if (s.moving) {
-    s.x = clamp(s.x + dx * speed, 65, 840);
-    s.y = clamp(s.y + dy * speed, 172, 350);
+    s.facing = Math.atan2(-travelX, -travelZ);
+    s.stride += travel;
   }
   if (c.team && wasOutside !== s.x < 670) $("line").textContent = objective();
   if (!s.boostUsed && Math.hypot(s.x - 635, s.y - 227) < 20) {
@@ -366,13 +522,14 @@ function update(dt) {
     s.y < 281
   ) {
     s.gate = true;
+    save();
     $("line").textContent = objective();
     note(270, 520, 0.14);
   }
   if (
     (c.mode === "duel" || c.mode === "match") &&
     !s.ball &&
-    !s.linked &&
+    s.wrongFoot === 0 &&
     Math.hypot(s.x - s.defX, s.y - s.defY) < 17
   ) {
     retry((c.team || "Liv") + " won the ball. Try the other side.");
@@ -384,55 +541,113 @@ function update(dt) {
   }
   if (s.charge !== null) {
     s.charge = Math.min(1, s.charge + dt / 1.05);
-    controls("SHOT POWER  " + Math.round(s.charge * 100) + "%");
+    s.aimY = clamp(s.aimY + dy * dt * 83, 166, 351);
+    $("power").value = s.charge;
+    const placement =
+      s.aimY < 211 || s.aimY > 296
+        ? "Outside the post"
+        : s.aimY < 235 || s.aimY > 272
+          ? "Inside the corner"
+          : "Center of goal";
+    controls(
+      (s.charge >= 1 ? "Full power" : "↑ ↓ aim") +
+        " · " +
+        placement +
+        " · release to shoot",
+    );
   }
   const b = s.ball;
   if (!b) return;
   if (b.kind === "pass") {
-    const outbound = s.pass !== 2;
-    const tx = outbound ? s.mateX : s.x + 9,
-      ty = outbound ? s.mateY : s.y;
-    const dist = Math.hypot(tx - b.x, ty - b.y),
-      step = 490 * dt;
-    if (dist <= step) {
-      b.x = tx;
-      b.y = ty;
-      if (s.pass === 3) {
-        s.pass = 0;
-        s.ball = { x: tx, y: ty, kind: "shot", speed: 720, volley: true };
-        controls(finisher() + " hits it first time!");
-        note(350, 110, 0.12);
-      } else if (s.pass === 1) {
-        s.pass = 2;
-        note(300, 180, 0.08);
-      } else {
-        s.pass = 0;
-        s.ball = null;
-        s.linked = true;
-        controls("ONE–TWO · Lightning Drive ready!");
-        if (c.mode === "pass") finish();
-      }
+    b.elapsed += dt;
+    const t = Math.min(1, b.elapsed / b.duration);
+    b.x = b.ox + (b.toX - b.ox) * t;
+    b.y = b.oy + (b.toY - b.oy) * t;
+    if (t < 1) return;
+    if (s.pass === 3) {
+      s.pass = 0;
+      s.ball = { x: b.x, y: b.y, kind: "shot", speed: 720, volley: true };
+      controls(finisher() + " hits it first time!");
+      note(350, 110, 0.12);
+    } else if (s.pass === 1) {
+      const seconds = clamp(
+        Math.hypot((s.x - b.x) * 0.045, (s.y - b.y) * 0.078) / 16,
+        0.19,
+        0.68,
+      );
+      playPass(
+        b,
+        clamp(s.x + 7 + (s.vx * seconds) / 0.045, 65, 847),
+        clamp(s.y + (s.vy * seconds) / 0.078, 172, 350),
+        2,
+      );
+      note(300, 180, 0.08);
     } else {
-      b.x += ((tx - b.x) * step) / dist;
-      b.y += ((ty - b.y) * step) / dist;
+      b.kind = "loose";
+      s.pass = 0;
+      controls(
+        "Loose return · move to the marked ball or press E to run onto it.",
+      );
+    }
+  } else if (b.kind === "loose") {
+    if (Math.hypot((s.x - b.x) * 0.045, (s.y - b.y) * 0.078) < 0.88) {
+      s.ball = null;
+      s.chaseReturn = false;
+      s.linked = true;
+      s.wrongFoot = 3;
+      controls("ONE–TWO · Lightning Drive ready!");
+      if (c.mode === "pass") finish();
     }
   } else {
+    const previousX = b.x;
     b.x += b.speed * dt;
-    if (b.x >= 887) {
-      if (b.y < 211 || b.y > 296)
-        retry("Wide of the posts. Move up or down to aim.");
-      else if (Math.abs(b.y - s.keeper) < (b.volley ? 3 : b.hot ? 5 : 14))
-        retry("Keeper save! Try the far corner or a one-two.");
-      else scored();
+    if (b.targetY !== undefined) {
+      const t = clamp((b.x - b.fromX) / (887 - b.fromX), 0, 1);
+      b.y = b.fromY + (b.targetY - b.fromY) * t;
+    }
+    const keeperPlane = 859;
+    const crossingKeeper = previousX < keeperPlane && b.x >= keeperPlane;
+    const gloveY =
+      b.targetY === undefined
+        ? b.y
+        : b.fromY +
+          ((b.targetY - b.fromY) * (keeperPlane - b.fromX)) / (887 - b.fromX);
+    const saved =
+      crossingKeeper &&
+      Math.abs(gloveY - s.keeper) < (b.volley ? 5 : b.hot ? 6 : 13);
+    if (saved || b.x >= 887) {
+      b.x = saved ? keeperPlane : 887;
+      if (saved) b.y = gloveY;
+      const wide = !saved && (b.y < 211 || b.y > 296);
+      const kind = wide ? "wide" : saved ? "save" : "goal";
+      s.outcome = { kind, elapsed: 0 };
+      s.moving = false;
+      controls(
+        kind === "goal"
+          ? "GOAL · " + (b.volley ? finisher() : "Thomas")
+          : kind === "save"
+            ? "SAVED · the keeper gets a glove to it"
+            : "WIDE · outside the post",
+      );
+      if (kind === "goal" && !b.drill) {
+        s.goals++;
+        pitchHud();
+        // Reload at the whistle resumes the awarded possession or result card.
+        save(s.goals >= (c.goals || 1) ? "after" : "play");
+      }
+      note(kind === "goal" ? 490 : 220, kind === "goal" ? 960 : 110, 0.23);
     }
   }
 }
 function togglePause() {
   if (s.phase === "play") {
     s.phase = "paused";
+    document.body.dataset.phase = s.phase;
     keys.clear();
     s.charge = null;
     s.moving = false;
+    s.vx = 0;
+    s.vy = 0;
     music.pause();
     $("pad").hidden = true;
     $("status").textContent = "PAUSED";
@@ -446,15 +661,17 @@ function togglePause() {
   }
 }
 function action(code, down) {
+  if (!fieldReady) return;
   if (code === "Escape" && down) {
     togglePause();
     return;
   }
   if (code === "KeyE" && down) {
-    if (s.phase === "play") give();
-    else
+    if (s.phase === "play") {
+      if (s.charge === null) give();
+    } else
       (
-        $("actions").querySelector("button:focus") ||
+        $("actions").querySelector("button:focus:not([data-replay])") ||
         $("actions").querySelector("button")
       )?.click();
     return;
@@ -473,13 +690,27 @@ function action(code, down) {
   if (down && music.paused && !muted) soundStart();
   if (code === "Space") {
     if (down) {
-      if (!s.ball) s.charge = 0;
+      if (!s.ball) {
+        s.charge = 0;
+        s.aimY = s.y;
+      }
     } else kick();
   }
   if (down) keys.add(code);
   else keys.delete(code);
 }
+function fieldKey(e) {
+  return e.key === " " || e.key === "Spacebar" ? "Space" : e.code;
+}
 addEventListener("keydown", (e) => {
+  const code = fieldKey(e);
+  if (
+    code === "Space" &&
+    s.phase !== "play" &&
+    e.target instanceof Element &&
+    e.target.closest("button")
+  )
+    return;
   if (
     [
       "Space",
@@ -489,16 +720,21 @@ addEventListener("keydown", (e) => {
       "ArrowUp",
       "ArrowDown",
       "Escape",
-    ].includes(e.code)
+    ].includes(code)
   ) {
     e.preventDefault();
-    if (!e.repeat) action(e.code, true);
+    if (!e.repeat) action(code, true);
   }
 });
-addEventListener("keyup", (e) => action(e.code, false));
-addEventListener("blur", () => {
+addEventListener("keyup", (e) => action(fieldKey(e), false));
+function suspendField() {
   keys.clear();
-  s.charge = null;
+  stopLine();
+  if (s.phase === "play" && fieldReady) togglePause();
+}
+addEventListener("blur", suspendField);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) suspendField();
 });
 for (const btn of $("pad").querySelectorAll("button")) {
   btn.onpointerdown = (e) => {
@@ -509,7 +745,7 @@ for (const btn of $("pad").querySelectorAll("button")) {
   btn.onpointerup = () => action(btn.dataset.key, false);
   btn.onpointercancel = () => {
     keys.delete(btn.dataset.key);
-    s.charge = null;
+    if (btn.dataset.key === "Space") s.charge = null;
   };
 }
 $("mute").onclick = () => {
@@ -518,19 +754,40 @@ $("mute").onclick = () => {
     localStorage.setItem("chargers-muted", String(muted));
   } catch {}
   music.muted = muted;
-  if (muted) synth?.cancel();
+  if (muted) stopLine();
   $("mute").textContent = muted ? "Sound off" : "Sound on";
   if (!muted && s.phase === "play") soundStart();
   if (s.phase === "intro") panel();
 };
+$("expand").hidden = !document.fullscreenEnabled;
+$("expand").onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    controls("Fullscreen is unavailable in this window.");
+  }
+};
+document.addEventListener("fullscreenchange", () => {
+  $("expand").setAttribute(
+    "aria-label",
+    document.fullscreenElement ? "Exit fullscreen" : "Enter fullscreen",
+  );
+});
+let fieldReady = false;
 async function boot() {
   try {
     const draw = await createField();
+    fieldReady = true;
     resetRun();
+    if (s.index === 0 && s.phase === "play" && stored?.gate === true) {
+      s.gate = true;
+      s.x = 559;
+    }
     panel();
     let previous = performance.now();
     function frame(now) {
-      const dt = Math.min(.16, (now - previous) / 1000);
+      const dt = Math.min(0.16, (now - previous) / 1000);
       previous = now;
       // A slower display still gets small collision and possession steps.
       let remaining = dt;
@@ -539,6 +796,12 @@ async function boot() {
         update(step);
         remaining -= step;
       }
+      const charging = s.charge !== null;
+      if (shootButton.getAttribute("aria-pressed") !== String(charging)) {
+        shootButton.setAttribute("aria-pressed", String(charging));
+        shootButton.textContent = charging ? "Release" : "Shoot";
+      }
+      $("power").hidden = !charging;
       draw(s, scene(), dt);
       requestAnimationFrame(frame);
     }

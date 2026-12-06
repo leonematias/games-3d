@@ -63,7 +63,10 @@ export function createInvestigation(context){
       const b=beat();
       if(!b)return 'Contact restored.';
       if(fighting)return 'Protect Vale and clear the spiders.';
-      if(b.knocks)return b.knocks==='player'?'You knock three times.':count?'Three knocks from inside the hatch.':'Listen at the hatch.';
+      if(b.knocks){
+        const source={inside:'Inside the hatch',player:'Your glove',answer:'Answer from inside'}[b.knocks];
+        return count ? source+' · Knock '+count+' of 3' : b.knocks==='player'?'Raise your hand to knock.':'Listen at the hatch.';
+      }
       if(!b.site)return b.line.startsWith('hardline')||b.line==='shelter_log'?'Listen to the channel.':'Compare findings with Vale.';
       return b.action+(b.ambush?'.':near(b)<4.5?' · Press E': ' · '+Math.ceil(near(b))+' m');
     },

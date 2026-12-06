@@ -126,9 +126,24 @@ export function buildField(scene) {
   }
   if(levelId==='ford'){
   // Cloth tents and paired camp standards mark the rally ridge.
-  const tent=new T.ConeGeometry(1,1,4);tent.rotateY(Math.PI/4);
-  for(const x of [-11,-6,7,12])for(const z of [20,25]){
-    add(tent,0xbfa980,x,height(x,z)+1.2,z,2.5,2.6,3.4);
+  const tent=new T.BufferGeometry();
+  // Two pitched canvas panels, a closed back and parted entrance flaps.
+  const lf=[-1.75,-.24,2],lb=[-1.75,-.24,-2],rf=[1.75,-.24,2],rb=[1.75,-.24,-2];
+  const front=[0,2.35,2],back=[0,2.35,-2];
+  tent.setAttribute('position',new T.Float32BufferAttribute([
+    lf,front,back, lf,back,lb, front,rf,rb, front,rb,back,
+    lb,back,rb, lf,[-.82,-.24,2.12],front, [.82,-.24,2.12],rf,front
+  ].flat(),3));
+  tent.userData.canvasInterior=true;
+  tent.computeVertexNormals();
+  for(const [i,x] of [-18,-13,7,12].entries())for(const z of [20,25]){
+    const y=height(x,z),yaw=(i-1.5)*.09;
+    add(tent,[0xb99c72,0xaa8d65,0xc1aa80,0xb59c79][i],x,y,z,1,1,1,yaw);
+    for(const end of [-1,1]){
+      const px=x+Math.sin(yaw)*2*end,pz=z+Math.cos(yaw)*2*end;
+      const foot=height(px,pz),top=y+2.44;
+      add(box,0x664a32,px,(foot+top)/2,pz,.09,top-foot,.09,yaw);
+    }
   }
   for(const [x,z] of [[-2,16],[2,16],[-16,6],[15,5],[-10,-15],[12,-16]]){
     let y=height(x,z);add(box,0x6b4c32,x,y+2,z,.09,4,.09);
@@ -191,7 +206,9 @@ export function buildField(scene) {
     }
   }
   for(const [geo,list] of batches){
-    const mesh=new T.InstancedMesh(geo,material,list.length);
+    const surface=geo.userData.canvasInterior?material.clone():material;
+    if(geo.userData.canvasInterior)surface.side=T.DoubleSide;
+    const mesh=new T.InstancedMesh(geo,surface,list.length);
     list.forEach(([matrix,color],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color);});scene.add(mesh);
   }
 }

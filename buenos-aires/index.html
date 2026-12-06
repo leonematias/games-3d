@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#112f32" />
+    <link rel="preload" as="image" fetchpriority="high" href="/games-3d/static/images/buenos-aires.jpg" />
+    <title>Buenos Aires · The Two Foundations</title>
+    <link rel="stylesheet" href="/games-3d/static/buenos-aires/style.css" />
+  </head>
+  <body>
+    <div id="cover">
+      <header class="cover-nav">
+        <a href="/games-3d/#narratives">← &nbsp; Arcade</a><button id="coverHistory">Historical notes</button>
+      </header>
+      <main class="cover-copy">
+        <div class="eyebrow">Río de la Plata &nbsp; / &nbsp; 1535–1580</div>
+        <h1>Buenos<br /><i>Aires</i></h1>
+        <p class="subtitle">The Two Foundations</p>
+        <p class="pitch">Take the helm of two expeditions, chart the river, and build a home on its banks.</p>
+        <div class="cover-actions">
+          <button class="gold" id="start">Begin voyage &nbsp; →</button
+          ><button id="episode">Before the Water Rises</button>
+        </div>
+        <button id="newGame" hidden>Start a new campaign</button>
+      </main>
+      <footer class="cover-foot">
+        <span>01 &nbsp; The crossing</span><span>02 &nbsp; The first camp</span
+        ><span>03 &nbsp; The return</span>
+      </footer>
+    </div>
+    <div id="game" hidden>
+      <main id="world">
+        <canvas id="view" aria-label="Interactive sailing and settlement landscape"></canvas>
+        <div id="axes" aria-hidden="true"></div>
+        <div id="leader" hidden></div>
+        <div id="targetRing" hidden></div>
+        <div id="marker" hidden></div>
+      </main>
+      <header class="hud-top">
+        <div class="objective">
+          <div class="chart-caption"><span id="placeDate"></span><span id="place"></span></div>
+          <h2 id="task"></h2>
+          <p id="direction"></p>
+        </div>
+        <div class="ship-menu">
+          <div class="bar-actions">
+            <button id="book">Pilot’s book</button><button id="mute">Sound on</button>
+            <button id="pause" aria-label="Pause game">Ⅱ</button>
+          </div>
+          <div id="stats"></div>
+        </div>
+      </header>
+      <footer class="hud-bottom">
+        <div id="feedback" role="status"></div>
+        <div class="helm-strip">
+          <div id="readout"></div>
+          <div id="worldControls" role="group" aria-label="Movement"></div>
+          <button id="hudToggle" aria-controls="drawer" aria-expanded="false"></button>
+          <div id="drawer" hidden>
+            <div id="panel"></div>
+            <div id="extraActions"></div>
+            <div class="drawer-foot">
+              <span id="act"></span><span id="keys"></span
+              ><span id="saveStatus">Pilot’s book saved locally</span>
+            </div>
+          </div>
+          <div id="actions" role="group" aria-label="Current actions"></div>
+        </div>
+      </footer>
+    </div>
+    <dialog id="dialog">
+      <div id="dialogBody"></div>
+      <div id="dialogActions"></div>
+    </dialog>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/games-3d/static/nuclear-tank-mobile/vendor/three.module.js",
+          "https://unpkg.com/three@0.158.0/build/three.module.js": "/games-3d/static/nuclear-tank-mobile/vendor/three.module.js",
+          "three/addons/loaders/GLTFLoader.js": "/games-3d/static/castle-siege/vendor/GLTFLoader.js",
+          "three/addons/utils/SkeletonUtils.js": "/games-3d/static/castle-siege/vendor/SkeletonUtils.js"
+        }
+      }
+    </script>
+    <script type="module" src="/games-3d/static/buenos-aires/game.js"></script>
+  </body>
+</html>

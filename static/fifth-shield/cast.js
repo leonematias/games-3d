@@ -2,9 +2,9 @@ import * as T from 'three';
 import {loadTemplate,instantiate} from '../medieval/rig.js';
 import {loadArmory,romanRig,equipRoman} from '../eagle-ford/roman-rig.js';
 import {createPresetRanks} from '../eagle-ford/preset-ranks.js';
-import {createCompanions} from './companions.js';
+import {createCompanions,nameplate} from './companions.js';
 import {height} from './land.js';
-import {sectionX,wallZ,squadNames} from './story.js';
+import {sectionX,wallZ,squadNames,momentIndex} from './story.js';
 
 export async function loadCast(){
   return Promise.all([
@@ -21,6 +21,7 @@ function shadowTexture(){
   ctx.fillStyle=g;ctx.fillRect(0,0,64,64);return new T.CanvasTexture(c);
 }
 export function buildCast(scene,[heroTemplate,veteran,recruit,scout,axeman,healer,armory,sabina,guard]){
+  const medicLabel=nameplate('Medic');scene.add(medicLabel);
   const death=heroTemplate.clips.find(c=>c.name==='death');
   for(const t of [veteran,recruit,guard])if(!t.clips.some(c=>c.name==='death'))t.clips.push(death);
   const hero=romanRig(heroTemplate),doctor=instantiate(healer);scene.add(hero.model,doctor.model);
@@ -85,31 +86,42 @@ export function buildCast(scene,[heroTemplate,veteran,recruit,scout,axeman,heale
   }
   function update(b,dt,land,title,speaker){
     romans.reset();gauls.reset();shadowCount=0;
-    const id=b.moment.id,film=id==='march'||id==='won';
+    const id=b.moment.id,film=id==='march',roll=id==='muster'||id==='won';
     if(film&&!marchers)assemble(b);
-    const marchTime=id==='won'?40:b.filmTime;
+    if(!film)marchers=null;
+    const marchTime=b.filmTime;
     const h=film?marchPosition(0,marchTime):b.hero;
     if(b.weapon)equipRoman(hero,b.weapon);
-    hero.handHolder.visible=!!b.weapon&&!b.carried;hero.shieldHolder.visible=true;
+    hero.handHolder.visible=!!b.weapon&&!b.carried&&id!=='shutter'&&!b.working;hero.shieldHolder.visible=true;
     hero.model.position.set(h.x,height(h.x,h.z),h.z);hero.model.rotation.y=title?.48:h.yaw;
-    const clip=b.lost?'death':b.hero.swing&&!film?'attack':b.guard&&!film?'block':h.moving?'run':'idle';
+    const clip=b.lost?'death':b.hero.swing&&!film?'attack':b.working||b.guard&&!film?'block':h.moving?'run':'idle';
     const action=hero.play(clip,{once:clip==='death',speed:clip==='attack'?0:1,fade:.11});
     if(clip==='attack'&&action)action.time=action.getClip().duration*(1-b.hero.swing/.48);
-    hero.update(dt);hero.settle();shadow(h.x,height(h.x,h.z),h.z);
+    hero.update(dt);hero.settle();
+    if(id==='shutter')land.carryJar(hero);
+    shadow(h.x,height(h.x,h.z),h.z);
     drops[0].visible=!b.weapon;drops[1].visible=drops[2].visible=!b.upgraded;
-    doctor.model.visible=Math.abs(b.hero.z-36)<23&&!film;
+    const rescued=b.moment.chapter===6&&b.index>=momentIndex('escort')&&(b.rescueTime===null||b.rescueTime>.45);
+    doctor.model.visible=rescued||Math.abs(b.hero.z-36)<23&&!film&&!b.interior;
+    medicLabel.visible=rescued&&id==='escort';
     if(doctor.model.visible){
+      if(b.moment.chapter===6){
+        const atPost=b.index>momentIndex('escort');
+        const emerging=atPost?0:Math.max(0,1-(b.rescueTime??1.6)/1.4);
+        doctor.model.position.set(atPost?-9:b.medic.x+emerging,0,atPost?-44:b.medic.z-emerging*.7);
+      }else doctor.model.position.set(4.65,height(4.65,36.5),36.5);
+      if(medicLabel.visible){medicLabel.position.copy(doctor.model.position);medicLabel.position.y+=2.04;}
       const patient=b.patient;
       const listener=patient||b.hero,dp=doctor.model.position;
       const yaw=Math.atan2(listener.x-dp.x,listener.z-dp.z),turn=yaw-doctor.model.rotation.y;
       doctor.model.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*6));
-      doctor.play(speaker==='Doctor'&&doctor.has('talk')?'talk':'idle');doctor.update(dt);
+      doctor.play(id==='escort'&&b.medic.moving?'walk':speaker==='Doctor'&&doctor.has('talk')?'talk':'idle');doctor.update(dt);
     }
     for(let i=0;i<squadNames.length;i++){
       const ally=b.allies[i],rendezvous=i<2?{x:-3,z:83}:{x:3,z:58};
       const waiting=!ally&&Math.abs(h.z-rendezvous.z)<25;
       const p=ally?(film?marchPosition(i+1,marchTime):ally):waiting?{x:rendezvous.x+(i%2?1:-1),z:rendezvous.z,yaw:0}:null;
-      const talking=speaker===squadNames[i],muster=film&&(id==='won'||p?.arrived);
+      const talking=speaker===squadNames[i],muster=id==='muster';
       const beingTreated=ally&&ally===b.patient;
       const label=!!p&&id!=='won'&&(talking||muster||beingTreated||waiting&&b.moment.kind==='join'&&Math.abs(h.z-p.z)<13);
       const listener=p&&!p.moving&&!b.activeFight&&!film&&(talking||waiting)?h:null;
@@ -120,14 +132,14 @@ export function buildCast(scene,[heroTemplate,veteran,recruit,scout,axeman,heale
     }
     // The same sentries seen on the verge turn and close when they spot the squad.
     if(!film)for(const group of b.patrols.values())for(const e of group){
-      if(Math.abs(e.z-h.z)<29)soldier(gauls,e.x,e.z,e.yaw,'idle',e.variant,0,b.time+e.x);
+      if((e.chapter<5&&!b.interior||e.chapter===b.moment.chapter)&&Math.abs(e.z-h.z)<29)soldier(gauls,e.x,e.z,e.yaw,'idle',e.variant,0,b.time+e.x);
     }
     for(const [i,e] of b.enemies.entries()){
       if(e.fallen>2.8||film)continue;
       soldier(gauls,e.x,e.z,e.yaw,!e.hp?'death':e.wind>0||e.swing?'attack':e.moving?'walk':'idle',e.variant,
         e.wind>0?.12+.17*(1-e.wind/(e.variant?.78:.42)):e.swing?1-e.swing/.48:e.step,b.time+i,e.fallen);
     }
-    const visible=b.index>=12;
+    const visible=b.index>=12&&!b.interior;
     remaining=film?[0,1,2,3,4].filter(i=>!marchPosition(i,marchTime).arrived).length:0;
     if(visible){
       for(const a of army){
@@ -140,6 +152,24 @@ export function buildCast(scene,[heroTemplate,veteran,recruit,scout,axeman,heale
         const p=ambient(a,false,b.time);
         const retreat=film?Math.max(0,marchTime-.35):0;if(retreat>4)continue;
         soldier(gauls,p.x+retreat*4*a.side,p.z-retreat*.9,retreat?a.side*1.8:p.yaw,retreat?'walk':p.clip,a.i%2,p.step,b.time+a.i);
+      }
+    }
+    if(b.interior){
+      // The column holds ground behind the squad. New wards have their own garrison.
+      const chapter=b.moment.chapter,ceremony=id==='surrender'||roll;
+      const ranks=ceremony?28:chapter===5?32:12;
+      for(let i=0;i<ranks;i++){
+        const side=i%2?1:-1,file=Math.floor(i/2),x=side*(ceremony?5.2+file%2*1.3:9.2+file%2*1.2);
+        const z=ceremony?-47+Math.floor(file/2)*1.6:-16.8-Math.floor(file/2)*1.25;
+        soldier(romans,x,z,ceremony?-side*1.6:Math.PI,'idle',i%2,0,b.time+i);
+      }
+      if(chapter===7){
+        const elapsed=id==='surrender'?b.filmTime:roll?6:0;
+        for(let i=0;i<8;i++){
+          const side=i%2?1:-1,file=Math.floor(i/2);
+          const beat=Math.max(0,elapsed-.5-file*.27),x=side*(5.6+Math.min(5,beat*1.5));
+          soldier(gauls,x,-49.8+file*1.55,beat?side*1.5:0,beat>0&&beat<3.33?'walk':'idle',i%2,b.time*7+i,b.time+i);
+        }
       }
     }
     land.eagle.visible=visible;

@@ -20,17 +20,17 @@ resize();addEventListener('resize',resize);
 const clashes=combatEffects(scene);
 const keys=new Set(),sounds=createBattleSounds(),siegeSound=createSounds();
 let music,land,cast,b=new Campaign(),mode='loading',muted=false,noticeTime=0,wound=0,clock=0;
-let checkpoint=readCheckpoint(),hudTime=0,armySound=0,musterTime=0;
+let checkpoint=readCheckpoint(),hudTime=0,armySound=0;
 function readCheckpoint(){
   try{const s=JSON.parse(localStorage.getItem(saveKey));
     return s&&Number.isInteger(s.index)&&moments[s.index]&&s.hero?.hp>0&&Array.isArray(s.allies)&&s.hits?.length===3?s:null;
   }catch{return null;}
 }
 function save(){checkpoint=b.snapshot();try{localStorage.setItem(saveKey,JSON.stringify(checkpoint));}catch{}}
-function saveBattery(){
-  if(mode==='play'&&b.moment.kind==='siege'&&!b.shot)save();
+function saveSafeTask(){
+  if(mode==='play'&&!b.shot&&['siege','work','escort'].includes(b.moment.kind))save();
 }
-addEventListener('pagehide',saveBattery);
+addEventListener('pagehide',saveSafeTask);
 const speech=createDialogue($('caption'),speaking=>{
   if(music?.started&&!music.ended)music.music.duck(speaking ? .60 : 1,.18);
 });
@@ -40,12 +40,14 @@ function setupMoment(){
   if(m.kind==='film'||document.body.classList.contains('film'))keys.clear();
   document.body.classList.toggle('film',m.kind==='film');$('hud').hidden=m.kind==='film'||mode!=='play';
   $('filmTitle').classList.remove('rollcall');$('filmTitle').hidden=m.kind!=='film';$('filmName').textContent=m.title;
-  $('filmLabel').textContent=m.id==='march'?'The south curtain':'Beyond the ridge';
+  $('filmLabel').textContent=m.subtitle||(b.interior?chapterNames[m.chapter]:m.id==='march'?'The south curtain':'Beyond the ridge');
+  $('filmTitle').classList.toggle('rollcall',m.id==='muster');
+  $('dispatch').textContent=m.dispatch||'';$('dispatch').hidden=!m.dispatch;
   speech.say(m.line);
   if(m.kind==='film')sounds.cue('horn');
   if(m.kind==='end'){
     mode='won';music.win();try{localStorage.removeItem(saveKey);localStorage.setItem('fifth-shield-muster','1');}catch{}
-    panel('Muster at Vella','Five at muster','The eagle is inside the walls. When the roll is called, you answer with Cassian, Felix, Sabina, and Titus at your side.','March again');
+    panel('Vella has surrendered','Five at muster','The last shields are down. In the hall where the garrison made its stand, Cassian, Felix, Sabina, and Titus answer the roll beside you.','March again');
     $('caption').hidden=true;
   }
   hudTime=0;
@@ -54,7 +56,7 @@ function panel(label,title,brief,button){
   keys.clear();document.body.classList.remove('film');document.body.classList.add('briefing');
   $('hud').hidden=true;$('filmTitle').hidden=true;$('pause').hidden=true;$('controls').hidden=mode==='won'||mode==='lost';
   $('label').textContent=label;$('title').textContent=title;$('brief').textContent=brief;$('start').textContent=button;
-  $('panel').hidden=false;$('restart').hidden=true;
+  $('panel').hidden=false;$('restart').hidden=true;$('castleStart').hidden=true;
 }
 function start(fresh=false){
   if(mode==='pause'){resume();return;}
@@ -69,7 +71,7 @@ function start(fresh=false){
   setupMoment();cameraShot(1,true);
 }
 function pause(){
-  if(mode!=='play')return;saveBattery();mode='pause';speech.pause(true);music.pause(true);sounds.reset();
+  if(mode!=='play')return;saveSafeTask();mode='pause';speech.pause(true);music.pause(true);sounds.reset();
   panel('Campaign paused',chapterNames[b.moment.chapter],'Your last objective is saved. Resume to return to the field.','Resume march');
 }
 function resume(){
@@ -78,6 +80,7 @@ function resume(){
   speech.pause(false);music.music.duck(speech.busy ? .60 : 1,.25);
 }
 $('start').onclick=()=>start();$('restart').onclick=()=>start(true);$('pause').onclick=pause;
+$('castleStart').onclick=()=>{checkpoint=Campaign.atBreach().snapshot();start();};
 $('mute').onclick=()=>{muted=!muted;sounds.mute(muted);music?.setMuted(muted);if(siegeSound.muted!==muted)siegeSound.toggleMute();speech.mute(muted);
   $('mute').textContent=muted?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',String(muted));};
 addEventListener('blur',pause);
@@ -100,7 +103,12 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>keys.delete(keyOf(e)));
 function events(){
   for(const e of b.events.splice(0)){
-    if(e.type==='moment')setupMoment();
+    if(e.type==='level'){
+      // Keep a held direction through a walk-through arch. Release actions at the threshold.
+      for(const key of keys)if(!key.startsWith('Arrow'))keys.delete(key);
+      cameraShot(0,true);
+      $('field').animate([{opacity:.18},{opacity:1}],{duration:460});
+    }else if(e.type==='moment')setupMoment();
     else if(e.type==='save'&&b.moment.kind!=='end')save();
     else if(e.type==='sound')sounds.cue(e.cue,b.weapon);
     else if(e.type==='defense'){
@@ -129,17 +137,29 @@ function bearing(from,to){
 }
 function hud(){
   const m=b.moment,t=b.target(),unit=[b.hero,...b.allies];
-  $('chapter').textContent='Chapter '+['I','II','III','IV','V'][m.chapter]+'   /   '+chapterNames[m.chapter];
+  $('chapter').textContent='Chapter '+['I','II','III','IV','V','VI','VII','VIII'][m.chapter]+'   /   '+chapterNames[m.chapter];
   $('objective').textContent=m.title;
   let hint='';
   const patient=b.patient;
   if(patient)hint='The doctor is treating '+(patient===b.hero?'you':patient.name)+' · '+(unit.indexOf(patient)+1)+' of '+unit.length;
-  else if(m.kind==='fight'&&b.activeFight)hint=b.enemies.filter(e=>e.hp>0).length+' enemies remaining · Space strikes · Tap Shift as a blow lands to counter';
+  else if(m.kind==='fight'&&b.activeFight)hint=b.enemies.filter(e=>e.hp>0).length+' enemies remaining · Space strikes · Shift guards';
   else if(m.kind==='siege'){
     hint=b.shot?'Stone in flight':b.mounted?sections[b.aim]+' section · ← / → aim · Space fire':b.carried?'Carry the stone back to the catapult':'Fetch a stone from the sled';
     if(!b.mounted&&!b.shot)hint+=' · '+Math.round(distance(b.hero,t))+' m '+bearing(b.hero,t);
   }else if(t&&Number.isFinite(t.x)){
-    hint='Gold marker · '+Math.round(distance(b.hero,t))+' m '+bearing(b.hero,t);
+    hint=(t===b.medic?'Return to the medic':'Gold marker')+' · '+Math.round(distance(b.hero,t))+' m '+bearing(b.hero,t);
+  }
+  const atWork=m.kind==='work'&&distance(b.hero,m)<=2.6;
+  if(atWork)hint=m.verb+' · '+Math.min(100,Math.round(100*b.work/m.seconds))+'%';
+  if(m.kind==='escort'&&t!==b.medic){
+    hint=distance(b.hero,m)<2.4?'Wait for the medic to reach the aid post':hint+' · Medic '+Math.round(distance(b.hero,b.medic))+' m away';
+  }
+  $('foe').hidden=!b.activeFight;
+  if(b.activeFight&&t.hp>0){
+    const name=t.captain?'Captain':t.variant?'Axeman':'Scout';
+    const response=t.rally>0?' · rallying':t.stagger>0?' · open to a counter':t.wind>0?' · winding up':'';
+    $('foe').firstElementChild.textContent=name+response;
+    const meter=$('foe').lastElementChild;meter.max=t.maxHp;meter.value=t.hp;
   }
   $('wallStatus').hidden=m.kind!=='siege';
   if(m.kind==='siege')lanes.forEach(({el,tally},i)=>{
@@ -158,7 +178,8 @@ function hud(){
   unit.forEach((a,i)=>{const el=$('members').children[i];el.classList.toggle('patient',a===patient);el.querySelector('i').style.width=a.hp+'%';el.title=a.name+' · Health '+Math.ceil(a.hp)+'/100';});
   $('unitTitle').textContent='Unit strength · '+unit.filter(a=>a.hp>0).length+' / '+unit.length;
   $('gear').textContent=b.carried?'Carrying a sling stone':b.weapon?weapons[b.weapon].name+(b.upgraded?' · 1 Gladius / 2 Spear / 3 Long sword':' · Scutum'):'Empty hand · Scutum';
-  const act=b.interaction();$('prompt').hidden=!act;$('prompt').textContent=act?'E   ·   '+act:'';
+  if(m.id==='shutter')$('gear').textContent='Carrying water for the dispensary';
+  const act=b.interaction();$('prompt').hidden=!act&&!atWork;$('prompt').textContent=atWork?'Hold Space · '+m.verb:act?'E   ·   '+act:'';
 }
 const eye=new T.Vector3(),look=new T.Vector3(),focus=new T.Vector3();
 function cameraShot(dt,snap=false){
@@ -167,17 +188,22 @@ function cameraShot(dt,snap=false){
     eye.set(2.7,height(0,113)+1.62,116.1);look.set(-1.5,height(0,113)+.93,112.8);
   }else if(m.id==='reveal'){
     eye.set(11-p*.9,9+p*.35,28-p*2.15);look.set(0,2.6,-7-p*.45);
-  }else if(m.id==='march'||m.id==='won'){
+  }else if(m.id==='muster'||m.id==='won'){
+    eye.set(.12,2.42,-53.2);look.set(0,1.22,-47.8);
+  }else if(m.id==='surrender'){
+    eye.set(.8+p*.22,3.8,-38.4);look.set(4.2,1.15,-48);
+  }else if(m.id==='hallReveal'){
+    eye.set(-5+p*.95,4.6,-30-p*.8);look.set(0,2.1,-48);
+  }else if(m.id==='march'){
     const x=sectionX[b.breachLane];
-    if(musterTime||m.id==='won'){eye.set(x+.12,2.30,wallZ-11.85);look.set(x,1.20,wallZ-6.9);}
-    else if(p<2&&m.id!=='won'){eye.set(x+6,3.1,wallZ+8);look.set(x,2.25,wallZ);}
-    else if(p<6.5&&m.id!=='won'){eye.set(x+7.2,4.5,wallZ+7-p*.45);look.set(x,1.15,wallZ+3);}
+    if(p<2){eye.set(x+6,3.1,wallZ+8);look.set(x,2.25,wallZ);}
+    else if(p<6.5){eye.set(x+7.2,4.5,wallZ+7-p*.45);look.set(x,1.15,wallZ+3);}
     else{eye.set(x-6.4,4.25,wallZ-10);look.set(x+.4,1.5,wallZ-1.1-Math.max(0,p-7)*.32);}
   }else if(b.mounted||b.shot){eye.set(2.7,4.4,13.6);look.set(sectionX[b.aim]*.75,2.6,wallZ);}
   else{const y=height(h.x,h.z);eye.set(h.x+.25,Math.max(y+3.35,height(h.x,h.z+5.8)+1.25),h.z+5.8);look.set(h.x,y+1.13,h.z-2.3);}
   const ease=snap?1:1-Math.exp(-dt*(m.kind==='film'?4:7));
   // Keep the roll call inside the frame on a narrow display without backing into the keep.
-  const zoom=musterTime||m.id==='won'?Math.min(1,camera.aspect/1.65):1;
+  const zoom=m.id==='muster'||m.id==='won'?Math.min(1,camera.aspect/1.65):1;
   if(Math.abs(camera.zoom-zoom)>.001){camera.zoom=T.MathUtils.lerp(camera.zoom,zoom,ease);camera.updateProjectionMatrix();}
   camera.position.lerp(eye,ease);focus.lerp(look,ease);camera.lookAt(focus);
 }
@@ -186,6 +212,7 @@ async function init(){
   land=buildLand(scene,assets);cast=buildCast(scene,templates);
   mode='ready';cameraShot(1,true);cast.update(b,0,land,true);land.update(b,0);
   $('start').disabled=false;$('start').textContent=checkpoint?'Continue the march':'Begin the march';
+  $('castleStart').hidden=!!checkpoint;
   if(checkpoint){
     $('restart').hidden=false;$('brief').textContent='Continue from '+chapterNames[moments[checkpoint.index].chapter]+'. '+moments[checkpoint.index].title+'.';
   }
@@ -199,7 +226,7 @@ async function init(){
     }
     if(mode==='play'){
       let left=dt;while(left>.00001){const step=Math.min(left,1/30);b.tick(step,keys);events();left-=step;}
-      if(b.lost){mode='lost';speech.clear();music.lose();panel('Fallen on the road','Hold the line','Your last checkpoint is ready. Use your shield when an enemy draws back to strike.','Retry checkpoint');}
+      if(b.lost){mode='lost';speech.clear();music.lose();panel(b.interior?chapterNames[b.moment.chapter]:'Fallen on the road','Hold the line','Your last checkpoint is ready. Use your shield when an enemy draws back to strike.','Retry checkpoint');}
       if(b.index>=12&&b.index<=16&&(armySound-=dt)<=0){armySound=1.2;sounds.hit({x:b.hero.x+7,z:b.hero.z-12,local:false,weapon:'sword'},b.hero,Math.PI);}
       if(noticeTime>0&&(noticeTime-=dt)<=0)$('notice').textContent='';
       speech.tick(dt);
@@ -207,12 +234,11 @@ async function init(){
     }
     if(mode!=='ready'||clock%2===0){
       land.update(b,dt);clashes.draw(b,dt);cast.update(b,dt,land,mode==='ready',speech.speaker);cameraShot(dt);
-      if(b.moment.id==='march'&&b.filmTime>3.5&&!musterTime)$('filmTitle').hidden=true;
+      if(b.moment.id==='march'&&b.filmTime>3.5)$('filmTitle').hidden=true;
       if(mode==='play'&&b.moment.id==='march'&&b.filmTime>8&&cast.remaining===0){
-        if(!musterTime){speech.say('home');$('filmTitle').classList.add('rollcall');$('filmTitle').hidden=false;$('filmName').textContent='Five at muster';$('filmLabel').textContent='Inside Vella';}
-        musterTime+=dt;
-        if(musterTime>4.5&&!speech.busy){b.advance();events();}
+        b.advance();events();
       }
+      if(mode==='play'&&b.moment.id==='muster'&&b.filmTime>4.5&&!speech.busy){b.advance();events();}
       wound=Math.max(0,wound-dt*2);$('wound').style.opacity=wound;
       renderer.render(scene,camera);
     }

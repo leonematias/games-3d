@@ -81,7 +81,7 @@ weaponScene.add(new THREE.HemisphereLight(0xc1d4df,0x6c4c36,2.4));
 const keyLight=new THREE.DirectionalLight(0xffd5a7,3.3);keyLight.position.set(-2,3,-4);weaponScene.add(keyLight);
 function toast(text){$('toast').textContent=text;state.toast=3;}
 function panel(kicker,title,text,button){$('panelKicker').textContent=kicker;$('panelTitle').innerHTML=title;$('panelText').textContent=text;$('primary').textContent=button;$('primary').disabled=false;$('overlay').hidden=false;$('brief').hidden=true;$('loadStatus').textContent='';}
-function setPause(paused){if(!['playing','paused'].includes(state.mode))return;keys.clear();state.mode=paused?'paused':'playing';music.pause(paused);patrol?.pause(paused);if(paused){sounds.setMuted(true);panel('TRANSMISSION HELD','ON<br><em>HOLD</em>',state.receiver?'Patrol equipment · Ellis’s survey receiver.':'Catch your breath. Your mission is paused.','RESUME MISSION');}else{$('overlay').hidden=true;sounds.setMuted(state.muted);}}
+function setPause(paused){if(!['playing','paused'].includes(state.mode))return;keys.clear();state.mode=paused?'paused':'playing';music.pause(paused);patrol?.pause(paused);if(paused){sounds.setMuted(true);panel('TRANSMISSION HELD','ON<br><em>HOLD</em>',[patrol.objective, state.receiver && 'Carrying Ellis’s survey receiver.'].filter(Boolean).join(' '),'RESUME MISSION');}else{$('overlay').hidden=true;sounds.setMuted(state.muted);}}
 function start(){sounds.unlock();music.start();if(state.mode==='paused'){setPause(false);return;}if(['won','dead'].includes(state.mode)){
   if (state.mode === 'dead' && checkpoint) {
     try { sessionStorage.setItem(checkpointKey, JSON.stringify(checkpoint)); } catch {}

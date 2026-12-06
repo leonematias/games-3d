@@ -45,9 +45,12 @@ function faceTexture(number, hazardStripes) {
   return tex;
 }
 
-export function createWall(scene, world, {x,z,width,height,cols,rows,number,seed,hazardStripes,faceMap}) {
+export function createWall(scene, world, {x,z,width,height,cols,rows,number,seed,hazardStripes,faceMap,yaw=0}) {
   function random() { seed=(Math.imul(seed,1664525)+1013904223)>>>0; return seed/4294967296; }
   const seeds=[], cells=[], edges=new Map(), bonds=[];
+  const cos=Math.cos(yaw),sin=Math.sin(yaw);
+  const along=(px,pz)=>x+(px-x)*cos-(pz-z)*sin;
+  const depth=(px,pz)=>(px-x)*sin+(pz-z)*cos;
   const thickness=.65, texture=faceMap??faceTexture(number,hazardStripes);
   // A second tiled texture keeps fresh aggregate at a consistent scale on cut edges.
   const canvas=document.createElement('canvas'); canvas.width=canvas.height=128;
@@ -90,17 +93,18 @@ export function createWall(scene, world, {x,z,width,height,cols,rows,number,seed
       position.setX(i,position.getX(i)+d*.32);
     }
     geo.computeVertexNormals();
+    if(yaw)geo.rotateY(yaw);
     const face=new THREE.MeshStandardMaterial({map:texture,color:new THREE.Color().setScalar(.93+.06*random()),roughness:1});
     const mesh=new THREE.Mesh(geo,[face,core]);
-    mesh.position.set(wallX,center.y,z);
+    mesh.position.set(x+(wallX-x)*cos,center.y,z-(wallX-x)*sin);
     mesh.castShadow=true; mesh.receiveShadow=true; scene.add(mesh);
-    const body=world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(wallX,center.y,z)
+    const body=world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(mesh.position.x,center.y,mesh.position.z)
       .setAngularDamping(.22).setLinearDamping(.1));
     const collider=world.createCollider(RAPIER.ColliderDesc.convexHull(position.array)
       .setCollisionGroups(0x00020004).setFriction(.78).setRestitution(.12).setDensity(2),body);
     const area=Math.abs(THREE.ShapeUtils.area(poly));
     const bodySlice=clip(clip(poly,0,1,1.8),0,-1,-.05);
-    const cell={mesh,body,collider,hp:Math.min(5,Math.max(2,Math.round(2+area*1.5))),solid:true,bonds:[],base:poly.some(p=>p.y<1e-5),
+    const cell={mesh,body,collider,area,hp:Math.min(5,Math.max(2,Math.round(2+area*1.5))),solid:true,bonds:[],base:poly.some(p=>p.y<1e-5),
       left:Math.min(...bodySlice.map(p=>p.x))+x-width/2,right:Math.max(...bodySlice.map(p=>p.x))+x-width/2};
     cell.spanAt = h=>{
       const slice=clip(poly,0,1,h);
@@ -130,7 +134,7 @@ export function createWall(scene, world, {x,z,width,height,cols,rows,number,seed
     // at a narrow joint can start a different break than a hit at its center.
     for(const bond of bonds){
       if(bond.strength<=0||!bond.a.solid||!bond.b.solid)continue;
-      const distance=Math.hypot(point.x-bond.x,point.y-bond.y);
+      const distance=Math.hypot(along(point.x,point.z)-bond.x,point.y-bond.y);
       if(distance<1.15)bond.strength-=1.55*(1-distance/1.15);
     }
     target.hp-=2;
@@ -138,9 +142,9 @@ export function createWall(scene, world, {x,z,width,height,cols,rows,number,seed
   }
 
   function blast(point, power=1, radius=3.6){
-    if(Math.abs(point.z-z)<radius+thickness){
+    if(Math.abs(depth(point.x,point.z))<radius+thickness){
       for(const bond of bonds){
-        const d=Math.hypot(point.x-bond.x,point.y-bond.y,point.z-z);
+        const d=Math.hypot(along(point.x,point.z)-bond.x,point.y-bond.y,depth(point.x,point.z));
         bond.strength-=7*power*Math.max(0,1-d/radius);
       }
       for(const c of cells)if(c.solid){
@@ -181,9 +185,10 @@ export function createWall(scene, world, {x,z,width,height,cols,rows,number,seed
       // this short interval chunks still collide with the floor and other rubble.
       c.separationTime=.22;
       c.collider.setCollisionGroups(0x00040005);
-      const side=c===target?Math.sign(direction.z||-1):(random()>.5?1:-1);
+      const side=c===target?Math.sign(direction.x*sin+direction.z*cos||-1):(random()>.5?1:-1);
       const speed=c===target?3.5/Math.sqrt(Math.max(.5,c.body.mass())):.75+random();
-      c.body.setLinvel({x:side*speed*.32+(random()-.5)*.45,y:random()*.45,z:side*speed},true);
+      const lateral=side*speed*.32+(random()-.5)*.45;
+      c.body.setLinvel({x:lateral*cos+side*speed*sin,y:random()*.45,z:side*speed*cos-lateral*sin},true);
       c.body.setAngvel({x:side*(.55+random()),y:random()-.5,z:random()*.8-.4},true);
     }
     return detached;
@@ -199,7 +204,8 @@ export function createWall(scene, world, {x,z,width,height,cols,rows,number,seed
     }
   }
   function blocks(px,pz){
-    const dz=Math.max(0,Math.abs(pz-z)-thickness/2);
+    const dz=Math.max(0,Math.abs(depth(px,pz))-thickness/2);
+    px=along(px,pz);
     return dz<.3&&cells.some(c=>c.solid&&Math.hypot(dz,Math.max(c.left-px-.32*thickness/2,px-c.right-.32*thickness/2,0))<.3);
   }
   return {cells,byMesh,strike,blast,blocks,update};

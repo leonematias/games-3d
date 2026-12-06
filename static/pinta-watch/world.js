@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {mergeGeometries} from '../destructable-meshes/vendor/BufferGeometryUtils.js';
 import {createWater} from '../voyager/water.js';
-import {loadModel, cloneModel} from '../voyager/models.js';
+import {loadModel, cloneModel, instancedModel} from '../voyager/models.js';
 import {loadTemplate, instantiate} from '../medieval/rig.js';
 
 const V = (x,y,z) => new T.Vector3(x,y,z);
@@ -39,7 +39,7 @@ export function widthAt(z) {
   const t=Math.min(1, Math.abs(z)/10);
   return 2.82*(1-Math.pow(t,z<0?2:3)*(z<0?.88:.37));
 }
-function caravel(detailed=true) {
+export function caravel(detailed=true) {
   const root=new T.Group(), points=[], indices=[], colors=[];
   for(let row=0;row<=6;row++){
     const depth=row/6;
@@ -227,21 +227,43 @@ export async function makeWorld(canvas){
   function prop(parent,model,height,x,y,z){
     const obj=cloneModel(model,height/model.size.y);obj.position.set(x,y-model.box.min.y*obj.scale.y,z);parent.add(obj);return obj;
   }
-  for(let i=0;i<30;i++){
-    const x=Math.sin(i*8.21)*34,z=Math.cos(i*12.77)*6;
-    const tree=prop(island,palm,2.6+(i%4)*.67,x,1,z);tree.rotation.y=i*.88;
-  }
+  // Seat each trunk on the actual island triangles, including the beach.
+  island.updateWorldMatrix(true,true);
+  const groundRay=new T.Raycaster(),down=V(0,-1,0);
+  const groves=[[-29,-1],[-18,3],[-8,-4],[8,2],[24,-3],[32,2]];
+  const placement=new T.Object3D();
+  const canopy=instancedModel(palm,30,(i,matrix)=>{
+    const [cx,cz]=groves[i%groves.length];
+    const x=cx+Math.cos(i*2.4)*4.3,z=cz+Math.sin(i*2.4)*2.5;
+    groundRay.set(island.localToWorld(V(x,12,z)),down);
+    const hit=groundRay.intersectObjects([land,beach],false)[0];
+    const height=island.worldToLocal(hit.point).y;
+    const scale=(2.6+(i%4)*.67)/palm.size.y;
+    placement.position.set(x,height-.04-palm.box.min.y*scale,z);
+    placement.scale.setScalar(scale);placement.rotation.y=i*.88;
+    placement.updateMatrix();matrix.copy(placement.matrix);
+  },{shadow:false});
+  canopy.computeBoundingSphere();canopy.frustumCulled=true;island.add(canopy);
   [[2,6.1],[1.65,7.05],[-1.8,1.5],[-1.9,2.45]].forEach(([x,z])=>prop(ship.root,barrel,.87,x,0,z));
   for(const [x,z] of [[-2,5.4],[1.9,-3.8]]){
     spar(ship.root,V(x,0,z),V(x,1.48,z),.065,oak);prop(ship.root,lantern,.43,x,1.48,z);
     const glow=new T.PointLight('#ffab55',13,9);glow.position.set(x,1.8,z);ship.root.add(glow);
   }
-  const reedMat=material('#95a65a'), reedJoint=material('#516746');
-  for(const [id,mat] of [['wood',oak],['cane',reedMat]]){
-    const {x,z}=stations[id];
-    box(ship.root,.73,.61,1.35,timber,x,.31,z);
-    spar(ship.root,V(x-.16,.72,z-.55),V(x+.14,.71,z+.56),id==='cane'?.058:.085,mat);
-    for(let i=0;i<4;i++)box(ship.root,.13,.02,.035,id==='cane'?reedJoint:dark,x-.11+i*.06,.775,z-.42+i*.22);
+  // Both samples rest on their tables. Swollen nodes distinguish the reed
+  // from the squared end grain and transverse tool marks on the timber.
+  const reedMat=material('#91aa55'),jointMat=material('#bacc77');
+  for(const {x,z} of [stations.cane,stations.wood])box(ship.root,.73,.61,1.35,timber,x,.31,z);
+  const cane=new T.Group();ship.root.add(cane);
+  cane.position.set(stations.cane.x,.69,stations.cane.z);cane.rotation.y=.24;
+  spar(cane,V(0,0,-.55),V(0,0,.55),.066,reedMat,.052);
+  for(const z of [-.34,.02,.36])spar(cane,V(0,0,z-.024),V(0,0,z+.024),.075,jointMat);
+  const stick=new T.Group();ship.root.add(stick);
+  stick.position.set(stations.wood.x,.69,stations.wood.z);stick.rotation.y=-.25;
+  box(stick,.17,.15,1.07,material('#e3af80',{map:timber.map}),0,0,0);
+  const cut=material('#d9ae7c');
+  box(stick,.169,.149,.008,cut,0,0,.537);
+  for(const z of [-.26,-.14,.17]){
+    const scar=box(stick,.15,.002,.022,cut,0,.076,z);scar.rotation.y=.22;
   }
   for(let i=0;i<6;i++){
     const coil=new T.Mesh(new T.TorusGeometry(.37+i*.018,.033,6,36),rope);
@@ -308,6 +330,13 @@ export async function makeWorld(canvas){
     });
     ship.sails[1].scale.y=1-.74*progress;
     highlight.visible=!!target;
+    if(target===stations.wood || target===stations.cane){
+      const dx=target.x-x,dz=target.z-z;
+      const distance=Math.hypot(dx,dz);
+      const facing=-dx*Math.sin(yaw)-dz*Math.cos(yaw);
+      // Let the sample itself fill the view once the player looks down at it.
+      if(distance<2.1 && pitch<-.2 && facing>.9*distance)highlight.visible=false;
+    }
     if(target){highlight.position.set(target.x,target===stations.wood||target===stations.cane?.84:.12,target.z);highlight.scale.setScalar(1.08+.14*Math.sin(t*3));}
     if(mode==='title'){
       camera.position.set(-24,6.6,14);camera.lookAt(-5,4.2,-3.5);

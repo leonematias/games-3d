@@ -40,7 +40,7 @@ function paintShield(rig,{ground,device}){
     geo.setAttribute('uv',new T.BufferAttribute(uv,2));mesh.geometry=geo;
   });
 }
-function nameplate(name){
+export function nameplate(name){
   const c=document.createElement('canvas');c.width=256;c.height=64;
   const pen=c.getContext('2d');pen.fillStyle='#142326ec';pen.fillRect(0,0,c.width,c.height);
   pen.fillStyle='#dbc289';pen.fillRect(0,61,256,3);pen.fillStyle='#fff4db';pen.font='600 36px Georgia';pen.textAlign='center';pen.fillText(name,128,43);

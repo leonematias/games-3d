@@ -530,8 +530,10 @@ function doPass(match, from, to) {
   launchPass(match, from, aim, to.id);
 }
 
-export function integrateBall(ball, dt) {
+export function integrateBall(ball, dt, penalty = false) {
   const prevZ = ball.z;
+  const prevX = ball.x;
+  const prevY = ball.y;
   if (ball.magnus > 0) {
     ball.vx += ball.ax * dt;
     ball.vz += ball.az * dt;
@@ -540,7 +542,7 @@ export function integrateBall(ball, dt) {
   }
   ball.vy -= GRAVITY * dt;
   ball.x += ball.vx * dt;
-  ball.y += ball.vy * dt;
+  ball.y += (ball.vy + (penalty ? GRAVITY * dt / 2 : 0)) * dt;
   ball.z += ball.vz * dt;
   const sp = Math.hypot(ball.vx, ball.vz);
   if (sp > 42) { ball.vx *= 42 / sp; ball.vz *= 42 / sp; }
@@ -569,6 +571,17 @@ export function integrateBall(ball, dt) {
   const limX = PITCH.halfW - PITCH.ballR;
   if (ball.x > limX) { ball.x = limX; ball.vx = -Math.abs(ball.vx) * 0.84; }
   if (ball.x < -limX) { ball.x = -limX; ball.vx = Math.abs(ball.vx) * 0.84; }
+
+  if (penalty) {
+    const goalZ = ball.vz < 0 ? -PITCH.halfL : PITCH.halfL;
+    const t = (goalZ - prevZ) / (ball.z - prevZ);
+    if (t >= 0 && t <= 1) {
+      const x = prevX + (ball.x - prevX) * t;
+      const y = prevY + (ball.y - prevY) * t;
+      return { crossing: { x, y, z: goalZ, onTarget: Math.abs(x) <= PITCH.goalHalf && y <= PITCH.goalH } };
+    }
+    return { crossing: null };
+  }
 
   let goal = null;
   const inMouth = Math.abs(ball.x) <= PITCH.goalHalf && ball.y <= PITCH.goalH && ball.y >= 0;

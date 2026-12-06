@@ -8,7 +8,7 @@ const crossed=(now,dt,at)=>now>=at&&now-dt<at;
 const replyReady={land:5.9,patroclus:7.9,plan:8.6,voices:5.3};
 const bearingPan=(s,n)=>clamp(((n.x-s.x)*Math.cos(s.yaw)+(n.z-s.z)*Math.sin(s.yaw))/3,-.85,.85);
 export const initial=()=>({chapter:0,step:0,x:0,z:114,yaw:0,speed:0,elapsed:0,stepTime:0,work:0,log:[],
- hp:100,guard:false,swing:0,cooldown:0,foes:[],wave:'',fitted:[],carry:'',quiet:0,alarm:0,heard:false,bar:0,gate:false});
+ allies:[],hp:100,guard:false,swing:0,cooldown:0,foes:[],wave:'',fitted:[],carry:'',quiet:0,alarm:0,heard:false,bar:0,gate:false});
 export function supplies(s){return Object.keys(parts).filter(k=>!s.fitted.includes(k));}
 function nearestSupply(s){return supplies(s).sort((a,b)=>range(s,sites[a])-range(s,sites[b]))[0];}
 export function goal(s,st=current(s)){
@@ -33,14 +33,24 @@ function resetPosition(s,[x,z],yaw=0){Object.assign(s,{x,z,yaw,speed:0});}
 export function accept(s,st){
  s.foes=[];s.wave='';s.company=0;s.work=0;s.alarm=0;s.swing=0;s.guard=false;
  if(waves[st.id])s.hp=Math.min(100,s.hp+24);
+ if(st.id==='challenge'){
+   // Step out of the duel instead of vanishing when Hector comes forward.
+   for(const ally of s.allies??[]){ally.phase='idle';ally.hitAt=null;ally.yaw=aim(ally,sites.duel);}
+ }
+ if(st.id==='death')s.allies=[];
  if(st.id==='death'){resetPosition(s,[-14,74]);s.hp=100;}
  if(st.id==='board'){resetPosition(s,[0,0]);s.quiet=0;}
  if(st.id==='hatch'){resetPosition(s,[sites.courtyard[0]+4.5,sites.courtyard[1]+1.8],Math.PI);}
- if(st.id==='gate'){s.gate=true;s.hp=100;}
+ if(st.id==='ladder'){s.yaw=aim(s,sites.arcade);s.speed=0;}
+ if(st.id==='gate'){
+   s.gate=true;s.hp=100;
+   s.allies=[-1,1].map((side,i)=>newAlly(side*2,-2.5,Math.PI,s.elapsed,i));
+ }
 }
 function startFight(s,id,company=0){
  const [x,z]=sites[current(s).at],n=waves[id].companies[company];
  s.wave=id;s.company=company;
+ for(const ally of s.allies??[]){ally.hitAt=null;ally.busyUntil=0;}
  s.foes=Array.from({length:n},(_,i)=>{
    const duel=id==='hector',veteran=!duel&&i===n-1&&id!=='surf';
    const hp=waves[id].strength+(veteran?1:0);
@@ -61,8 +71,59 @@ function finishCompany(s,id,api){
  api.sfx('advance');api.hint(arrival+' · Company '+(next+1)+' of '+waves[id].companies.length+'.');
  api.bookmark();
 }
+function newAlly(x,z,yaw,elapsed,index){
+ return {x,z,yaw,phase:'idle',ready:elapsed+1+index*.4,guardReady:0,busyUntil:0,hitAt:null};
+}
+// The two nearest Greek shields accompany the hero. The distant ranks remain scenery.
+function updateAllies(s,front,dt,api){
+ const squad=s.allies ??= [];
+ for(const [i,side] of [-1,1].entries()){
+   const slotX=s.x+side*1.6*Math.cos(s.yaw)-1.5*Math.sin(s.yaw);
+   const slotZ=s.z+side*1.6*Math.sin(s.yaw)+1.5*Math.cos(s.yaw);
+   const ally=squad[i] ??= newAlly(slotX,slotZ,s.yaw,s.elapsed,i);
+   if(ally.phase==='attack'&&ally.hitAt!=null&&s.elapsed>=ally.hitAt){
+     const foe=s.foes[ally.target];
+     if(foe?.hp>0&&Math.hypot(ally.x-foe.x,ally.z-foe.z)<2.25){
+       foe.hp--;s.alliedHits=(s.alliedHits??0)+1;
+       foe.engagedBy=i;foe.engagedUntil=s.elapsed+1.6;
+       api.sfx('impact',{pan:bearingPan(s,ally)});
+       if(!foe.hp)api.sfx('fall');
+     }
+     ally.hitAt=null;
+   }
+   if(s.elapsed<ally.busyUntil)continue;
+   let foe=front[i]??front[0];
+   if(!foe?.hp||range(s,[foe.x,foe.z])>7)foe=null;
+   let x=slotX,z=slotZ;
+   if(foe){
+     const bearing=aim(s,[foe.x,foe.z]);
+     x=foe.x+side*1.15*Math.cos(bearing)-.55*Math.sin(bearing);
+     z=foe.z+side*1.15*Math.sin(bearing)+.55*Math.cos(bearing);
+   }
+   const dx=x-ally.x,dz=z-ally.z,d=Math.hypot(dx,dz);
+   if(d>.22){
+     const step=Math.min(5.4*dt,d);
+     ally.x+=dx/d*step;ally.z+=dz/d*step;ally.yaw=Math.atan2(dx,-dz);ally.phase='walk';
+   }else{ally.yaw=foe?aim(ally,[foe.x,foe.z]):s.yaw;ally.phase='idle';}
+   const inReach=foe&&Math.hypot(ally.x-foe.x,ally.z-foe.z)<1.65;
+   if(inReach&&foe.phase==='block'&&!s.guard&&s.elapsed>=ally.guardReady){
+     ally.yaw=aim(ally,[foe.x,foe.z]);ally.phase='block';continue;
+   }
+   if(inReach&&s.elapsed>=ally.ready){
+     ally.yaw=aim(ally,[foe.x,foe.z]);ally.phase='attack';ally.target=s.foes.indexOf(foe);
+     ally.hitAt=s.elapsed+.24;ally.busyUntil=s.elapsed+.55;ally.ready=s.elapsed+2.7+i*.28;
+     api.sfx('strike',{pan:bearingPan(s,ally)});
+   }
+ }
+}
 function fight(s,id,dt,api){
- if(s.wave!==id){if(range(s,sites[current(s).at])>10)return;startFight(s,id);}
+ if(s.wave!==id){
+   if(range(s,sites[current(s).at])>10){
+     if(id!=='hector')updateAllies(s,[],dt,api);
+     return;
+   }
+   startFight(s,id);
+ }
  // Keep warriors on distinct patches of ground when a company closes around the player.
  for(let i=0;i<s.foes.length;i++){
    const a=s.foes[i];if(a.hp<=0)continue;
@@ -77,9 +138,15 @@ function fight(s,id,dt,api){
  // Two warriors take the front. The reserve closes as gaps open.
  const living=s.foes.filter(n=>n.hp>0);
  const front=living.slice(0,2);
+ if(!heroDuel){
+   updateAllies(s,front,dt,api);
+   if(!s.foes.some(n=>n.hp>0)){finishCompany(s,id,api);return;}
+ }
  for(const [i,n] of s.foes.entries()){
    if(n.hp<=0){n.fall+=dt;continue;}
-   const d=range(s,[n.x,n.z]);n.yaw=aim(n,[s.x,s.z]);
+   const opponent=s.elapsed<n.engagedUntil?s.allies?.[n.engagedBy]:null;
+   const defender=opponent&&Math.hypot(opponent.x-n.x,opponent.z-n.z)<2.3?opponent:s;
+   const d=Math.hypot(defender.x-n.x,defender.z-n.z);n.yaw=aim(n,[defender.x,defender.z]);
    if(!front.includes(n)){
      const flank=(i%2?1:-1)*(.8+Math.floor(i/2)*.28);
      const a=Math.atan2(s.x-n.x,s.z-n.z)+Math.PI+flank*.22;
@@ -100,6 +167,16 @@ function fight(s,id,dt,api){
    if(n.phase==='attack'&&!n.hit){
      const pan=bearingPan(s,n);
      n.hit=true;
+     if(defender!==s){
+       defender.phase='block';defender.hitAt=null;defender.busyUntil=s.elapsed+.45;
+       defender.yaw=aim(defender,[n.x,n.z]);api.sfx('enemySwing',{pan});api.sfx('shield',{pan});continue;
+     }
+     const cover=!heroDuel&&!s.guard&&s.allies.find(a=>s.elapsed>=a.guardReady&&
+       !(s.elapsed<a.busyUntil)&&Math.hypot(a.x-n.x,a.z-n.z)<2&&range(s,[a.x,a.z])<3.2);
+     if(cover){
+       s.alliedBlocks=(s.alliedBlocks??0)+1;cover.phase='block';cover.yaw=aim(cover,[n.x,n.z]);cover.busyUntil=s.elapsed+.65;cover.guardReady=s.elapsed+5;
+       api.sfx('enemySwing',{pan});api.sfx('shield',{pan});api.hint('A Greek shield caught the blow.',1.3);continue;
+     }
      if(s.guard)n.counterUntil=s.elapsed+.95;
      s.hp-=s.guard?0:heroDuel?25:n.veteran?10:7;
      api.sfx('enemySwing',{pan});api.sfx(s.guard?'shield':'wounded',{pan});
@@ -112,7 +189,7 @@ function fight(s,id,dt,api){
  }
  if(s.swing>0||s.cooldown>0||s.guard||!api.held.has('space'))return;
  s.swing=.45;s.cooldown=.61;api.sfx('strike');
- const nearby=front.filter(n=>range(s,[n.x,n.z])<3.45)
+ const nearby=front.filter(n=>n.hp>0&&range(s,[n.x,n.z])<3.45)
    .sort((a,b)=>range(s,[a.x,a.z])-range(s,[b.x,b.z]));
  const target=nearby.find(n=>{
    const dx=n.x-s.x,dz=n.z-s.z,distance=Math.hypot(dx,dz);
@@ -197,7 +274,7 @@ export function update(s,dt,api){
    }
    if(id==='hatch'){
      if(s.stepTime<5&&pulse(1.3))api.sfx('footstep');
-     if(s.stepTime>=5&&k.has('space')){
+     if(s.stepTime>=5&&k.has('space')&&s.work<2.4){
        s.work=Math.min(2.4,s.work+dt);
        if(pulse(.8))api.sfx('wood');
      }
@@ -217,6 +294,7 @@ export function update(s,dt,api){
    if(s.gate&&Math.abs(s.z)<2&&Math.abs(s.x)>3.3){s.z=s.z>0?2:-2;}
  }
  if(waves[id]){fight(s,id,dt,api);return;}
+ if((id==='land'&&s.z<=95)||id==='patroclus'||id==='dawn')updateAllies(s,[],dt,api);
  if(s.chapter===5){
    const d=range(s,guardPosition(s.elapsed)),moving=Math.abs(s.speed)>.2;
    if(moving&&d<(creeping?2.3:9))s.alarm+=dt*(creeping?.45:1.25);else s.alarm=Math.max(0,s.alarm-dt*.72);
@@ -233,7 +311,9 @@ export function status(s){
  if(id==='ladder')return (s.stepTime%6>3.4&&s.stepTime%6<5?'LANTERN CLOSE  ·  WAIT':'HOLD ↓ TO DESCEND')+'   '+Math.min(100,Math.round(s.work/5.4*100))+'%';
  if(id==='listen')return s.heard?'WATCH AT THE SEAM  ·  STAY STILL   '+Math.min(100,Math.round(s.work/6.5*100))+'%':'FOOTSTEPS OUTSIDE';
  if(id==='voices')return s.stepTime<replyReady.voices?'A VOICE AT THE SEAM':'YOUR COMPANION STIRS';
+ if(id==='hatch'&&s.work>=2.4)return 'HATCH OPEN · E TO CLIMB DOWN';
  if(id==='hatch')return s.stepTime<5?'FOOTSTEPS NEARBY':'HATCH  ·  HOLD SPACE   '+Math.round(100*s.work/2.4)+'%';
+ if(id==='gate'&&s.bar>=1)return 'BEAM CLEAR · E AT THE GATE';
  if(s.chapter===5){
    let watch='IN SHADOW';
    if(s.alarm>.4)watch='STOP · WATCH ALERT '+Math.min(100,Math.ceil(s.alarm/2.3*100))+'%';

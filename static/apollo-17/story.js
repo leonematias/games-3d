@@ -27,7 +27,7 @@ export const chapters=[
   go('clamps','Find the lamp clamps','Look on the equipment stand beside the module.','Unclip both clamps',null,'Two clamps collected'),
   go('wheel','Assemble the replacement','Lay out the four charts. Rotate each sheet until its traverse arrow matches the reference.','Open the work surface','charts','Map panel taped'),
   go('wheel','Clamp it over the wheel','Set the forward and aft fasteners before checking the clearance.','Fit the map panel','clamp','Fender installed'),
-  go('test','Test the dust shield','Board with E and follow the short test traverse. Watch the dust fall behind the rear wheel.','Check the sample rack',null,'Dust shield verified',{drive:true})
+  go('test','Test the dust shield','Board with E and follow the short test traverse. Watch the dust fall behind the rear wheel.','Check the sample rack','shield','Dust shield verified',{drive:true})
  ]},
  {name:'South Massif',line:'That dust tail is down. Let’s use the valley floor to get to the base of the massif. We have a boulder to read.',speaker:'Schmitt',scene:'12 December · Stations 2 and 3',steps:[
   go('saddle','Cross the valley floor','Take the rover toward the shoulder of the South Massif. Follow the route on your field map.','Take a navigation fix','bearing','South Massif fix',{drive:true}),
@@ -48,7 +48,7 @@ export const chapters=[
   go('camelot','Navigate to Camelot','Board the rover and cross to the block field. Choose your line between the craters.','Park at the blocks',null,'Camelot reached',{park:true}),
   go('blocks','Collect a comparison sample','Record the surface texture of the dark block beside the rover site.','Compare the field plates','compare','Camelot comparison bagged'),
   go('hatch','Bring the collection home','Follow the heading to Challenger. Its gold descent stage is your last landmark.','Park at Challenger',null,'Crew returned',{park:true}),
-  go('rack','Reconcile the sample bags','Match the unusual sample to its observation site.','Close the field register','audit','Sample register closed',{voice:'finish'}),
+  go('rack','Reconcile the sample bags','Check the core and both rock records against their field stations.','Close the field register','audit','Sample register closed',{voice:'finish'}),
   go('mast','Transmit the closeout','Walk to the antenna with Jack and send the final field report.','Transmit to Houston',null,'EVA 2 complete')
  ]}
 ];

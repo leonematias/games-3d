@@ -5,27 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Soccer Charger · Eastchester</title>
     <link rel="stylesheet" href="/games-3d/static/soccer_charger/style.css" />
-    <script type="importmap">{"imports":{
-      "three":"/games-3d/static/nuclear-tank-mobile/vendor/three.module.js",
-      "three/addons/loaders/GLTFLoader.js":"/games-3d/static/castle-siege/vendor/GLTFLoader.js",
-      "three/addons/utils/SkeletonUtils.js":"/games-3d/static/castle-siege/vendor/SkeletonUtils.js",
-      "three/addons/utils/BufferGeometryUtils.js":"/games-3d/static/destructable-meshes/vendor/BufferGeometryUtils.js"
-    }}</script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/games-3d/static/nuclear-tank-mobile/vendor/three.module.js",
+          "three/addons/loaders/GLTFLoader.js": "/games-3d/static/castle-siege/vendor/GLTFLoader.js",
+          "three/addons/utils/SkeletonUtils.js": "/games-3d/static/castle-siege/vendor/SkeletonUtils.js",
+          "three/addons/utils/BufferGeometryUtils.js": "/games-3d/static/destructable-meshes/vendor/BufferGeometryUtils.js"
+        }
+      }
+    </script>
   </head>
   <body>
     <header>
-      <a href="/games-3d/#narratives">← Menu</a><b>ECT <i>⚡</i> ATHLETICS</b
-      ><button id="mute">Sound on</button>
+      <a href="/games-3d/#narratives">← Menu</a><button id="voices">Voices on</button
+      ><button id="mute">Sound on</button
+      ><button id="expand" aria-label="Enter fullscreen">⛶</button>
     </header>
     <main>
       <div class="mast">
-        <div>
-          <small>EASTCHESTER &nbsp; / &nbsp; YOUTH SOCCER</small>
-          <h1>SOCCER <em>CHARGER</em></h1>
-        </div>
-        <div class="crest" aria-label="Eastchester Chargers">
-          ⚡<small>ECT</small>
-        </div>
+        <h1>SOCCER <em>CHARGER</em></h1>
       </div>
       <section class="stadium">
         <div class="strip"><b id="location"></b><span id="board"></span></div>
@@ -34,6 +33,13 @@
           height="380"
           aria-label="Eastchester pitch. The Chargers attack the goal on the right."
         ></canvas>
+        <progress
+          id="power"
+          aria-label="Shot power"
+          max="1"
+          value="0"
+          hidden
+        ></progress>
         <div class="ticker"><b id="status"></b><span id="hint"></span></div>
       </section>
       <nav id="pad" aria-label="Field controls" hidden>
@@ -54,6 +60,7 @@
           <h2 id="title">Opening the field…</h2>
           <p id="line"></p>
         </div>
+        <ul id="results" aria-label="Tournament results" hidden></ul>
         <div id="actions"></div>
       </section>
       <footer>

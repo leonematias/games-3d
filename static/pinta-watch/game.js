@@ -24,16 +24,18 @@ function readSave(){
 }
 let state=readSave(), mode='title', x=0,z=5.55,yaw=0,pitch=-.05;
 let world,lines,frameTime=performance.now(),clock=0,filmTime=0,muted=false;
-let choiceOpen=false,near=null,activeTargets=[],noticeTime=0,haulHeld=false,needsEase=false;
+let focusedReport=$('reportWood'),choiceOpen=false,near=null,activeTargets=[],noticeTime=0,haulHeld=false,needsEase=false;
 let speech=null,spokenId=null,queue=[],afterSpeech=null,voiceClock=0,fallback=false;
 const held=new Set();
 const waves=new Audio('/games-3d/voyager/sounds/waves.wav');waves.loop=true;waves.volume=.18;
 const music=new Audio('/games-3d/sounds/music/voyager/island-morning.mp3');music.loop=true;music.volume=.11;
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const compassDegrees=angle=>(Math.round(270-angle*180/Math.PI)%360+360)%360;
 const range=point=>Math.hypot(x-point.x,z-point.z);
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(state));}catch{}}
 function setMode(next){
   mode=next;document.body.dataset.mode=next;
+  $('pauseLog').hidden=next!=='pause';
   $('panel').hidden=next==='play';$('play').hidden=next!=='play'||state.step==='dawn';
   $('pause').hidden=next!=='play';$('controls').hidden=next==='end';
   $('cinema').hidden=next!=='play'||state.step!=='dawn';
@@ -47,7 +49,7 @@ function ending(){
   $('summary').textContent='The Pinta lay offshore until daylight. The island the crew could now see was home to Lucayan people, whose sea routes linked the Bahamas long before this crossing. The journal names Rodrigo de Triana as lookout. Your deckhand, the dialogue, and the work on deck are dramatized.';
   const first=state.signs[0]==='cane'?'the green cane':'the worked stick';
   const reportNote=state.report==='wood'?'the cuts across the grain':'the green cane joint';
-  $('finalEntry').textContent='I examined '+first+' first and told the mate about '+reportNote+'. When Rodrigo called land, I took the bearing. We shortened sail and waited for daylight.';
+  $('finalEntry').textContent='I examined '+first+' first and told the mate about '+reportNote+'. When Rodrigo called land, I took the bearing'+(Number.isInteger(state.bearing)?' at '+state.bearing+'°':'')+'. We shortened sail and waited for daylight.';
   $('finalEntry').hidden=false;
   $('start').textContent='Sail again';$('fresh').hidden=true;
 }
@@ -83,13 +85,20 @@ function begin(restart){
   stopSpeech();if(restart){state=initial();save();}
   if(state.step==='done'){ending();return;}
   [x,z]=places[state.step]||[0,-7.4];yaw=state.step==='brief'?Math.atan2(1.2,z-3.75):0;pitch=-.045;filmTime=0;
+  if(state.step==='line' && state.haul>0){
+    x=1.3;z=-.8;yaw=Math.atan2(x-stations.line.x,z-stations.line.z);pitch=-.52;
+  }
   setMode('play');waves.play().catch(()=>{});
+  if(state.step==='line' && state.haul===1)say(['dawn'],()=>stage('dawn'));
   if(state.step==='report' && state.report)deliverReport();
+  if(state.step==='bearing' && Number.isInteger(state.bearing))say(['confirm','line'],()=>stage('line'));
   if(state.step==='brief')say(['brief'],()=>stage('signs'));
   if(state.step==='dawn')stage('dawn');
 }
 function resume(){
-  setMode('play');waves.play().catch(()=>{});
+  setMode('play');
+  if(choiceOpen)focusedReport.focus();
+  waves.play().catch(()=>{});
   if(state.step==='dawn')music.play().catch(()=>{});
   if(speech&&!fallback)speech.play().catch(()=>{fallback=true;});
 }
@@ -97,7 +106,8 @@ function pause(){
   if(mode==='pause'){resume();return;}
   if(mode!=='play')return;
   setMode('pause');$('kicker').textContent='The Pinta Watch';$('title').textContent='Watch paused';
-  $('summary').textContent='Your place on deck is saved at each completed task.';$('start').textContent='Resume watch';$('fresh').hidden=true;
+  $('summary').textContent=state.step==='dawn'?'Daybreak off Guanahaní.':tasks[state.step][0]+'. '+$('direction').textContent;
+  $('pauseEntries').textContent=$('entries').textContent||'No observations yet.';$('start').textContent='Resume watch';$('fresh').hidden=true;
 }
 $('pause').onclick=pause;
 $('start').onclick=()=>{
@@ -106,7 +116,18 @@ $('start').onclick=()=>{
   else begin(false);
 };
 $('fresh').onclick=()=>begin(true);
-$('sound').onclick=()=>{muted=!muted;for(const a of [speech,music,waves])if(a)a.muted=muted;$('sound').textContent=muted?'Sound off':'Sound on';$('sound').setAttribute('aria-pressed',String(muted));};
+function updateSound(){
+  for(const track of [speech,music,waves])if(track)track.muted=muted;
+  $('sound').textContent=muted?'Sound off':'Sound on';
+  $('sound').setAttribute('aria-pressed',String(muted));
+}
+try{muted=localStorage.getItem('pinta-watch-muted')==='true';}catch{}
+updateSound();
+$('sound').onclick=()=>{
+  muted=!muted;
+  updateSound();
+  try{localStorage.setItem('pinta-watch-muted',String(muted));}catch{}
+};
 $('skip').onclick=()=>{if(mode==='play'&&state.step==='dawn')ending();};
 function targets(){
   if(state.step==='signs')return ['wood','cane'].filter(id=>!state.signs.includes(id));
@@ -121,14 +142,21 @@ function report(id){
 function deliverReport(){
   say([state.report==='wood'?'reportWood':'reportCane','night'],()=>stage('bow'));
 }
-$('reportWood').onclick=()=>report('wood');$('reportCane').onclick=()=>report('cane');
+for(const id of ['wood','cane']){
+  const button=id==='wood'?$('reportWood'):$('reportCane');
+  button.onfocus=()=>{focusedReport=button;};
+  button.onclick=()=>report(id);
+}
 function waitingForLine(){
   return speech && spokenId!=='cane' && spokenId!=='wood';
 }
 function act(){
   if(mode!=='play'||waitingForLine()||choiceOpen)return;
   if(state.step==='dawn'){ending();return;}
-  if(!near || !targets().includes(near)){notice('Walk closer to the marked station.');return;}
+  if(!near || !targets().includes(near)){
+    notice(state.step==='bearing'?'Take the bearing from beside Rodrigo at the bow.':'Walk closer to the marked station.');
+    return;
+  }
   if(state.step==='signs'){
     state.signs.push(near);const observed=near;
     if(state.signs.length===2)stage('report');else save();
@@ -146,6 +174,7 @@ function act(){
       notice(offset>0?'Sweep left along the horizon.':'Sweep right along the horizon.');
       return;
     }
+    state.bearing=compassDegrees(yaw);save();
     say(['confirm','line'],()=>stage('line'));return;
   }
 }
@@ -168,7 +197,11 @@ function press(key){
     else if(near==='line'&&state.step==='line'&&!waitingForLine())haulHeld=true;
   }
 }
-function easeLine(){haulHeld=false;needsEase=false;}
+function easeLine(){
+  if(needsEase){$('feedback').textContent='';noticeTime=0;}
+  if(haulHeld && state.step==='line')save();
+  haulHeld=false;needsEase=false;
+}
 function lift(key){held.delete(key);if(key===' ')easeLine();}
 addEventListener('keydown',e=>{
   const key=e.key.toLowerCase();
@@ -181,9 +214,14 @@ for(const b of document.querySelectorAll('#touch button')){
   b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);press(key);};
   b.onlostpointercapture=()=>lift(key);
 }
-$('use').onpointerdown=e=>{e.currentTarget.setPointerCapture(e.pointerId);press(near==='line'?' ':'e');};
+$('use').onpointerdown=e=>{
+  if(near!=='line')return;
+  e.currentTarget.setPointerCapture(e.pointerId);
+  press(' ');
+};
 $('use').onlostpointercapture=easeLine;
-$('use').onclick=e=>{if(e.detail===0&&near!=='line')act();};
+// Open conversations on the completed tap so its click cannot land on a reply.
+$('use').onclick=()=>{if(near!=='line')act();};
 const deck=$('sea');
 let touchPoint=null;
 deck.onpointerdown=e=>{
@@ -197,6 +235,7 @@ deck.onpointermove=e=>{
   touchPoint=[e.clientX,e.clientY];
 };
 deck.onlostpointercapture=()=>{touchPoint=null;};
+addEventListener('pagehide',()=>{if(state.step==='line')save();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause();});
 addEventListener('blur',()=>{held.clear();easeLine();});
 function deckDirection(station){
@@ -238,23 +277,23 @@ function update(dt){
       notice('The line pulled taut. Release it for the next haul.');
     }
     if(slack && !needsEase)state.haul=Math.min(1,state.haul+dt*.28);
-    if(state.haul>=1){haulHeld=false;say(['dawn'],()=>stage('dawn'));}
+    if(state.haul>=1){haulHeld=false;save();say(['dawn'],()=>stage('dawn'));}
   }
   if(noticeTime>0){noticeTime-=dt;if(noticeTime<=0)$('feedback').textContent='';}
   const task=tasks[state.step];
   $('goal').textContent=task[0];
   if(state.step==='signs' && state.signs.length===1){
     $('direction').textContent=state.signs.includes('wood')?'Find the cane at the port (left) rail.':'Find the worked wood at the starboard (right) rail.';
-  }else if(!near && !speech && ['report','bow','line'].includes(state.step)){
-    const subject={report:'Watch mate',bow:'Rodrigo',line:'Mainmast line'}[state.step];
+  }else if(!near && !speech && ['report','bow','bearing','line'].includes(state.step)){
+    const subject={report:'Watch mate',bow:'Rodrigo',bearing:'Return to the bow',line:'Mainmast line'}[state.step];
     $('direction').textContent=subject+' · '+deckDirection(stations[closest])+' · '+Math.ceil(range(stations[closest]))+' m';
   }else{
     $('direction').textContent=task[1];
   }
   $('time').textContent=['bow','bearing','line'].includes(state.step)?'12 October · Night watch':'11 October · Evening watch';
-  const deg=(270-yaw*180/Math.PI+360)%360;
+  const deg=compassDegrees(yaw);
   $('bearing').textContent=['N','NE','E','SE','S','SW','W','NW'][Math.round(deg/45)%8]+' · '+Math.round(deg)+'°';
-  $('entries').textContent=[...state.signs.map(id=>id==='wood'?'Cut marks across the grain':'Cane still green at the joint'),state.report?'Reported '+(state.report==='wood'?'cut marks':'green cane'):null].filter(Boolean).join(' · ');
+  $('entries').textContent=[...state.signs.map(id=>id==='wood'?'Cut marks across the grain':'Cane still green at the joint'),state.report?'Reported '+(state.report==='wood'?'cut marks':'green cane'):null,Number.isInteger(state.bearing)?'Land at '+state.bearing+'°':null].filter(Boolean).join(' · ');
   const work=near==='line'&&state.step==='line';
   $('use').hidden=!near||!!waitingForLine()||choiceOpen;
   const touch=touchControls.matches;
@@ -265,6 +304,14 @@ function update(dt){
   }else if(near){
     const label=state.step==='bearing'?'Confirm bearing':stations[near].label;
     $('use').textContent=touch?label:'E · '+label;
+  }
+  const phase=clock%swellPeriod;
+  $('tension').hidden=!work||!!waitingForLine();
+  if(work){
+    let tension='Slack line';
+    if(!slack)tension='Line taut';
+    else if(phase>slackDuration-.65)tension='Line drawing tight';
+    $('tension').textContent=tension;
   }
   $('gauge').hidden=!work||!!waitingForLine();
   $('gauge').setAttribute('aria-valuenow',Math.round(100*state.haul));

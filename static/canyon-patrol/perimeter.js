@@ -28,7 +28,7 @@ export function createPerimeter(context){
     return tasks[wave];
   }
   function interact(){
-    if(!tasks.includes(phase)||switched||!dialogue.lineFinished())return;
+    if(!tasks.includes(phase)||switched)return;
     if(phase==='choose'||phase==='other'){
       const id=['sentry','approach'].find(k=>!liveCircuits.has(k)&&close(power[k]));
       if(!id)return;switchCircuit(id);
@@ -91,7 +91,7 @@ export function createPerimeter(context){
     }else if(tasks.includes(phase)){
       const scout=packs.stragglers[wave];
       if(scout.hp>0){cover(dt,scout);return;}
-      if(switched){wave++;briefing();return;}
+      if(switched&&dialogue.lineFinished()){wave++;briefing();return;}
       context.face(squad[0].root,world.worldPoint(0,0));context.pose(squad[0],'aim');
     }else if(phase==='landing'){
       elapsed+=dt;landing.update(elapsed);
@@ -117,12 +117,12 @@ export function createPerimeter(context){
     get defenseTarget(){return phase==='hold'?core:null;},
     breach(amount){integrity=Math.max(0,integrity-amount);return integrity===0;},
     get objective(){
-      if(tasks.includes(phase)&&switched)return 'Circuit secure. Help Vale clear the straggler.';
+      if(tasks.includes(phase)&&switched)return packs.stragglers[wave].hp>0?'Circuit secure. Help Vale clear the straggler.':'Circuit secure. Regroup with Vale.';
       if(phase==='choose')return 'Route trailer power · E at amber (sentry) or blue (approach lights).';
       if(phase==='other')return 'Close the second circuit · E at '+(liveCircuits.has('sentry')?'the blue approach switch.':'the amber sentry switch.');
       if(phase==='junction')return 'Service the landing beacon · E at the green mast.';
       if(phase==='last')return 'Power the final row · E at the amber switch between the dark lamps.';
       if(phase==='names'||phase==='reply')return 'Listen to Vale.';
-      return phase==='complete'?'Evacuation secure.':phase==='landing'?'Watch Kestrel land.':`Wave ${wave+1} / 5 · Beacon ${Math.ceil(integrity)}% · ${phase==='brief'?'Resupply and listen.':'Hold the approach.'}`;}
+      return phase==='complete'?'Evacuation secure.':phase==='landing'?'Watch Kestrel land.':`Wave ${wave+1} / 5 · Beacon ${Math.ceil(integrity)}% · ${phase==='brief'?'Resupply and listen.':['Hold the center lane.','Cover the west approach.','Cover the east approach.','Hold both approaches.','Clear both sides of the landing lights.'][wave]}`;}
   };
 }

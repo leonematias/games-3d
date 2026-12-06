@@ -1,0 +1,89 @@
+@font-face{font-family:Nunito;src:url(../interactive-stories/nunito.ttf)}
+@font-face{font-family:Bangers;src:url(../interactive-stories/bangers.ttf)}
+:root{--ink:#191c40;--gold:#ffc442;--teal:#007c81}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:#ffedcb;font:800 18px Nunito,sans-serif}
+main{
+  --height:max(400px,100svh);
+  --ledge:calc(var(--height) * .793);
+  --cover-height:min(calc(var(--height) * .54),101vw);
+  position:relative;height:var(--height);max-width:calc(var(--height) * 2.35);margin:auto;
+  background:url(shelf.jpg) center / max(100%,calc(var(--height) * 1.55)) 100% no-repeat;
+}
+a,button{font:inherit;color:inherit;text-decoration:none;touch-action:manipulation}
+button,.back,.open{
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  border:2.5px solid var(--ink);border-radius:30px;
+  background:#fffcf1;box-shadow:0 3px var(--ink);font-weight:900;
+}
+:focus-visible{outline:4px solid #007c81;outline-offset:5px}
+svg{width:1.2em;height:1.2em;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.back{position:absolute;z-index:1;left:2%;top:3%;gap:.4em;padding:.45em 1em .45em .65em;min-height:42px}
+header{
+  height:calc(var(--ledge) - var(--cover-height));text-align:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+h1{margin:0;font:400 min(10svh,8vw)/1.08 Bangers,sans-serif;letter-spacing:.025em;transform:rotate(-2deg)}
+h1 span{color:var(--gold);paint-order:stroke fill;-webkit-text-stroke:.085em var(--ink);text-shadow:.03em .06em var(--ink)}
+h2{font-size:clamp(19px,3.2svh,40px);font-weight:900;line-height:1.2;margin:.5em 0 0}
+h2::before,h2::after{content:'✦';margin:0 .55em;color:var(--teal);font-size:.9em}
+nav{
+  --width:min(100%,max(56%,calc(var(--height) * .85)));
+  position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:center;
+}
+#books{
+  display:flex;list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;
+  width:var(--width);padding:0;margin:0;scrollbar-width:none;
+}
+#books::-webkit-scrollbar{display:none}
+li{flex:0 0 calc(100% / var(--slots,1));min-width:0;scroll-snap-align:start}
+.book{
+  width:fit-content;max-width:90%;margin:auto;display:flex;flex-direction:column;
+  height:calc(var(--height) - var(--ledge) + var(--cover-height) + 16px);
+  align-items:center;padding-top:16px;
+}
+.cover{
+  position:relative;aspect-ratio:2/3;height:var(--cover-height);border:3px solid var(--ink);
+  border-radius:6px 13px 13px 6px;background:#fffbef;
+  box-shadow:3px 0 #fff6d6,5px 0 #c3ac8c,8px 0 #fff6d6,11px 1px var(--ink),
+    16px 7px 18px #4c32124a,-2px 3px 2px #351b1366;
+  transition:transform .18s;
+}
+.cover::after{content:'';position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(90deg,#10113183,#fff2 2.5%,#1612294a 4%,transparent 6%)}
+.cover img{width:100%;height:100%;border-radius:3px 10px 10px 3px;display:block;object-fit:cover}
+.open{
+  margin-top:calc(var(--height) * .125);transform:translateY(-50%);
+  background:var(--teal);color:white;gap:.5em;white-space:nowrap;
+  font-size:clamp(16px,2.8svh,32px);padding:.56em 1.25em;border-radius:16px;
+  box-shadow:0 4px var(--ink);
+}
+.book:focus-visible{outline:none}
+.book:focus-visible .cover,.book:focus-visible .open{outline:4px solid var(--teal);outline-offset:5px}
+@media(hover:hover){
+  .book:hover .cover{transform:translateY(-6px) rotate(-1deg)}
+  .book:hover .open{background:#00666b}
+  button:hover,.back:hover{background:var(--gold)}
+}
+nav button{position:absolute;z-index:1;top:34%;width:44px;height:44px;padding:0;font-size:24px}
+#prev{left:max(5px,calc((100% - var(--width)) / 2 - 36px))}
+#next{right:max(5px,calc((100% - var(--width)) / 2 - 36px))}
+@media(max-aspect-ratio:1/1){
+  .back span{display:none}
+  .back{width:42px;padding:0}
+  h1{font-size:min(8svh,9vw)}
+}
+@media(max-aspect-ratio:3/5){
+  h1{font-size:min(7.3svh,15vw);line-height:.99}
+  h1 span{display:block}
+  h2{font-size:min(3.4svh,7vw)}
+}
+@media(max-height:500px){
+  h1{font-size:min(41px,6vw)}
+  h2{margin:.2em 0}
+  .open{padding:.4em .7em}
+  .back span{display:none}
+  .back{width:42px;padding:0}
+}
+@media(prefers-reduced-motion:reduce){.cover{transition:none}}

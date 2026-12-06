@@ -8,6 +8,7 @@ export async function launch(spec){
   let clip=null,voiceTime=0,readTime=0,filmTime=0,hintTime=0,last=performance.now(),saveClock=0,uiClock=0,snapshot=null,soundOff=false,musicOn=false;
   const score=createMusic({volume:.19});let sound=null,workId=0,overlayKind='';
   const chapter=()=>spec.chapters[s.chapter],step=()=>chapter()?.steps[s.step],goal=()=>spec.goal(s,step());
+  const detail=()=>spec.detail?.(s,step())??step().hint;
   const save=()=>{try{localStorage.setItem(key,JSON.stringify({state:s,checkpoint:snapshot}));}catch{}};
   try{const raw=JSON.parse(localStorage.getItem(key));if(raw?.state&&spec.chapters[raw.state.chapter]?.steps[raw.state.step]){s={...s,...raw.state};snapshot=raw.checkpoint;}}catch{}
   document.body.classList.toggle('creek',spec.id==='hell-creek');document.title=spec.title+' · Game3D';
@@ -137,14 +138,14 @@ export async function launch(spec){
   }
   function journal(){
     if(mode==='overlay'){resume();return;}if(mode!=='play')return;returnMode='play';clip?.pause();save();
-    panel('Field journal',chapter().name,step().hint);const c=$('tool');c.hidden=false;drawMap(c,true);
+    panel('Field journal',chapter().name,detail());const c=$('tool');c.hidden=false;drawMap(c,true);
     $('result').textContent=s.log.length?s.log.join('  ·  '):'The first entry will appear as you explore.';buttons(['Resume'],resume);
   }
   function refresh(){
     if(!step())return;
     const p=goal(),m=distance(s,p),angle=wrap(bearing(s,p)-s.yaw);
     $('chapter').textContent='Part '+(s.chapter+1)+' / '+spec.chapters.length+' · '+chapter().name;
-    $('objective').textContent=step().title;$('detail').textContent=step().hint;
+    $('objective').textContent=step().title;$('detail').textContent=detail();
     $('progress').style.setProperty('--p',(s.step/chapter().steps.length*100)+'%');
     $('range').textContent=(Math.abs(angle)<.23?'Ahead':angle<0?'← Left':'Right →')+' · '+(m>=1000?(m/1000).toFixed(2)+' km':Math.round(m)+' m');
     const action=spec.prompt(s,step());$('interact').hidden=!action;$('interact').textContent='E · '+(action||'');

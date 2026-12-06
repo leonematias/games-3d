@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {V,random,clamp,surface,mesh,box,rod,place,actor,scatter,shadow,ground,mountainRing,chase,viewport} from '../field-narratives/landscape.js';
+import {random,clamp,surface,mesh,box,rod,place,actor,scatter,shadow,ground,mountainRing,chase,viewport} from '../field-narratives/landscape.js';
 import {challenger} from './challenger.js';
 import {sites} from './story.js';
 
@@ -123,7 +123,18 @@ export async function moon(){
   hero.model.traverse(n=>{if(/wrench|hand_radio|tool_belt/.test(n.name))n.visible=false;});scene.add(hero.model,jack.model);
   const vehicle=rover();scene.add(vehicle.root);
   const showRocks=rockField(scene,rock.scene.getObjectByProperty('isMesh',true));
-  bench(scene,'alsep','array');bench(scene,'maps','cases');bench(scene,'clamps','cases');bench(scene,'mast','array');
+  bench(scene,'alsep','array');bench(scene,'mast','array');
+  const maps=new T.Group(),clamps=new T.Group();
+  bench(scene,'maps','cases').add(maps);bench(scene,'clamps','cases').add(clamps);
+  const paper=surface('#dbc596');
+  for(let i=0;i<4;i++){
+    const sheet=box(maps,paper,0,.765+i*.019,0,.68,.015,.45);
+    sheet.rotation.y=(i-1.5)*.10;
+  }
+  for(const x of [-.20,.20]){
+    box(clamps,steel,x,.80,0,.22,.07,.12);
+    for(const side of [-1,1])box(clamps,steel,x+side*.09,.88,0,.045,.17,.12);
+  }
   for(const at of ['stenoRock','block','blocks'])bench(scene,at,'block');
   bench(scene,'orange','orange');bench(scene,'scarp','block');
   const target=mesh(scene,new T.TorusGeometry(1.4,.038,8,46),new T.MeshBasicMaterial({color:'#ffcf74'}));
@@ -131,7 +142,7 @@ export async function moon(){
   const dustN=150,dustPos=new Float32Array(dustN*3),dustGeo=new T.BufferGeometry();dustGeo.setAttribute('position',new T.BufferAttribute(dustPos,3));
   const dust=new T.Points(dustGeo,new T.PointsMaterial({color:'#ada79c',size:.088,transparent:true,opacity:.7}));dust.frustumCulled=false;scene.add(dust);
   const wheelCenter=new T.Vector3(),suspensionAxis=new T.Vector3();
-  let t=0;
+  let t=0,lastMode='title';
   return {render(s,dt,mode,goal){
     t+=dt;const moving=Math.abs(s.speed)>.12;const seated=s.driving||mode==='title';
     const rx=mode==='title'?4:s.rx,rz=mode==='title'?3:s.rz;
@@ -142,6 +153,8 @@ export async function moon(){
     const riseRight=(height(rx-dz,rz+dx)-height(rx+dz,rz-dx))/2;
     vehicle.root.rotation.x=Math.atan(riseForward);
     vehicle.root.rotation.z=Math.atan(riseRight*Math.cos(vehicle.root.rotation.x));
+    maps.visible=!s.log.includes('Four maps collected');
+    clamps.visible=!s.log.includes('Two clamps collected');
     vehicle.coreTube.visible=s.log.includes('Core orientation preserved')&&!s.log.includes('Sample register closed');
     vehicle.riders.visible=seated;vehicle.rear.visible=s.fender==='taped';vehicle.patch.visible=s.fender==='maps';
     // Let each carrier travel on its suspension when the axle straddles a terrain seam.
@@ -163,8 +176,14 @@ export async function moon(){
     const nearShorty=s.chapter===4&&s.step>=1&&s.step<=3;
     const jx=briefing?sites.crew[0]:nearShorty?sites.orange[0]-1.7:s.x+2.4*Math.cos(s.yaw)-1.6*Math.sin(s.yaw),jz=briefing?sites.crew[1]:nearShorty?sites.orange[1]-1.1:s.z+2.4*Math.sin(s.yaw)+1.6*Math.cos(s.yaw);
     const jDist=Math.hypot(jx-jack.model.position.x,jz-jack.model.position.z);
-    const follow=seated||jDist>45?1:Math.min(1,dt*2.2);
-    jack.model.position.lerp(V(jx,height(jx,jz),jz),follow);jack.model.rotation.y=jDist>1?Math.atan2(jx-jack.model.position.x,jz-jack.model.position.z):Math.atan2(s.x-jx,s.z-jz);
+    const stride=dt*(nearShorty?2.15:Math.max(2.2,Math.abs(s.speed)+.45));
+    // Place the crew on scene entry; on foot Schmitt covers the ground at EVA pace.
+    const follow=seated||lastMode==='title'||jDist===0?1:Math.min(1,stride/jDist);
+    jack.model.position.x+=(jx-jack.model.position.x)*follow;
+    jack.model.position.z+=(jz-jack.model.position.z)*follow;
+    jack.model.position.y=height(jack.model.position.x,jack.model.position.z);
+    lastMode=mode;
+    jack.model.rotation.y=jDist>1?Math.atan2(jx-jack.model.position.x,jz-jack.model.position.z):Math.atan2(s.x-jx,s.z-jz);
     if(!seated){
       if(nearShorty&&jDist<=1)jack.model.rotation.y=Math.atan2(sites.orange[0]-jack.model.position.x,sites.orange[1]-jack.model.position.z);
       jack.play(jDist>1?'walk':nearShorty?'point':'idle');jack.update(dt);

@@ -35,7 +35,7 @@ export function createGrenades({scene,world,enemies,player,damageEnemy,hurt,soun
       damageEnemy(enemy,damage,aim);hit.push({index:enemy.index,damage});
     }
     const distance=player.distanceTo(position);
-    if(distance<5&&world.clearLine(blastOrigin,player,0))hurt(Math.round(40*(1-distance/5)));
+    if(distance<5&&world.clearLine(blastOrigin,player,0))hurt(Math.round(40*(1-distance/5)),position);
     lastImpact={kind,position:position.toArray(),hit};onExplosion();sounds.explosion();fx.burst(position,36,'spark');
     if(position.y-world.terrain.heightAt(position.x,position.z)<2)fx.stain(position,world.terrain,2.2,0x292019);
     effects.burst(position);

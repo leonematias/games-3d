@@ -1,21 +1,22 @@
+import {sites} from './story.js';
 // The service bench and geology instruments share the episode's normal input panel.
 const questions={
  brief:['Surface traverse','Schmitt has the geology tools. You will drive the open rover. Where should the geological record begin?',['At the outcrop, before lifting the rock','After the bags reach Earth','At the next parking stop'],0,'A context photograph ties a specimen to its surroundings.'],
+ shield:['Dust shield test','Compare the spray you saw on the test run with the dust that reached the seats at Steno. What should Houston log?',['Dust still rises over the seat backs','Low spray behind the wheel and a clear rack','The wheels have stopped raising dust'],1,'Shield check complete. The low spray clears the sample rack.'],
  damage:['Rear wheel inspection','Fresh dust reaches the back of the seats. The wheel and suspension are intact. Which part is missing?',['Steering link','Right rear fender extension','Battery cover'],1,'The exposed tread can throw dust back over the seats.'],
  basalt:['Basalt sample','One fragment is dark and fine-grained. A second is a loose mixture of unrelated chips. Select the material described in your field notes.',['Mixed chips','Loose surface dust','Dark coherent fragment'],2,'The intact fragment retains the texture of its parent rock.'],
  breccia:['Nansen boulder','Light-colored fragments sit inside a darker matrix. How should the bag record describe the specimen?',['Uniform glass','Breccia with visible clasts','Loose orange grains'],1,'The contrasting fragments are the useful observation.'],
  orange:['Color contact','Jack has pointed out an orange band crossing the gray rim. What should the first entry record?',['Observed color and position','A proven mineral identification','A settled eruption date'],0,'Color and location are observations the crew can establish here.'],
- label:['Core orientation','What information will let the laboratory reconstruct the order of the layers?',['The rover odometer only','Bag weight only','Which end was at the surface'],2,'The upper end and the station identify the layer sequence.'],
- audit:['Sample register','A tube with an orange horizon and its original vertical orientation needs a station label.',['Steno','Shorty','Camelot'],1,'Station 4 is the color deposit. The register and sample now agree.']
+ label:['Core orientation','What information will let the laboratory reconstruct the order of the layers?',['The rover odometer only','Bag weight only','Which end was at the surface'],2,'The upper end and the station identify the layer sequence.']
 };
 const retryClues={
   brief:'Once a rock moves, the photograph can no longer show its original position.',
+  shield:'Watch where the dust falls behind the right rear wheel. The map panel deflects it below the rack.',
   damage:'The wheels still turn. Look over the exposed tread for the part that should catch the dust.',
   basalt:'Loose chips can come from different rocks. Look for one intact, fine-grained fragment.',
   breccia:'Trace the edges of the pale pieces inside the dark matrix.',
   orange:'The crew can describe the color band from here. Identifying the grains will take laboratory work.',
-  label:'Imagine opening the tube back on Earth. Which end of the column was uppermost?',
-  audit:'Check the site where Jack first saw the orange band.'
+  label:'Imagine opening the tube back on Earth. Which end of the column was uppermost?'
 };
 const plates=new Image();plates.src='/games-3d/static/apollo-17/field-plates.jpg';
 function exposure(ctx,w,h,column,x=0,y=0,zoom=1){
@@ -24,6 +25,23 @@ function exposure(ctx,w,h,column,x=0,y=0,zoom=1){
  ctx.drawImage(plates,width*column+(width-sw)/2-x,plates.naturalHeight*.54-sh/2-y,sw,sh,0,0,w,h);
 }
 export function openWork(id,ui,done,state){
+  if(id==='audit'){
+    const bags=[
+      ['An upright core with an orange layer.',['Steno','Shorty','Camelot'],1,'Jack found the color band at Station 4.'],
+      ['Pale clasts embedded in a dark matrix.',['Nansen','Shorty','Steno'],0,'Recall the fractured boulder at the foot of the massif.'],
+      ['A dark block collected for comparison on the way home.',['Lara','Steno','Camelot'],2,'Look for the last stop before Challenger.']
+    ];
+    let index=Number.isInteger(state.work)&&state.work>=0&&state.work<bags.length?state.work:0;
+    function checkBag(){
+      const [description,stations,station,clue]=bags[index];
+      ui.select('Sample register','Record '+(index+1)+' of 3. '+description+' Confirm its station.',stations,choice=>{
+        if(choice!==station){ui.hint(clue);return;}
+        if(++index===bags.length){done('Three station labels confirmed. Register closed.');return;}
+        state.work=index;checkBag();ui.hint('Station confirmed · '+stations[choice]);
+      });
+    }
+    checkBag();return;
+  }
   const q=questions[id];
   if(q){const column={basalt:0,breccia:1,orange:2}[id];
     const show=column===undefined?ui.select:(title,desc,options,choose)=>ui.instrument(title,desc,(ctx,w,h)=>exposure(ctx,w,h,column),options,choose);
@@ -47,7 +65,7 @@ export function openWork(id,ui,done,state){
     });
     return;
   }
-  if(id==='charts'){chartBench(ui,done);return;}
+  if(id==='charts'){chartBench(ui,done,state);return;}
   if(id==='clamp'||id==='tape'){
     const tape=id==='tape',order=tape?['Brush the joint','Seat the extension','Press the tape']:['Set forward clamp','Seat aft clamp','Spin wheel by hand'];
     let n=0;const draw=()=>ui.select(tape?'Temporary repair':'Clearance check',
@@ -64,7 +82,7 @@ export function openWork(id,ui,done,state){
    bearing:['Navigation sight','Use the controls to center the massif notch in the sight.',1.3],
    level:['Instrument level','Bring the bubble inside the central ring. Confirm the reading on two axes.',1]
   };
-  const [title,desc,tolerance]=configs[id];let pass=0;
+  const [title,desc,tolerance]=configs[id];let pass=id==='photo'&&state.work===1?1:0;
   function align(){let x=pass?4:-5,y=pass?-3:4;
     function draw(){
       const station=['Challenger','Steno','Challenger','Nansen','Shorty','Camelot'][state.chapter];
@@ -83,9 +101,18 @@ export function openWork(id,ui,done,state){
         ctx.strokeStyle='#fff4d5';ctx.fillStyle='#d7ebc8';ctx.beginPath();
         if(id==='core'){ctx.moveTo(px-6,py-65);ctx.lineTo(px-4,py);ctx.lineTo(px+4,py);ctx.lineTo(px+9,py-65);ctx.stroke();}
         else if(id==='level'){ctx.arc(px,py,7,0,Math.PI*2);ctx.fill();}else{ctx.moveTo(px-8,py);ctx.lineTo(px+8,py);ctx.moveTo(px,py-8);ctx.lineTo(px,py+8);ctx.stroke();}
-        ctx.fillStyle='#f2e6cd';ctx.font='12px monospace';ctx.fillText(id==='core'?'CORE · VERTICAL GUIDE':id==='photo'?(pass?'DETAIL':'CONTEXT')+' EXPOSURE':'READING '+(pass+1)+' / 2',12,19);
+        ctx.fillStyle='#f2e6cd';ctx.font='12px monospace';ctx.fillText(id==='core'?'CORE · VERTICAL GUIDE':id==='bearing'?'MASSIF SIGHT':id==='photo'?(pass?'DETAIL':'CONTEXT')+' EXPOSURE':'READING '+(pass+1)+' / 2',12,19);
       },['←','↑','↓','→','Confirm'],i=>{
         if(i===4){if(Math.hypot(x,y)>tolerance){ui.hint('Outside tolerance. Bring the pale mark inside the brass ring.');return;}
+          if(id==='bearing'){
+            const heading=Math.round((Math.atan2(sites.nansen[0]-state.x,state.z-sites.nansen[1])*180/Math.PI+360)%360)%360;
+            ui.select('Plot the Nansen leg','The sight is aligned. Nansen lies at '+heading+'° from here. Which course takes the rover toward the boulder field?',
+              ['Northeast · 045°','Southeast · 135°','West-southwest · 245°'],choice=>{
+                if(choice===2)done('Nansen course logged. Steer for '+heading+'°.');
+                else ui.hint('West is 270°. Nansen lies a little south of west.');
+              });
+            return;
+          }
           if(id==='core'){
             ui.select('Recover the core','The tube is full and still upright. Preserve the order of the gray and orange layers for the trip to the rack.',
               ['Tip the contents into a sample bag','Cap the tube and mark the surface end'],choice=>{
@@ -95,14 +122,17 @@ export function openWork(id,ui,done,state){
             return;
           }
           if(++pass===2){done(id==='photo'?station+' context and detail photographs logged.':'Both readings recorded.');return;}
+          if(id==='photo')state.work=pass;
           align();if(id==='photo')ui.hint('Context exposure recorded. Move in for the detail.');return;}
         x=Math.max(-8,Math.min(8,x+[-1,0,0,1][i]));y=Math.max(-6,Math.min(6,y+[0,-1,1,0][i]));draw();
       },{arrowleft:0,arrowup:1,arrowdown:2,arrowright:3});}
     draw();
   }align();
 }
-function chartBench(ui,done){
-  const rot=[1,3,2,1];let selected=0;
+function chartBench(ui,done,state){
+  const bench=state.work?.sheets?state.work:{sheets:[1,3,2,1],selected:0};
+  state.work=bench;
+  const rot=bench.sheets;let selected=bench.selected;
   function draw(){
     const directions=['north','east','south','west'];
     const aligned=rot.filter(turns=>turns===0).length;
@@ -117,7 +147,7 @@ function chartBench(ui,done){
         if(i===selected){ctx.strokeStyle='#fff5cd';ctx.lineWidth=3;ctx.strokeRect(x-size/2,y-size/2,size,size);ctx.lineWidth=1;}
       }
     },['Select sheet','Rotate clockwise','Tape seams'],i=>{
-      if(i===0)selected=(selected+1)%4;
+      if(i===0){selected=(selected+1)%4;bench.selected=selected;}
       if(i===1)rot[selected]=(rot[selected]+1)%4;
       if(i===2){if(rot.every(n=>n===0)){done('Four sheets form a continuous panel.');return;}ui.hint('Check sheet '+(rot.findIndex(turns=>turns!==0)+1)+'. Its north arrow still points away from the top edge.');return;}
       draw();

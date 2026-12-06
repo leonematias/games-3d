@@ -166,6 +166,10 @@ export async function createPatrol({scene, world, packs, stops, player, state, f
         if(lineFinished()){pose(ellis,'point');enter('tune','fork_tune');}
         break;
       case 'tune':
+        if(state.receiver){
+          if(lineFinished())enter('keep','fork_keep');
+          break;
+        }
         if(Math.hypot(player.x-beacon.position.x,player.z-beacon.position.z)<4)tuner.update(dt,keys,state.muted);
         break;
       case 'keep':
@@ -279,6 +283,7 @@ export async function createPatrol({scene, world, packs, stops, player, state, f
     get objective(){
       if (state.progress > rendezvous[phase] + 10) return 'Turn back and regroup with the patrol.';
       if(phase==='watch')return 'Pike watches the upper fork.';
+      if(phase==='tune'&&state.receiver)return 'Bearing locked. Listen to Ellis.';
       if(phase==='tune')return Math.hypot(player.x-beacon.position.x,player.z-beacon.position.z)<4?tuner.hint:'Join Ellis at the blinking receiver.';
       if(phase==='keep')return 'Stow Ellis’s survey receiver.';
       return objectives[phase];
@@ -286,8 +291,10 @@ export async function createPatrol({scene, world, packs, stops, player, state, f
     get controlMode(){return controlMode();},
     skip(){if (phase === 'flyby') enter('chase', 'chase');},
     interact(){
-      if(phase==='tune'&&lineFinished()&&tuner.locked&&Math.hypot(player.x-beacon.position.x,player.z-beacon.position.z)<4){
-        state.receiver=true;receiver.visible=false;enter('keep','fork_keep');return;
+      if(phase==='tune'&&!state.receiver&&tuner.locked&&Math.hypot(player.x-beacon.position.x,player.z-beacon.position.z)<4){
+        state.receiver=true;receiver.visible=false;
+        if(lineFinished())enter('keep','fork_keep');
+        return;
       }
       if(phase !== 'clear' || Math.hypot(player.x-lift.root.position.x,player.z-lift.root.position.z)>2.5)return;
       const seat=lift.deck.localToWorld(new THREE.Vector3(.65,2,1));

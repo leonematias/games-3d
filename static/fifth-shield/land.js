@@ -5,6 +5,7 @@ import {engine,quarry,wallZ,sectionX} from './story.js';
 import {createWall} from '../destructable-meshes/fracture.js';
 import {createConcreteEffects} from '../destructable-meshes/concrete.js';
 import R from '../box-physics/vendor/rapier.mjs';
+import {buildCastle} from './castle.js';
 
 const rand=random(718);
 const road=z=>3.4*Math.sin((z-48)*.102);
@@ -16,6 +17,8 @@ export function height(x,z){
   return T.MathUtils.lerp(slope,2.05,camp);
 }
 const library={
+  well:['Camp/VillageWell',2.4],stall:['Camp/MarketStallCloth',3.1],
+  brazier:['Camp/PitchBrazier',1.5],chandelier:['Camp/IronChandelier',1.65],
   whiteOak:['Trees/WhiteOak',7.8],bracken:['Plants/BrackenClump',.58],litter:['Plants/LeafLitter',.07],
   stump:['Deadwood/TreeStump',.88],burnt:['Deadwood/CharredTrunk',2.1],
   charcoal:['Camp/PeatStack',1.4],fuel:['Camp/LogStack',1.1],grass:['Plants/DryGrass',.36],stonePine:['Trees/StonePine',8.6],pine:['Trees/Pino',10],oak:['Trees/ArbolBosque',8],shrub:['Plants/FernClump',.58],
@@ -46,17 +49,19 @@ function brickFace(){
   for(let i=0;i<14000;i++){ctx.fillStyle=i%2?'#2c261525':'#ffefd82a';ctx.fillRect(rand()*512,rand()*512,3,2);}
   const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;return tex;
 }
-export function buildLand(scene,assets){
-  scene.fog=new T.FogExp2(0xc0b29a,.014);
-  scene.add(new T.HemisphereLight(0xffe5b8,0x8c9f8c,1.9));
-  const sun=new T.DirectionalLight(0xffdbad,2.35);sun.position.set(-24,32,15);scene.add(sun);
+export function buildLand(world,assets){
+  const scene=new T.Group();world.add(scene);
+  const castle=buildCastle(world,assets);
+  world.fog=new T.FogExp2(0xc0b29a,.014);
+  world.add(new T.HemisphereLight(0xffe5b8,0x8c9f8c,1.9));
+  const sun=new T.DirectionalLight(0xffdbad,2.35);sun.position.set(-24,32,15);world.add(sun);
   const sky=new T.Mesh(new T.SphereGeometry(345,40,24),new T.ShaderMaterial({
     side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 d; void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:`varying vec3 d;void main(){vec3 n=normalize(d);float t=smoothstep(-.06,.68,n.y);
       vec3 col=mix(vec3(.92,.76,.55),vec3(.23,.41,.48),t);
       float s=distance(n,normalize(vec3(-.6,.18,-1.))); col+=vec3(.27,.18,.07)*exp(-s*7.);
       col=mix(col,vec3(1.,.92,.72),1.-smoothstep(.037,.04,s));gl_FragColor=vec4(col,1.);}`}));
-  scene.add(sky);
+  world.add(sky);
   const terrain=new T.PlaneGeometry(240,245,140,174);terrain.rotateX(-Math.PI/2);terrain.translate(0,0,42);
   const pos=terrain.attributes.position;
   for(let i=0;i<pos.count;i++)pos.setY(i,height(pos.getX(i),pos.getZ(i))-.035);
@@ -232,13 +237,15 @@ export function buildLand(scene,assets){
   const ball=new T.Mesh(rockGeo,rockMat);scene.add(ball);
   const eagle=standard();eagle.scale.setScalar(1.35);scene.add(eagle);
   const ring=new T.Mesh(new T.RingGeometry(.82,.89,50),new T.MeshBasicMaterial({color:0xfbd483,transparent:true,opacity:.9,side:T.DoubleSide}));
-  ring.rotation.x=-Math.PI/2;scene.add(ring);
+  ring.rotation.x=-Math.PI/2;world.add(ring);
   const reticle=new T.Mesh(new T.RingGeometry(.45,.5,40),new T.MeshBasicMaterial({color:0xffdf7b,depthTest:false}));reticle.renderOrder=4;scene.add(reticle);
   let physicalTime=0;
   function update(b,dt){
     const m=b.moment,t=b.target();ring.visible=Number.isFinite(t?.x)&&!b.mounted&&!b.shot&&m.kind!=='film'&&m.kind!=='end';
     if(ring.visible){ring.position.set(t.x,height(t.x,t.z)+.07,t.z);ring.scale.setScalar(1+.07*Math.sin(b.time*3));}
-    const siege=b.index>=12;scene.fog.density=siege?.014:.022;
+    castle.update(b);scene.visible=!b.interior;
+    const siege=b.index>=12;world.fog.density=b.interior?.009:siege?.014:.022;
+    if(b.interior)return;
     for(const [i,puff] of smoke.entries()){
       puff.visible=siege;if(!siege)continue;
       const t=(b.time*.115+(i%12)/12)%1;
@@ -265,5 +272,5 @@ export function buildLand(scene,assets){
       for(const p of panels)p.fracture?.update(dt);}
     dust.update(dt);
   }
-  return {damage,update,eagle,panels};
+  return {damage,update,eagle,panels,carryJar:castle.carryJar};
 }

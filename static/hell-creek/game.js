@@ -2,6 +2,7 @@ import {launch,distance} from '../field-narratives/runner.js';
 import {wrap,clamp} from '../field-narratives/landscape.js';
 import {chapters,sites,tracks,channel,logPosition,stepInterval,gait,gravelRise} from './story.js';
 import {animals,hit,roar,hurt,updateAnimals,nearbyMeal} from './wildlife.js';
+import {observations} from './signs.js';
 import {floodplain,trunks} from './world.js';
 import {createSounds} from '../dinosaurs/sounds.js';
 const initial=()=>({chapter:0,step:0,x:-320,z:610,yaw:1.08,speed:0,elapsed:0,stepTime:0,work:0,log:[],animals:animals(),action:'idle',actionTime:0,immunity:0,stamina:100,condition:100,low:false,cruise:false,meters:0,route:'',rivalChoice:'',footfall:0});
@@ -31,15 +32,8 @@ function signs(ui,id,done){
  ui.instrument(marks?'Tracks in the clearing':'Read the ground',clue[0],(ctx,w,h)=>{
   const fill=ctx.createLinearGradient(0,0,w,h);fill.addColorStop(0,'#483b29');fill.addColorStop(1,'#232b20');ctx.fillStyle=fill;ctx.fillRect(0,0,w,h);
   for(let i=0;i<480;i++){const x=(i*83.71)%w,y=(i*71.49)%h;ctx.fillStyle=i%3?'#b3986332':'#8e9e6738';ctx.fillRect(x,y,2+i%5,1);}
-  ctx.strokeStyle='#c3ab72';ctx.fillStyle='#1c2219';ctx.lineWidth=2;
-  for(let i=0;i<8;i++){
-   const x=30+i*60,y=100+Math.sin(i*1.7)*35;ctx.save();ctx.translate(x,y);ctx.rotate(-.9);
-   if(id==='tracks'){ctx.beginPath();ctx.ellipse(0,0,9,13,0,0,7);ctx.fill();for(let n=-1;n<=1;n++){ctx.beginPath();ctx.ellipse(n*7,-12,3,6,n*.22,0,7);ctx.stroke();}}
-   else if(id==='scrape'||id==='browse'){ctx.beginPath();ctx.moveTo(-15,-19);ctx.quadraticCurveTo(0,0,8,22);ctx.moveTo(-7,-19);ctx.quadraticCurveTo(7,0,15,20);ctx.stroke();}
-   else{ctx.beginPath();ctx.moveTo(-30,17);ctx.quadraticCurveTo(-3,-24,26,-16);ctx.stroke();ctx.beginPath();ctx.moveTo(14,-22);ctx.lineTo(26,-16);ctx.lineTo(16,-7);ctx.stroke();}
-   ctx.restore();
-  }
- },[clue[1],clue[2]],i=>{if(i===clue[3])done('You pick up the trail.');else ui.hint('Look again. '+clue[0]);});
+  observations[id](ctx);
+ },[clue[1],clue[2]],i=>{if(i===clue[3])done(clue[4]);else ui.hint('Look again. '+clue[0]);});
 }
 function work(id,ui,done,s){
  if(id==='route'){ui.select('Two ways across','The wooded shelf rises west of the channel. The island is closer, but timber is washing over its approach.',['Take the wooded shelf','Cross by the island'],i=>{s.route=i?'island':'shelf';done(i?'Follow the gravel spine.':'Keep to the wooded shelf.');});}
@@ -63,22 +57,43 @@ function update(s,dt,api){
  if(beat>lastBeat){if(s.chapter<4)api.sfx(beat%3?'canopy':'farCall');else api.sfx(beat%2?'wind':'tremor');}
  s.immunity=Math.max(0,s.immunity-dt);s.actionTime=Math.max(0,s.actionTime-dt);
  const turning=Number(k.has('arrowright'))-Number(k.has('arrowleft'));
- const moving=Number(k.has('arrowup')||s.cruise)-Number(k.has('arrowdown'));
+ const feeding=s.actionTime>0&&(s.action==='eat'||s.action==='drink');
+ if(feeding){s.speed=0;s.cruise=false;}
+ const moving=feeding?0:Number(k.has('arrowup')||s.cruise)-Number(k.has('arrowdown'));
  if(s.stamina<=5)s.winded=true;
  if(s.stamina>=25)s.winded=false;
  const sprint=k.has('shift')&&moving>0&&!s.low&&!s.winded;
  const deep=Math.abs(s.x-channel(s.z))<13&&gravelRise(s.x,s.z)<(s.chapter>=4?1.9:.95);
  const vmax=s.low?3:sprint?15:moving<0?4.5:8.4;
- s.yaw=wrap(s.yaw+turning*dt*(sprint?1.45:1.95));
+ if(!feeding)s.yaw=wrap(s.yaw+turning*dt*(sprint?1.45:1.95));
  s.speed+=(vmax*(deep?.67:1)*moving-s.speed)*(1-Math.exp(-dt*5));
  s.stamina=clamp(s.stamina+dt*(sprint?-4.4:2.9),0,100);
- s.x=clamp(s.x+Math.sin(s.yaw)*s.speed*dt,-850,820);s.z=clamp(s.z-Math.cos(s.yaw)*s.speed*dt,-775,825);s.meters+=Math.abs(s.speed)*dt;
+ const fromX=s.x,fromZ=s.z;
+ s.x=clamp(s.x+Math.sin(s.yaw)*s.speed*dt,-850,820);s.z=clamp(s.z-Math.cos(s.yaw)*s.speed*dt,-775,825);
  if(trunks.deflect(s,.65)&&Math.abs(s.speed)>1.2){s.speed*=.8;if(s.elapsed>(s.bumpAt||0)+4){s.bumpAt=s.elapsed;api.hint('Heavy trunk. Turn to follow the edge of the grove.',2);}}
- if(Math.abs(s.speed)>1){s.footfall-=dt;if(s.footfall<=0){api.sfx(deep?'splash':'step');s.footfall=stepInterval(s.speed);}}
+ const traveled=Math.hypot(s.x-fromX,s.z-fromZ);
+ s.meters+=traveled;
+ if(traveled>dt){s.footfall-=dt;if(s.footfall<=0){api.sfx(deep?'splash':'step');s.footfall=stepInterval(s.speed);}}
+ if((st.type==='duel'||st.type==='horn'||st.type==='escape')&&s.approach!==st.at){
+  const range=distance(s,goal(s,st));
+  if(range>=36&&range<=42){
+   s.approach=st.at;
+   api.bookmark();
+  }
+ }
  if(k.has('space'))hit(s,st,api);
  if(st.type==='crossing'&&s.route==='island'){
-  const [tx,tz]=logPosition(s.elapsed);if(Math.hypot(s.x-tx,s.z-tz)<5.5)hurt(s,15,api,'A drifting trunk knocks you sideways. Cross behind it.');
- }
+  const [tx,tz]=logPosition(s.elapsed),dx=s.x-tx,dz=s.z-tz,range=Math.hypot(dx,dz);
+  if(range<17&&!s.timberNear){
+   s.timberNear=true;api.sfx('creak');api.hint('A trunk rolls across the shallows. Let it drift past.',3);
+  }else if(range>23)s.timberNear=false;
+  if(range<5.5&&s.immunity<=0){
+   const away=range>.01?Math.atan2(dx,-dz):s.yaw+Math.PI;
+   s.x+=Math.sin(away)*3;s.z-=Math.cos(away)*3;
+   s.speed=0;s.cruise=false;
+   hurt(s,15,api,'A drifting trunk knocks you sideways. Cross behind it.');
+  }
+ }else s.timberNear=false;
  updateAnimals(s,api.step(),dt,api);
  if(st.type==='escape'&&distance(s,sites.pass)<32){
   const closed=herdClosing(s);
@@ -134,8 +149,33 @@ launch({id:'hell-creek',title:'Hell Creek',display:'Hell Creek<em>The Last Day</
   }
   if(st.at==='rest'){api.sfx('impact');s.condition=Math.max(70,s.condition);}
  },
- recover(s){s.condition=100;s.stamina=100;s.immunity=4;},
+ recover(s){s.condition=100;s.stamina=100;s.immunity=4;s.speed=0;s.cruise=false;s.actionTime=0;},
  key(k,s,api){const st=api.step();if(k==='c')s.low=!s.low;if(k==='r')roar(s,st,api);if(k==='space')hit(s,st,api);if(k==='q')s.cruise=!s.cruise;if(k==='arrowdown')s.cruise=false;},
  status,
- map(ctx,px,pz,scale,s){ctx.save();ctx.beginPath();for(let z=-1050;z<=1050;z+=10){const x=channel(z);if(z===-1050)ctx.moveTo(px(x),pz(z));else ctx.lineTo(px(x),pz(z));}ctx.lineWidth=Math.max(2,scale*(s.chapter>=4?44:28));ctx.strokeStyle=s.chapter>=4?'#8c8364':'#708f89';ctx.stroke();ctx.restore();}
+ map(ctx,px,pz,scale,s,large){
+  ctx.save();ctx.beginPath();
+  for(let z=-1050;z<=1050;z+=10){
+   const x=px(channel(z)),y=pz(z);
+   if(z===-1050)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  }
+  ctx.lineWidth=Math.max(2,scale*(s.chapter>=4?44:28));
+  ctx.strokeStyle=s.chapter>=4?'#8c8364':'#708f89';ctx.stroke();
+  if(large){
+   ctx.font='11px monospace';ctx.lineWidth=3;ctx.strokeStyle='#27362c';
+   function landmark(site,label,dx,dy){
+    const [x,z]=sites[site],mx=px(x),my=pz(z);
+    ctx.fillStyle='#ead6aa';ctx.beginPath();ctx.arc(mx,my,2.3,0,Math.PI*2);ctx.fill();
+    ctx.textAlign=dx<0?'right':'left';
+    ctx.strokeText(label,mx+dx,my+dy);ctx.fillText(label,mx+dx,my+dy);
+   }
+   if(s.log.includes('Water at the oxbow'))landmark('drink','Oxbow',7,-5);
+   if(s.log.includes('Gravel ford'))landmark('cross','Gravel ford',7,3);
+   if(s.log.includes('Northern shallows'))landmark('north','N. shallows',7,3);
+   if(s.chapter>=4&&(s.step>=1||s.chapter>4)){
+    if(s.route!=='island')landmark('shelf','Wooded shelf',-7,3);
+    if(s.route!=='shelf')landmark('island','Gravel island',7,9);
+   }
+  }
+  ctx.restore();
+ }
 });

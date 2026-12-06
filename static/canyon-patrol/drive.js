@@ -102,7 +102,12 @@ async function startDrive(){
     if(mode!=='playing')return;
     keys.clear();mode='paused';dialogue.pause(true);$('overlay').hidden=false;$('panelTitle').textContent='ON HOLD';$('primary').textContent='RESUME DRIVE';
   }
-  $('primary').disabled=false;$('primary').textContent='START ENGINE';$('loadStatus').textContent='';
+  if(restored){
+    $('panelText').textContent=service==='return'?'Transmitter five is online. Vale is waiting by the rover.':
+      service==='stop'?'Transmitter five is offline. Disembark with Vale to repair it.':
+      'Last radar fix retained. '+(fix===contacts.length-1?'Close on the repeater.':'Pick up signal '+(fix+1)+' on the radar.');
+  }
+  $('primary').disabled=false;$('primary').textContent=restored?'RESUME CROSSING':'START ENGINE';$('loadStatus').textContent='';
   $('primary').onclick=play;$('pause').onclick=()=>mode==='paused'?play():pause();
   addEventListener('keydown',e=>{
     if(e.code==='Enter' && e.target.closest?.('a, button'))return;

@@ -1,5 +1,5 @@
 import {weapons} from '../eagle-ford/weapons.js';
-import {moments,squadNames,engine,quarry,sectionX,wallZ,gear,companionWeapon} from './story.js';
+import {moments,momentIndex,squadNames,engine,quarry,sectionX,wallZ,gear,companionWeapon} from './story.js';
 
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const dressingTime=.78;
@@ -18,7 +18,11 @@ function patrol(m){
   return Array.from({length:m.count},(_,i)=>{
     const side=i%2?1:-1,rank=Math.floor(i/2);
     const e=actor(m.x+side*(2.6+rank*.75),m.z-2-rank*1.3,'Gaul',m.chapter===0?48:60);
-    e.variant=i%2;e.cool=.65+i*.2;e.yaw=-side*.48;return e;
+    e.captain=m.id==='captain'&&i===0;
+    e.variant=e.captain?1:i%2;e.hp=e.captain?145:e.hp;e.maxHp=e.hp;e.cool=.65+i*.2;e.yaw=-side*.48;e.chapter=m.chapter;
+    if(m.id==='gatewatch'&&i>=3){e.x=i-4;e.z=-51+(i%2);e.reserve=true;}
+    if(m.id==='wardguard'){e.x=9-(i%2)*1.4;e.z=-40-rank*2.3;}
+    return e;
   });
 }
 export class Campaign{
@@ -37,8 +41,18 @@ export class Campaign{
     }
     this.patrols=new Map(moments.slice(this.index).filter(m=>m.kind==='fight').map(m=>[m.id,patrol(m)]));
     this.lost=false;this.guard=false;this.guardAge=0;this.counter=0;this.treatment=0;this.breachLane=this.hits.findIndex(h=>h===5);
+    this.rescueTime=null;this.work=0;this.working=false;this.medic=actor(9,-37,'Medic');
+    if(this.moment.kind==='work'&&Number.isFinite(saved?.work))this.work=clamp(saved.work,0,this.moment.seconds-.001);
+    if(this.moment.kind==='escort'&&Number.isFinite(saved?.medic?.x)&&Number.isFinite(saved.medic.z)){
+      this.medic.x=clamp(saved.medic.x,-13,13);this.medic.z=clamp(saved.medic.z,-53,-13);
+    }
+  }
+  static atBreach(){
+    const b=new Campaign();b.index=momentIndex('march');b.hits[1]=5;b.breachLane=1;b.weapon='spear';b.upgraded=true;
+    Object.assign(b.hero,engine);b.allies=squadNames.map((name,i)=>actor(i-1.5,10,name));return b;
   }
   get moment(){return moments[this.index];}
+  get interior(){return this.moment.chapter>=5;}
   get patient(){
     if(!this.treatment)return null;
     const index=Math.floor(this.treatment/dressingTime);
@@ -47,13 +61,26 @@ export class Campaign{
   snapshot(){
     const copy=({name,x,z,hp,yaw})=>({name,x,z,hp,yaw});
     return {index:this.index,hero:copy(this.hero),allies:this.allies.map(copy),weapon:this.weapon,upgraded:this.upgraded,
-      hits:[...this.hits],aim:this.aim,carried:this.carried,mounted:this.mounted};
+      hits:[...this.hits],aim:this.aim,carried:this.carried,mounted:this.mounted,
+      work:this.moment.kind==='work'?this.work:undefined,medic:this.moment.kind==='escort'?copy(this.medic):undefined};
   }
   advance(){
-    this.index++;this.activeFight=false;this.filmTime=0;this.guard=false;
+    const previous=this.moment;
+    this.index++;this.activeFight=false;this.filmTime=0;this.guard=false;this.work=0;this.working=false;
+    if(this.interior&&previous.chapter!==this.moment.chapter){
+      this.placeUnit(previous.id==='march'?sectionX[this.breachLane]:0,-17);
+      this.enemies=[];this.events.push({type:'level'});
+    }
+    if(this.moment.id==='surrender')this.placeUnit(0,-48);
     this.events.push({type:'moment'},{type:'save'});
   }
+  placeUnit(x,z){
+    for(const [i,a] of [this.hero,...this.allies].entries()){
+      Object.assign(a,{x:x+[0,-2.7,2.7,-1.35,1.35][i],z:z+(i?.65:0),yaw:Math.PI,moving:false,swing:0});
+    }
+  }
   target(){
+    if(this.moment.kind==='escort'&&distance(this.hero,this.medic)>=8.5)return this.medic;
     if(this.moment.kind==='fight'&&this.activeFight)return nearest(this.hero,this.enemies)??this.moment;
     if(this.moment.kind==='siege')return this.mounted?{x:sectionX[this.aim],z:wallZ}:this.carried?engine:quarry;
     return this.moment;
@@ -79,6 +106,9 @@ export class Campaign{
         for(let j=0;j<2;j++){
           const i=this.allies.length;this.allies.push(actor(m.x+(j?1:-1),m.z,squadNames[i],i===3?64:84));
         }
+        break;
+      case 'task':
+        if(m.id==='shutter')this.rescueTime=0;
         break;
       case 'heal':
         this.treatment=.001;
@@ -110,7 +140,7 @@ export class Campaign{
       e.opponent=i%(this.allies.length+1);
       e.yaw=Math.atan2(this.hero.x-e.x,this.hero.z-e.z);
     });
-    this.events.push({type:'notice',text:m.chapter===3?'Defenders are moving in':'The patrol has spotted you'});
+    this.events.push({type:'notice',text:m.chapter>=3?'Defenders are moving in':'The patrol has spotted you'});
   }
   hit(source,target,damage,weapon=source===this.hero?this.weapon:'gladius'){
     const guarded=target===this.hero&&this.guard;
@@ -122,7 +152,15 @@ export class Campaign{
       }else damage=Math.max(1,Math.round(damage*.16));
       this.events.push({type:'defense',parry});
     }
+    const interrupt=target.captain&&target.rally>0&&source===this.hero;
     target.hp=Math.max(0,target.hp-damage);
+    if(interrupt){
+      target.rally=0;target.stagger=.85;
+      this.events.push({type:'notice',text:'Rally broken · the guard is scattered'});
+    }else if(target.captain&&!target.called&&target.hp>0&&target.hp<=95&&this.enemies.some(e=>e!==target&&e.hp)){
+      target.called=true;target.rally=1.6;target.wind=0;target.swing=0;
+      this.events.push({type:'notice',text:'The captain calls the guard · strike the pennon bearer to interrupt'});
+    }
     if(!guarded)this.events.push({type:'hit',x:target.x,z:target.z,fatal:!target.hp,
       local:source===this.hero||target===this.hero,playerStrike:source===this.hero,
       weapon,hurt:target===this.hero});
@@ -144,9 +182,22 @@ export class Campaign{
   }
   fight(dt){
     const friends=[this.hero,...this.allies];
+    if(this.enemies.some(e=>e.reserve)&&this.enemies.filter(e=>e.hp&&!e.reserve).length<=1){
+      for(const e of this.enemies)e.reserve=false;
+      this.events.push({type:'notice',text:'A second rank is coming through the arch'});
+    }
     for(const e of this.enemies){
       if(!e.hp)continue;
+      if(e.rally>0){
+        e.rally=Math.max(0,e.rally-dt);
+        if(!e.rally){
+          for(const guard of this.enemies)if(guard!==e&&guard.hp>0)guard.hp=Math.min(guard.maxHp,guard.hp+14);
+          this.events.push({type:'notice',text:'The guard rallies around its captain'});
+        }
+        continue;
+      }
       const close=nearest(e,friends);if(!close)continue;
+      if(e.reserve&&distance(e,close)>3.8)continue;
       const assigned=friends[e.opponent];
       const a=assigned?.hp>0&&distance(e,assigned)<=distance(e,close)+3.8?assigned:close;
       if(e.stagger>0)continue;
@@ -206,6 +257,7 @@ export class Campaign{
   tick(dt,keys){
     if(this.lost||this.moment.kind==='end')return;
     this.time+=dt;
+    if(this.rescueTime!==null)this.rescueTime=Math.min(1.6,this.rescueTime+dt);
     for(const a of [this.hero,...this.allies,...this.enemies]){
       a.moving=false;a.swing=Math.max(0,a.swing-dt);a.cool-=dt;a.stagger=Math.max(0,a.stagger-dt);if(!a.hp)a.fallen+=dt;
     }
@@ -213,6 +265,7 @@ export class Campaign{
     if(m.kind==='film'){
       this.filmTime+=dt;
       if(m.id==='reveal'&&this.filmTime>=6)this.advance();
+      if(m.id==='hallReveal'&&this.filmTime>=4.6||m.id==='surrender'&&this.filmTime>=5.6)this.advance();
       return;
     }
     if(this.shot){
@@ -235,10 +288,16 @@ export class Campaign{
     let dz=Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp'));
     const len=Math.hypot(dx,dz);
     if(len){
-      const speed=this.guard?2.3:this.carried?3.2:5.2;
+      let speed=this.guard?2.3:this.carried||m.id==='shutter'?3.2:5.2;
+      if(m.kind==='escort'){
+        const gap=distance(h,this.medic),leaving=(h.x-this.medic.x)*dx+(h.z-this.medic.z)*dz>0;
+        if(leaving&&gap>2.2&&gap<8.5)speed=Math.min(speed,3.45);
+      }
       dx/=len;dz/=len;
-      h.x=clamp(h.x+dx*speed*dt,-17,17);
-      h.z=clamp(h.z+dz*speed*dt,Math.max(-5,(m.z??engine.z)-6),118);
+      const side=this.interior?10.7:17;
+      h.x=clamp(h.x+dx*speed*dt,-side,side);
+      const north=this.interior?(m.chapter===5&&this.index<=momentIndex('winch')?-50.5:-52):Math.max(-5,(m.z??engine.z)-6);
+      h.z=clamp(h.z+dz*speed*dt,north,this.interior?-15:118);
       h.yaw=Math.atan2(dx,dz);h.moving=true;h.step+=speed*dt*4;
     }
     if(m.kind==='fight'&&!this.activeFight&&(distance(h,m)<6.4||this.patrols.get(m.id).some(e=>distance(h,e)<5)))this.spawn();
@@ -253,5 +312,18 @@ export class Campaign{
       }
     }
     if(m.kind==='travel'&&distance(h,m)<2.4)this.advance();
+    this.working=m.kind==='work'&&distance(h,m)<=2.6&&keys.has(' ');
+    if(this.working){
+      this.work+=dt;h.yaw=Math.atan2(m.x-h.x,m.z-h.z);
+      if(this.work>=m.seconds){this.events.push({type:'sound',cue:'horn'});this.advance();}
+    }
+    if(m.kind==='escort'){
+      this.medic.moving=false;
+      if(distance(h,this.medic)<9)walk(this.medic,h,3.45,dt,1);
+      if(distance(h,m)<2.4&&distance(this.medic,m)<3.6){
+        for(const a of [h,...this.allies])a.hp=Math.min(100,a.hp+32);
+        this.advance();
+      }
+    }
   }
 }

@@ -4,7 +4,7 @@ export const scenes = [
     label: "Practice field",
     mode: "gate",
     who: "Matias",
-    line: "Those cones were your goalposts when you were five. Take the ball between them, then pick a corner.",
+    line: "Remember those cones in our yard? Same game, Thomas. Through the gate. Then pick a corner.",
     end: "Thomas clips the back of the net. Dad nudges the cones a little farther apart.",
   },
   {
@@ -12,7 +12,7 @@ export const scenes = [
     label: "Coaching session",
     mode: "pass",
     who: "Matias",
-    line: "When Liv calls, give her the ball and keep running. She can see the bit of grass behind you.",
+    line: "There’s Liv. Pass it, then keep going. Give her someone to pass back to.",
     end: "The return rolls right onto Thomas’s laces. Liv grins. “See? Two of us fit through one gap.”",
   },
   {
@@ -20,7 +20,7 @@ export const scenes = [
     label: "One on one",
     mode: "duel",
     who: "Liv",
-    line: "Just you and me, ten. Beat me to the white line and you get first pick of the orange slices.",
+    line: "Just me and you, ten. First one to the line gets the big orange slice.",
     end: "Liv grabs an orange and splits it anyway. Across the fence, Crew are pulling on their shirts.",
   },
   {
@@ -33,7 +33,7 @@ export const scenes = [
     away: 2,
     goals: 1,
     who: "Thomas",
-    line: "Two each. My hands are shaking. Dad holds up two fingers, then brings them together. Our give-and-go.",
+    line: "Two each. My knees feel weird. Wait. Dad’s doing the two-finger thing. Liv!",
     end: "3–2! Thomas jumps into Liv’s arms. Both go down laughing. A squashed orange rolls out of his pocket.",
   },
   {
@@ -46,7 +46,7 @@ export const scenes = [
     away: 3,
     goals: 1,
     who: "Matias",
-    line: "Three went past us. I know. Look at Sami on the wing. Can you give him one run worth remembering?",
+    line: "Three down. That stings. Sami’s still making that run, though. Can you find him?",
     end: "1–3. At the whistle Sami sits down, still in his gloves. Thomas cries into the collar of his shirt.",
   },
   {
@@ -54,7 +54,7 @@ export const scenes = [
     label: "Touchline huddle",
     mode: "choice",
     who: "Matias",
-    line: "Thomas, scoot over. I’m sitting here as your dad for a minute. Sami keeps looking at those gloves. What do you want to tell him?",
+    line: "Scoot over, kiddo. Dad for a minute, okay? Sami hasn’t taken those gloves off. Want to sit with him?",
     end: "Sami pulls his gloves tight again. This time he leads the team back onto the grass.",
   },
   {
@@ -67,7 +67,7 @@ export const scenes = [
     away: 0,
     goals: 3,
     who: "Liv",
-    line: "Four up already! Sami’s never had a goal. Let’s make these last three belong to everybody.",
+    line: "Four already! Hey, Sami! Your turn up front. Thomas, get him one he can hit!",
     end: "7–0. Sami slides so far on his knees he loses a shin pad. Thomas holds it above his head like a cup.",
   },
   {
@@ -80,7 +80,7 @@ export const scenes = [
     away: 3,
     goals: 2,
     who: "Sami",
-    line: "Three down again. Remember the bench? I’m still here. Give me the ball and go.",
+    line: "Three down again. Hey, Thomas. Remember the bench? I’m right here.",
     end: "2–3. The whistle catches Thomas halfway back to the center spot. This time he reaches for Sami before he looks at the score.",
   },
 ];

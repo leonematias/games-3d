@@ -32,4 +32,7 @@ h1,h2,p{margin:0}h1{font:normal clamp(65px,7.8vw,122px)/.89 var(--serif);letter-
   #actionArea,#choice{bottom:25%;left:auto;right:2%;transform:none}
   main{max-height:calc(100dvh - 58px);overflow:auto}
 }
+#pauseLog{margin-top:1rem;border-left:2px solid var(--gold);padding-left:.75rem}
+#pauseEntries{margin-top:.25rem;font-size:.9rem;line-height:1.4}
+#tension{width:max-content;margin:4px auto 0;padding:2px 8px;background:#12252eed;color:var(--gold);font-size:.8rem}
 #finalEntry{border-left:2px solid var(--gold);color:#edddc2;font:italic 1.08rem/1.4 var(--serif);margin-top:1rem;padding-left:.75rem}

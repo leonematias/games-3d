@@ -3,6 +3,15 @@
 
 [hidden]{display:none!important}
 
+.healthRow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#medicalCue{position:relative;padding:4px 6px;border-left:2px solid var(--cyan);background:#13202aeb;color:var(--cyan);font-size:10px;line-height:1.35;letter-spacing:.6px}
+#medicalCue::after{
+  content:"";position:absolute;right:6px;top:5px;width:12px;height:12px;
+  background:currentColor;clip-path:polygon(50% 0,100% 52%,64% 52%,64% 100%,36% 100%,36% 52%,0 52%);
+  transform:rotate(var(--kit-bearing,0deg));
+}
+#medicalCue strong{display:block;color:var(--ink);font-size:11px;white-space:nowrap}
+
 #blastFlash{position:fixed;inset:0;pointer-events:none;background:#ffce89;mix-blend-mode:screen;opacity:0}.sector>strong{font-weight:500}.grenadeAmmo{display:flex;align-items:center;justify-content:flex-end;gap:10px;color:#b6c3ff;border-top:1px solid #b6c3ff40;margin-top:12px;padding-top:8px}.grenadeAmmo b{font:600 28px 'Barlow Condensed',sans-serif}.grenadeAmmo span{font-size:9px;letter-spacing:1px}#sectors{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}#sectors a{font-size:9px;padding:8px 0;border-bottom:1px solid #ffffff40;color:#aaa}#sectors a.current{border-color:var(--orange);color:var(--orange)}#target{width:125px}
 
 #slime{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 5% 15%,#7c9e20cc 0%,transparent 27%),radial-gradient(ellipse at 94% 70%,#82ae16cc 0%,transparent 28%),radial-gradient(ellipse at 30% 97%,#548411bb 0%,transparent 25%);box-shadow:inset 0 0 90px #496c14}.fuelAmmo{font-size:9px;letter-spacing:1px;color:#ffac6a;margin-top:12px}.fuelAmmo b{font-size:16px}#colonyStatus{margin:14px 0 18px;font-size:9px;color:#8de1d8}#colonyStatus span{display:flex;justify-content:space-between}#colonyStatus>div{height:6px;background:#172725;margin-top:8px}#coreBar{display:block;background:#82ded2;width:100%;height:100%}#defenseRadar{position:fixed;right:36px;top:125px;border:1px solid #8bd5ca50;width:180px;height:180px}#bossHud{position:fixed;top:85px;left:50%;transform:translateX(-50%);width:340px;text-align:center;color:#ffae89;font-size:11px;letter-spacing:2px}#bossHud>div{height:7px;background:#190c0b;margin-top:8px}#bossBar{display:block;background:#f1774b;height:100%;width:100%}@media(max-height:800px){#overlay{overflow-y:auto;align-items:flex-start}.panel h1{font-size:86px;margin:24px 0}#brief{margin-top:16px;gap:13px}#sectors{gap:10px}}
@@ -20,3 +29,53 @@
 #crewHud label{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
 #crewHud progress{width:68px;height:6px;accent-color:#8ce2ce}#crewHud [hidden]{display:none}
 body.cinematic > :not(#game):not(#overlay):not(script){display:none}
+
+.menuLink{padding:8px 14px;border:1px solid #d8b49d77;background:#171b1ed9;color:var(--ink)}
+
+#sectors a small{display:block;margin-top:4px;color:var(--cyan);font-size:inherit}
+
+#damageBearing{position:fixed;left:calc(50% - 38px);top:calc(50% - 38px);width:76px;height:76px;pointer-events:none}#damageBearing i{display:block;width:0;height:0;margin:0 auto;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid #ff8265;filter:drop-shadow(0 1px 2px #251109)}
+
+#hitmarker.lethal{color:#ffe2a9;font-weight:bold;font-size:38px;text-shadow:0 0 4px #642a13}
+
+@media(max-height:650px){
+  .siege header{top:12px;left:20px;right:20px}
+  .siege #mission{top:73px;left:20px;width:226px}
+  .siege #mission h2,.siege #mission p{margin:4px 0}
+  .siege #mission .progress{margin:8px 0 4px}
+  .siege #crewHud{top:187px;left:20px;padding:7px 10px;width:196px}
+  .siege #crewHud label{margin-top:3px}
+  .siege #radio{left:20px;bottom:110px;max-width:225px;background:#15212bd9;padding:5px 8px}
+  .siege #radio p{margin:3px 0;line-height:1.35}
+  .siege #defenseRadar{top:72px;right:20px;width:126px;height:126px}
+  .siege footer{left:20px;right:20px;bottom:14px}
+  .siege #bossHud{top:71px;width:200px}
+}
+@media(max-height:510px) and (min-width:690px){
+  .siege #radio{left:auto;right:20px;top:205px;bottom:auto;max-width:170px}
+}
+
+#pauseProgress,#pauseTip{display:none}
+#overlay.paused{background:linear-gradient(90deg,#10151bf5 0%,#11161de8 46%,#1014193d 84%)}
+.paused .panel{max-width:530px}
+.paused .panel h1{font-size:clamp(44px,7vw,82px);line-height:.92;margin:12px 0 16px}
+.paused #panelText{margin:0 0 6px;font-size:14px;line-height:1.5;color:var(--ink)}
+.paused #pauseProgress{display:block;color:var(--cyan);font-size:11px;letter-spacing:1.4px}
+.paused #pauseTip{display:block;margin:12px 0;padding-bottom:10px;border-bottom:1px solid #ffffff36;font-size:12px;line-height:1.5}
+.paused #brief{gap:13px 12px;margin-top:14px}
+.paused #briefTips{margin:0;color:#d6cbbf;font-size:11px;line-height:1.5}
+.paused .panel button{margin:16px 0 12px}
+
+#aimFeedback{
+  position:fixed;top:calc(50% + 32px);left:50%;transform:translateX(-50%);
+  width:clamp(210px,25vw,340px);max-width:94vw;
+  display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none
+}
+#aimFeedback #target{position:static;transform:none;opacity:1}
+#aimFeedback #reloadNotice{position:static;width:fit-content;max-width:100%}
+#reloadNotice:empty{display:none}
+#reloadNotice:not(:empty){padding:5px 9px;background:#11191de8;letter-spacing:1px;font-size:11px;line-height:1.4;white-space:pre-line}
+
+#dryFireStatus{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.paused #pauseTip:empty{display:none}

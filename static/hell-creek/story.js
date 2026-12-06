@@ -51,12 +51,12 @@ export const chapters=[
   beat('shelter','rest','Shelter through the first night','A hollow at the foot of the rock face breaks the wind. Step inside.','Take shelter','Shelter on the high bank')]}
 ];
 export const tracks={
- tracks:['Two trails climb out of the mud. One set of small prints wanders away from the broad herd trail.','Follow the small prints','Follow the deep central rut',0],
- browse:['The lowest fronds are stripped. A blunt groove sweeps through the mud beside four-toed prints.','Look high in the canopy','Follow the low sweeping groove',1],
- scrape:['Bark is scored in pairs. Heavy feet have pivoted beside the trunk and moved north.','Follow the paired gouges','Follow the water line',0],
- bank:['Foam and torn branches lie above the old bank. A new current cuts across yesterday’s path.','Step into the fast channel','Follow the high debris line',1],
- snag:['The trunk lies across the path. Its roots have lifted a dry lip above the water.','Climb around the root plate','Push through the submerged crown',0],
- ridge:['Dust streams along the crest. On the far side of the stone, the ferns barely move.','Take the exposed crest','Follow the still ferns',1]
+ tracks:['Two trails climb out of the mud. One set of small prints wanders away from the broad herd trail.','Follow the small prints','Follow the deep central rut',0,'The small tracks leave the herd and turn toward the clearing.'],
+ browse:['The lowest fronds are stripped. A blunt groove sweeps through the mud beside four-toed prints.','Look high in the canopy','Follow the low sweeping groove',1,'The groove widens where the heavy tail dragged.'],
+ scrape:['Bark is scored in pairs. Heavy feet have pivoted beside the trunk and moved north.','Follow the paired gouges','Follow the water line',0,'The gouges lead north to the herd.'],
+ bank:['Foam and torn branches lie above the old bank. A new current cuts across yesterday’s path.','Step into the fast channel','Follow the high debris line',1,'Branches caught above the old waterline mark the flood.'],
+ snag:['The trunk lies across the path. Its roots have lifted a dry lip above the water.','Climb around the root plate','Push through the submerged crown',0,'Dry ground curls around the upturned roots.'],
+ ridge:['Dust streams along the crest. On the far side of the stone, the ferns barely move.','Take the exposed crest','Follow the still ferns',1,'Behind the rock, the dust drops out of the wind.']
 };
 
 export function logPosition(t){const z=sites.island[1]-14+Math.sin(t*.4)*10;return [channel(z)+Math.sin(t*.29)*15,z];}

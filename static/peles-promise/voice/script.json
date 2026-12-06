@@ -1,0 +1,10 @@
+{
+  "page-1": {"voice":"sarah","direction":"warm, slow and thoughtful","page":1},
+  "page-2": {"voice":"sarah","direction":"warm and encouraging, slow storytelling","page":2},
+  "page-3": {"voice":"sarah","direction":"warm, slow storytelling, building excitement","page":3},
+  "radio": {"voice":"george","speaker":"Radio","direction":"solemn radio announcer","text":"The match is over. Uruguay two, Brazil one."},
+  "promise": {"voice":"sarah","speaker":"Narrator","direction":"gently, warmly","text":"One day, Pelé promised, he would win the World Cup for Dad."},
+  "practice": {"voice":"george","speaker":"Coach","direction":"proud, encouraging","text":"Goal! You found the open corner."},
+  "volley": {"voice":"george","speaker":"Commentator","direction":"excited sports announcer","text":"Goal! What a volley by Pelé! Brazil leads three to one!"},
+  "ending": {"voice":"sarah","direction":"warm, reflective, slow","text":"Final score. Brazil five, Sweden two. Eight years earlier, Dad had cried beside the radio. This time, Pelé was the one crying. Brazil had won."}
+}

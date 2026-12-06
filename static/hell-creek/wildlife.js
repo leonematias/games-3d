@@ -20,7 +20,7 @@ function travel(n,yaw,speed,dt){n.yaw=wrap(n.yaw+clamp(wrap(yaw-n.yaw),-2.2*dt,2
 export function hurt(s,amount,api,text){
  if(s.immunity>0)return;
  s.condition=Math.max(0,s.condition-amount);s.immunity=2.5;api.sfx('impact');api.hint(text);
- if(s.condition<=0)api.fail('You lost your footing. Return to the last completed encounter and try another approach.');
+ if(s.condition<=0)api.fail(text+' Retry with your body condition and stamina restored.');
 }
 export function nearbyMeal(s){
  return Object.entries(s.animals).find(([id,n])=>id.startsWith('herd')&&n.life<=0&&!n.fed&&dist(s,n)<10)?.[1];
@@ -42,10 +42,19 @@ export function hit(s,st,api){
  if(n.life<=0){n.mode='death';if(required)api.next('The animal is down. Approach the body to feed.');else api.hint('The grazer is down. Press E here to feed.');}
  else {api.hint(!required?'The grazer breaks away.':st.type==='duel'?'The grazer shifts its weight. Watch the tail.':'The young animal stumbles. Follow and bite again.');}
 }
+function retreatFrom(s,n){
+ const away=aim(s,n);
+ n.hx=n.x+Math.sin(away)*42;
+ n.hz=n.z-Math.cos(away)*42;
+}
 export function roar(s,st,api){
  if(s.actionTime>0)return;s.action='roar';s.actionTime=1.5;api.sfx('roar');
  const n=s.animals[st.animal];if(!n||dist(s,n)>24)return;
- if(st.type==='rival'){s.rivalChoice='stood ground';n.mode='retreat';api.next('The rival backs away from the carcass.');}
+ if(st.type==='rival'){
+  s.rivalChoice='stood ground';
+  retreatFrom(s,n);
+  n.mode='walk';api.next('The rival backs away from the carcass.');
+ }
  if(st.type==='horn'&&!n.attack){n.attack=3.4;n.yaw=aim(n,s);n.mode='threat';api.hint('The horns drop. Turn away and run clear of its line.');}
 }
 export function updateAnimals(s,st,dt,api){
@@ -72,7 +81,10 @@ export function updateAnimals(s,st,dt,api){
    if(!n.defending){n.defending=true;n.clock=0;}
    const f=n.clock%5.2,mode=f<1.6?'threat':f<2.4?'tail_swing':'look_around';
    if(mode!==n.mode){
-    if(mode==='threat')api.hint('The club lifts. Back away beyond its reach.',1.6);
+    if(mode==='threat'){
+     api.sfx('growl');api.hint('The club lifts. Back away beyond its reach.',1.6);
+    }
+    if(mode==='tail_swing')api.sfx('whip');
     if(mode==='look_around')api.hint('The club settles in the mud. Move in and bite.',2.8);
    }
    n.mode=mode;
@@ -85,13 +97,24 @@ export function updateAnimals(s,st,dt,api){
     if(n.attack<=0)api.next('The adult runs past. The way to water opens.');continue;
    }
    if(d<24&&!n.braced){
-    n.braced=true;n.yaw=aim(n,s);api.hint('The adult plants its feet. Circle behind the horns, or roar to draw it out.');
+    n.braced=true;n.yaw=aim(n,s);api.sfx('growl');api.hint('The adult plants its feet. Circle behind the horns, or roar to draw it out.');
    }
    if(d>32)n.braced=false;
    if(d<11&&Math.abs(wrap(aim(n,s)-n.yaw))>1.5){api.next('You slip behind the adult while it faces the open ground.');continue;}
    if(n.braced){n.mode='threat';continue;}
   }
-  if(id==='rival'&&s.rivalChoice==='stood ground'&&d<35){n.mode='walk';travel(n,aim(s,n),2.4,dt);continue;}
+  if(id==='rival'&&s.rivalChoice){
+   const yielded=s.rivalChoice==='yielded';
+   // Earlier checkpoints retain the original home even after losing the carcass.
+   if(!yielded&&n.hx===sites.rival[0]&&n.hz===sites.rival[1])retreatFrom(s,n);
+   const destination=yielded?{x:sites.rival[0]-3,z:sites.rival[1]+2}:{x:n.hx,z:n.hz};
+   if(dist(n,destination)>3){
+    n.mode='walk';travel(n,aim(n,destination),yielded?1.2:2.4,dt);
+   }else{
+    n.yaw=aim(n,destination);n.mode=yielded?'eat':'look_around';
+   }
+   continue;
+  }
   if(id===st.animal&&st.type==='rival'&&d<30){n.mode='roar';n.yaw=aim(n,s);continue;}
   if(id.startsWith('herd')&&d<(s.low?9:18)&&dist(n,{x:n.hx,z:n.hz})<75){
    n.mode='run';travel(n,aim(s,n),3.5,dt);continue;

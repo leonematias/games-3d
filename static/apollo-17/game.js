@@ -23,17 +23,21 @@ function goal(s,st){if(wantsSeat(s,st)||st.board)return [s.rx,s.rz];
     return [s.rx+.86*Math.cos(s.ry)-1.05*Math.sin(s.ry),s.rz+.86*Math.sin(s.ry)+1.05*Math.cos(s.ry)];
   }
   return sites[st.at];}
+function detail(s,st){
+  if(wantsSeat(s,st))return 'Follow the bearing to the parked rover. Board with E or R to pick up the station bearing.';
+  return st.hint;
+}
 function prompt(s,st){
   if(wantsSeat(s,st))return mountDistance(s)<4.5?'Board parked rover':'';
   if(distance(s,goal(s,st))>(s.driving?9:4.2))return '';
   if(s.driving&&!st.drive&&!st.park&&!st.board)return 'Step down to work';
-  if(st.park&&Math.abs(s.speed)>1)return 'Slow to park · Space to brake';
+  if((st.park||st.drive&&st.work)&&Math.abs(s.speed)>1)return 'Slow to a stop · Space to brake';
   return st.verb;
 }
 function interact(s,st,api){
   if(!prompt(s,st)){api.hint('Approach the indicated site. Open M for the route and your journal.');return;}
   if(wantsSeat(s,st)){toggle(s,api);return;}
-  if(st.park&&Math.abs(s.speed)>1){s.cruise=false;api.hint('Release the throttle and hold Space to park.');return;}
+  if((st.park||st.drive&&st.work)&&Math.abs(s.speed)>1){s.cruise=false;api.hint('Release the throttle and hold Space to park.');return;}
   if(s.driving&&!st.drive&&!st.park&&!st.board){toggle(s,api);return;}
   if(st.board&&!s.driving)toggle(s,api);
   if(st.park&&s.driving)toggle(s,api);
@@ -49,15 +53,20 @@ function update(s,dt,api){
   if(boulders.deflect(s,s.driving?.85:.3)&&Math.abs(s.speed)>1.2){
     s.speed*=.65;if(s.elapsed>(s.bumpAt||0)+4){s.bumpAt=s.elapsed;api.sfx('latch');api.hint('Boulder at the wheel. Steer around its shoulder.',2);}
   }
-  if(s.driving){s.meters+=Math.hypot(s.x-startX,s.z-startZ);s.rx=s.x;s.rz=s.z;s.ry=s.yaw;}
+  if(s.driving){
+    const travel=Math.hypot(s.x-startX,s.z-startZ);
+    s.meters+=travel;s.legMeters=(s.legMeters||0)+travel;
+    s.rx=s.x;s.rz=s.z;s.ry=s.yaw;
+  }
   const c=chapters[s.chapter],st=c.steps[s.step],messages=outbound[c.name];
-  if(messages&&s.driving&&(st.park||st.drive)&&s.stepTime>25&&distance(s,sites[st.at])>55){
-    const index=s.stepTime>80?1:0,tag=c.name+'-'+index;
+  if(messages&&s.driving&&(st.park||st.drive)&&s.legMeters>=100&&Math.abs(s.speed)>1&&distance(s,sites[st.at])>55){
+    const index=s.legMeters>=330&&s.calls.includes(c.name+'-0')?1:0,tag=c.name+'-'+index;
     if(s.chapter===5&&index===1&&(st.at!=='hatch'||distance(s,sites.hatch)>280))return;
     if(!s.calls.includes(tag)){s.calls.push(tag);api.say('Schmitt',messages[index],'traverse-'+s.chapter+'-'+index);}
   }
 }
 function accept(s,st,api){
+  s.legMeters=0;
   if(st.work==='tape')s.fender='taped';
   if(s.chapter===0&&s.step===5)s.fender='lost';
   if(st.work==='clamp')s.fender='maps';
@@ -79,9 +88,13 @@ launch({id:'apollo-17',title:'Apollo 17',display:'Apollo 17<em>Dust and Glass</e
    return 'Back at the ladder after '+(s.meters/1000).toFixed(1)+' km. '+(rack.length?'You unload '+new Intl.ListFormat('en').format(rack)+'. ':'')+
      'Houston has your '+s.log.length+' field entries. The orange grains would later be identified as volcanic glass. This episode condenses two excursions with original dialogue.';
  },
- chapters,initial,world:moon,work:openWork,update,goal,prompt,interact,accept,sound,track:()=>'apollo-17/regolith',
+ chapters,initial,world:moon,work:openWork,update,goal,detail,prompt,interact,accept,sound,track:()=>'apollo-17/regolith',
  alt:'Rover',act:'Brake',mapSpan:1900,center:[-650,115],mapColors:['#283034'],
- key(k,s,api){if(k==='r')toggle(s,api);if(k==='q'&&s.driving){s.cruise=!s.cruise;api.hint(s.cruise?'Cruise engaged. Steer with ←/→.':'Manual throttle.');}if(k==='space'||k==='arrowdown'){s.cruise=false;if(k==='space')s.speed=0;}},
+ key(k,s,api){if(k==='r'){
+   const boarding=!s.driving&&chapters[s.chapter].steps[s.step].board;
+   toggle(s,api);
+   if(boarding&&s.driving)api.next('Ready to traverse.');
+ }if(k==='q'&&s.driving){s.cruise=!s.cruise;api.hint(s.cruise?'Cruise engaged. Steer with ←/→.':'Manual throttle.');}if(k==='space'||k==='arrowdown'){s.cruise=false;if(k==='space')s.speed=0;}},
  status(s){
    const step=chapters[s.chapter].steps[s.step],target=goal(s,step);
    const degrees=angle=>String((Math.round(angle*180/Math.PI)%360+360)%360).padStart(3,'0')+'°';

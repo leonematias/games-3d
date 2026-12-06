@@ -42,9 +42,42 @@ async function start(){
   const radar=createRadar(),keys=new Set(),pos=driver.state.position;
   const length=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
   let index=0,towing=false;
+  const checkpointKey='patrol-cable-checkpoint-v1';
+  const reloading=performance.getEntriesByType('navigation')[0]?.type==='reload';
+  function placeTrailer(hitch){
+    trailer.position.set(hitch.x-2.8*Math.sin(trailer.rotation.y),0,hitch.z-2.8*Math.cos(trailer.rotation.y));
+    trailer.position.y=ground(trailer.position);
+  }
+  function hitchPoint(){return pos.clone().addScaledVector(driver.forwardVector(),-2);}
+  function saveCheckpoint(){
+    try{
+      sessionStorage.setItem(checkpointKey,JSON.stringify({
+        index,position:pos.toArray(),heading:driver.state.heading,
+        trailerHeading:trailer.rotation.y,combat:combat.progress
+      }));
+    }catch{}
+  }
+  try{
+    if(!reloading)sessionStorage.removeItem(checkpointKey);
+    const saved=JSON.parse(sessionStorage.getItem(checkpointKey));
+    if(saved && Number.isInteger(saved.index) && saved.index>0 && saved.index<route.length &&
+      saved.position?.length===3 && saved.position.every(Number.isFinite) &&
+      Number.isFinite(saved.heading) && Number.isFinite(saved.trailerHeading)){
+      index=saved.index;towing=index>=4;
+      pos.fromArray(saved.position);driver.state.heading=saved.heading;
+      trailer.rotation.y=saved.trailerHeading;
+      if(towing)placeTrailer(hitchPoint());
+      combat.restore(saved.combat);
+      $('panelText').textContent=towing?'The battery is hitched. Follow the return beacons to Shelter Two.':
+        'Service beacon logged. Continue to the maintenance yard.';
+    }
+  }catch{}
   function play(){
     const fresh=state.mode==='ready';state.mode='playing';keys.clear();$('overlay').hidden=true;
-    combat.sounds.unlock();if(fresh)dialogue.say('tow_begin');else dialogue.pause(false);
+    combat.sounds.unlock();if(fresh){
+      const line=towing?(index===7?'tow_home':'tow_hook'):(index>=2?'tow_yard':'tow_begin');
+      dialogue.say(line);
+    }else dialogue.pause(false);
   }
   function pause(){
     if(state.mode!=='playing')return;state.mode='paused';keys.clear();dialogue.pause(true);
@@ -52,10 +85,11 @@ async function start(){
   }
   function interact(){
     if(index===3&&length(pos,trailer.position)<8){
-      towing=true;index++;driver.state.speed=0;dialogue.say('tow_hook');
+      towing=true;index++;driver.state.speed=0;trailer.rotation.y=driver.state.heading;placeTrailer(hitchPoint());
+      saveCheckpoint();dialogue.say('tow_hook');
     }else if(index===7&&length(pos,home)<8){
       state.mode='departing';dialogue.pause(true);
-      try{sessionStorage.setItem('patrol-entry-defense',JSON.stringify({...entry,muted:state.muted}));}catch{}
+      try{sessionStorage.removeItem(checkpointKey);sessionStorage.setItem('patrol-entry-defense',JSON.stringify({...entry,muted:state.muted}));}catch{}
       const url=new URL(location.href);url.searchParams.set('chapter','defense');location.assign(url);
     }
   }
@@ -64,12 +98,16 @@ async function start(){
     if(e.code.startsWith('Arrow'))e.preventDefault();
     if(e.repeat)return;
     if(e.code==='Escape'){if(state.mode==='paused')play();else pause();return;}
-    if(e.code==='KeyM'){state.muted=!state.muted;dialogue.mute(state.muted);combat.sounds.setMuted(state.muted);return;}
+    if(e.code==='KeyM'){
+      state.muted=!state.muted;dialogue.mute(state.muted);combat.sounds.setMuted(state.muted);
+      try{sessionStorage.setItem('patrol-entry-cable',JSON.stringify({...entry,muted:state.muted}));}catch{}
+      return;
+    }
     if(state.mode==='playing'){keys.add(e.code);if(e.code==='KeyE')interact();}
     else if(e.code==='Enter')play();
   });
   addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',pause);
-  $('primary').disabled=false;$('primary').textContent='DRIVE TO THE YARD';$('loadStatus').textContent='';
+  $('primary').disabled=false;$('primary').textContent=towing?'RESUME TOW':index?'RESUME DRIVE':'DRIVE TO THE YARD';$('loadStatus').textContent='';
   $('primary').onclick=play;$('pause').onclick=()=>state.mode==='paused'?play():pause();
   function step(dt){
     const active=state.mode==='playing',sim=active?dt:0;
@@ -77,15 +115,14 @@ async function start(){
     driver.update(sim,{forward:keys.has('ArrowUp'),backward:keys.has('ArrowDown'),left:keys.has('ArrowLeft'),right:keys.has('ArrowRight')});
     if(towing){
       driver.state.speed=THREE.MathUtils.clamp(driver.state.speed,-4,10);
-      const hitch=pos.clone().addScaledVector(driver.forwardVector(),-2);
+      const hitch=hitchPoint();
       const angle=Math.atan2(hitch.x-trailer.position.x,hitch.z-trailer.position.z);
       trailer.rotation.y+=Math.atan2(Math.sin(angle-trailer.rotation.y),Math.cos(angle-trailer.rotation.y))*(1-Math.exp(-sim*4));
-      trailer.position.set(hitch.x-2.8*Math.sin(trailer.rotation.y),0,hitch.z-2.8*Math.cos(trailer.rotation.y));
-      trailer.position.y=ground(trailer.position);
+      placeTrailer(hitch);
     }
     let target=route[index],dist=length(pos,target);
     if(active&&index!==3&&index!==7&&dist<15){
-      index++;if(index===2)dialogue.say('tow_yard');if(index===7)dialogue.say('tow_home');
+      index++;saveCheckpoint();if(index===2)dialogue.say('tow_yard');if(index===7)dialogue.say('tow_home');
       target=route[index];dist=length(pos,target);
     }
     if(active&&towing){
@@ -97,10 +134,11 @@ async function start(){
     eye.y=Math.max(pos.y+(towing?7:5),ground(eye)+2);
     camera.position.lerp(eye,active?1-Math.exp(-dt*7):1);camera.lookAt(pos.x,pos.y+1,pos.z);
     world.update(pos,sim);
-    $('objective').textContent=index===3?'Approach the yellow trailer · E hitch':index===7?'Return to the pad junction · E connect':towing?'Tow the battery home. Vale has the gun.':'Follow Mara’s service beacons to the yard.';
+    $('objective').textContent=index===3?(dist<8?'Press E to hitch the battery.':'Park beside the yellow battery trailer.'):
+      index===7?(dist<8?'Press E to connect power to Shelter Two.':'Tow the battery to the pad junction.'):towing?'Tow the battery home. Vale has the gun.':'Follow Mara’s service beacons to the yard.';
     $('distance').textContent=Math.ceil(dist)+' M';$('progress').style.width=(100*(index+Math.max(0,1-dist/length(index?route[index-1]:home,target)))/route.length)+'%';
   }
-  step(0);if(document.referrer.startsWith(location.origin+'/games-3d/canyon-patrol'))play();
+  step(0);if(!reloading&&document.referrer.startsWith(location.origin+'/games-3d/canyon-patrol'))play();
   if(new URLSearchParams(location.search).has('review'))window.__cableRun={step,driver,keys,route,trailer,get index(){return index;},get towing(){return towing;}};
   if(new URLSearchParams(location.search).has('review'))window.__narrativeMeshReview={
     scene,camera,renderer,terrain:world.terrain,walkable:world.walkable,exclude:[...world.skyRoots,...combat.reviewExcluded]

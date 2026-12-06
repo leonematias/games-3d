@@ -1,30 +1,27 @@
 {
  "tracks": {
   "apollo-17/regolith": {
-   "title": "Regolith",
-   "game": "apollo-17",
    "about": "Surface excursions at Taurus\u2013Littrow. A soft, measured pulse beneath distant glass and low bowed strings. Leave space between phrases for suit radio.",
-   "tags": [
-    "lunar",
-    "exploration"
-   ],
-   "files": {
-    "base": "apollo-17/regolith.mp3"
-   },
-   "loop": [
-    15.947687,
-    102.101542
-   ],
+   "barSeconds": 3.076923,
    "body": [
     12.307687,
     98.461542
    ],
-   "duration": 98.462,
    "bpm": 78.0,
-   "key": "D minor",
-   "barSeconds": 3.076923,
-   "lufs": -18.12,
    "bytes": 1503152,
+   "duration": 98.462,
+   "files": {
+    "base": "apollo-17/regolith.mp3"
+   },
+   "game": "apollo-17",
+   "key": "D minor",
+   "loop": [
+    15.947687,
+    102.101542
+   ],
+   "lufs": -18.12,
+   "rendered": "2026-11-22T19:52:28",
+   "score": "scores/apollo-17/regolith.json",
    "sections": [
     [
      "Arrival",
@@ -43,36 +40,34 @@
      73.846
     ]
    ],
-   "score": "scores/apollo-17/regolith.json",
-   "rendered": "2026-11-22T19:52:28"
+   "tags": [
+    "lunar",
+    "exploration"
+   ],
+   "title": "Regolith"
   },
   "box-physics/outpost-pulse": {
-   "title": "Outpost Pulse",
-   "game": "box-physics",
    "about": "Outpost crate puzzles: urgent industrial motion without losing space to think. A faster low detuned bass and heavier machinery beat drive the climb; dark pads, sharp telemetry, brass stabs, and a rising pulse motif build tension. Original dramatic science-fiction cue in E phrygian.",
-   "tags": [
-    "industrial",
-    "sci-fi",
-    "puzzle",
-    "dramatic"
-   ],
-   "files": {
-    "base": "box-physics/outpost-pulse.mp3"
-   },
-   "loop": [
-    13.435918,
-    91.803265
-   ],
+   "barSeconds": 2.44898,
    "body": [
     9.795918,
     88.163265
    ],
-   "duration": 88.163,
    "bpm": 98.0,
-   "key": "E phrygian",
-   "barSeconds": 2.44898,
-   "lufs": -17.99,
    "bytes": 1648304,
+   "duration": 88.163,
+   "files": {
+    "base": "box-physics/outpost-pulse.mp3"
+   },
+   "game": "box-physics",
+   "key": "E phrygian",
+   "loop": [
+    13.435918,
+    91.803265
+   ],
+   "lufs": -17.99,
+   "rendered": "2026-11-14T15:50:24",
+   "score": "scores/box-physics/outpost-pulse.json",
    "sections": [
     [
      "intro",
@@ -95,36 +90,36 @@
      68.571
     ]
    ],
-   "score": "scores/box-physics/outpost-pulse.json",
-   "rendered": "2026-11-14T15:50:24"
+   "tags": [
+    "industrial",
+    "sci-fi",
+    "puzzle",
+    "dramatic"
+   ],
+   "title": "Outpost Pulse"
   },
   "eagle-ford/under-the-eagle": {
-   "title": "Under the Eagle",
-   "game": "eagle-ford",
    "about": "A battle march for the crossing at the ford. A low brass signal calls the ranks into step, then the pipes take it up over a G pedal. Open fifths, dry plucked strings and alternating heavy and light drum strokes hold the pace.",
-   "tags": [
-    "Roman-inspired",
-    "battle march",
-    "brass",
-    "reeds"
-   ],
-   "files": {
-    "base": "eagle-ford/under-the-eagle.mp3"
-   },
-   "loop": [
-    5.994444,
-    50.438889
-   ],
+   "barSeconds": 2.222222,
    "body": [
     4.444444,
     48.888889
    ],
-   "duration": 48.889,
    "bpm": 108.0,
-   "key": "G phrygian",
-   "barSeconds": 2.222222,
-   "lufs": -17.08,
    "bytes": 797466,
+   "duration": 48.889,
+   "files": {
+    "base": "eagle-ford/under-the-eagle.mp3"
+   },
+   "game": "eagle-ford",
+   "key": "G phrygian",
+   "loop": [
+    5.994444,
+    50.438889
+   ],
+   "lufs": -17.08,
+   "rendered": "2026-11-21T06:45:54",
+   "score": "scores/eagle-ford/under-the-eagle.json",
    "sections": [
     [
      "Signal",
@@ -143,36 +138,37 @@
      31.111
     ]
    ],
-   "score": "scores/eagle-ford/under-the-eagle.json",
-   "rendered": "2026-11-21T06:45:54"
+   "tags": [
+    "Roman-inspired",
+    "battle march",
+    "brass",
+    "reeds"
+   ],
+   "title": "Under the Eagle"
   },
   "fighter/afterburner": {
-   "title": "Afterburner",
-   "game": "fighter",
    "about": "Fighter Plane sortie music: synthwave at speed. The base layer is cruise (drums, pumping bass, pad, arp). The combat layer adds the lead, stabs and extra percussion; fade it in when bandits are up.",
-   "tags": [
-    "synthwave",
-    "action",
-    "layers"
-   ],
-   "files": {
-    "base": "fighter/afterburner.base.mp3",
-    "combat": "fighter/afterburner.combat.mp3"
-   },
-   "loop": [
-    9.136485,
-    74.001361
-   ],
+   "barSeconds": 1.621622,
    "body": [
     6.486485,
     71.351361
    ],
-   "duration": 71.351,
    "bpm": 148.0,
-   "key": "E minor",
-   "barSeconds": 1.621622,
-   "lufs": -15.14,
    "bytes": 2954036,
+   "duration": 71.351,
+   "files": {
+    "base": "fighter/afterburner.base.mp3",
+    "combat": "fighter/afterburner.combat.mp3"
+   },
+   "game": "fighter",
+   "key": "E minor",
+   "loop": [
+    9.136485,
+    74.001361
+   ],
+   "lufs": -15.14,
+   "rendered": "2026-11-06T14:28:57",
+   "score": "scores/fighter/afterburner.json",
    "sections": [
     [
      "intro",
@@ -199,34 +195,134 @@
      58.378
     ]
    ],
-   "score": "scores/fighter/afterburner.json",
-   "rendered": "2026-11-06T14:28:57"
+   "tags": [
+    "synthwave",
+    "action",
+    "layers"
+   ],
+   "title": "Afterburner"
+  },
+  "golden-fare/meter-on-lexington": {
+   "about": "A cab-radio quintet in F. The tenor comes in on the and of one, the bass walks through rhythm changes, and a muted trumpet trades with the tenor over the bridge.",
+   "barSeconds": 1.578947,
+   "body": [
+    3.157891,
+    53.684218
+   ],
+   "bpm": 152.0,
+   "bytes": 1158965,
+   "duration": 53.684,
+   "files": {
+    "base": "golden-fare/meter-on-lexington.mp3"
+   },
+   "game": "golden-fare",
+   "key": "F major",
+   "loop": [
+    5.147891,
+    55.674218
+   ],
+   "lufs": -16.56,
+   "rendered": "2026-11-29T18:10:57",
+   "score": "scores/golden-fare/meter-on-lexington.json",
+   "sections": [
+    [
+     "Flag drop",
+     0.0
+    ],
+    [
+     "First chorus",
+     3.158
+    ],
+    [
+     "Second chorus",
+     15.789
+    ],
+    [
+     "Trading fours",
+     28.421
+    ],
+    [
+     "Back to Lexington",
+     41.053
+    ]
+   ],
+   "tags": [
+    "jazz",
+    "hard bop",
+    "driving"
+   ],
+   "title": "Meter on Lexington"
+  },
+  "golden-fare/under-the-el": {
+   "about": "A minor-key chase beneath the elevated tracks. A three-hit electric bass figure and clipped brass share the downbeat. Muted guitar scratches split the snare hits and the middle eight drops to a half-time break.",
+   "barSeconds": 1.363636,
+   "body": [
+    0.0,
+    43.636372
+   ],
+   "bpm": 176.0,
+   "bytes": 1743631,
+   "duration": 43.636,
+   "files": {
+    "band": "golden-fare/under-the-el.band.mp3",
+    "base": "golden-fare/under-the-el.base.mp3"
+   },
+   "game": "golden-fare",
+   "key": "D minor",
+   "loop": [
+    1.99,
+    45.626372
+   ],
+   "lufs": -16.01,
+   "rendered": "2026-11-29T19:43:14",
+   "score": "scores/golden-fare/under-the-el.json",
+   "sections": [
+    [
+     "In the mirror",
+     0.0
+    ],
+    [
+     "Across traffic",
+     10.909
+    ],
+    [
+     "Under the tracks",
+     21.818
+    ],
+    [
+     "Full throttle",
+     32.727
+    ]
+   ],
+   "tags": [
+    "jazz funk",
+    "pursuit",
+    "action"
+   ],
+   "title": "Under the El"
   },
   "hell-creek/afterlight": {
-   "title": "Afterlight",
-   "game": "hell-creek",
    "about": "A shadowed descent for winds and bowed strings.",
-   "tags": [
-    "prehistoric",
-    "landscape"
-   ],
-   "files": {
-    "base": "hell-creek/afterlight.mp3"
-   },
-   "loop": [
-    18.64,
-    123.64
-   ],
+   "barSeconds": 3.75,
    "body": [
     15.0,
     120.0
    ],
-   "duration": 120.0,
    "bpm": 64.0,
-   "key": "D minor",
-   "barSeconds": 3.75,
-   "lufs": -19.1,
    "bytes": 1820173,
+   "duration": 120.0,
+   "files": {
+    "base": "hell-creek/afterlight.mp3"
+   },
+   "game": "hell-creek",
+   "key": "D minor",
+   "loop": [
+    18.64,
+    123.64
+   ],
+   "lufs": -19.1,
+   "rendered": "2026-11-22T19:59:57",
+   "score": "scores/hell-creek/afterlight.json",
    "sections": [
     [
      "Bank",
@@ -245,34 +341,34 @@
      90.0
     ]
    ],
-   "score": "scores/hell-creek/afterlight.json",
-   "rendered": "2026-11-22T19:59:57"
-  },
-  "hell-creek/oxbow": {
-   "title": "Oxbow",
-   "game": "hell-creek",
-   "about": "An unhurried reed call over low strings for the waking river.",
    "tags": [
     "prehistoric",
     "landscape"
    ],
-   "files": {
-    "base": "hell-creek/oxbow.mp3"
-   },
-   "loop": [
-    15.347324,
-    97.298526
-   ],
+   "title": "Afterlight"
+  },
+  "hell-creek/oxbow": {
+   "about": "An unhurried reed call over low strings for the waking river.",
+   "barSeconds": 2.926829,
    "body": [
     11.707324,
     93.658526
    ],
-   "duration": 93.659,
    "bpm": 82.0,
-   "key": "G major",
-   "barSeconds": 2.926829,
-   "lufs": -19.12,
    "bytes": 1397079,
+   "duration": 93.659,
+   "files": {
+    "base": "hell-creek/oxbow.mp3"
+   },
+   "game": "hell-creek",
+   "key": "G major",
+   "loop": [
+    15.347324,
+    97.298526
+   ],
+   "lufs": -19.12,
+   "rendered": "2026-11-22T19:59:48",
+   "score": "scores/hell-creek/oxbow.json",
    "sections": [
     [
      "Bank",
@@ -291,67 +387,66 @@
      70.244
     ]
    ],
-   "score": "scores/hell-creek/oxbow.json",
-   "rendered": "2026-11-22T19:59:48"
+   "tags": [
+    "prehistoric",
+    "landscape"
+   ],
+   "title": "Oxbow"
   },
   "mars-shooter/last-bastion": {
-   "title": "Recording 2026-11-22 10-56-29",
-   "game": "mars-shooter",
    "about": "Last Bastion spaceport siege. Rendered from the saved Music Decomposer MIDI arrangement.",
-   "tags": [
-    "siege",
-    "midi"
-   ],
-   "files": {
-    "base": "mars-shooter/last-bastion.mp3"
-   },
-   "loop": [
-    0,
-    80.12
-   ],
+   "barSeconds": 2,
    "body": [
     0,
     80.12
    ],
-   "duration": 80.12,
    "bpm": 120,
-   "key": "Unspecified key",
-   "barSeconds": 2,
-   "lufs": -18.3,
    "bytes": 1698943,
+   "duration": 80.12,
+   "files": {
+    "base": "mars-shooter/last-bastion.mp3"
+   },
+   "game": "mars-shooter",
+   "key": "Unspecified key",
+   "loop": [
+    0,
+    80.12
+   ],
+   "lufs": -18.3,
    "sections": [
     [
      "Siege",
      0
     ]
-   ]
+   ],
+   "tags": [
+    "siege",
+    "midi"
+   ],
+   "title": "Recording 2026-11-22 10-56-29"
   },
   "mars-shooter/rift-signal": {
-   "title": "Rift Signal",
-   "game": "mars-shooter",
    "about": "Ares Rift: a dangerous march through a Martian canyon. Driving space techno at 138 BPM in D minor, with a quieter orbital breakdown. Electro drums, ducked reese bass, stereo plucks, dark pads and a restrained synth beacon.",
-   "tags": [
-    "space",
-    "techno",
-    "combat"
-   ],
-   "files": {
-    "base": "mars-shooter/rift-signal.mp3"
-   },
-   "loop": [
-    1.99,
-    50.685646
-   ],
+   "barSeconds": 1.73913,
    "body": [
     0.0,
     48.695646
    ],
-   "duration": 48.696,
    "bpm": 138.0,
-   "key": "D minor",
-   "barSeconds": 1.73913,
-   "lufs": -17.98,
    "bytes": 1059208,
+   "duration": 48.696,
+   "files": {
+    "base": "mars-shooter/rift-signal.mp3"
+   },
+   "game": "mars-shooter",
+   "key": "D minor",
+   "loop": [
+    1.99,
+    50.685646
+   ],
+   "lufs": -17.98,
+   "rendered": "2026-11-15T20:22:50",
+   "score": "scores/mars-shooter/rift-signal.json",
    "sections": [
     [
      "approach",
@@ -370,91 +465,91 @@
      34.783
     ]
    ],
-   "score": "scores/mars-shooter/rift-signal.json",
-   "rendered": "2026-11-15T20:22:50"
+   "tags": [
+    "space",
+    "techno",
+    "combat"
+   ],
+   "title": "Rift Signal"
   },
   "shared/defeat": {
-   "title": "Defeat",
-   "game": "shared",
    "about": "The run is over: low strings fall through a minor line and stop on a dark chord with one deep hit. It is meant to be dull: the report will say there is no air above 6 kHz. One shot; play it with music.stinger().",
-   "tags": [
-    "stinger",
-    "lose"
-   ],
+   "barSeconds": 3.333333,
+   "body": null,
+   "bpm": 72.0,
+   "bytes": 192937,
+   "duration": 13.608,
    "files": {
     "base": "shared/defeat.mp3"
    },
-   "loop": null,
-   "body": null,
-   "duration": 13.608,
-   "bpm": 72.0,
+   "game": "shared",
    "key": "D minor",
-   "barSeconds": 3.333333,
+   "loop": null,
    "lufs": -16.0,
-   "bytes": 192937,
+   "rendered": "2026-11-06T14:29:32",
+   "score": "scores/shared/defeat.json",
    "sections": [
     [
      "fall",
      0.0
     ]
    ],
-   "score": "scores/shared/defeat.json",
-   "rendered": "2026-11-06T14:29:32"
-  },
-  "shared/victory": {
-   "title": "Victory",
-   "game": "shared",
-   "about": "A level is won: a four-bar brass fanfare that lands on a held major chord. One shot; play it with music.stinger().",
    "tags": [
     "stinger",
-    "win"
+    "lose"
    ],
+   "title": "Defeat"
+  },
+  "shared/victory": {
+   "about": "A level is won: a four-bar brass fanfare that lands on a held major chord. One shot; play it with music.stinger().",
+   "barSeconds": 1.818182,
+   "body": null,
+   "bpm": 132.0,
+   "bytes": 157835,
+   "duration": 9.095,
    "files": {
     "base": "shared/victory.mp3"
    },
-   "loop": null,
-   "body": null,
-   "duration": 9.095,
-   "bpm": 132.0,
+   "game": "shared",
    "key": "C major",
-   "barSeconds": 1.818182,
+   "loop": null,
    "lufs": -14.0,
-   "bytes": 157835,
+   "rendered": "2026-11-06T14:29:33",
+   "score": "scores/shared/victory.json",
    "sections": [
     [
      "fanfare",
      0.0
     ]
    ],
-   "score": "scores/shared/victory.json",
-   "rendered": "2026-11-06T14:29:33"
+   "tags": [
+    "stinger",
+    "win"
+   ],
+   "title": "Victory"
   },
   "soccer/kickoff": {
-   "title": "Kickoff",
-   "game": "soccer",
    "about": "Soccer Player, a match in a 1990s sports anime: bright rock at full speed. Overdriven power chords and a picked bass drive it, a trumpet plays the tune like a theme song, brass punches the off-beats, and the bridge drops to half time before the last chorus.",
-   "tags": [
-    "rock",
-    "sports",
-    "happy"
-   ],
-   "files": {
-    "base": "soccer/kickoff.mp3"
-   },
-   "loop": [
-    8.39,
-    72.39
-   ],
+   "barSeconds": 1.6,
    "body": [
     6.4,
     70.4
    ],
-   "duration": 70.4,
    "bpm": 150.0,
-   "key": "A mixolydian",
-   "barSeconds": 1.6,
-   "lufs": -15.07,
    "bytes": 1314555,
+   "duration": 70.4,
+   "files": {
+    "base": "soccer/kickoff.mp3"
+   },
+   "game": "soccer",
+   "key": "A mixolydian",
+   "loop": [
+    8.39,
+    72.39
+   ],
+   "lufs": -15.07,
+   "rendered": "2026-11-06T14:29:39",
+   "score": "scores/soccer/kickoff.json",
    "sections": [
     [
      "intro",
@@ -481,37 +576,36 @@
      57.6
     ]
    ],
-   "score": "scores/soccer/kickoff.json",
-   "rendered": "2026-11-06T14:29:39"
+   "tags": [
+    "rock",
+    "sports",
+    "happy"
+   ],
+   "title": "Kickoff"
   },
   "soccer/spotlight": {
-   "title": "Spotlight",
-   "game": "soccer",
    "about": "Penalty Showdown, one kick at a time under the stadium lights: suspenseful but bright enough for a child. A heartbeat kick and picked bass make room for the shot, while clipped guitar and a short trumpet hook answer with a sports-anime lift. A clutch layer adds toms and brass in sudden death.",
-   "tags": [
-    "sports",
-    "suspense",
-    "rock",
-    "layers"
-   ],
-   "files": {
-    "base": "soccer/spotlight.base.mp3",
-    "clutch": "soccer/spotlight.clutch.mp3"
-   },
-   "loop": [
-    9.374626,
-    68.451542
-   ],
+   "barSeconds": 1.846154,
    "body": [
     7.384626,
     66.461542
    ],
-   "duration": 66.462,
    "bpm": 130.0,
-   "key": "A mixolydian",
-   "barSeconds": 1.846154,
-   "lufs": -16.17,
    "bytes": 2131813,
+   "duration": 66.462,
+   "files": {
+    "base": "soccer/spotlight.base.mp3",
+    "clutch": "soccer/spotlight.clutch.mp3"
+   },
+   "game": "soccer",
+   "key": "A mixolydian",
+   "loop": [
+    9.374626,
+    68.451542
+   ],
+   "lufs": -16.17,
+   "rendered": "2026-11-13T11:02:20",
+   "score": "scores/soccer/spotlight.json",
    "sections": [
     [
      "intro",
@@ -534,35 +628,36 @@
      51.692
     ]
    ],
-   "score": "scores/soccer/spotlight.json",
-   "rendered": "2026-11-13T11:02:20"
+   "tags": [
+    "sports",
+    "suspense",
+    "rock",
+    "layers"
+   ],
+   "title": "Spotlight"
   },
   "tank/iron-road": {
-   "title": "Iron Road",
-   "game": "tank",
    "about": "Main drive theme for Nuclear Tank: a march that rolls. Low strings saw away under a horn tune, brass punches the bar lines.",
-   "tags": [
-    "action",
-    "military",
-    "orchestral-hybrid"
-   ],
-   "files": {
-    "base": "tank/iron-road.mp3"
-   },
-   "loop": [
-    11.381927,
-    73.317415
-   ],
+   "barSeconds": 1.935484,
    "body": [
     7.741927,
     69.677415
    ],
-   "duration": 69.677,
    "bpm": 124.0,
-   "key": "D minor",
-   "barSeconds": 1.935484,
-   "lufs": -16.12,
    "bytes": 1312151,
+   "duration": 69.677,
+   "files": {
+    "base": "tank/iron-road.mp3"
+   },
+   "game": "tank",
+   "key": "D minor",
+   "loop": [
+    11.381927,
+    73.317415
+   ],
+   "lufs": -16.12,
+   "rendered": "2026-11-06T14:29:48",
+   "score": "scores/tank/iron-road.json",
    "sections": [
     [
      "intro",
@@ -585,35 +680,35 @@
      54.194
     ]
    ],
-   "score": "scores/tank/iron-road.json",
-   "rendered": "2026-11-06T14:29:48"
+   "tags": [
+    "action",
+    "military",
+    "orchestral-hybrid"
+   ],
+   "title": "Iron Road"
   },
   "tankterrain/open-country": {
-   "title": "Open Country",
-   "game": "tankterrain",
    "about": "Tank Terrain, the drive across open country to the fort: broad and determined, a war film more than an arcade. A marching snare and a low drum under bowed strings, a French horn theme with room to breathe, a choir behind it, and a trumpet that joins for the last pass.",
-   "tags": [
-    "orchestral",
-    "march",
-    "heroic"
-   ],
-   "files": {
-    "base": "tankterrain/open-country.mp3"
-   },
-   "loop": [
-    12.211429,
-    80.782857
-   ],
+   "barSeconds": 2.142857,
    "body": [
     8.571429,
     77.142857
    ],
-   "duration": 77.143,
    "bpm": 112.0,
-   "key": "B minor",
-   "barSeconds": 2.142857,
-   "lufs": -16.15,
    "bytes": 1352068,
+   "duration": 77.143,
+   "files": {
+    "base": "tankterrain/open-country.mp3"
+   },
+   "game": "tankterrain",
+   "key": "B minor",
+   "loop": [
+    12.211429,
+    80.782857
+   ],
+   "lufs": -16.15,
+   "rendered": "2026-11-06T14:29:59",
+   "score": "scores/tankterrain/open-country.json",
    "sections": [
     [
      "intro",
@@ -636,35 +731,35 @@
      60.0
     ]
    ],
-   "score": "scores/tankterrain/open-country.json",
-   "rendered": "2026-11-06T14:29:59"
+   "tags": [
+    "orchestral",
+    "march",
+    "heroic"
+   ],
+   "title": "Open Country"
   },
   "voyager/island-morning": {
-   "title": "Island Morning",
-   "game": "voyager",
    "about": "Island Voyager, daytime on an island: easy and sunny. A nylon guitar strums a three-three-two rhythm, a marimba rolls over it, congas and a shaker keep it moving, a pan flute carries the tune and steel drums take the middle.",
-   "tags": [
-    "island",
-    "happy",
-    "calm"
-   ],
-   "files": {
-    "base": "voyager/island-morning.mp3"
-   },
-   "loop": [
-    11.99,
-    71.99
-   ],
+   "barSeconds": 2.5,
    "body": [
     10.0,
     70.0
    ],
-   "duration": 70.0,
    "bpm": 96.0,
-   "key": "G major",
-   "barSeconds": 2.5,
-   "lufs": -17.23,
    "bytes": 1489131,
+   "duration": 70.0,
+   "files": {
+    "base": "voyager/island-morning.mp3"
+   },
+   "game": "voyager",
+   "key": "G major",
+   "loop": [
+    11.99,
+    71.99
+   ],
+   "lufs": -17.23,
+   "rendered": "2026-11-06T14:30:08",
+   "score": "scores/voyager/island-morning.json",
    "sections": [
     [
      "intro",
@@ -683,107 +778,12 @@
      50.0
     ]
    ],
-   "score": "scores/voyager/island-morning.json",
-   "rendered": "2026-11-06T14:30:08"
-  },
-  "golden-fare/meter-on-lexington": {
-   "title": "Meter on Lexington",
-   "game": "golden-fare",
-   "about": "A cab-radio quintet in F. The tenor comes in on the and of one, the bass walks through rhythm changes, and a muted trumpet trades with the tenor over the bridge.",
    "tags": [
-    "jazz",
-    "hard bop",
-    "driving"
+    "island",
+    "happy",
+    "calm"
    ],
-   "files": {
-    "base": "golden-fare/meter-on-lexington.mp3"
-   },
-   "loop": [
-    5.147891,
-    55.674218
-   ],
-   "body": [
-    3.157891,
-    53.684218
-   ],
-   "duration": 53.684,
-   "bpm": 152.0,
-   "key": "F major",
-   "barSeconds": 1.578947,
-   "lufs": -16.56,
-   "bytes": 1158965,
-   "sections": [
-    [
-     "Flag drop",
-     0.0
-    ],
-    [
-     "First chorus",
-     3.158
-    ],
-    [
-     "Second chorus",
-     15.789
-    ],
-    [
-     "Trading fours",
-     28.421
-    ],
-    [
-     "Back to Lexington",
-     41.053
-    ]
-   ],
-   "score": "scores/golden-fare/meter-on-lexington.json",
-   "rendered": "2026-11-29T18:10:57"
-  },
-  "golden-fare/under-the-el": {
-   "title": "Under the El",
-   "game": "golden-fare",
-   "about": "A minor-key chase beneath the elevated tracks. A three-hit electric bass figure and clipped brass share the downbeat. Muted guitar scratches split the snare hits and the middle eight drops to a half-time break.",
-   "tags": [
-    "jazz funk",
-    "pursuit",
-    "action"
-   ],
-   "files": {
-    "base": "golden-fare/under-the-el.base.mp3",
-    "band": "golden-fare/under-the-el.band.mp3"
-   },
-   "loop": [
-    1.99,
-    45.626372
-   ],
-   "body": [
-    0.0,
-    43.636372
-   ],
-   "duration": 43.636,
-   "bpm": 176.0,
-   "key": "D minor",
-   "barSeconds": 1.363636,
-   "lufs": -16.01,
-   "bytes": 1743631,
-   "sections": [
-    [
-     "In the mirror",
-     0.0
-    ],
-    [
-     "Across traffic",
-     10.909
-    ],
-    [
-     "Under the tracks",
-     21.818
-    ],
-    [
-     "Full throttle",
-     32.727
-    ]
-   ],
-   "score": "scores/golden-fare/under-the-el.json",
-   "rendered": "2026-11-29T19:43:14"
+   "title": "Island Morning"
   }
  }
 }
