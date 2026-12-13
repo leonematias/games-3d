@@ -170,13 +170,17 @@ export async function waterfront(scene){
     }finally{hidden.forEach((o,i)=>o.visible=flags[i]);renderer.shadowMap.autoUpdate=previous;}
   }
   let lastT,connection=0;
-  return {capture,update(t,rerouted=false){
+  return {capture,ferry,update(t,rerouted=false,trip=null){
     const dt=Math.max(0,Math.min(.25,t-(lastT??t)));lastT=t;
     connection=Math.max(0,Math.min(1,connection+(rerouted?dt/19:-dt/32)));
     const berth=connection*connection*(3-2*connection);
     ferry.position.x=(-18+Math.sin(t*.009)*37)*(1-berth)-105*berth;
     ferry.position.y=keel+Math.sin(t*.8)*.05;
     ferry.rotation.z=Math.sin(t*.64)*.009;
+    ferry.position.z=-195;ferry.rotation.y=0;
+    if(trip){
+      ferry.position.set(trip.x,keel,trip.z);ferry.rotation.set(0,trip.yaw,0);
+    }
     water.uniforms.clock.value=t;
     moorings.forEach((boat,i)=>{
       boat.rotation.x=Math.sin(t*.72+i)*.009;

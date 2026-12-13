@@ -227,5 +227,5 @@ export function buildDowntown(scene,solids,streetTrees,tram,transitRiders,crossi
     }
     for(const name of Object.keys(bulbs)){bulbs[name].count=count[name];bulbs[name].instanceMatrix.needsUpdate=true;}
   }
-  return {update,stationWalks,storyRail:quayside.storyRail,setOpen,marketGuests,tenderDuty:quayside.tenderDuty,withDetailAt:b.withDetailAt,ready:quayside.ready};
+  return {update,stationWalks,passengerRail:quayside.passengerRail,storyRail:quayside.storyRail,setOpen,marketGuests,tenderDuty:quayside.tenderDuty,withDetailAt:b.withDetailAt,ready:quayside.ready};
 }

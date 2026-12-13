@@ -1,0 +1,94 @@
+:root { color-scheme: dark; font-family: system-ui, sans-serif; color: #f3f7f9; background: #080a0e; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+#screen { position: relative; height: 100dvh; overflow: hidden; background: #080a0e; }
+#picture { position: absolute; inset: 6% 0; width: 100%; height: 88%; display: block; }
+#fade { position: absolute; inset: 0; pointer-events: none; background: #080a0e; opacity: 0; }
+#title { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; padding: 24px; overflow: auto;
+  background: linear-gradient(90deg, #040914ec, #04091480 47%, transparent 78%), url('/games-3d/static/images/lifeboat-two.jpg') center / cover; }
+#title.ended { background: #080a0ee8; }
+h1 { margin: 0; font-size: clamp(3rem, 8vw, 7rem); font-weight: 730; letter-spacing: -.026em; line-height: .94; }
+@media (min-aspect-ratio: 6/5) and (min-height: 481px) {
+  #title { place-content: center start; justify-items: start; padding-left: 7vw; text-align: left; }
+  h1 { max-width: 7.6ch; }
+  #description { max-width: min(33ch, 36vw); margin-block: 1.6rem; color: #e2ebf1; }
+  #title a { position: absolute; left: 7vw; bottom: 5vh; }
+}
+@media (max-aspect-ratio: 6/5), (max-height: 480px) {
+  #title { background-image: linear-gradient(#04091466, #040914ed 70%), url('/games-3d/static/images/lifeboat-two.jpg'); }
+}
+.series, #chapter, #speaker { color: #94e9e4; text-transform: uppercase; letter-spacing: .16em; }
+.series { margin: 0 0 1rem; font-size: .9rem; }
+#description { max-width: 32ch; font-size: clamp(1rem, 2.2vw, 1.25rem); line-height: 1.45; }
+#format { color: #b6c6cc; font-size: .85rem; }
+button, select { font: inherit; color: inherit; background: #14252e; border: 1px solid #57737d; border-radius: 5px; min-height: 40px; padding: .4rem .75rem; }
+button { cursor: pointer; }
+button:disabled { cursor: wait; opacity: .72; }
+#start { color: #092126; background: #94e9e4; font-weight: 700; padding: .65rem 1.7rem; }
+a { color: #d7f3f3; text-underline-offset: 4px; }
+:focus-visible { outline: 2px solid #d7f3f3; outline-offset: 4px; }
+#chapter { position: absolute; top: 8%; left: 4%; margin: 0; padding: .55rem .85rem; background: #081019df; font-size: clamp(.75rem, 2vw, 1rem); }
+#captions { position: absolute; bottom: max(6rem, 13%); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(90%, 48rem);
+  background: #04080ec9; text-shadow: 0 1px 4px black; text-align: center; padding: .34em .75em; border-radius: 4px; font-size: clamp(1rem, 2.2vw, 1.4rem); line-height: 1.4; }
+#speaker { display: block; font-size: .69em; margin-bottom: .2em; letter-spacing: .105em; }
+#speaker[data-role="C"] { color: #b4ceff; }
+#speaker[data-role="H"] { color: #ffd092; }
+#speaker[data-role="A"] { color: #ffe998; }
+#speaker[data-role="S"] { color: #e3bbff; }
+#speaker:is([data-role="E"],[data-role="X"],[data-role="Y"]) { color: #ff9984; }
+#controls { position: absolute; inset: auto 0 0; padding: .45rem clamp(.65rem, 3vw, 2rem) .6rem; background: linear-gradient(transparent, #080a0ef5 30%); transition: opacity .25s; }
+#controls.quiet:not(:hover):not(:has(:focus-visible)) { opacity: 0; }
+#seek { width: 100%; margin: 0; accent-color: #94e9e4; cursor: pointer; }
+.toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .65rem; font-size: .84rem; }
+#time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+#chapters { margin-left: auto; max-width: 11rem; }
+@media (max-width: 520px) {
+  #captions { bottom: 8rem; }
+  #chapters { max-width: 9rem; margin-left: 0; }
+  .toolbar { gap: .25rem .45rem; }
+  .toolbar button, .toolbar select { padding-inline: .4rem; }
+}
+
+@media (orientation: portrait) {
+  #picture { top: 50%; bottom: auto; height: min(88%, 63vw); transform: translateY(-50%); }
+  #captions { top: calc(50% + 33vw); bottom: auto; }
+  #chapter { top: max(2%, calc(50% - 41vw)); }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  #title { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #title h1 { font-size: 3rem; }
+  #description { max-width: 60ch; }
+  #captions { bottom: 4.7rem; max-width: 96%; font-size: .94rem; }
+  .toolbar { gap: .25rem; }
+  .toolbar button, .toolbar select { min-height: 32px; padding: .2rem .4rem; }
+}
+
+@media (orientation: portrait) {
+  #title {
+    align-content: end;
+    padding-bottom: 10vh;
+    isolation: isolate;
+    background: #040914;
+  }
+  #title:not(.ended)::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 51%;
+    z-index: -1;
+    background: linear-gradient(transparent 42%, #040914), url('/games-3d/static/images/lifeboat-two.jpg') 73% top / cover no-repeat;
+  }
+}
+
+.no-captions #captions:not(.required) { display: none; }
+#subtitles { font-weight: 720; }
+#subtitles[aria-pressed=true] { color: #071222; background: #ccf8f5; }
+@media (orientation: landscape) {
+  #screen:has(#controls.quiet:not(:hover)):not(:has(#controls :focus-visible)) #captions {
+    bottom: 1.8%;
+    background: linear-gradient(transparent, #06090ee8 34%);
+  }
+  #captions { text-wrap: balance; }
+  #chapter { background: linear-gradient(95deg, #020816dd, transparent); padding-right: 3em; }
+}

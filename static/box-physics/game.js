@@ -9,13 +9,17 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const $ = (id) => document.getElementById(id);
-const level = Math.max(1, Math.min(3, Math.floor(Number(new URLSearchParams(location.search).get('level'))) || 1));
+const level = Math.max(1, Math.min(chapters.length, Math.floor(Number(new URLSearchParams(location.search).get('level'))) || 1));
 const outpost = String(level).padStart(2, '0');
 $('outpost-number').textContent = outpost;
 document.title = `Box Physics — ${chapters[level - 1].name}`;
 $('room').textContent = chapters[level - 1].name.toUpperCase();
 $('loading').textContent = `BUILDING ${chapters[level - 1].name.toUpperCase()}…`;
-$('objectives').innerHTML = '<b>MISSION / ESCAPE OUTPOST 07</b><ol>' + chapters[level-1].objectives.map((text,i)=>`<li id="goal-${i}">${text}</li>`).join('') + '</ol>';
+const chapter = chapters[level - 1];
+$('pause-title').textContent = chapter.name;
+$('objectives').innerHTML = chapter.objectives.map((text,i) => `<li id="goal-${i}">${text}</li>`).join('');
+let pausedAt = null, pausedDuration = 0;
+const gameTime = () => (pausedAt ?? performance.now()) - pausedDuration;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x07131b);
 scene.fog = new THREE.FogExp2(0x07131b, 0.024);
@@ -90,8 +94,7 @@ const dustBursts = [];
 const fireBursts = [];
 let audio = null;
 let effects = null;
-const music = createGameMusic({ track: 'box-physics/outpost-pulse', volume: 0.43 });
-music.startOnInput();
+let music;
 let held = null;
 let heldYawAtGrab = 0;
 let heldRotationAtGrab = null;
@@ -276,7 +279,7 @@ function spawnDust(position, type, size) {
   });
   const points = new THREE.Points(geometry, material);
   scene.add(points);
-  dustBursts.push({ points, positions, velocities, born: performance.now(), life: type === 'fire' ? 1150 : 1900 });
+  dustBursts.push({ points, positions, velocities, born: gameTime(), life: type === 'fire' ? 1150 : 1900 });
 }
 function removeCrate(crate) {
   if (crate.broken) return;
@@ -310,7 +313,7 @@ function destroy(crate) {
       const z = center.z + (Math.random() - 0.5) * crate.size * 0.7;
       const y = Math.max(thickness / 2 + 0.04, center.y + (Math.random() - 0.5) * crate.size * 0.65);
       const piece = createPlank(x, y, z, length, width, thickness, crate.type);
-      piece.expireAt = performance.now() + 4900 + Math.random() * 1800;
+      piece.expireAt = gameTime() + 4900 + Math.random() * 1800;
       piece.fadeAt = piece.expireAt - 1200;
       piece.velocity.set(
         (Math.random() - 0.5) * 4.8,
@@ -337,7 +340,7 @@ function explodeBox(crate, visited = new Set()) {
   const light = new THREE.PointLight(0xff5819, 15, 6, 2);
   light.position.copy(flash.position);
   scene.add(flash, light);
-  fireBursts.push({ flash, light, born: performance.now(), life: 720, size: crate.size });
+  fireBursts.push({ flash, light, born: gameTime(), life: 720, size: crate.size });
   sound('explode');
   for (const other of crates) {
     if (other.broken || other === crate) continue;
@@ -361,7 +364,7 @@ function setTrapVisual(trap) {
 }
 function toggleTrap(trap) {
   trap.active = !trap.active;
-  trap.until = performance.now() + (trap.active ? 3600 : 18000);
+  trap.until = gameTime() + (trap.active ? 3600 : 18000);
   setTrapVisual(trap);
   sound('vent');
   say(trap.active ? 'FURNACE VENT IGNITED' : 'FURNACE VENT COOLED', 1.4);
@@ -471,7 +474,7 @@ function makeEnemy(template, x, z, room, attackName, behavior = 'direct', awakeW
 }
 async function loadEnemies() {
   const loader = new GLTFLoader();
-  const ids = ['scrap-goblin', 'horned-brute', 'magma-brute'];
+  const ids = [...new Set(campaign.enemySpawns.map(enemy => enemy.id))];
   const loaded = await Promise.allSettled(ids.map(id => loader.loadAsync(`/games-3d/character/api/characters/${id}/glb`)));
   const templates = Object.fromEntries(loaded.map((result, i) => [ids[i], result.status === 'fulfilled' ? result.value : null]));
   for (const entry of campaign.enemySpawns) {
@@ -480,13 +483,26 @@ async function loadEnemies() {
     const e = makeEnemy(templates[entry.id],entry.x,entry.z,Math.floor(entry.z/12),attackName,entry.behavior,entry.awake);
     e.zone=entry.zone; e.homeElevation=entry.top; e.elevation=entry.top; e.root.position.y=entry.top;
   }
-  if (!enemies.length) console.warn('Monster characters could not be loaded.');
+  if (enemies.length < campaign.enemySpawns.length) console.warn('Monster characters could not be loaded.');
+}
+async function loadRescueShuttle() {
+  if (level !== chapters.length) return;
+  const { TgcLoader } = await import('../meshviewer/tgc-loader.js');
+  const loader = new TgcLoader();
+  const folder = 'Meshes/Spacecraft/Dispatcher';
+  const response = await fetch(loader.fileUrl(folder+'/Dispatcher-TgcScene.xml'));
+  if (!response.ok) throw new Error('Could not load the rescue shuttle');
+  const { object } = await loader.load(await response.text(), { xmlDir:folder });
+  object.scale.setScalar(0.009);
+  object.rotation.y = Math.PI*0.43;
+  object.position.set(0,1.29,27.8);
+  scene.add(object);
 }
 function damageEnemy(enemy, amount = 1, fire = false) {
   if (enemy.dead) return;
   enemy.attackRecoverAt = 0;
   enemy.attackLanded = true;
-  enemy.attackAt = Math.max(enemy.attackAt, performance.now() + 550);
+  enemy.attackAt = Math.max(enemy.attackAt, gameTime() + 550);
   enemy.hp = Math.max(0, enemy.hp - amount);
   const point = { x: enemy.x, y: enemy.elevation + 1.0, z: enemy.z };
   spawnDust(point, 'blood', enemy.hp ? 1.1 : 2.0);
@@ -496,7 +512,7 @@ function damageEnemy(enemy, amount = 1, fire = false) {
   if (enemy.hp === 0) {
     enemy.dead = true;
     enemy.path = [];
-    enemy.deathAt = performance.now();
+    enemy.deathAt = gameTime();
     enemy.expireAt = enemy.deathAt + 6000;
     enemy.bar.visible = false;
     // Cancel the walking clip immediately; fading it leaves moving feet on the corpse.
@@ -506,7 +522,7 @@ function damageEnemy(enemy, amount = 1, fire = false) {
     setEnemyAction(enemy, 'death');
     if (fire) spawnDust(point, 'fire', 1.8);
   } else {
-    enemy.hitUntil = performance.now() + 420;
+    enemy.hitUntil = gameTime() + 420;
     setEnemyAction(enemy, 'hit');
   }
 }
@@ -563,11 +579,11 @@ function routeEnemy(enemy, targetX, targetZ) {
   return [];
 }
 function emitNoise(point) {
-  for(const e of enemies)if(!e.dead&&Math.abs(point.y-e.elevation)<3&&Math.hypot(e.x-point.x,e.z-point.z)<11){e.noise={x:point.x,z:point.z,until:performance.now()+6500};e.nextPathAt=0;}
+  for(const e of enemies)if(!e.dead&&Math.abs(point.y-e.elevation)<3&&Math.hypot(e.x-point.x,e.z-point.z)<11){e.noise={x:point.x,z:point.z,until:gameTime()+6500};e.nextPathAt=0;}
 }
 function updateEnemies(dt) {
   const p = playerBody.translation();
-  const now = performance.now();
+  const now = gameTime();
   for (const enemy of enemies) {
     if (enemy.dead) {
       const collapse = Math.min(1, (now - enemy.deathAt) / 850);
@@ -663,12 +679,15 @@ function updateEnemies(dt) {
 }
 function forward() { return { x: Math.sin(yaw), z: Math.cos(yaw) }; }
 function playerFeet() { return playerBody.translation().y - 0.85; }
-function say(message, seconds = 2.5) { $('toast').textContent = message; noticeUntil = performance.now() + seconds * 1000; }
+function say(message, seconds = 2.5) { $('toast').textContent = message; noticeUntil = gameTime() + seconds * 1000; }
 function mark(id) { completed.add(id); $(`obj-${id}`)?.classList.add('done'); }
 function startAudio() {
-  if (audio) { audio.resume(); return; }
-  audio = new AudioContext();
-  effects = createSounds({ context: audio });
+  if (!audio) {
+    audio = new AudioContext();
+    effects = createSounds({ context: audio });
+    music = createGameMusic({ track: 'box-physics/outpost-pulse', volume: 0.43, context: audio });
+    music.start();
+  } else if (audio.state === 'suspended') audio.resume();
 }
 function sound(kind) {
   effects?.[kind]?.();
@@ -816,7 +835,7 @@ function grab() {
 function throwHeld() {
   if (!held) return;
   const f = forward();
-  const seconds = (performance.now() - chargeStart) / 1000;
+  const seconds = (gameTime() - chargeStart) / 1000;
   const drop = held.type === 'special' || seconds < CHARGE_DELAY_MS / 1000;
   const power = Math.min(1, Math.max(0, (seconds * 1000 - CHARGE_DELAY_MS) / CHARGE_RAMP_MS));
   const speed = drop ? 0 : 3 + power * 9;
@@ -868,19 +887,47 @@ function climb() {
   }
   say('NO REACHABLE SURFACE', 0.8);
 }
+function setPaused(pause) {
+  if (pause === (pausedAt !== null) || won || $('pause').disabled) return;
+  keysDown.clear();
+  charging = grabbedThisPress = false;
+  $('charge').hidden = true;
+  if (pause) {
+    pausedAt = performance.now();
+    audio?.suspend();
+    $('pause-card').showModal();
+  } else {
+    pausedDuration += performance.now() - pausedAt;
+    pausedAt = null;
+    last = performance.now();
+    $('pause-card').close();
+    $('pause').blur();
+    startAudio();
+  }
+}
+$('pause').addEventListener('click', () => setPaused(true));
+$('resume').addEventListener('click', () => setPaused(false));
+$('pause-card').addEventListener('cancel', e => { e.preventDefault(); setPaused(false); });
 window.addEventListener('keydown', e => {
-  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyX','KeyR'].includes(e.code)) e.preventDefault();
+  if (e.repeat && (e.code === 'Escape' || e.code === 'KeyP')) return;
+  if (e.code === 'Escape' || e.code === 'KeyP') {
+    e.preventDefault();
+    setPaused(pausedAt === null);
+    return;
+  }
+  if (pausedAt !== null || won || $('pause').disabled || e.target.closest?.('a,button')) return;
+  if (!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyX','KeyR'].includes(e.code)) return;
+  e.preventDefault();
   if (e.repeat) return;
   keysDown.add(e.code);
   startAudio();
-  if (won) return;
   if (climbState && e.code !== 'KeyR') return;
   if (e.code === 'Space') {
     if (tryExit()) return;
     const control=campaign.nearControl();
     if(control && !held) { control.use(); return; }
     if (!held) grab();
-    else { charging = true; chargeStart = performance.now(); $('charge').hidden = held.type === 'special'; }
+    else { charging = true; chargeStart = gameTime(); $('charge').hidden = held.type === 'special'; }
   }
   if (e.code === 'KeyX') climb();
   if (e.code === 'KeyR') location.reload();
@@ -892,8 +939,9 @@ window.addEventListener('keyup', e => {
     else if (charging) throwHeld();
   }
 });
-window.addEventListener('blur', () => { keysDown.clear(); if (charging) throwHeld(); });
-$('restart').addEventListener('click', () => { location.href='/games-3d/box-physics?level=1'; });
+window.addEventListener('blur', () => setPaused(true));
+document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); });
+$('restart').addEventListener('click', () => { location.search='?level=1'; });
 
 function respawn(reason) {
   const p=campaign.checkpoint;
@@ -908,7 +956,7 @@ function nearExit() {
 function tryExit() {
   if(!nearExit())return false;
   if(!owned.has(exitPosition.key)){say(`${exitPosition.key.toUpperCase()} KEY REQUIRED`);sound('denied');return true;}
-  if(level===3&&!campaign.flags.has('shutdown')){say('SHUT DOWN THE FURNACE BEFORE EVACUATING');return true;}
+  if(level===3&&!campaign.flags.has('shutdown')){say('SHUT DOWN THE FURNACE TO OPEN THE DOCK');return true;}
   if(!exiting){exiting=true;campaign.departure.open=true;sound('door');say('DEPARTURE DOOR LOWERING…');}
   return true;
 }
@@ -926,22 +974,34 @@ function updateKeys() {
     $(`key-${color}`).classList.add('active');
     sound('key');
     say(`${color.toUpperCase()} KEY FOUND — USE AT MATCHING DOOR`);
-    if (color === 'amber') $('hint').textContent = 'The goblin woke up. An orange fuel crate can stop it. Use the key at the amber door.';
-    if (color === 'cyan') $('hint').textContent = 'Use the cyan key at its door; salvage cells and step boxes wait upstairs.';
+
   }
 }
 function updateMission() {
   const p=playerBody.translation(),feet=playerFeet();
-  $('hint').textContent=campaign.hint();
+  const hint = campaign.hint();
+  if ($('hint').textContent !== hint) $('hint').textContent = hint;
   for(const h of campaign.hazards)if(h.kind==='lava'&&Math.abs(p.x-h.x)<h.width/2&&Math.abs(p.z-h.z)<h.depth/2&&feet<h.top+0.3){respawn('THERMAL CONTACT');break;}
-  if(performance.now()>noticeUntil)$('toast').textContent='';
+  if(gameTime()>noticeUntil)$('toast').textContent='';
   const candidate=nearestCarryable(),control=campaign.nearControl();
   const carryingHint=held?.type==='special'?'SPACE → SET DOWN STEP BOX':'TAP SPACE → DROP CELL • HOLD → THROW';
   const grabHint=candidate?(grabBlockReason(candidate)??`SPACE → GRAB ${candidate.kind==='rock'?'CELL':'STEP BOX'}`):null;
-  $('prompt').textContent=climbState?'CLIMBING…':nearExit()?(exiting?'DOOR LOWERING…':`SPACE → USE ${exitPosition.key.toUpperCase()} KEY`):held?carryingHint:control?`SPACE → ${control.label}`:grabHint??'X → CLIMB BOX OR LEDGE';
+  $('prompt').textContent=climbState?'CLIMBING…':nearExit()?(exiting?'DOOR LOWERING…':`SPACE → USE ${exitPosition.key.toUpperCase()} KEY`):held?carryingHint:control?`SPACE → ${control.label}`:grabHint??'';
   $('prompt').hidden=charging&&held?.kind==='rock';
-  if(charging){const v=Math.min(1,Math.max(0,(performance.now()-chargeStart-CHARGE_DELAY_MS)/CHARGE_RAMP_MS));$('charge-fill').style.width=`${v*100}%`;$('charge-percent').textContent=`${Math.round(v*100)}%`;}
-  if(exiting&&!won&&campaign.departure.t===1){won=true;localStorage.setItem(`box-physics-chapter-${level}-cleared`,'1');sound('win');if(level<3)location.href=`/games-3d/box-physics?level=${level+1}`;else{music.win();$('end').hidden=false;}}
+  if(charging){const v=Math.min(1,Math.max(0,(gameTime()-chargeStart-CHARGE_DELAY_MS)/CHARGE_RAMP_MS));$('charge-fill').style.width=`${v*100}%`;$('charge-percent').textContent=`${Math.round(v*100)}%`;}
+  if (exiting && !won && campaign.departure.t === 1) {
+    won = true;
+    try { localStorage.setItem(`box-physics-chapter-${level}-cleared`, '1'); }
+    catch { /* Chapters remain playable when the browser disables storage. */ }
+    sound('win');
+    if (level < chapters.length) {
+      location.search = `?level=${level+1}`;
+    } else {
+      music?.win();
+      $('end').hidden = false;
+      $('restart').focus();
+    }
+  }
 }
 
 function physicsStep(dt) {
@@ -974,14 +1034,14 @@ function physicsStep(dt) {
             const v = crate.body.linvel();
             const push = crate.type === 'metal' ? 0.42 : 0.82;
             crate.body.setLinvel({ x: f.x * push, y: v.y, z: f.z * push }, true);
-            if (performance.now() - lastPushSound > 400) { sound('push'); lastPushSound = performance.now(); }
+            if (gameTime() - lastPushSound > 400) { sound('push'); lastPushSound = gameTime(); }
           }
         }
       }
       controller.computeColliderMovement(playerCollider, { x: f.x * move * dt * 3.4, y: -dt * 4.8, z: f.z * move * dt * 3.4 });
       const d = controller.computedMovement();
-      if (Math.hypot(d.x, d.z) > 0.018 && playerFeet() < 0.2 && performance.now() - lastStepSound > 490) {
-        sound('step'); lastStepSound = performance.now();
+      if (Math.hypot(d.x, d.z) > 0.018 && playerFeet() < 0.2 && gameTime() - lastStepSound > 490) {
+        sound('step'); lastStepSound = gameTime();
       }
       const p = playerBody.translation();
       const next = { x: p.x + d.x, y: p.y + d.y, z: p.z + d.z };
@@ -1029,9 +1089,9 @@ function physicsStep(dt) {
     else if (crate.type === 'wood' || crate.type === 'fragile') destroy(crate);
     else sound('hardHit');
   });
-  updateTraps(performance.now());
+  updateTraps(gameTime());
   updateEnemies(dt);
-  const now = performance.now();
+  const now = gameTime();
   for (let i = debrisPieces.length - 1; i >= 0; i--) {
     const c = debrisPieces[i];
     if (now >= c.expireAt) { removeCrate(c); debrisPieces.splice(i, 1); continue; }
@@ -1105,6 +1165,7 @@ let last = performance.now(), accumulator = 0;
 function frame(now) {
   const elapsed = Math.min((now - last) / 1000, 0.06);
   last = now;
+  if (pausedAt !== null) { requestAnimationFrame(frame); return; }
   accumulator += elapsed;
   while (accumulator >= 1 / 60) { physicsStep(1 / 60); accumulator -= 1 / 60; }
   const p = playerBody.translation();
@@ -1113,13 +1174,14 @@ function frame(now) {
   camera.lookAt(p.x + f.x * 5, p.y + 0.33, p.z + f.z * 5);
   const climbProgress = climbState ? climbState.elapsed / climbState.duration : null;
   if (climbProgress !== null) camera.rotateZ(Math.sin(Math.PI * climbProgress) * 0.023);
-  hands.update(Boolean(held), climbProgress, now / 1000);
-  lava.update(now / 1000);
+  hands.update(Boolean(held), climbProgress, gameTime() / 1000);
+  lava.update(gameTime() / 1000);
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
-$('loading').textContent = 'DEPLOYING HOSTILES…';
-await loadEnemies();
+$('loading').textContent = 'Preparing sector…';
+await Promise.all([loadEnemies(), loadRescueShuttle().catch(error => console.warn(error))]);
 $('loading').hidden = true;
+$('pause').disabled = false;
 requestAnimationFrame(frame);
 window.__boxPhysics = { campaign, level, playerCollider, respawn, world, crates, rocks, enemies, traps, debrisPieces, playerBody, owned, completed, doors, panel, destroy, explodeBox, damageEnemy, grabBlockReason, exitDoor, exitPosition, finalPlatforms, platformCrates, setYaw(value) { yaw = value; }, get yaw() { return yaw; }, get held() { return held; }, get climbing() { return Boolean(climbState); }, get health() { return health; } };

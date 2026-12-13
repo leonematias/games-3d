@@ -1,3 +1,4 @@
+import {island,onKey,keyLane,keyGate,keyRoute} from './lantern-key.js';
 import {inHeights,hillRoute,project} from './heights-road.js';
 import {curbRoute} from './curb-route.js';
 import {quayRoad,onQuay,quayMouth} from './quay-road.js';
@@ -19,6 +20,7 @@ export const nearest=v=>clamp(Math.round(v/BLOCK)*BLOCK,-EDGE,EDGE);
 // Radius in metres shared by the modeled curb return and the driving surface.
 export const CURB_RETURN = 2.3;
 export function onSidewalk(x, z) {
+  if(onKey(x,z)){const lane=keyLane(x,z);return Math.hypot(x-lane.x,z-lane.z)>8.7;}
   if(onQuay(x,z))return Math.abs(x-quayRoad.spine)>3.5&&quayMouth(z)===undefined;
   if(onBridge(z))return false;
   z-=districtZ(z);
@@ -29,6 +31,7 @@ export function onSidewalk(x, z) {
   return cx * cx + cz * cz <= CURB_RETURN * CURB_RETURN;
 }
 export function streetAt(x,z){
+  if(onKey(x,z))return keyLane(x,z).name;
   if(inHeights(x,z))return project(x,z)?.road.name??'Paloma Heights';
   if(onQuay(x,z))return 'East Basin Road';
   if(onBridge(z))return 'Meridian Bridge';
@@ -40,6 +43,13 @@ export function streetAt(x,z){
 // The two grids meet only at the bridge; the quay remains a solid boundary elsewhere.
 export function drivingBounds(x,z,inset){
   const extent=EDGE+ROAD-inset;
+  if(x<island.east+inset && Math.abs(z)<100){
+    return [island.west+inset,Math.abs(z)<8.7-inset?extent:island.east-inset,island.north+inset,island.south-inset];
+  }
+  if(x>=island.east-inset && x< -extent && Math.abs(z)<16)
+    return [island.west+inset,extent,-9+inset,9-inset];
+  if(x>=-extent && x< -EDGE && Math.abs(z)<9-inset)
+    return [island.west+inset,extent,-extent,extent];
   const center=districtZ(z);
   if(x>quayRoad.front && center && z>quayRoad.north-8 && z<quayRoad.south+8)
     return [-extent,quayRoad.water-inset,quayRoad.north+inset,quayRoad.south-inset];
@@ -71,6 +81,10 @@ function gridRoute(start, goal){
   return path.filter((p,i,list)=>i===0||Math.hypot(p.x-list[i-1].x,p.z-list[i-1].z)>.05);
 }
 export function streetRoute(start,goal){
+  const a=onKey(start.x,start.z),b=onKey(goal.x,goal.z);
+  if(a&&b)return keyRoute(start,goal);
+  if(a)return [...keyRoute(start,keyGate),...streetRoute(keyGate,goal)];
+  if(b)return [...streetRoute(start,keyGate),...keyRoute(keyGate,goal)];
   if(inHeights(start.x,start.z)||inHeights(goal.x,goal.z))return hillRoute(start,goal,streetRoute);
   if(onQuay(goal.x,goal.z)){
     if(!onQuay(start.x,start.z))return streetRoute(goal,start).reverse();

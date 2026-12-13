@@ -1,6 +1,8 @@
 import { GRAVITY, PITCH, createMatch, integrateBall, releaseShot, yawToward } from './logic.js';
 
 const SPOT = PITCH.halfL - 8;
+const MIDDLE_REACH = 0.75;
+export const KEEPER_WINDUP = 1.15;
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const actor = (match, id) => match.players.find((p) => p.id === id);
 
@@ -32,7 +34,7 @@ function placePenalty(match) {
   p.dive = 0;
   p.target = home ? 0 : (match.rng() * 5.8 - 2.9);
   p.keeperGuess = home ? Math.floor(match.rng() * 3) - 1 : 0;
-  p.cue = home ? 0 : (p.target < -0.75 ? -1 : p.target > 0.75 ? 1 : 0);
+  p.cue = home ? 0 : (p.target < -MIDDLE_REACH ? -1 : p.target > MIDDLE_REACH ? 1 : 0);
   for (const player of match.players) {
     player.x = player.id === 'ren' || player.id === 'kai' ? 0 : 15;
     player.z = player.id === 'ren' ? -SPOT + 1.2 : player.id === 'kai' ? SPOT - 1.2 : 0;
@@ -60,7 +62,7 @@ function launchPenaltyBall(match, kicker, power, aimY) {
   const ball = match.ball;
   const goalZ = kicker.team === 'home' ? -PITCH.halfL : PITCH.halfL;
   const flightTime = Math.abs(goalZ - ball.z) / Math.max(1, Math.abs(ball.vz));
-  const targetHeight = 0.85 + 1.6 * power * power + 1.35 * aimY;
+  const targetHeight = 0.85 + 1.74 * power * power + 1.35 * aimY;
   ball.vy = (targetHeight - ball.y + 0.5 * GRAVITY * flightTime * flightTime) / flightTime;
 }
 
@@ -70,16 +72,12 @@ export function penaltyShotPreview(player, power, aimY) {
   const points = [{ x: probe.ball.x, y: probe.ball.y, z: probe.ball.z }];
   let crossing = null;
   for (let i = 0; i < 150; i++) {
-    const prev = { ...probe.ball };
-    integrateBall(probe.ball, 1 / 60);
-    if (i % 4 === 3) points.push({ x: probe.ball.x, y: probe.ball.y, z: probe.ball.z });
-    if (prev.z > -PITCH.halfL && probe.ball.z <= -PITCH.halfL) {
-      const t = (prev.z + PITCH.halfL) / (prev.z - probe.ball.z);
-      const x = prev.x + (probe.ball.x - prev.x) * t;
-      const y = prev.y + (probe.ball.y - prev.y) * t;
-      crossing = { x, y, onTarget: Math.abs(x) <= PITCH.goalHalf && y <= PITCH.goalH && y >= 0 };
+    ({ crossing } = integrateBall(probe.ball, 1 / 60, true));
+    if (crossing) {
+      points.push(crossing);
       break;
     }
+    if (i % 4 === 3) points.push({ x: probe.ball.x, y: probe.ball.y, z: probe.ball.z });
     if (probe.ball.z < -PITCH.halfL - 2 || Math.hypot(probe.ball.vx, probe.ball.vz) < 1) break;
   }
   return { points, crossing };
@@ -103,7 +101,7 @@ function shoot(match) {
   match.phase = 'penalty-flight';
 }
 
-function record(match, outcome) {
+function record(match, outcome, reason = '') {
   const p = match.penalty;
   const home = p.side === 'home';
   p[home ? 'home' : 'away'].push(outcome);
@@ -113,7 +111,9 @@ function record(match, outcome) {
   const good = home ? outcome === 'goal' : outcome === 'save';
   match.banner = {
     title: outcome === 'goal' ? 'GOAL!' : outcome === 'save' ? 'SAVE!' : 'MISS!',
-    sub: home ? (good ? 'What a strike!' : 'Next kick!') : (good ? 'Brilliant dive!' : 'Your turn!'),
+    sub: outcome === 'miss' ? reason : home
+      ? outcome === 'save' ? 'Rival keeper saved it' : 'Your kick went in'
+      : outcome === 'save' ? (p.dive ? 'You made the save' : 'You held the middle') : 'The rival scored',
     good,
   };
   match.phase = 'goal';
@@ -172,7 +172,7 @@ export function stepPenalties(match, input, dt) {
     } else {
       if (Math.abs(input.turn || 0) > 0.2) p.dive = Math.sign(input.turn);
       p.shotTime += step;
-      if (p.shotTime >= 1.15) shoot(match);
+      if (p.shotTime >= KEEPER_WINDUP) shoot(match);
     }
     return match;
   }
@@ -192,14 +192,19 @@ export function stepPenalties(match, input, dt) {
       const destination = correctSide ? p.target : p.dive * 3.1;
       keeper.x += clamp(destination - keeper.x, -7.2 * step, 7.2 * step);
     }
-    const result = integrateBall(match.ball, step);
-    if (result.goal) {
+    const { crossing } = integrateBall(match.ball, step, true);
+    if (crossing) {
+      Object.assign(match.ball, { x: crossing.x, y: crossing.y, z: crossing.z });
+      if (!crossing.onTarget) {
+        record(match, 'miss', Math.abs(crossing.x) > PITCH.goalHalf ? 'Wide of the post' : 'Over the bar');
+        return match;
+      }
       const reach = home ? (p.usingSuper ? 0.55 : 0.85) : 0.8;
       const saved = Math.abs(match.ball.x - keeper.x) < reach &&
-        (!home ? (p.dive !== 0 || Math.abs(match.ball.x) < 0.65) : true);
+        (!home ? (p.dive !== 0 || Math.abs(match.ball.x) <= MIDDLE_REACH) : true);
       record(match, saved ? 'save' : 'goal');
-    } else if (result.out || p.shotTime > 2.3 || Math.abs(match.ball.x) > PITCH.goalHalf + 1.4) {
-      record(match, 'miss');
+    } else if (p.shotTime > 2.3) {
+      record(match, 'miss', 'Ball fell short');
     }
   }
   return match;

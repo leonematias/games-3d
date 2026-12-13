@@ -3,6 +3,19 @@ import {roadAudio} from './vehicle-audio.js';
 import {boardingPhase,doorAhead} from './bus-service.js';
 const cruiseTrack='golden-fare/meter-on-lexington';
 const chaseTrack='golden-fare/under-the-el';
+function voice(ctx,master,hz,duration,gain,type='sine',delay=0){
+  if(!master)return;
+  const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+delay;o.frequency.value=hz;o.type=type;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  o.connect(g).connect(master);o.start(t);o.stop(t+duration+.02);
+}
+
+// A short piano phrase with decaying harmonics and a quiet room reflection.
+export function rehearsal(ctx,master,volume){
+  for(const [delay,hz] of [[0,196],[.05,392],[.51,466],[.89,349],[1.26,261.63],[1.36,392]])
+    for(const [partial,gain,tail,echo] of [[1,.053,1.55,0],[2.001,.027,1.11,0],[3.006,.014,.49,0],[1,.011,1.2,.09]])
+      voice(ctx,master,hz*partial,tail,gain*volume,'sine',delay+echo);
+}
 export function soundSystem(){
   const road=roadAudio();
   let echo;
@@ -74,12 +87,7 @@ export function soundSystem(){
     rubber=ctx.createGain();rubber.gain.value=0;noise.connect(tread).connect(rubber).connect(master);
     radio=createMusic({context:ctx,volume:.27,destination:master});score(pursued);
   }
-  function tone(hz,duration,gain,type='sine',delay=0){
-    if(!master)return;
-    const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+delay;o.frequency.value=hz;o.type=type;
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
-    o.connect(g).connect(master);o.start(t);o.stop(t+duration+.02);
-  }
+  const tone=(...args)=>voice(ctx,master,...args);
   function siren(distance,time){
     if(!master||(!sirenOsc&&!Number.isFinite(distance)))return;
     if(!sirenOsc){
@@ -135,6 +143,20 @@ export function soundSystem(){
   }
   return {prepare,start,score,search,booking(){if(!searching){clearCall();transmit('next-fares');}},coachDoors,explosion,siren,mute(){muted=!muted;if(master)master.gain.setTargetAtTime(muted?0:.68,ctx.currentTime,.035);return muted;},
     pause(value){if(!master)return;if(value){road.releaseHorn();ctx.suspend();}else ctx.resume();},
+    bark(volume,pan){
+      if(!master)return;
+      for(const delay of [0,.24]){
+        const t=ctx.currentTime+delay,o=ctx.createOscillator(),gain=ctx.createGain(),pos=ctx.createStereoPanner();
+        pos.pan.value=.8*pan;
+        o.type='sawtooth';o.frequency.setValueAtTime(195,t);
+        o.frequency.exponentialRampToValueAtTime(455,t+.031);
+        o.frequency.exponentialRampToValueAtTime(128,t+.147);
+        gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(.052*volume,t+.03);
+        gain.gain.exponentialRampToValueAtTime(.0001,t+.166);
+        o.connect(gain).connect(pos).connect(master);o.start(t);o.stop(t+.17);
+      }
+    },
+    rehearsal(volume){rehearsal(ctx,master,volume);},
     trolley(){for(const t of [0,.23]){tone(934,.41,.049,'sine',t);tone(1428,.37,.027,'sine',t);}},
     update(c,i){if(!master)return;
       echo.gain.setTargetAtTime(c.x>240&&c.x<280&&c.z<-86&&c.z>-141?.72:0,ctx.currentTime,.18);

@@ -650,7 +650,7 @@ function stand(parent, x, y, z, w, h, d, rot) {
   return mesh;
 }
 
-export function createPitch() {
+export function createPitch({ showAds = true } = {}) {
   const group = new THREE.Group();
   const tile = 3.4;
   const apron = new THREE.Mesh(new THREE.PlaneGeometry(150, 130), grassMaterial(1, 150 / tile, 130 / tile));
@@ -770,7 +770,7 @@ export function createPitch() {
     ['AKAGANE', '#d21f2a', '#fff4f2', 5.85],
     ['KICK', '#14305a', '#ffd23a', 5.85],
   ];
-  const sideCount = 8;
+  const sideCount = showAds ? 8 : 0;
   const sideSpan = 50;
   for (const sideX of [-1, 1]) {
     for (let i = 0; i < sideCount; i++) {
@@ -780,7 +780,7 @@ export function createPitch() {
   }
   for (const zSign of [-1, 1]) {
     for (const xSign of [-1, 1]) {
-      for (let i = 0; i < 2; i++) {
+      for (let i = 0; showAds && i < 2; i++) {
         const width = 6.3;
         const inner = PITCH.goalHalf + 0.55 + width / 2;
         const x = xSign * (inner + i * (width + 0.45));
@@ -904,10 +904,11 @@ export function createPitch() {
 
   return {
     group,
-    setAtmosphere(round, mode) {
+    setAtmosphere(round, mode, bannerText) {
       const final = round >= 2;
       clouds.visible = !final;
-      const label = mode === 'penalties' ? 'PENALTY SHOWDOWN' : ['QUARTER-FINAL', 'SEMI-FINAL', 'WORLD CUP FINAL'][Math.min(2, round)];
+      const label = mode === 'matchdays' ? 'MATCHDAY SERIES'
+        : mode === 'penalties' ? 'PENALTY SHOWDOWN' : ['QUARTER-FINAL', 'SEMI-FINAL', 'WORLD CUP FINAL'][Math.min(2, round)];
       const g = roundCanvas.getContext('2d');
       g.fillStyle = final ? '#071a38' : '#10294a';
       g.fillRect(0, 0, 1024, 128);
@@ -917,7 +918,7 @@ export function createPitch() {
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       g.font = '900 72px Impact, Arial Black, sans-serif';
-      g.fillText(label, 512, 67);
+      g.fillText(bannerText ?? label, 512, 67);
       roundTexture.needsUpdate = true;
       for (const lamp of lamps) {
         lamp.material.emissiveIntensity = final ? 3.5 : round === 1 ? 1.25 : 0.7;

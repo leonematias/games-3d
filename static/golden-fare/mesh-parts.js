@@ -39,3 +39,22 @@ export function batch(group){
   group.clear();
   for(const [mat,list] of by){const geo=mergeGeometries(list),m=new T.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;group.add(m);list.forEach(g=>g.dispose());}
 }
+
+// Bake opaque paint into vertex colors so the studio shell and its fittings batch
+// together. Printed surfaces and illuminated signs keep their individual materials.
+export function batchStudioPaint(group){
+  const paint=new T.MeshLambertMaterial({vertexColors:true}),used=new Set();
+  group.traverse(mesh=>{
+    const material=mesh.material;
+    if(!mesh.isMesh||!material.isMeshLambertMaterial||material.map||material.transparent||material.side!==T.FrontSide||material.emissive.getHex()!==0)return;
+    // Animated water and other custom shaders own their attribute layout and colors.
+    if(material.vertexColors||material.onBeforeCompile!==T.Material.prototype.onBeforeCompile)return;
+    if(Object.keys(mesh.geometry.attributes).some(key=>!['position','normal','uv'].includes(key)))return;
+    const count=mesh.geometry.getAttribute('position').count,colors=new Float32Array(count*3);
+    for(let i=0;i<count;i++)material.color.toArray(colors,i*3);
+    mesh.geometry.setAttribute('color',new T.BufferAttribute(colors,3));
+    used.add(material);mesh.material=paint;
+  });
+  for(const material of used)material.dispose();
+  batch(group);
+}

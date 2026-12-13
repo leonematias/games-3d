@@ -1,0 +1,680 @@
+[
+  {
+    "title": "Room for one more",
+    "scene": "Rosario · Childhood",
+    "art": "rosario.jpg",
+    "level": "P",
+    "sources": [
+      [
+        "Messi’s childhood memories",
+        "https://messi.com/en/biography/"
+      ]
+    ],
+    "lines": [
+      "In Rosario, Argentina, a ball could turn a family gathering into a game. Lionel Messi played with his brothers and cousins. He went to a neighborhood club called Grandoli. Later his older brother Rodrigo took him along to Newell’s Old Boys. Now Leo had a whole new team of children to get to know.",
+      "Imagine a game on a little practice field. Two bigger children crowd the middle. Beside the left touchline there is just enough grass for a boy and a ball. A touchline marks the edge of the field. One enormous kick would send the ball over it.",
+      "Leo can keep the ball within a shoe’s length by tapping it as he runs. Across the grass, his brother starts moving. By the time a pass reaches the spot where Rodrigo is standing now, he will be somewhere else. Leo has to picture that empty patch of grass with his brother in it."
+    ],
+    "steps": [
+      {
+        "prompt": "Where is there room to run?",
+        "clue": "Beside the left touchline",
+        "choices": [
+          {
+            "id": "middle",
+            "label": "Through the middle"
+          },
+          {
+            "id": "left",
+            "label": "Along the left line"
+          }
+        ],
+        "answer": "left"
+      },
+      {
+        "prompt": "How big a touch?",
+        "clue": "within a shoe’s length",
+        "choices": [
+          {
+            "id": "soft",
+            "label": "A little nudge"
+          },
+          {
+            "id": "long",
+            "label": "A big kick"
+          }
+        ],
+        "answer": "soft"
+      },
+      {
+        "prompt": "Where can Rodrigo meet it?",
+        "clue": "his brother starts moving",
+        "choices": [
+          {
+            "id": "feet",
+            "label": "At his heels"
+          },
+          {
+            "id": "lead",
+            "label": "Ahead of his run"
+          }
+        ],
+        "answer": "lead"
+      }
+    ],
+    "result": "Rodrigo meets the rolling pass without breaking stride."
+  },
+  {
+    "title": "Across the ocean",
+    "scene": "Barcelona · Youth academy",
+    "art": "academy.jpg",
+    "level": "P",
+    "sources": [
+      [
+        "Messi’s childhood memories",
+        "https://messi.com/en/biography/"
+      ]
+    ],
+    "lines": [
+      "At thirteen, Leo left Rosario for Barcelona in Spain. He had followed the club from far away. Now he would have to learn the names, voices and habits of the boys wearing its colors. A familiar ball was one thing he could take onto any field.",
+      "Picture a practice at the academy. A teammate has the ball on the left. One defender stands directly between the two boys. If Leo stays hidden behind that defender, his new teammate has nowhere to send a pass. A few steps toward the open right side give him a clear view of the ball.",
+      "The ball comes quickly. A stiff foot would let it bounce away. Leo lets his foot give a little as the ball arrives. Meanwhile the boy who made the pass has kept on running around the defender. Their first exchange can become a one-two if Leo sends the ball back into his path."
+    ],
+    "steps": [
+      {
+        "prompt": "Where can the passer see Leo?",
+        "clue": "the open right side",
+        "choices": [
+          {
+            "id": "right",
+            "label": "Move right"
+          },
+          {
+            "id": "middle",
+            "label": "Stay central"
+          }
+        ],
+        "answer": "right"
+      },
+      {
+        "prompt": "How should Leo receive it?",
+        "clue": "lets his foot give a little",
+        "choices": [
+          {
+            "id": "long",
+            "label": "Knock it forward"
+          },
+          {
+            "id": "soft",
+            "label": "Soften the touch"
+          }
+        ],
+        "answer": "soft"
+      },
+      {
+        "prompt": "Who gets the next touch?",
+        "clue": "the boy who made the pass has kept on running",
+        "choices": [
+          {
+            "id": "lead",
+            "label": "Return the pass"
+          },
+          {
+            "id": "carry",
+            "label": "Keep dribbling"
+          }
+        ],
+        "answer": "lead"
+      }
+    ],
+    "result": "Two passes carry the ball past a defender who was blocking both boys."
+  },
+  {
+    "title": "Ronaldinho tries again",
+    "scene": "Camp Nou · May 2005",
+    "art": "first-goal.jpg",
+    "level": "P",
+    "sources": [
+      [
+        "Barcelona’s account of the first goal",
+        "https://www.fcbarcelona.com/en/news/4256638/20-years-since-leo-messis-first-official-goal"
+      ]
+    ],
+    "lines": [
+      "At seventeen, Leo came off the Barcelona bench against Albacete. Ronaldinho lifted a pass toward him. Leo put the ball over the goalkeeper and into the net. Then he saw the flag. Offside! The referee had ruled that Leo was too far forward when the pass was played.",
+      "Imagine having just those few minutes left to score your first goal for the club. Running earlier might feel quicker, but it could bring up the same flag. Leo needed to stay level with the defender until the pass left Ronaldinho’s foot. Ronaldinho trusted him with another ball.",
+      "The pass floated over the defense. Beyond the ball, Leo could see the keeper had come off his line. The keeper could reach a hard, low shot. There was room above him. Leo slipped his foot beneath the ball. This time the net stirred and the goal counted. Ronaldinho carried the smiling scorer on his back."
+    ],
+    "steps": [
+      {
+        "prompt": "Set the starting run",
+        "clue": "stay level with the defender",
+        "choices": [
+          {
+            "id": "early",
+            "label": "Break early"
+          },
+          {
+            "id": "hold",
+            "label": "Stay level"
+          }
+        ],
+        "answer": "hold"
+      },
+      {
+        "prompt": "When does Leo go?",
+        "clue": "until the pass left Ronaldinho’s foot",
+        "choices": [
+          {
+            "id": "receive",
+            "label": "Chase the lofted pass"
+          },
+          {
+            "id": "wait",
+            "label": "Wait at the line"
+          }
+        ],
+        "answer": "receive"
+      },
+      {
+        "prompt": "Choose the finish",
+        "clue": "There was room above him",
+        "choices": [
+          {
+            "id": "low",
+            "label": "Drive it low"
+          },
+          {
+            "id": "chip",
+            "label": "Lift it over"
+          }
+        ],
+        "answer": "chip"
+      }
+    ],
+    "result": "The ball drops behind the keeper. Leo has his first official Barcelona goal."
+  },
+  {
+    "title": "Fourteen minutes to remember",
+    "scene": "Germany · World Cup 2006",
+    "art": "cup06.jpg",
+    "level": "P",
+    "sources": [
+      [
+        "Messi’s World Cup debut",
+        "https://www.fifa.com/en/articles/lionel-messi-international-debut-anniversary"
+      ],
+      [
+        "FIFA’s World Cup history",
+        "https://www.fifa.com/en/archive/lionel-messi"
+      ]
+    ],
+    "lines": [
+      "Argentina led Serbia and Montenegro by three goals when eighteen-year-old Leo stepped onto a World Cup field for the first time. Soon he carried the ball into the box. From his angle the goal looked narrow. Across its face was Hernán Crespo, close enough to finish with one touch.",
+      "Leo rolled the ball across. Crespo scored. Later it was Carlos Tevez who had the ball. This time Leo was the runner. A run beyond the defender gave Tevez a path for a pass. The jobs had changed in the space of one afternoon.",
+      "When the ball reached him on the right, Leo had a sight of goal himself. His shot made it six. Argentina later lost a quarterfinal shootout to Germany while Leo watched from the bench. For now he had a first World Cup goal to take home, and another player had a goal because of him."
+    ],
+    "steps": [
+      {
+        "prompt": "The goal looks narrow",
+        "clue": "Across its face was Hernán Crespo",
+        "choices": [
+          {
+            "id": "shoot",
+            "label": "Shoot from here"
+          },
+          {
+            "id": "square",
+            "label": "Square to Crespo"
+          }
+        ],
+        "answer": "square"
+      },
+      {
+        "prompt": "Tevez has the ball",
+        "clue": "A run beyond the defender",
+        "choices": [
+          {
+            "id": "run",
+            "label": "Break beyond the line"
+          },
+          {
+            "id": "back",
+            "label": "Drop behind Tevez"
+          }
+        ],
+        "answer": "run"
+      },
+      {
+        "prompt": "The return arrives",
+        "clue": "a sight of goal himself",
+        "choices": [
+          {
+            "id": "backpass",
+            "label": "Return it again"
+          },
+          {
+            "id": "shoot",
+            "label": "Finish the move"
+          }
+        ],
+        "answer": "shoot"
+      }
+    ],
+    "result": "One assist, one goal. Argentina wins 6–0."
+  },
+  {
+    "title": "The other end of a pass",
+    "scene": "Barcelona · The number ten",
+    "art": "barca.jpg",
+    "level": "P",
+    "sources": [
+      [
+        "Messi’s Barcelona career",
+        "https://www.fcbarcelona.com/en/news/4147765/20-years-since-leo-messis-fc-barcelona-debut"
+      ],
+      [
+        "Barcelona’s account of the first goal",
+        "https://www.fcbarcelona.com/en/news/4256638/20-years-since-leo-messis-first-official-goal"
+      ]
+    ],
+    "lines": [
+      "Once Ronaldinho had picked Leo out of a crowd. As Barcelona’s number ten, Leo often became the one looking up. By the time he left the club in 2021, he had scored 672 official goals and helped Barcelona win four European Champions League titles. What happened before a goal rarely fit on a scoreboard.",
+      "Try one of those puzzles on a practice pitch. A defender is watching Leo. His teammate is running outside on the right, but the defender could still step across and intercept a pass. Each step Leo takes toward the middle pulls that defender a little farther from the wing.",
+      "At last the defender turns his shoulders toward Leo. The runner has a clear path along the right. Once the ball leaves Leo’s boot, he can run through the space the defender has just left. A return pass there turns two short passes into one long opening."
+    ],
+    "steps": [
+      {
+        "prompt": "Draw the defender",
+        "clue": "toward the middle pulls that defender",
+        "choices": [
+          {
+            "id": "carry",
+            "label": "Carry inside"
+          },
+          {
+            "id": "right",
+            "label": "Run out wide"
+          }
+        ],
+        "answer": "carry"
+      },
+      {
+        "prompt": "Release the ball",
+        "clue": "a clear path along the right",
+        "choices": [
+          {
+            "id": "leftPass",
+            "label": "Pass left"
+          },
+          {
+            "id": "wide",
+            "label": "Pass right"
+          }
+        ],
+        "answer": "wide"
+      },
+      {
+        "prompt": "After the pass",
+        "clue": "run through the space the defender has just left",
+        "choices": [
+          {
+            "id": "hold",
+            "label": "Stay put"
+          },
+          {
+            "id": "run",
+            "label": "Go for the return"
+          }
+        ],
+        "answer": "run"
+      }
+    ],
+    "result": "Leo meets the return ball on the far side of his marker."
+  },
+  {
+    "title": "Follow the shot",
+    "scene": "South Africa · World Cup 2010",
+    "art": "cup10.jpg",
+    "level": "P",
+    "sources": [
+      [
+        "FIFA’s match archive",
+        "https://www.fifa.com/es/articles/todos-los-partidos-de-messi-y-cuantos-mundiales-jugo"
+      ],
+      [
+        "FIFA’s World Cup history",
+        "https://www.fifa.com/en/archive/lionel-messi"
+      ]
+    ],
+    "lines": [
+      "Argentina arrived in South Africa with Diego Maradona as coach. Against South Korea, Argentina led 2–1 when Leo drove at goal from the left. Gonzalo Higuaín raced up alongside the attack. He had already scored once. Now the goalkeeper had to watch the ball and a second blue-and-white shirt.",
+      "The keeper stopped Leo’s first shot. A save might look like the end of the move, but the ball came back toward Leo. Turning toward midfield would have carried him away from a second chance. He followed his shot and struck the loose ball again.",
+      "This time it hit the post. Higuaín had kept running toward the goalmouth, where the rebound dropped for him to finish. He went on to score a hat-trick, three goals in one game. Leo finished that World Cup without a goal of his own. Germany beat Argentina in the quarterfinals, but Higuaín’s goal shows how much Leo could do in a match without his name on the scoresheet."
+    ],
+    "steps": [
+      {
+        "prompt": "Make the keeper move",
+        "clue": "Leo drove at goal from the left",
+        "choices": [
+          {
+            "id": "back",
+            "label": "Retreat"
+          },
+          {
+            "id": "shoot",
+            "label": "Attack the goal"
+          }
+        ],
+        "answer": "shoot"
+      },
+      {
+        "prompt": "The first shot comes out",
+        "clue": "the ball came back toward Leo",
+        "choices": [
+          {
+            "id": "follow",
+            "label": "Follow the rebound"
+          },
+          {
+            "id": "hold",
+            "label": "Hold your ground"
+          }
+        ],
+        "answer": "follow"
+      },
+      {
+        "prompt": "Where does Higuaín run?",
+        "clue": "toward the goalmouth",
+        "choices": [
+          {
+            "id": "wide",
+            "label": "Out to the wing"
+          },
+          {
+            "id": "post",
+            "label": "In by the post"
+          }
+        ],
+        "answer": "post"
+      }
+    ],
+    "result": "The second rebound reaches Higuaín. Argentina goes on to win 4–1."
+  },
+  {
+    "title": "The runner on the right",
+    "scene": "Brazil · World Cup 2014",
+    "art": "cup14.jpg",
+    "level": "P",
+    "sources": [
+      [
+        "FIFA’s World Cup history",
+        "https://www.fifa.com/en/archive/lionel-messi"
+      ]
+    ],
+    "lines": [
+      "After ninety minutes against Switzerland the score was 0–0. Nearly half an hour of extra time had gone by. One goal now might settle the whole afternoon. When Argentina won the ball, Leo took it forward through the middle. Ángel Di María began a run on his right.",
+      "A defender tried to stop Leo. For a moment both the ball and the runner on the right were within reach of the defense. As Leo carried the ball closer, the nearest defender had to turn toward him. The gap to Di María widened. The open space was moving with the players.",
+      "Leo sent the ball right. Di María met it with his left foot and guided it across the keeper into the far corner. It was the 118th minute. Argentina went on to reach the final in Rio de Janeiro. There, an extra-time goal by Germany’s Mario Götze settled the match the other way."
+    ],
+    "steps": [
+      {
+        "prompt": "Start the break",
+        "clue": "forward through the middle",
+        "choices": [
+          {
+            "id": "carry",
+            "label": "Carry through midfield"
+          },
+          {
+            "id": "back",
+            "label": "Turn back"
+          }
+        ],
+        "answer": "carry"
+      },
+      {
+        "prompt": "Choose the release",
+        "clue": "The gap to Di María widened",
+        "choices": [
+          {
+            "id": "leftPass",
+            "label": "Slip it left"
+          },
+          {
+            "id": "wide",
+            "label": "Release it right"
+          }
+        ],
+        "answer": "wide"
+      },
+      {
+        "prompt": "Finish as the runner",
+        "clue": "across the keeper into the far corner",
+        "choices": [
+          {
+            "id": "near",
+            "label": "Aim near post"
+          },
+          {
+            "id": "far",
+            "label": "Aim across goal"
+          }
+        ],
+        "answer": "far"
+      }
+    ],
+    "result": "Di María scores in the 118th minute. Argentina wins 1–0."
+  },
+  {
+    "title": "Three touches in Russia",
+    "scene": "Russia · World Cup 2018",
+    "art": "cup18.jpg",
+    "level": "P",
+    "sources": [
+      [
+        "FIFA on the three touches",
+        "https://inside.fifa.com/news/messi-finds-perfect-control-touch-finish"
+      ],
+      [
+        "FIFA’s World Cup history",
+        "https://www.fifa.com/en/archive/lionel-messi"
+      ]
+    ],
+    "lines": [
+      "Éver Banega looked up near halfway against Nigeria. In front of him a defender was watching Leo. Banega could send the ball high enough to clear them both. Leo sprinted behind the defender without waiting for the ball to reach him. Looking over his shoulder, he saw it dropping.",
+      "If the ball bounced ahead, the goalkeeper might reach it first. Still running, Leo lifted his left thigh to cushion the ball. Before it touched the ground his left boot guided it forward. Two touches had turned a long, high pass into a ball he could shoot in stride.",
+      "The ball was now on his right. Moving it back to his favorite left foot would give the defender another step. Leo shot with his right foot and scored. Nigeria later drew level, and Marcos Rojo scored the winner. Argentina reached the next round, where France would end its tournament."
+    ],
+    "steps": [
+      {
+        "prompt": "Meet Banega’s ball",
+        "clue": "sprinted behind the defender",
+        "choices": [
+          {
+            "id": "back",
+            "label": "Come short"
+          },
+          {
+            "id": "run",
+            "label": "Run in behind"
+          }
+        ],
+        "answer": "run"
+      },
+      {
+        "prompt": "Bring it down",
+        "clue": "left thigh to cushion the ball",
+        "choices": [
+          {
+            "id": "cushion",
+            "label": "Cushion on the thigh"
+          },
+          {
+            "id": "long",
+            "label": "Let it bounce away"
+          }
+        ],
+        "answer": "cushion"
+      },
+      {
+        "prompt": "Choose the next foot",
+        "clue": "The ball was now on his right",
+        "choices": [
+          {
+            "id": "switch",
+            "label": "Switch feet again"
+          },
+          {
+            "id": "rightShot",
+            "label": "Strike with the right"
+          }
+        ],
+        "answer": "rightShot"
+      }
+    ],
+    "result": "Thigh, left boot, right boot. Argentina has the opening goal."
+  },
+  {
+    "title": "All the way to the line",
+    "scene": "Qatar · World Cup 2022",
+    "art": "cup22.jpg",
+    "level": "P",
+    "sources": [
+      [
+        "The pass against Croatia",
+        "https://www.fifa.com/en/articles/argentina-croatia-semi-final-world-cup-qatar-2022-messi-alvarez-fans-video-reaction"
+      ],
+      [
+        "FIFA’s World Cup history",
+        "https://www.fifa.com/en/archive/lionel-messi"
+      ]
+    ],
+    "lines": [
+      "Argentina already led Croatia 2–0 in the semifinal. Near the right touchline, Leo had the ball and a defender called Joško Gvardiol at his shoulder. The defender could run with him. The puzzle was how to make him take one step in the wrong direction.",
+      "Leo slowed and turned, then went again. The change of pace took him along the end line with Gvardiol behind him. There was hardly any goal to aim at from there. Julián Álvarez was arriving farther back. A pass pulled back from the line let Álvarez face the net and score.",
+      "In the final, Argentina and France finished extra time level at 3–3. A shootout would decide the cup. Leo walked to the spot for Argentina’s first kick and scored. This time he had to wait while his teammates took their turns. When Gonzalo Montiel put the last kick away, Leo could finally hold the World Cup."
+    ],
+    "steps": [
+      {
+        "prompt": "Get free of the marker",
+        "clue": "Leo slowed and turned, then went again",
+        "choices": [
+          {
+            "id": "turn",
+            "label": "Change pace and turn"
+          },
+          {
+            "id": "straight",
+            "label": "Keep a steady pace"
+          }
+        ],
+        "answer": "turn"
+      },
+      {
+        "prompt": "Along the end line",
+        "clue": "A pass pulled back from the line",
+        "choices": [
+          {
+            "id": "near",
+            "label": "Shoot from the line"
+          },
+          {
+            "id": "cutback",
+            "label": "Pull it back"
+          }
+        ],
+        "answer": "cutback"
+      },
+      {
+        "prompt": "In the final, who takes this kick?",
+        "clue": "Argentina’s first kick",
+        "choices": [
+          {
+            "id": "first",
+            "label": "Take the opening kick"
+          },
+          {
+            "id": "last",
+            "label": "Take Montiel’s kick"
+          }
+        ],
+        "answer": "first"
+      }
+    ],
+    "result": "Álvarez finishes the cutback. In the final Messi converts his kick and Argentina wins the shootout 4–2."
+  },
+  {
+    "title": "Twenty years, one more run",
+    "scene": "North America · World Cup 2026",
+    "art": "cup26.jpg",
+    "level": "P",
+    "sources": [
+      [
+        "Argentina–Algeria match report",
+        "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/argentina-v-algeria-highlights-match-report"
+      ],
+      [
+        "Spain–Argentina final report",
+        "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/spain-argentina-final-report-highlights"
+      ],
+      [
+        "Argentina’s 2026 results",
+        "https://www.fifa.com/es/articles/fixture-de-la-seleccion-argentina-mundial-2026-partidos-horarios-sedes"
+      ]
+    ],
+    "lines": [
+      "Twenty years to the day after his World Cup debut, Leo faced Algeria in Kansas City. This was his sixth World Cup. His marker stood close enough to touch him. Leo turned away from his marker, carried the ball forward and curled a shot past Luca Zidane. Argentina led by one.",
+      "For the next goal it was Alexis Mac Allister who shot. Zidane got to it but could not hold it. Leo was already moving toward the loose ball. His right foot finished the rebound. Later he found space on the edge of the penalty area. From there he bent the ball into the net to complete his first World Cup hat-trick.",
+      "Leo scored eight goals in the tournament. Argentina beat England in the semifinal and reached another final. This time Spain’s Ferran Torres scored in extra time and Spain won 1–0. Think back to that little field in Rosario. Watch Leo while somebody else has the ball. Even after six World Cups, just before a pass or a rebound reaches him, you can still catch him doing it: looking for the place to go next."
+    ],
+    "steps": [
+      {
+        "prompt": "One defender at his shoulder",
+        "clue": "turned away from his marker",
+        "choices": [
+          {
+            "id": "turn",
+            "label": "Roll the marker"
+          },
+          {
+            "id": "backpass",
+            "label": "Play it backward"
+          }
+        ],
+        "answer": "turn"
+      },
+      {
+        "prompt": "Mac Allister shoots",
+        "clue": "could not hold it",
+        "choices": [
+          {
+            "id": "wait",
+            "label": "Wait outside"
+          },
+          {
+            "id": "follow",
+            "label": "Follow it in"
+          }
+        ],
+        "answer": "follow"
+      },
+      {
+        "prompt": "The third chance",
+        "clue": "From there he bent the ball",
+        "choices": [
+          {
+            "id": "curl",
+            "label": "Bend it from the edge"
+          },
+          {
+            "id": "square",
+            "label": "Pass across goal"
+          }
+        ],
+        "answer": "curl"
+      }
+    ],
+    "result": "Three goals against Algeria, twenty years after his debut. Spain wins the final in extra time."
+  }
+]

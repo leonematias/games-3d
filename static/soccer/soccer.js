@@ -13,8 +13,9 @@ import { createSky } from './sky.js';
 import { formatTime, loadProgress, recordClear } from './progress.js';
 import { createSounds } from './sounds.js';
 import { createGameMusic } from '../music/music-player.js';
-import { createPenalties, penaltyShotPreview, stepPenalties } from './penalties.js';
+import { createPenalties, KEEPER_WINDUP, penaltyShotPreview, stepPenalties } from './penalties.js';
 import { createTouchControls } from './touch-controls.js';
+import { MATCHDAYS, createMatchday, matchdaySteps, stepMatchday, clearedMatchday, loadCompleted, saveCompleted } from './matchdays.js';
 import {
   NATIONS, KNOCKOUT_ROUNDS, advanceBracket, bracketTable, createBracket, jerseyBackground,
   knockedOutView, nationById, playerOpponent, rosterFor, roundCup, scoreColor,
@@ -43,7 +44,8 @@ let shootEdge = false;
 let shootUpEdge = false;
 
 window.addEventListener('keydown', (event) => {
-  if (event.target && (event.target.tagName === 'INPUT' || event.target.tagName === 'SELECT')) return;
+  if (event.target instanceof Element &&
+      event.target.closest('input, select, textarea, button, a')) return;
   if (event.code === 'Space' || event.code.startsWith('Arrow') || event.code === 'KeyZ' || event.code === 'KeyX' || event.code === 'KeyC' || event.code === 'KeyV' || event.code === 'KeyB') event.preventDefault();
   if (!event.repeat) {
     if (event.code === 'KeyC') passEdge = true;
@@ -58,11 +60,6 @@ window.addEventListener('keyup', (event) => {
   keys.delete(event.code);
   if (event.code === 'Space') shootUpEdge = true;
 });
-window.addEventListener('blur', () => {
-  keys.clear();
-  shootUpEdge = true;
-});
-
 function sampleInput() {
   const input = idleInput();
   input.forward = (keys.has('ArrowUp') || keys.has('KeyW') ? 1 : 0) - (keys.has('ArrowDown') || keys.has('KeyS') ? 1 : 0);
@@ -113,11 +110,13 @@ async function boot() {
 
 const BRACKET_KEY = 'soccer-world-bracket';
 
-function loadBracket(teamId) {
+function loadBracket(teamId = null) {
   try {
     const saved = JSON.parse(sessionStorage.getItem(BRACKET_KEY) || 'null');
-    if (!saved || saved.teamId !== teamId || saved.champion || saved.round > 2) return null;
-    if (!Array.isArray(saved.slots) || saved.slots.length !== 8) return null;
+    if (!saved || !nationById(saved.teamId) || (teamId && saved.teamId !== teamId) || saved.champion) return null;
+    if (!Number.isInteger(saved.round) || saved.round < 0 || saved.round > 2) return null;
+    if (!Array.isArray(saved.slots) || saved.slots.length !== 8 ||
+        !Array.isArray(saved.qf) || !Array.isArray(saved.sf) || !nationById(playerOpponent(saved))) return null;
     return saved;
   } catch {
     return null;
@@ -125,7 +124,7 @@ function loadBracket(teamId) {
 }
 
 function saveBracket(bracket) {
-  sessionStorage.setItem(BRACKET_KEY, JSON.stringify(bracket));
+  try { sessionStorage.setItem(BRACKET_KEY, JSON.stringify(bracket)); } catch { /* storage disabled */ }
 }
 
 function freshBracket(teamId, roundValue) {
@@ -238,7 +237,7 @@ function start(initialCup, cups, params) {
     roundIntroT: 0,
   };
   function setStadiumRound() {
-    const round = state.mode === 'penalties' ? 2 : state.world?.bracket?.round || 0;
+    const round = state.mode === 'penalties' ? 2 : state.match.matchday?.tier ?? state.world?.bracket?.round ?? 0;
     const themes = [
       { horizon: '#c9e8f8', zenith: '#1a6fce', cloud: '#fffdf8', shade: '#6a90ae', sun: '#fff6e4', sunPower: 1.35, hemi: 0.85, sunPos: [16, 28, 14], lamps: 0 },
       { horizon: '#f1c49b', zenith: '#488ac5', cloud: '#fff2d9', shade: '#9d8e9a', sun: '#ffddb0', sunPower: 1.6, hemi: 0.72, sunPos: [-20, 16, 11], lamps: 1 },
@@ -252,6 +251,12 @@ function start(initialCup, cups, params) {
     floodlights.forEach((light) => { light.intensity = theme.lamps === 2 ? 520 : theme.lamps === 1 ? 85 : 0; });
     sky.setPalette({ ...theme, sunDirection: sun.position });
     pitch.setAtmosphere(round, state.mode);
+    if (state.mode === 'matchdays') {
+      pitch.setEnds(
+        { shirt: '#1d4eae', short: '#f3f5f8', sock: '#1a468f' },
+        { shirt: '#c41d28', short: '#f3f5f8', sock: '#b41a24' },
+      );
+    }
   }
   setStadiumRound();
   for (const player of state.match.players) {
@@ -262,11 +267,19 @@ function start(initialCup, cups, params) {
   if (roster) pitch.setEnds(roster.homeKit, roster.awayKit);
   const ballMesh = buildBall();
   scene.add(ballMesh);
+  const aimGeometry = new THREE.BufferGeometry();
+  // A 150-step preview samples every fourth point plus the start and goal line.
+  const maxAimPoints = 40;
+  const aimPositions = new THREE.BufferAttribute(new Float32Array(maxAimPoints * 3), 3).setUsage(THREE.DynamicDrawUsage);
+  const aimDistances = new THREE.BufferAttribute(new Float32Array(maxAimPoints), 1).setUsage(THREE.DynamicDrawUsage);
+  aimGeometry.setAttribute('position', aimPositions);
+  aimGeometry.setAttribute('lineDistance', aimDistances);
   const aimLine = new THREE.Line(
-    new THREE.BufferGeometry(),
+    aimGeometry,
     new THREE.LineDashedMaterial({ color: '#ffe08a', dashSize: 0.38, gapSize: 0.24, depthTest: false })
   );
   aimLine.renderOrder = 10;
+  aimLine.frustumCulled = false;
   aimLine.visible = false;
   scene.add(aimLine);
   const aimMarker = new THREE.Mesh(
@@ -344,7 +357,17 @@ function start(initialCup, cups, params) {
   const cupName = $('cupName');
   const pick = $('pick');
   const modePick = $('modePick');
+  const matchdayPick = $('matchdayPick');
+  const matchdayClock = $('matchdayClock');
+  let completedDays = loadCompleted();
   const practicePick = $('practicePick');
+  const continueBtn = $('modeContinue');
+  function refreshContinue() {
+    const saved = loadBracket();
+    continueBtn.hidden = !saved;
+    if (saved) continueBtn.textContent = `Continue World Cup · ${KNOCKOUT_ROUNDS[saved.round]}`;
+  }
+  refreshContinue();
   const scoreSub = $('scoreSub');
   const staminaFill = $('staminaFill');
   const flairFill = $('flairFill');
@@ -361,7 +384,7 @@ function start(initialCup, cups, params) {
     if (state.mode === 'tournament' && Number.isInteger(round) && state.roster) {
       $('roundIntroTitle').textContent = KNOCKOUT_ROUNDS[round].toUpperCase();
       $('roundIntroTeams').textContent = `${state.roster.homeName}  VS  ${state.roster.awayName}`;
-      state.roundIntroT = 2.6;
+      state.roundIntroT = 1.5;
       roundIntro.hidden = false;
     } else {
       state.roundIntroT = 0;
@@ -397,9 +420,14 @@ function start(initialCup, cups, params) {
     $('practiceOpenPick').hidden = true;
   }
 
-  function present(dt = 0) {
+  function poseActors(dt) {
     const match = state.match;
     for (const player of match.players) posePlayer(views[player.id], player, match.time, dt);
+  }
+
+  function present(dt = 0, updateActors = true) {
+    const match = state.match;
+    if (updateActors) poseActors(dt);
     for (const view of Object.values(views)) view.root.updateMatrixWorld(true);
     let footIndex = 0;
     for (const player of match.players) {
@@ -435,7 +463,7 @@ function start(initialCup, cups, params) {
     const penaltyAim = state.mode === 'penalties' && match.penalty?.side === 'home' && match.phase === 'penalty-ready';
     penaltyAimArrow.visible = !!penaltyAim;
     if (penaltyAim) {
-      penaltyAimArrow.setDirection(new THREE.Vector3(match.penalty.aim, 0, -8).normalize());
+      penaltyAimArrow.setDirection(_desired.set(match.penalty.aim, 0, -8).normalize());
     }
     const holder = match.ball.owner ? match.players.find((p) => p.id === match.ball.owner) : null;
     const calling = !!(match.callPass && ren && holder && holder.team === 'home' && holder.id !== 'ren');
@@ -450,11 +478,17 @@ function start(initialCup, cups, params) {
       const color = preview.crossing?.onTarget ? '#ffe08a' : '#ff6464';
       aimLine.material.color.set(color);
       aimMarker.material.color.set(color);
-      aimLine.geometry.dispose();
-      aimLine.geometry = new THREE.BufferGeometry().setFromPoints(
-        preview.points.map((p) => new THREE.Vector3(p.x, p.y, p.z))
-      );
-      aimLine.computeLineDistances();
+      let distance = 0;
+      for (let i = 0; i < preview.points.length; i++) {
+        const point = preview.points[i];
+        const prev = preview.points[i - 1];
+        if (prev) distance += Math.hypot(point.x - prev.x, point.y - prev.y, point.z - prev.z);
+        aimPositions.setXYZ(i, point.x, point.y, point.z);
+        aimDistances.setX(i, distance);
+      }
+      aimGeometry.setDrawRange(0, preview.points.length);
+      aimPositions.needsUpdate = true;
+      aimDistances.needsUpdate = true;
       if (preview.crossing) aimMarker.position.set(preview.crossing.x, preview.crossing.y, -PITCH.halfL);
       else aimMarker.visible = false;
       state.aimPreview = preview;
@@ -489,29 +523,36 @@ function start(initialCup, cups, params) {
     const frames = state.replayHistory.slice();
     state.replay = {
       kind, frames, elapsed: 0, duration: kind === 'goal' ? 1.85 : 1.5,
-      pausePlay: state.match.phase === 'play',
+      pausePlay: state.match.phase === 'play' || state.mode === 'penalties',
       goalZ: Math.sign(frames.at(-1).ball.z) * PITCH.halfL || -PITCH.halfL,
       visualBall: null,
       replayNetHit: false,
     };
     if (state.match.phase === 'goal') state.match.phaseTime = Math.max(state.match.phaseTime, 2.8);
-    replayTag.textContent = kind === 'goal' ? 'REPLAY · GOAL' : 'REPLAY · SAVE';
+    replayTag.textContent = `${kind === 'goal' ? 'Goal' : 'Save'} replay · Skip`;
     replayTag.hidden = false;
     state.roundIntroT = 0;
     roundIntro.hidden = true;
     document.body.classList.add('replaying');
   }
 
-  function showReplayFrame(dt) {
+  function finishReplay() {
+    if (!state.replay) return;
+    state.replay = null;
+    state.replayHistory.length = 0;
+    state.camReady = false;
+    replayTag.hidden = true;
+    document.body.classList.remove('replaying');
+    cancelActionInput();
+  }
+  replayTag.addEventListener('click', () => {
+    if (state.match.matchday && state.replay?.pausePlay) last = performance.now();
+    finishReplay();
+  });
+
+  function showReplayFrame() {
     const replay = state.replay;
     if (!replay) return;
-    replay.elapsed += state.paused ? 0 : dt;
-    if (replay.elapsed >= replay.duration) {
-      state.replay = null;
-      replayTag.hidden = true;
-      document.body.classList.remove('replaying');
-      return;
-    }
     const position = (replay.elapsed / replay.duration) * (replay.frames.length - 1);
     const index = Math.floor(position);
     const blend = position - index;
@@ -676,6 +717,8 @@ function start(initialCup, cups, params) {
     map.fill();
   }
 
+  let lastKickRecord;
+  let idlePenaltyPreview;
   function hud() {
     const match = state.match;
     const ren = match.players.find((p) => p.id === 'ren');
@@ -685,23 +728,33 @@ function start(initialCup, cups, params) {
     awayName.textContent = (match.awayName || 'Akagane').toUpperCase();
     const homeKit = state.roster?.homeKit;
     const awayKit = state.roster?.awayKit;
-    homeScore.style.color = homeKit ? scoreColor(homeKit) : '';
-    awayScore.style.color = awayKit ? scoreColor(awayKit) : '';
-    homeName.style.color = homeKit ? scoreColor(homeKit) : '';
-    awayName.style.color = awayKit ? scoreColor(awayKit) : '';
+    const hudColor = (kit) => kit ? `color-mix(in srgb, ${scoreColor(kit)} 58%, white)` : '';
+    homeScore.style.color = homeName.style.color = hudColor(homeKit);
+    awayScore.style.color = awayName.style.color = hudColor(awayKit);
+    const keeperTimer = $('keeperTimer');
+    keeperTimer.hidden = true;
     if (state.mode === 'penalties' && match.penalty) {
       const p = match.penalty;
       const track = $('penaltyTrack');
       track.hidden = false;
-      const kicks = (values) => {
-        const shown = values.slice(-5);
-        return shown.map((value) => `<span class="${value}">${value === 'goal' ? '●' : value === 'save' ? '◆' : '×'}</span>`).join('') + '○'.repeat(Math.max(0, 5 - shown.length));
-      };
-      $('homeKicks').innerHTML = kicks(p.home);
-      $('awayKicks').innerHTML = kicks(p.away);
+      if (lastKickRecord?.match !== match || lastKickRecord.home !== p.home.length || lastKickRecord.away !== p.away.length) {
+        lastKickRecord = { match, home: p.home.length, away: p.away.length };
+        const kicks = (values) => {
+          const shown = p.practice ? values.slice(-5) : values.slice(0, 5);
+          const render = (value) => `<span class="${value}" title="${value}" aria-label="${value}">${value === 'goal' ? '●' : value === 'save' ? '◆' : '×'}</span>`;
+          const regulation = shown.map(render).join('') + '○'.repeat(p.practice ? 0 : 5 - shown.length);
+          return values.length > 5 && !p.practice ? `${regulation} · ${render(values.at(-1))}` : regulation;
+        };
+        $('homeKicks').innerHTML = kicks(p.home);
+        $('awayKicks').innerHTML = p.practice ? '' : kicks(p.away);
+        track.setAttribute('aria-label', p.practice
+          ? `Recent kicks: ${p.home.slice(-5).join(', ') || 'none'}.`
+          : `Your kicks: ${p.home.join(', ') || 'none'}. Rival kicks: ${p.away.join(', ') || 'none'}.`);
+      }
       scoreSub.textContent = p.practice ? `PRACTICE KICKS · ${p.home.length} SHOTS` : p.home.length >= 5 && p.away.length >= 5 ? 'SUDDEN DEATH' : 'FIVE KICKS EACH';
       const charge = p.side === 'home' && match.phase === 'penalty-ready' && p.charge > 0;
       power.hidden = !charge;
+      power.classList.toggle('drive', charge && p.usingSuper);
       if (charge) {
         powerFill.style.width = `${Math.round(p.charge * 100)}%`;
         powerLabel.textContent = p.usingSuper ? 'SUPER SHOT!' : 'RELEASE FOR CONTROL · FULL BAR FIRES';
@@ -709,7 +762,10 @@ function start(initialCup, cups, params) {
       const aimHud = $('penaltyAim');
       aimHud.hidden = p.side !== 'home' || match.phase !== 'penalty-ready';
       if (!aimHud.hidden) {
-        const preview = penaltyShotPreview(ren, p.usingSuper ? 0.93 : Math.max(0.28, p.charge || 0.55), p.aimY);
+        if (idlePenaltyPreview?.match !== match || idlePenaltyPreview.aim !== p.aim || idlePenaltyPreview.aimY !== p.aimY) {
+          idlePenaltyPreview = { match, aim: p.aim, aimY: p.aimY, result: penaltyShotPreview(ren, 0.55, p.aimY) };
+        }
+        const preview = state.aimPreview || idlePenaltyPreview.result;
         const crossing = preview.crossing;
         const dot = $('penaltyAimDot');
         dot.style.left = `${Math.max(3, Math.min(97, 50 + (crossing?.x ?? p.aim) / 4.8 * 50))}%`;
@@ -717,17 +773,22 @@ function start(initialCup, cups, params) {
         dot.classList.toggle('out', !crossing?.onTarget);
       }
       const cue = p.cue < 0 ? 'LEFT' : p.cue > 0 ? 'RIGHT' : 'STAY MIDDLE';
-      match.message = match.phase === 'penalty-ready'
-        ? p.side === 'home' ? (p.superReady ? 'ARROWS AIM · X + SPACE: SUPER SHOT' : 'ARROWS AIM · HOLD SPACE TO KICK') : `WATCH THE KICKER · ${cue} · ← OR → TO DIVE`
-        : match.phase === 'penalty-flight' && p.side === 'away' && !p.dive ? (p.cue ? 'DIVE! ← OR →' : 'HOLD THE MIDDLE!') : '';
-      if (touchControls.enabled && match.phase === 'penalty-ready') {
-        match.message = p.side === 'home' ? 'LEFT PAD AIMS · HOLD SHOOT, THEN RELEASE' : `WATCH THE KICKER · ${cue} · TAP A DIVE BUTTON`;
+      const choice = p.dive < 0 ? 'LEFT' : p.dive > 0 ? 'RIGHT' : 'MIDDLE';
+      match.message = '';
+      if (p.side === 'home' && match.phase === 'penalty-ready') {
+        match.message = touchControls.enabled
+          ? 'PAD AIMS · HOLD SHOOT, THEN RELEASE'
+          : p.superReady ? 'ARROWS AIM · X + SPACE FOR SUPER SHOT' : 'ARROWS AIM · HOLD SPACE, THEN RELEASE';
+      } else if (p.side === 'away' && ['penalty-ready', 'penalty-flight'].includes(match.phase)) {
+        match.message = `KICKER · ${cue} · YOU: ${choice}`;
+        keeperTimer.hidden = state.paused || match.phase !== 'penalty-ready';
+        keeperTimer.value = 1 - p.shotTime / KEEPER_WINDUP;
       }
     } else {
       $('penaltyTrack').hidden = true;
       $('penaltyAim').hidden = true;
     }
-    if (state.mode !== 'penalties') {
+    if (state.mode !== 'penalties' && state.mode !== 'matchdays') {
       if (state.practice) {
         scoreSub.textContent = `PRACTICE · ${state.practice.label.toUpperCase()}`;
       } else if (state.world && state.world.bracket) {
@@ -768,7 +829,31 @@ function start(initialCup, cups, params) {
       $('bannerSub').textContent = match.banner.sub || '';
       banner.classList.toggle('bad', !match.banner.good);
     } else banner.hidden = true;
-    if (match.message) {
+    const hint = $('playHint');
+    const touch = touchControls.enabled;
+    const opening = match.time < 12 && match.scoreHome + match.scoreAway === 0;
+    const liveMatch = !state.paused && !state.replay && match.phase === 'play';
+    let instruction = '';
+    if (liveMatch && match.matchday?.number === 1 && match.stats.shots === 0 && match.ball.owner === 'ren' && match.time < 8) {
+      instruction = touch ? 'Hold Shoot to charge · Release to shoot' : 'Hold Space to charge · Release to shoot';
+    } else if (liveMatch && match.matchday?.number === 2 && match.time < 6 && match.ball.owner === 'kai') {
+      instruction = touch ? 'Close down Kai · Tap Tackle' : 'Close down Kai · Press Space to tackle';
+    } else if (liveMatch && match.matchday?.number === 4 && match.time < 6 && match.ball.owner === 'jun') {
+      instruction = touch ? 'Run inside · Tap Call for the ball' : 'Run inside · Press C to call for the ball';
+    } else if (liveMatch && state.practice) {
+      instruction = state.practice.id === 'finish'
+        ? touch ? 'Hold Shoot, then release when the path reaches the goal.' : 'Hold Space, then release when the path reaches the goal.'
+        : state.practice.id === 'one-two'
+          ? touch ? 'Tap Pass, then push the stick to the rim for the return.' : 'Press C to pass. Hold ↑ + X to sprint for the return.'
+          : touch ? 'Move toward the shooter and tap Tackle.' : 'Move toward the shooter and press Space to tackle.';
+    } else if (liveMatch && opening && state.mode === 'tournament' && state.roundIntroT === 0) {
+      instruction = match.ball.owner === 'ren'
+        ? touch ? 'Move with the pad · Pass to a wing · Hold Shoot' : '↑ to run · C to pass · Hold Space to shoot'
+        : touch ? 'Use the pad to close in · Tap Tackle' : 'Use arrows to close in · Space to tackle';
+    }
+    hint.hidden = !instruction;
+    if (hint.textContent !== instruction) hint.textContent = instruction;
+    if (match.message && !(match.matchday && match.phase === 'end')) {
       toast.hidden = false;
       toast.textContent = match.message;
     } else toast.hidden = true;
@@ -782,7 +867,11 @@ function start(initialCup, cups, params) {
     $('cardTitle').textContent = 'TIME OUT';
     $('cardStars').textContent = '';
     $('cardBody').textContent = state.mode === 'penalties' ? 'Esc resumes. R starts the shootout over.' : 'Esc resumes. R starts this match over.';
+    if (state.match.matchday) {
+      $('cardBody').textContent = `${state.match.matchday.title} · ${matchdayClock.textContent} left · ${state.match.matchday.objective}`;
+    }
     $('resumeBtn').hidden = false;
+    $('retryBtn').textContent = state.practice ? 'Retry drill' : 'Restart';
     $('modeBack').hidden = false;
   }
 
@@ -790,6 +879,26 @@ function start(initialCup, cups, params) {
     if (state.shown) return;
     state.shown = true;
     const match = state.match;
+    if (state.mode === 'matchdays') {
+      const day = match.matchday;
+      $('playHint').hidden = true;
+      toast.hidden = true;
+      const cleared = clearedMatchday(match);
+      if (cleared) completedDays = saveCompleted(Math.max(completedDays, day.number));
+      const final = day.number === MATCHDAYS.length;
+      $('cardKicker').textContent = `${day.goalTarget && cleared ? 'Goal scored' : 'Full time'} · Matchday ${day.number} / ${MATCHDAYS.length}`;
+      $('cardTitle').textContent = cleared ? final ? 'SERIES COMPLETE' : 'MATCHDAY CLEARED' : 'TRY AGAIN';
+      $('cardStars').textContent = `Aozora  ${match.scoreHome} – ${match.scoreAway}  Akagane`;
+      $('cardBody').textContent = cleared && final ? 'All six Matchdays cleared. Choose any fixture to play again.'
+        : `${day.title} · ${day.objective}. ${cleared ? 'Objective met.' : 'Retry this starting situation.'}`;
+      $('matchdayNext').hidden = !cleared;
+      $('matchdayNext').textContent = final ? 'View fixtures' : `Continue to Matchday ${day.number + 1}`;
+      $('retryBtn').textContent = 'Retry Matchday';
+      $('resumeBtn').hidden = true;
+      $('modeBack').hidden = false;
+      card.hidden = false;
+      return;
+    }
     if (state.practice) {
       showPracticeResult(match.scoreHome > 0, match.scoreHome > 0 ? 'Goal scored' : 'The drill ended');
       return;
@@ -834,11 +943,21 @@ function start(initialCup, cups, params) {
     $('modeBack').hidden = true;
   }
 
-  function restart() {
-    state.match = state.mode === 'penalties'
-      ? createPenalties(cup, state.roster, (Math.random() * 1e9) | 0, state.penaltyPractice)
-      : createMatch(cup, (Math.random() * 1e9) | 0, state.roster);
+  function restart(day = state.match.matchday) {
+    if (state.mode === 'matchdays') {
+      last = performance.now();
+      state.match = createMatchday(day, cups);
+      cup = state.match.cup;
+      cupName.textContent = `MATCHDAY ${day.number} / ${MATCHDAYS.length}`;
+      $('matchdayObjective').textContent = day.objective;
+      matchdayClock.textContent = formatTime(day.seconds);
+    } else {
+      state.match = state.mode === 'penalties'
+        ? createPenalties(cup, state.roster, (Math.random() * 1e9) | 0, state.penaltyPractice)
+        : createMatch(cup, (Math.random() * 1e9) | 0, state.roster);
+    }
     if (state.practice) setupPractice(state.match, state.practice.id);
+    state.camReady = false;
     state.paused = false;
     state.shown = false;
     state.champion = false;
@@ -854,12 +973,11 @@ function start(initialCup, cups, params) {
     setStadiumRound();
     showFixtureIntro();
     card.hidden = true;
+    $('matchdayNext').hidden = true;
     $('modeBack').hidden = true;
     $('practiceBack').hidden = !state.practice;
-    clearEdges();
-    if (state.roster) {
-      for (const player of state.match.players) repaintPlayer(views[player.id], player);
-    }
+    cancelActionInput();
+    for (const player of state.match.players) repaintPlayer(views[player.id], player);
   }
 
   const DRILLS = {
@@ -925,12 +1043,17 @@ function start(initialCup, cups, params) {
       state.roster = saved.roster;
       state.world = saved.world;
       state.paused = saved.paused;
+      state.camReady = false;
+      setStadiumRound();
+      state.roundIntroT = saved.roundIntroT;
+      roundIntro.hidden = !state.roundIntroT;
       state.shown = saved.shown;
       state.champion = saved.champion;
       for (const p of state.match.players) repaintPlayer(views[p.id], p);
       if (state.roster) pitch.setEnds(state.roster.homeKit, state.roster.awayKit);
       cupName.textContent = state.world ? 'WORLD CUP' : cup.name.toUpperCase();
-      pick.hidden = !(state.world && !state.world.bracket);
+      pick.hidden = saved.pickerHidden;
+      if (saved.pauseCard) showPause();
     } else openPicker();
   }
 
@@ -938,8 +1061,13 @@ function start(initialCup, cups, params) {
     if (!DRILLS[id]) return;
     if (!state.practiceRestore) state.practiceRestore = {
       cup, match: state.match, roster: state.roster, world: state.world,
-      paused: state.paused, shown: state.shown, champion: state.champion,
+      paused: state.practiceMenu?.paused ?? state.paused,
+      pickerHidden: state.practiceMenu?.pickerHidden ?? pick.hidden,
+      pauseCard: state.practiceMenu?.pauseCard ?? false,
+      roundIntroT: state.roundIntroT,
+      shown: state.shown, champion: state.champion,
     };
+    state.practiceMenu = null;
     state.practice = { id, ...DRILLS[id] };
     state.world = null;
     state.roster = null;
@@ -1232,6 +1360,7 @@ function start(initialCup, cups, params) {
         return;
       }
       state.pending = pending;
+      saveBracket(pending);
       state.draw = false;
       paintBracket(pending, { won: true, draw: false, playedRound: pending.round - 1, score, stars: result.stars, next });
       return;
@@ -1336,7 +1465,58 @@ function start(initialCup, cups, params) {
     state.paused = true;
   }
 
+  function playMatchday(day) {
+    if (day.number > completedDays + 1) return;
+    matchdayPick.hidden = true;
+    document.activeElement?.blur();
+    $('matchdayStrip').hidden = false;
+    restart(day);
+  }
+
+  function openMatchdays() {
+    state.mode = 'matchdays';
+    state.paused = true;
+    state.roster = null;
+    state.world = null;
+    music.selectTrack('soccer/kickoff');
+    document.body.classList.add('matchdays');
+    modePick.hidden = true;
+    card.hidden = true;
+    $('matchdayStrip').hidden = true;
+    completedDays = Math.max(completedDays, loadCompleted());
+    $('matchdayProgress').textContent = `${completedDays} of ${MATCHDAYS.length} cleared · up to ${formatTime(MATCHDAYS.reduce((sum, day) => sum + day.seconds, 0))} of regulation play`;
+    const grid = $('matchdayGrid');
+    grid.replaceChildren();
+    for (const day of MATCHDAYS) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.matchday = day.number;
+      button.disabled = day.number > completedDays + 1;
+      const status = button.disabled ? 'Locked' : day.number <= completedDays ? 'Replay' : 'Play';
+      button.innerHTML = `<span class="day-number">${String(day.number).padStart(2, '0')}</span>
+        <span><strong>${day.title}</strong><small>${day.score.join('–')} start · ${formatTime(day.seconds)}</small></span>
+        <b>${status}</b>`;
+      button.addEventListener('click', () => playMatchday(day));
+      grid.appendChild(button);
+    }
+    matchdayPick.hidden = false;
+  }
+
+  continueBtn.addEventListener('click', () => {
+    const bracket = loadBracket();
+    if (!bracket) { refreshContinue(); return; }
+    chooseMode('tournament');
+    state.world = { teamId: bracket.teamId, bracket };
+    pick.hidden = true;
+    confirmKickoff();
+  });
   $('modeTournament').addEventListener('click', () => chooseMode('tournament'));
+  $('modeMatchdays').addEventListener('click', openMatchdays);
+  $('matchdayNext').addEventListener('click', () => {
+    const next = MATCHDAYS[state.match.matchday.number];
+    if (next) playMatchday(next);
+    else openMatchdays();
+  });
   $('modePenalties').addEventListener('click', () => chooseMode('penalties'));
   $('modePenaltyPractice').addEventListener('click', () => chooseMode('penalties', true));
   const openModePicker = () => {
@@ -1347,19 +1527,25 @@ function start(initialCup, cups, params) {
     state.mode = null;
     state.practice = null;
     state.practiceRestore = null;
-    state.shown = false;
+    state.practiceMenu = null;
+    state.shown = state.match.phase === 'end';
     card.hidden = true;
     pick.hidden = true;
     bracketEl.hidden = true;
     crownEl.hidden = true;
     practicePick.hidden = true;
+    matchdayPick.hidden = true;
+    $('matchdayStrip').hidden = true;
+    $('matchdayNext').hidden = true;
     stopParty();
     modePick.hidden = false;
-    document.body.classList.remove('penalties');
+    refreshContinue();
+    document.body.classList.remove('penalties', 'matchdays');
     clearEdges();
   };
   $('modeOpen').addEventListener('click', openModePicker);
   $('modeBack').addEventListener('click', openModePicker);
+  $('matchdayBack').addEventListener('click', openModePicker);
 
   function selfTest() {
     const errors = [];
@@ -1415,12 +1601,25 @@ function start(initialCup, cups, params) {
     return errors;
   }
 
+  function stepGame(input, dt) {
+    if (state.mode === 'matchdays') {
+      const match = state.match;
+      if (state.paused) return match;
+      stepMatchday(match, input, dt, !!state.replay);
+      const clock = formatTime(Math.ceil(match.remaining - 1e-8));
+      if (matchdayClock.textContent !== clock) matchdayClock.textContent = clock;
+      if (match.phase === 'end') showEnd();
+      return match;
+    }
+    return state.mode === 'penalties' ? stepPenalties(state.match, input, dt) : stepMatch(state.match, input, dt);
+  }
+
   window.__soccer = {
     music,
     get match() { return state.match; },
     camera,
     get player() { return views.ren.root; },
-    step(input, dt) { return state.mode === 'penalties' ? stepPenalties(state.match, input, dt) : stepMatch(state.match, input, dt); },
+    step: stepGame,
     ballMesh,
     present,
     selfTest,
@@ -1438,11 +1637,8 @@ function start(initialCup, cups, params) {
     state.camReady = false;
   }
 
-  $('resumeBtn').addEventListener('click', () => {
-    state.paused = false;
-    card.hidden = true;
-    clearEdges();
-  });
+  $('resumeBtn').addEventListener('click', togglePause);
+  $('pauseBtn').addEventListener('click', togglePause);
   helpBtn.addEventListener('click', () => {
     state.helpOn = !state.helpOn;
     helpBtn.blur();
@@ -1453,8 +1649,11 @@ function start(initialCup, cups, params) {
   });
   $('practiceBack').addEventListener('click', leavePractice);
   const openPracticeMenu = () => {
+    if (state.mode === 'penalties' || !practicePick.hidden) return;
+    cancelActionInput();
+    finishReplay();
+    state.practiceMenu = { paused: state.paused, pickerHidden: pick.hidden, pauseCard: !card.hidden && state.paused && !state.shown };
     practicePick.hidden = false;
-    state.practiceMenuPaused = state.paused;
     state.paused = true;
     card.hidden = true;
     pick.hidden = true;
@@ -1463,11 +1662,13 @@ function start(initialCup, cups, params) {
   $('practiceOpenPick').addEventListener('click', openPracticeMenu);
   $('practiceClose').addEventListener('click', () => {
     practicePick.hidden = true;
-    if (state.practice) leavePractice();
-    else {
-      state.paused = state.practiceMenuPaused;
-      pick.hidden = !!(state.world && state.world.bracket);
-    }
+    const menu = state.practiceMenu;
+    state.practiceMenu = null;
+    if (!menu) return;
+    state.paused = menu.paused;
+    pick.hidden = menu.pickerHidden;
+    if (menu.pauseCard) showPause();
+    else if (state.practice && state.shown) card.hidden = false;
   });
   for (const button of practicePick.querySelectorAll('[data-drill]')) {
     button.addEventListener('click', () => startPractice(button.dataset.drill));
@@ -1492,22 +1693,20 @@ function start(initialCup, cups, params) {
     $('crownAgain').blur();
     openPicker();
   });
+  function toggleMute() {
+    const muted = sounds.mute();
+    music.setMuted(muted);
+    const button = $('muteBtn');
+    button.setAttribute('aria-pressed', String(muted));
+    button.textContent = muted ? 'Unmute audio' : 'Mute audio';
+  }
+  $('muteBtn').addEventListener('click', toggleMute);
   window.addEventListener('keydown', (event) => {
     if (event.repeat) return;
-    if (!modePick.hidden || !pick.hidden || !practicePick.hidden || !bracketEl.hidden || !crownEl.hidden) return;
-    if (event.code === 'Escape' && state.match.phase !== 'end') {
-      state.paused = !state.paused;
-      if (state.paused) showPause();
-      else card.hidden = true;
-      clearEdges();
-    }
+    if (!modePick.hidden || !matchdayPick.hidden || !pick.hidden || !practicePick.hidden || !bracketEl.hidden || !crownEl.hidden) return;
+    if (event.code === 'Escape') togglePause();
     if (event.code === 'KeyR' && (state.paused || state.match.phase === 'end')) restart();
-    if (event.code === 'KeyM') {
-      const muted = sounds.mute();
-      music.setMuted(muted);
-      state.helpOn = true;
-      help.dataset.muted = muted ? '1' : '';
-    }
+    if (event.code === 'KeyM') toggleMute();
     if (event.code === 'KeyH') state.helpOn = !state.helpOn;
     sounds.resume();
   });
@@ -1522,42 +1721,53 @@ function start(initialCup, cups, params) {
   let last = performance.now();
   let puff = 0;
   let touchQuality = touchControls.enabled;
-  function cancelTouchCharge() {
-    keys.clear(); clearEdges();
-    const ren = state.match.players.find((p) => p.id === 'ren');
-    if (ren.action?.name === 'charge') ren.action = null;
-    if (state.match.penalty) state.match.penalty.charge = 0;
-  }
-  function frame(now) {
-    requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
+  function cancelActionInput() {
+    keys.clear();
+    clearEdges();
+    touchControls.clear();
     const match = state.match;
-    touchControls.update({
-      match, mode: state.mode, blocked: state.paused || !!state.replay || match.phase === 'end',
-      onPause() {
-        if (!modePick.hidden || !pick.hidden || !practicePick.hidden || !bracketEl.hidden || !crownEl.hidden || match.phase === 'end') return;
-        cancelTouchCharge();
-        state.paused = !state.paused;
-        if (state.paused) showPause(); else card.hidden = true;
-      },
-      onCancel() {
-        cancelTouchCharge();
-        if (!state.paused && match.phase !== 'end') { state.paused = true; showPause(); }
-      },
-    });
-    if (touchQuality !== touchControls.enabled) {
-      touchQuality = touchControls.enabled;
-      renderer.setPixelRatio(lite || touchQuality ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
-      renderer.shadowMap.enabled = !lite && !touchQuality;
-      sun.castShadow = !lite && !touchQuality;
-      if (composer) composer.setPixelRatio(renderer.getPixelRatio());
+    const ren = match.players.find((p) => p.id === 'ren');
+    if (ren.action?.name === 'charge') ren.action = null;
+    if (match.penalty && match.phase === 'penalty-ready') {
+      match.penalty.charge = 0;
+      match.penalty.usingSuper = false;
     }
-    if (state.mode === 'penalties' && match.penalty) {
-      music.intensity(match.penalty.home.length >= 5 && match.penalty.away.length >= 5 ? 1 : 0, 0.8);
+  }
+
+  function canPause() {
+    return modePick.hidden && matchdayPick.hidden && pick.hidden && practicePick.hidden && bracketEl.hidden &&
+      crownEl.hidden && !state.shown && state.match.phase !== 'end';
+  }
+
+  function togglePause() {
+    if (!canPause()) return;
+    cancelActionInput();
+    $('pauseBtn').blur();
+    $('resumeBtn').blur();
+    state.paused = !state.paused;
+    if (state.paused) showPause();
+    else {
+      if (state.match.matchday) last = performance.now();
+      card.hidden = true;
     }
+  }
+
+  function pauseOnInterruption() {
+    cancelActionInput();
+    if (!state.paused && canPause()) {
+      state.paused = true;
+      showPause();
+    }
+  }
+
+  window.addEventListener('blur', pauseOnInterruption);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pauseOnInterruption();
+  });
+  function updatePlay(dt) {
+    const match = state.match;
     const active = !state.paused && match.phase !== 'end';
-    const simulating = active && !state.replay?.pausePlay;
+    const simulating = active && !state.replay?.pausePlay && state.roundIntroT === 0;
     // One page plays a whole cup, so the loop stays on and only dips while play is stopped.
     if (music.started && musicDipped === active) { musicDipped = !active; music.pause(musicDipped); }
     if (simulating) {
@@ -1566,10 +1776,7 @@ function start(initialCup, cups, params) {
       const beforeSaves = match.stats.saves;
       const renBefore = match.players.find((p) => p.id === 'ren');
       const beforeSlide = renBefore.action?.name === 'slide';
-      if ((beforePhase === 'play' || beforePhase === 'penalty-flight')
-        && [match.ball.x, match.ball.y, match.ball.z].every(Number.isFinite)) captureReplayFrame();
-      if (state.mode === 'penalties') stepPenalties(match, sampleInput(), dt);
-      else stepMatch(match, sampleInput(), dt);
+      stepGame(sampleInput(), dt);
       if ((beforePhase === 'play' || beforePhase === 'penalty-flight')
         && [match.ball.x, match.ball.y, match.ball.z].every(Number.isFinite)) captureReplayFrame();
       if (state.practice && !state.shown) {
@@ -1582,7 +1789,8 @@ function start(initialCup, cups, params) {
           showPracticeResult(true, 'You stopped the drive.');
         else if (match.scoreAway > 0 || match.time > 35) showPracticeResult(false, 'Try the move again.');
       }
-      if (beforeOwner && !match.ball.owner) {
+      const penaltyKick = beforePhase === 'penalty-ready' && match.phase === 'penalty-flight';
+      if (penaltyKick || (beforeOwner && !match.ball.owner)) {
         if (match.ball.kind === 'drive') {
           sounds.drive(); state.shake = Math.max(state.shake, 0.55);
           fx.burst(match.ball.x, match.ball.y, match.ball.z);
@@ -1620,15 +1828,19 @@ function start(initialCup, cups, params) {
         }
       }
       if (match.phase !== 'goal') sounds.swell(false);
-      if (beforePhase === 'goal' && match.phase === 'kickoff') sounds.stopGoal();
+      if (beforePhase === 'goal' && match.phase !== 'goal') {
+        sounds.stopGoal();
+        state.replayHistory.length = 0;
+      }
       if ((match.phase === 'kickoff' && beforePhase !== 'kickoff') || (beforePhase === 'kickoff' && match.phase === 'play')) sounds.whistle();
-      if (match.stats.saves > beforeSaves) {
+      if (match.stats.saves > beforeSaves && match.phase !== 'end') {
         sounds.save();
         fx.grass(match.ball.x, match.ball.z, 12);
         fx.flash(match.ball.x, match.ball.y, match.ball.z);
         startReplay('save');
       }
       const ren = match.players.find((p) => p.id === 'ren');
+      if (match.matchday && match.phase === 'end') sounds.whistle();
       if (ren.speed > 7) {
         puff -= dt;
         if (puff <= 0) { fx.puff(ren.x, ren.z); puff = 0.12; }
@@ -1650,15 +1862,55 @@ function start(initialCup, cups, params) {
       state.roundIntroT = Math.max(0, state.roundIntroT - dt);
       if (state.roundIntroT === 0) roundIntro.hidden = true;
     }
-    present(simulating ? dt : 0);
-    showReplayFrame(dt);
+    if (state.replay && !state.paused) {
+      state.replay.elapsed += dt;
+      if (state.replay.elapsed >= state.replay.duration) finishReplay();
+    }
+    return simulating ? dt : 0;
+  }
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const elapsed = Math.max(0, (now - last) / 1000);
+    last = Math.max(last, now);
+    const dt = Math.min(0.05, elapsed);
+    const match = state.match;
+    touchControls.update({
+      match, mode: state.mode, blocked: state.paused || !!state.replay || match.phase === 'end',
+      onCancel: pauseOnInterruption,
+    });
+    if (touchQuality !== touchControls.enabled) {
+      touchQuality = touchControls.enabled;
+      renderer.setPixelRatio(lite || touchQuality ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.shadowMap.enabled = !lite && !touchQuality;
+      sun.castShadow = !lite && !touchQuality;
+      if (composer) composer.setPixelRatio(renderer.getPixelRatio());
+    }
+    if (state.mode === 'penalties' && match.penalty) {
+      music.intensity(match.penalty.home.length >= 5 && match.penalty.away.length >= 5 ? 1 : 0, 0.8);
+    }
+    if (match.matchday && !state.paused && match.phase !== 'end') {
+      // Follow moving targets and animation clips on the same clock as physics.
+      // Update the ball, aim line and shadows once for the rendered frame.
+      for (const step of matchdaySteps(elapsed)) {
+        poseActors(updatePlay(step));
+        showReplayFrame();
+        updateCamera(step, false);
+        if (match.phase === 'end') break;
+      }
+      present(0, false);
+      showReplayFrame();
+    } else {
+      present(updatePlay(dt));
+      showReplayFrame();
+      updateCamera(dt, false);
+    }
     for (const shadow of footShadows) shadow.visible = !state.replay;
-    updateCamera(dt, false);
     sky.update(camera, now * 0.001);
     pitch.update(dt);
     fx.update(dt);
     hud();
-    drawMap();
+    if (state.mode !== 'penalties' && !touchControls.enabled && !state.replay) drawMap();
     if (composer && !touchControls.enabled) composer.render(dt);
     else renderer.render(scene, camera);
   }

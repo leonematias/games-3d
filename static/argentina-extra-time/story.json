@@ -1,0 +1,692 @@
+[
+  {
+    "title": "Three ways past the keeper",
+    "scene": "Kansas City · June 16",
+    "round": "Group J · Match 1",
+    "record": "Argentina 3–0 Algeria",
+    "ground": "stadium",
+    "art": "match-1.jpg",
+    "level": "P",
+    "sources": [
+      [
+        "FIFA · Algeria match account",
+        "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/argentina-v-algeria-highlights-match-report"
+      ]
+    ],
+    "history": "The passage and final score follow the match record. The illustrations and four-a-side replays simplify positions and timing. Live play is your own attempt.",
+    "lines": [
+      "Twenty years to the day after his first World Cup game, Lionel Messi came out in Kansas City for his sixth tournament. Argentina had a title to defend. In the seventeenth minute Rodrigo De Paul slipped the ball between two green shirts. Messi turned with it before the gap could close. One goal.",
+      "After the break, Alexis Mac Allister took a shot. Algeria’s keeper, Luca Zidane, got his gloves behind it. The save stopped the shot, but Zidane could not hold on. It sprang loose in front of him. Messi was already moving. Two goals.",
+      "In the seventy-sixth minute a pass came in from Nicolás González. Messi stepped past a defender. From there the straight road to goal ran through the keeper. A bending shot could go around him. Three goals made a hat-trick, all by one player in one game. It had taken three different answers to the same pair of gloves."
+    ],
+    "steps": [
+      {
+        "prompt": "How will you meet De Paul’s pass?",
+        "choices": [
+          {
+            "id": "back",
+            "label": "Return the pass"
+          },
+          {
+            "id": "turn",
+            "label": "Turn toward goal"
+          }
+        ],
+        "answer": "turn",
+        "clue": "turned with it before the gap could close"
+      },
+      {
+        "prompt": "Where does the second chance begin?",
+        "choices": [
+          {
+            "id": "follow",
+            "label": "Chase the rebound"
+          },
+          {
+            "id": "wide",
+            "label": "Peel out wide"
+          }
+        ],
+        "answer": "follow",
+        "clue": "It sprang loose in front of him"
+      },
+      {
+        "prompt": "Pick a path for the third shot.",
+        "choices": [
+          {
+            "id": "middle",
+            "label": "Drive down the middle"
+          },
+          {
+            "id": "curl",
+            "label": "Bend around the keeper"
+          }
+        ],
+        "answer": "curl",
+        "clue": "A bending shot could go around him"
+      }
+    ],
+    "result": "Messi’s hat-trick draws him level with Miroslav Klose on 16 career World Cup goals."
+  },
+  {
+    "title": "The pass nobody touched",
+    "scene": "Dallas · June 22",
+    "round": "Group J · Match 2",
+    "record": "Argentina 2–0 Austria",
+    "ground": "stadium",
+    "art": "match-2.jpg",
+    "level": "P",
+    "sources": [
+      [
+        "FIFA · Austria match account",
+        "https://www.fifa.com/es/articles/videos-goles-argentina-austria-copa-mundial-resumen-highlights"
+      ]
+    ],
+    "history": "The passage and final score follow the match record. The illustrations and four-a-side replays simplify positions and timing. Live play is your own attempt.",
+    "lines": [
+      "The penalty went wide. Messi had come to Dallas one goal away from breaking Miroslav Klose’s World Cup record. From the penalty spot there had been only the keeper to beat. Now Austria had a whole row of defenders between him and the record.",
+      "Facundo Medina found room on the left. He swept a low ball across the box toward Thiago Almada. Another striped shirt was coming up behind Almada. If Almada stopped the pass at his feet, Messi would have to stop his run too. Almada let the ball roll on.",
+      "Messi arrived facing the net, his left foot free. The ball curved away from the keeper and in. That was goal seventeen. Deep in added time he followed another loose ball for eighteen. But the play that broke the record belonged partly to a teammate whose boot never touched the ball."
+    ],
+    "steps": [
+      {
+        "prompt": "Send Medina’s delivery.",
+        "choices": [
+          {
+            "id": "lowCross",
+            "label": "Roll it across"
+          },
+          {
+            "id": "loft",
+            "label": "Lift a high cross"
+          }
+        ],
+        "answer": "lowCross",
+        "clue": "swept a low ball across the box"
+      },
+      {
+        "prompt": "Make Almada’s decision.",
+        "choices": [
+          {
+            "id": "trap",
+            "label": "Trap the ball"
+          },
+          {
+            "id": "dummy",
+            "label": "Step over it"
+          }
+        ],
+        "answer": "dummy",
+        "clue": "Messi would have to stop his run too"
+      },
+      {
+        "prompt": "Finish the late run.",
+        "choices": [
+          {
+            "id": "return",
+            "label": "Lay it back"
+          },
+          {
+            "id": "bend",
+            "label": "Bend it with the left"
+          }
+        ],
+        "answer": "bend",
+        "clue": "his left foot free. The ball curved away"
+      }
+    ],
+    "result": "Messi gets his record and Argentina books a place in the knockout rounds."
+  },
+  {
+    "title": "Two men in the wall",
+    "scene": "Dallas · June 27",
+    "round": "Group J · Match 3",
+    "record": "Jordan 1–3 Argentina",
+    "ground": "stadium",
+    "art": "match-3.jpg",
+    "level": "P",
+    "sources": [
+      [
+        "FIFA · Jordan match account",
+        "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/jordan-argentina-match-report-highlights"
+      ]
+    ],
+    "history": "The passage and final score follow the match record. The illustrations and four-a-side replays simplify positions and timing. Live play is your own attempt.",
+    "lines": [
+      "Messi watched the start from the bench. Argentina already had first place in the group, and coach Lionel Scaloni changed nine starters. When Argentina won a free kick, Giovani Lo Celso curled it beside the post. The usual free-kick taker could celebrate in his seat.",
+      "Then came a different kind of restart. Marcos Senesi was fouled inside the box. From the white penalty spot Lautaro Martínez faced the keeper alone and drove the ball across goal. Argentina led by two, until Mousa Altamari scored for Jordan after the break.",
+      "Messi came on with the lead down to one. At the next big free kick, two Jordan players stood together to make a wall. A seam opened between their boots. Messi kept the ball low enough to squeeze through it. Three wins in three games. From here on, a defeat meant going home."
+    ],
+    "steps": [
+      {
+        "prompt": "Take Lo Celso’s free kick.",
+        "choices": [
+          {
+            "id": "middle",
+            "label": "Strike the middle"
+          },
+          {
+            "id": "post",
+            "label": "Curl toward the post"
+          }
+        ],
+        "answer": "post",
+        "clue": "curled it beside the post"
+      },
+      {
+        "prompt": "Take Lautaro’s restart.",
+        "choices": [
+          {
+            "id": "chip",
+            "label": "Chip down the middle"
+          },
+          {
+            "id": "across",
+            "label": "Drive across goal"
+          }
+        ],
+        "answer": "across",
+        "clue": "drove the ball across goal"
+      },
+      {
+        "prompt": "Read the two-man wall.",
+        "choices": [
+          {
+            "id": "seam",
+            "label": "Shoot through the gap"
+          },
+          {
+            "id": "over",
+            "label": "Lift above their heads"
+          }
+        ],
+        "answer": "seam",
+        "clue": "A seam opened between their boots"
+      }
+    ],
+    "result": "Lo Celso, Lautaro and Messi score from three dead balls. Argentina finishes Group J with nine points."
+  },
+  {
+    "title": "The Blue Sharks come back twice",
+    "scene": "Miami · July 3",
+    "round": "Round of 32",
+    "record": "Argentina 3–2 Cabo Verde · AET",
+    "ground": "knockout",
+    "art": "match-4.jpg",
+    "level": "P",
+    "sources": [
+      [
+        "FIFA · Cabo Verde match account",
+        "https://www.fifa.com/en/articles/argentina-cabo-verde-match-report-highlights"
+      ]
+    ],
+    "history": "The passage and final score follow the match record. The illustrations and four-a-side replays simplify positions and timing. Live play is your own attempt.",
+    "lines": [
+      "Vozinha came racing out of Cabo Verde’s goal. Lisandro Martínez had sent a long pass over the defence. Messi brought it down and lifted it over the oncoming keeper. The Blue Sharks, playing in their first World Cup, had fallen behind the champions.",
+      "Deroy Duarte brought them level. Ninety minutes ran out at one goal each. In a knockout game a tie buys thirty more minutes, called extra time. Two minutes in, a corner fell loose for Lisandro. There was daylight above the keeper at the near post. The defender smashed it there. Ahead again!",
+      "Then Sidny Lopes Cabral bent a shot in from the edge of the box. Two each. At the next decisive corner, Messi sent the ball into a crowd in front of the net. Diney Borges tried to clear it for Cabo Verde. The last touch sent it into his own goal. The Blue Sharks had twice hauled themselves level; this time the clock ran out."
+    ],
+    "steps": [
+      {
+        "prompt": "Vozinha leaves his line. What is open?",
+        "choices": [
+          {
+            "id": "low",
+            "label": "Drive at his boots"
+          },
+          {
+            "id": "lift",
+            "label": "Lift over him"
+          }
+        ],
+        "answer": "lift",
+        "clue": "lifted it over the oncoming keeper"
+      },
+      {
+        "prompt": "Pick Lisandro’s target.",
+        "choices": [
+          {
+            "id": "nearHigh",
+            "label": "Hit high at the near post"
+          },
+          {
+            "id": "square",
+            "label": "Square the ball"
+          }
+        ],
+        "answer": "nearHigh",
+        "clue": "daylight above the keeper at the near post"
+      },
+      {
+        "prompt": "Deliver the last corner.",
+        "choices": [
+          {
+            "id": "short",
+            "label": "Play a short corner"
+          },
+          {
+            "id": "crowd",
+            "label": "Swing into the goalmouth"
+          }
+        ],
+        "answer": "crowd",
+        "clue": "into a crowd in front of the net"
+      }
+    ],
+    "result": "Borges’s own goal in the 111th minute sends Argentina through. Egypt is next."
+  },
+  {
+    "title": "Eleven minutes left",
+    "scene": "Atlanta · July 7",
+    "round": "Round of 16 · First act",
+    "record": "Argentina 3–2 Egypt",
+    "ground": "knockout",
+    "art": "match-5.jpg",
+    "level": "P",
+    "sources": [
+      [
+        "FIFA · Egypt match account",
+        "https://www.fifa.com/en/articles/egypt-historic-run"
+      ]
+    ],
+    "history": "The passage and final score follow the match record. The illustrations and four-a-side replays simplify positions and timing. Live play is your own attempt.",
+    "lines": [
+      "Egypt’s Yasser Ibrahim rose above the striped shirts and headed in. When Argentina won a penalty, Mostafa Shobeir saved Messi’s kick. Then Mostafa Ziko scored Egypt’s second. The scoreboard in Atlanta showed a stubborn pair of numbers. Egypt two. Argentina zero.",
+      "In the seventy-ninth minute Messi had the ball and Cristian Romero went forward. Romero usually defends Argentina’s goal. Today Egypt’s defenders had to decide who would pick him up. In the replay, the space he can reach runs between two defenders, a few strides in front of him.",
+      "Messi lifted the ball where his teammate was going. By the time it reached Romero it was up by his forehead. Waiting for it to drop would give the defenders time to catch him. Romero headed in. With eleven minutes of ordinary time left, one of the two numbers finally changed."
+    ],
+    "steps": [
+      {
+        "prompt": "Choose Romero’s run.",
+        "choices": [
+          {
+            "id": "split",
+            "label": "Split the defenders"
+          },
+          {
+            "id": "wide",
+            "label": "Go to the sideline"
+          }
+        ],
+        "answer": "split",
+        "clue": "between two defenders, a few strides in front of him"
+      },
+      {
+        "prompt": "Choose the delivery.",
+        "choices": [
+          {
+            "id": "feet",
+            "label": "Roll to his starting spot"
+          },
+          {
+            "id": "lead",
+            "label": "Lift into his path"
+          }
+        ],
+        "answer": "lead",
+        "clue": "lifted the ball where his teammate was going"
+      },
+      {
+        "prompt": "Meet the ball as Romero.",
+        "choices": [
+          {
+            "id": "settle",
+            "label": "Wait for a bounce"
+          },
+          {
+            "id": "head",
+            "label": "Head it now"
+          }
+        ],
+        "answer": "head",
+        "clue": "it was up by his forehead"
+      }
+    ],
+    "result": "Romero makes it 2–1. One more goal would keep Argentina alive."
+  },
+  {
+    "title": "A clock that counts up",
+    "scene": "Atlanta · July 7",
+    "round": "Round of 16 · Second act",
+    "record": "Argentina 3–2 Egypt",
+    "ground": "knockout",
+    "art": "match-6.jpg",
+    "level": "P",
+    "sources": [
+      [
+        "FIFA · Egypt match account",
+        "https://www.fifa.com/en/articles/egypt-historic-run"
+      ]
+    ],
+    "history": "The passage and final score follow the match record. The illustrations and four-a-side replays simplify positions and timing. Live play is your own attempt.",
+    "lines": [
+      "Four minutes after Romero’s header, Gonzalo Montiel found Messi inside the box. The captain had already seen Shobeir save his penalty. This time he struck the ball up under the bar. Two each. The game that had seemed almost over had its whole ending left to play.",
+      "Ninety minutes came and went. The referee added time for earlier stops, so the clock kept counting up. Lautaro Martínez carried the attack and Enzo Fernández ran through the middle. The useful pass had to travel above the defenders to reach Enzo’s run.",
+      "Lautaro’s cross hung for a moment. Enzo met it with his forehead and sent it down toward the bottom corner. The clock read ninety plus two. Three Argentina players had scored in a stretch that began with a defender leaving his own end. Now those players had a quarter-final to go to."
+    ],
+    "steps": [
+      {
+        "prompt": "Choose Messi’s finish.",
+        "choices": [
+          {
+            "id": "layoff",
+            "label": "Pass back out"
+          },
+          {
+            "id": "high",
+            "label": "Strike high"
+          }
+        ],
+        "answer": "high",
+        "clue": "up under the bar"
+      },
+      {
+        "prompt": "How can Lautaro reach Enzo?",
+        "choices": [
+          {
+            "id": "ground",
+            "label": "Roll it straight"
+          },
+          {
+            "id": "cross",
+            "label": "Lift a cross"
+          }
+        ],
+        "answer": "cross",
+        "clue": "travel above the defenders"
+      },
+      {
+        "prompt": "Direct Enzo’s header.",
+        "choices": [
+          {
+            "id": "down",
+            "label": "Head down"
+          },
+          {
+            "id": "up",
+            "label": "Loop it upward"
+          }
+        ],
+        "answer": "down",
+        "clue": "down toward the bottom corner"
+      }
+    ],
+    "result": "Fernández wins it in added time. Argentina turns 0–2 into 3–2."
+  },
+  {
+    "title": "A shot from outside",
+    "scene": "Kansas City · July 11",
+    "round": "Quarter-final",
+    "record": "Argentina 3–1 Switzerland · AET",
+    "ground": "knockout",
+    "art": "match-7.jpg",
+    "level": "P",
+    "sources": [
+      [
+        "FIFA · Switzerland match account",
+        "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/argentina-switzerland-match-report-highlights"
+      ]
+    ],
+    "history": "The passage and final score follow the match record. The illustrations and four-a-side replays simplify positions and timing. Live play is your own attempt.",
+    "lines": [
+      "Alexis Mac Allister stood among much taller shirts at a corner. Messi swung the ball in. Mac Allister found it with his head before any of those tall men could clear it. At the other end, keeper Emiliano Martínez raced out to stop Breel Embolo. Argentina needed both ends of the pitch.",
+      "Dan Ndoye kept coming. Argentina blocked one try and saved another before he made it one each. Embolo then received his second yellow card. Switzerland had ten men, yet eleven Argentines still could not beat them before the whistle for extra time.",
+      "In the 112th minute Julián Álvarez had the ball outside the box. The keeper covered the straight shot. The far top corner lay beyond him and the ball had room to bend. Álvarez let fly from distance. Later Lautaro added a third. This time Messi could celebrate three goals without scoring a single one."
+    ],
+    "steps": [
+      {
+        "prompt": "Attack Messi’s corner.",
+        "choices": [
+          {
+            "id": "wait",
+            "label": "Wait for it to land"
+          },
+          {
+            "id": "header",
+            "label": "Meet it in the air"
+          }
+        ],
+        "answer": "header",
+        "clue": "found it with his head"
+      },
+      {
+        "prompt": "Set up Álvarez’s attempt.",
+        "choices": [
+          {
+            "id": "outside",
+            "label": "Settle outside the box"
+          },
+          {
+            "id": "byline",
+            "label": "Carry to the end line"
+          }
+        ],
+        "answer": "outside",
+        "clue": "had the ball outside the box"
+      },
+      {
+        "prompt": "Pick the flight of the shot.",
+        "choices": [
+          {
+            "id": "middle",
+            "label": "Drive at the keeper"
+          },
+          {
+            "id": "far",
+            "label": "Bend toward the far corner"
+          }
+        ],
+        "answer": "far",
+        "clue": "far top corner lay beyond him"
+      }
+    ],
+    "result": "Álvarez breaks the tie in extra time. Lautaro seals Argentina’s place in the semi-final."
+  },
+  {
+    "title": "The ball comes back off the post",
+    "scene": "Atlanta · July 15",
+    "round": "Semi-final",
+    "record": "England 1–2 Argentina",
+    "ground": "knockout",
+    "art": "match-8.jpg",
+    "level": "P",
+    "sources": [
+      [
+        "FIFA · England match account",
+        "https://www.fifa.com/en/articles/england-argentina-match-report-highlights"
+      ]
+    ],
+    "history": "The passage and final score follow the match record. The illustrations and four-a-side replays simplify positions and timing. Live play is your own attempt.",
+    "lines": [
+      "Anthony Gordon slipped in at the far post to finish Morgan Rogers’s low cross. England led. By the eighty-fifth minute Jordan Pickford had made saves and Argentina had struck a post. Another five minutes like that and England would be on the way to the final.",
+      "Argentina took a corner short. Enzo Fernández waited outside the packed box. A square pass travels across the pitch, and Messi’s square ball gave Enzo a clear swing. His long shot flew past Pickford. At one each there was still time for either team to win.",
+      "In added time Alexis Mac Allister hit the post again. This time the ball stayed in play for Messi. Lautaro Martínez had come off the bench and was waiting beyond the nearest defender, at the far post. Messi crossed with his right foot. The substitute buried it. Both goals would have Messi’s name beside the pass."
+    ],
+    "steps": [
+      {
+        "prompt": "What does Messi do after the short corner?",
+        "choices": [
+          {
+            "id": "square",
+            "label": "Square it to Enzo"
+          },
+          {
+            "id": "shoot",
+            "label": "Shoot from the angle"
+          }
+        ],
+        "answer": "square",
+        "clue": "square ball gave Enzo a clear swing"
+      },
+      {
+        "prompt": "Mac Allister hits wood. What comes next?",
+        "choices": [
+          {
+            "id": "retreat",
+            "label": "Drop to midfield"
+          },
+          {
+            "id": "rebound",
+            "label": "Collect the rebound"
+          }
+        ],
+        "answer": "rebound",
+        "clue": "ball stayed in play for Messi"
+      },
+      {
+        "prompt": "Find Lautaro.",
+        "choices": [
+          {
+            "id": "near",
+            "label": "Cross to the near post"
+          },
+          {
+            "id": "farCross",
+            "label": "Cross to the far post"
+          }
+        ],
+        "answer": "farCross",
+        "clue": "beyond the nearest defender, at the far post"
+      }
+    ],
+    "result": "From a goal down in the 85th minute, Argentina wins 2–1 and earns a final against Spain."
+  },
+  {
+    "title": "The man in the gloves",
+    "scene": "New York New Jersey · July 19",
+    "round": "Final · Regulation",
+    "record": "Spain 1–0 Argentina · AET",
+    "ground": "final",
+    "art": "match-9.jpg",
+    "level": "P",
+    "sources": [
+      [
+        "FIFA · Spain match account",
+        "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/spain-argentina-final-report-highlights"
+      ]
+    ],
+    "history": "The passage and final score follow the match record. The illustrations and four-a-side replays simplify positions and timing. Live play is your own attempt.",
+    "lines": [
+      "The final gave Argentina’s goalkeeper more touches to remember than its forwards. Five minutes in, Dani Olmo found Lamine Yamal on the right. The shot came low toward the near post. Emiliano Martínez dropped his gloves into its path. The score stayed level.",
+      "Spain kept finding another shooter. Ferran Torres got his head to a ball, but the header travelled nearly straight at Martínez. This time a keeper who flung himself toward a corner would leave the ball behind. He held his ground.",
+      "At the end of normal time Enzo Fernández picked up his second yellow card. Argentina would have to finish with ten men. Yamal still had a free kick to take. This one rose away from the middle, and Martínez flung himself across to keep it out. After ninety minutes, those two zeros were the keeper’s work."
+    ],
+    "steps": [
+      {
+        "prompt": "Cover Yamal’s first shot.",
+        "choices": [
+          {
+            "id": "highSave",
+            "label": "Reach for the crossbar"
+          },
+          {
+            "id": "lowSave",
+            "label": "Get low at the near post"
+          }
+        ],
+        "answer": "lowSave",
+        "clue": "low toward the near post"
+      },
+      {
+        "prompt": "Read Torres’s header.",
+        "choices": [
+          {
+            "id": "gamble",
+            "label": "Dive to the corner"
+          },
+          {
+            "id": "stand",
+            "label": "Hold the middle"
+          }
+        ],
+        "answer": "stand",
+        "clue": "nearly straight at Martínez"
+      },
+      {
+        "prompt": "Reach the free kick.",
+        "choices": [
+          {
+            "id": "stretch",
+            "label": "Spring across goal"
+          },
+          {
+            "id": "stay",
+            "label": "Stay planted"
+          }
+        ],
+        "answer": "stretch",
+        "clue": "rose away from the middle"
+      }
+    ],
+    "result": "Three saves in the replay and a clean sheet at ninety minutes. Spain and Argentina go to extra time."
+  },
+  {
+    "title": "One touch in the 106th minute",
+    "scene": "New York New Jersey · July 19",
+    "round": "Final · Extra time",
+    "record": "Spain 1–0 Argentina · AET",
+    "ground": "final",
+    "art": "match-10.jpg",
+    "level": "P",
+    "sources": [
+      [
+        "FIFA · Spain match account",
+        "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/spain-argentina-final-report-highlights"
+      ]
+    ],
+    "history": "The passage and final score follow the match record. The illustrations and four-a-side replays simplify positions and timing. Live play is your own attempt.",
+    "lines": [
+      "Ten Argentine players came out for the second half of extra time. They had come through Miami and Kansas City on tired legs before. Now Pedro Porro had the ball for Spain, and a red shirt waited at the far post. Porro sent his cross over the first line of defenders.",
+      "Nico Williams reached it there. He was at a tight angle to goal. Ferran Torres had a better view in front of the net. Williams nodded the ball down for him. A whole month of football had shrunk to the space between a header and a boot.",
+      "Torres shot before the ball could bounce. It flew into the roof of the net in the 106th minute. Spain won 1–0. Argentina finished second. Messi had scored eight goals, but the story of these eight games also belonged to the teammate who let a pass roll by, the defender who ran up for a header, and the keeper who took the final into extra time."
+    ],
+    "steps": [
+      {
+        "prompt": "Trace Porro’s cross.",
+        "choices": [
+          {
+            "id": "short",
+            "label": "Cross to the near post"
+          },
+          {
+            "id": "deep",
+            "label": "Cross beyond the first defender"
+          }
+        ],
+        "answer": "deep",
+        "clue": "a red shirt waited at the far post"
+      },
+      {
+        "prompt": "Take Williams’s touch.",
+        "choices": [
+          {
+            "id": "nod",
+            "label": "Nod it down to Torres"
+          },
+          {
+            "id": "attempt",
+            "label": "Head straight at goal"
+          }
+        ],
+        "answer": "nod",
+        "clue": "Torres had a better view in front of the net"
+      },
+      {
+        "prompt": "Take the last touch.",
+        "choices": [
+          {
+            "id": "wait",
+            "label": "Wait for the bounce"
+          },
+          {
+            "id": "first",
+            "label": "Strike first time"
+          }
+        ],
+        "answer": "first",
+        "clue": "before the ball could bounce"
+      }
+    ],
+    "result": "Full time in New Jersey. Spain are champions and Argentina are runners-up."
+  }
+]

@@ -1,81 +1,26 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pelé’s Promise · Interactive Reading</title>
 <base href="/games-3d/static/peles-promise/">
 <link rel="icon" href="cover.jpg">
 <link rel="stylesheet" href="../interactive-stories/style.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../interactive-reading/book.css">
 <script type="importmap">{"imports":{"three":"/games-3d/static/nuclear-tank-mobile/vendor/three.module.js"}}</script>
 <script type="module" src="page.js"></script>
 </head>
-<body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
- <g id="mic"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></g>
- <g id="sound"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></g>
- <g id="book"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></g>
- <g id="again"><path d="M4 10a8 8 0 1 1 0 5M4 4v6h6"/></g>
-</defs></svg>
-<main>
- <article>
-  <div class="sheet">
-   <header>
-    <a href="/games-3d/interactive-reading" class="round" aria-label="Back to books" title="Back to books"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg></a>
-    <h1>Pelé’s <span>Promise</span></h1>
-    <button id="pages" class="page" aria-label="Choose a page"><svg viewBox="0 0 24 24"><use href="#book"/></svg><span></span> ▾</button>
-   </header>
-   <figure><img id="art" alt=""></figure>
-   <section id="feedback" aria-label="Reading coach" aria-live="polite" hidden></section>
-   <section id="story" aria-label="Reading page"></section>
-   <footer>
-    <div class="actions">
-     <button class="big primary" id="read"><svg viewBox="0 0 24 24"><use href="#mic"/></svg><span>Start reading</span></button>
-     <button class="big" id="hear"><svg viewBox="0 0 24 24"><use href="#sound"/></svg><span>Read to me</span></button>
-    </div>
-    <div id="coachMode"></div>
-    <button id="noMic" hidden>Read without a mic</button>
-    <div id="note" role="status">Tap any word to hear it.</div>
-    <button id="review" hidden>Hear my reading</button>
-    <button id="assess" hidden>Ask for tips</button>
-   </footer>
-  </div>
- </article>
- <section id="room" aria-label="Playable scene" tabindex="0">
-  <canvas aria-label="Use arrow keys or tap to move. Space or the action button plays your move."></canvas>
-  <div class="toolbar">
-   <div id="goal"><div><small id="place"></small><strong id="mission"></strong></div></div>
-   <button class="round" id="reset" aria-label="Restart page" title="Restart page"><svg viewBox="0 0 24 24"><use href="#again"/></svg></button>
-   <button class="round" id="help" aria-label="How to play">?</button>
-  </div>
-  <div class="bottom">
-   <span id="loading" role="status" hidden>Loading the players…</span>
-   <button id="reload" hidden>Players couldn’t load. Reload page</button>
-   <div id="hint" role="status" hidden></div>
-   <div id="tray">
-    <span id="directions">Arrows or tap to move</span>
-    <button id="act"><kbd>Space</kbd><span></span></button>
-   </div>
-   <button id="next" class="big primary" hidden>Next page →</button>
-  </div>
-  <section id="ending" hidden aria-label="The end">
-    <div>
-     <small>1958 WORLD CUP FINAL</small>
-     <h2>Brazil <span>5 – 2</span> Sweden</h2>
-     <img src="home.jpg" alt="Eight years earlier, Pelé and his father by the radio.">
-     <p>Eight years earlier, Dad had cried beside the radio. This time, Pelé was the one crying. Brazil had won.</p>
-     <button id="endVoice" class="round" aria-label="Hear the ending"><svg viewBox="0 0 24 24"><use href="#sound"/></svg></button>
-     <div class="actions">
-       <button id="againBook" class="big">Read again</button>
-       <a class="big primary" href="/games-3d/interactive-reading">Bookshelf</a>
-     </div>
-    </div>
-  </section>
- </section>
-</main>
-<dialog aria-labelledby="heading">
- <button class="round" id="close" aria-label="Close">×</button>
- <h2 id="heading"></h2><div id="details"></div><div id="choices"></div>
-</dialog>
-</body></html>
+<body><main>
+<article><div class="sheet">
+<header><a class="round" href="/games-3d/interactive-reading" aria-label="Bookshelf">‹</a><h1>Pelé’s <span>Promise</span></h1></header>
+<figure><img id="art" alt=""></figure>
+<nav class="chapters" aria-label="Book pages"><button id="prev" aria-label="Previous page">‹</button><select id="pages" aria-label="Choose a page"></select><button id="forward" aria-label="Next page">›</button></nav>
+<section id="story" aria-label="Reading page"></section>
+<footer id="note" role="status">Tap a word to hear it.</footer>
+</div></article>
+<section id="room" aria-label="Playable 3D scene" tabindex="0">
+<canvas title="Tap the ground or use the arrow keys to walk" aria-label="Tap the scene to walk, or use the arrow keys. Choose an action below."></canvas>
+<div class="toolbar"><div id="goal"><div><small id="stage"></small><strong id="mission" aria-live="polite"></strong></div></div><button id="reset" class="round" aria-label="Restart scene" title="Restart scene">↻</button></div>
+<div class="bottom"><div id="hint" role="status" hidden></div><div id="moves" role="group" aria-label="Scene actions"></div><button class="big primary" id="next" hidden></button></div>
+</section></main></body></html>

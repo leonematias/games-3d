@@ -1,5 +1,632 @@
 [
-  "From orbit, the cracks in the ice looked like veins. Nova had sent a probe down to Europa, a frozen moon. Now the probe was back, but the station had gone dark.",
-  "In the {box} case, Nova found a power cell. It held just enough charge to open one dock.",
-  "The {door} dock was silent. From the other dock came {beats} slow beats. A message from the probe lit up her visor. “I heard this under the ice.”"
+  {
+    "title": "A Knock Under the Ice",
+    "scene": "station",
+    "art": "nova.jpg",
+    "level": "M",
+    "lines": [
+      "Nova felt a knock through the soles of her boots. Her mobile station had landed on Europa, a moon wrapped in ice. She needed a cell for the dead receiver. Only the copper case still felt warm.",
+      "A second knock shook the deck. Nova put her ear against each dock. The east wall hummed with the usual fans, but the west wall trembled under her cheek.",
+      "She listened until she could hold the pattern in her head. Three knocks came close together, followed by a long rest. If she sent the pattern back, whoever made it might answer."
+    ],
+    "steps": [
+      {
+        "prompt": "Recover a live cell",
+        "choices": [
+          {
+            "id": "silver",
+            "label": "Silver case"
+          },
+          {
+            "id": "copper",
+            "label": "Copper case"
+          }
+        ],
+        "answer": "copper",
+        "clue": "the copper case still felt warm"
+      },
+      {
+        "prompt": "Connect the receiver",
+        "choices": [
+          {
+            "id": "west",
+            "label": "West dock"
+          },
+          {
+            "id": "east",
+            "label": "East dock"
+          }
+        ],
+        "answer": "west",
+        "clue": "the west wall trembled under her cheek"
+      },
+      {
+        "prompt": "Answer the knock",
+        "choices": [
+          {
+            "id": "two",
+            "label": "Two beats"
+          },
+          {
+            "id": "four",
+            "label": "Four beats"
+          },
+          {
+            "id": "three",
+            "label": "Three beats"
+          }
+        ],
+        "answer": "three",
+        "clue": "Three knocks came close together"
+      }
+    ],
+    "result": "The probe answers. Something is awake under Europa’s ice."
+  },
+  {
+    "title": "A Shadow in the Static",
+    "scene": "station",
+    "art": "jupiter.jpg",
+    "level": "M",
+    "lines": [
+      "The answer came back buried in static, a rough sound like gravel in a pipe. Nova had two spare coils. The silver case held the narrow coil, the only one small enough for her receiver.",
+      "She slid the coil into place and watched two lines crawl across the screen. One bounced whenever a fan turned. The line from the east dock kept moving even when the fans stopped.",
+      "Nova could turn the volume up, but that would make the gravel louder too. She set the filter to keep only the low notes. On the screen, a thin line began to trace a path beneath the ice."
+    ],
+    "steps": [
+      {
+        "prompt": "Find the spare coil",
+        "choices": [
+          {
+            "id": "copper",
+            "label": "Copper case"
+          },
+          {
+            "id": "silver",
+            "label": "Silver case"
+          }
+        ],
+        "answer": "silver",
+        "clue": "The silver case held the narrow coil"
+      },
+      {
+        "prompt": "Trace the moving line",
+        "choices": [
+          {
+            "id": "west",
+            "label": "West dock"
+          },
+          {
+            "id": "east",
+            "label": "East dock"
+          }
+        ],
+        "answer": "east",
+        "clue": "The line from the east dock kept moving even when the fans stopped"
+      },
+      {
+        "prompt": "Set the filter",
+        "choices": [
+          {
+            "id": "all",
+            "label": "All notes"
+          },
+          {
+            "id": "low",
+            "label": "Low notes"
+          },
+          {
+            "id": "high",
+            "label": "High notes"
+          }
+        ],
+        "answer": "low",
+        "clue": "She set the filter to keep only the low notes"
+      }
+    ],
+    "result": "A thin line appears on the map. The signal is moving."
+  },
+  {
+    "title": "The Torn Map",
+    "scene": "station",
+    "art": "nova.jpg",
+    "level": "M",
+    "lines": [
+      "The line stopped at a broken edge on Nova’s map. Years ago, a survey crew had crossed that same ridge. Their folded field map lived in the copper case, tucked under a strap.",
+      "The paper map had no top or bottom until Nova found a mark she knew. The ridge lined up with the window at the east dock. From there, the old marks and the new line almost met.",
+      "One corner still pointed the wrong way. Nova imagined the sheet turning like a wheel. Half a turn would bring the two broken edges together. Where the ink joined, she saw the mouth of a shaft."
+    ],
+    "steps": [
+      {
+        "prompt": "Find the survey map",
+        "choices": [
+          {
+            "id": "copper",
+            "label": "Copper case"
+          },
+          {
+            "id": "silver",
+            "label": "Silver case"
+          }
+        ],
+        "answer": "copper",
+        "clue": "Their folded field map lived in the copper case"
+      },
+      {
+        "prompt": "Line up the ridge",
+        "choices": [
+          {
+            "id": "east",
+            "label": "East dock"
+          },
+          {
+            "id": "west",
+            "label": "West dock"
+          }
+        ],
+        "answer": "east",
+        "clue": "The ridge lined up with the window at the east dock"
+      },
+      {
+        "prompt": "Rotate the map",
+        "choices": [
+          {
+            "id": "quarter",
+            "label": "Quarter turn"
+          },
+          {
+            "id": "full",
+            "label": "Full turn"
+          },
+          {
+            "id": "half",
+            "label": "Half turn"
+          }
+        ],
+        "answer": "half",
+        "clue": "Half a turn would bring the two broken edges together"
+      }
+    ],
+    "result": "The two maps fit. A shaft leads down beneath the ridge."
+  },
+  {
+    "title": "The Weight of a Promise",
+    "scene": "station",
+    "art": "nova.jpg",
+    "level": "M",
+    "lines": [
+      "The shaft could swallow their only probe. Before risking it, Nova decided to lower a weight on a line. She took the test weight from the silver case. It was small enough to fit in her palm.",
+      "A loose line could twist around the station’s landing gear. Nova checked both exits. Below the west dock, the shaft dropped straight down, clear of the long metal feet.",
+      "She felt the weight strike a hard shelf, then slip off into empty space. Soon the pull grew gentle. She wound the line back in before it could catch. A drop of water hung from the weight."
+    ],
+    "steps": [
+      {
+        "prompt": "Collect the test weight",
+        "choices": [
+          {
+            "id": "silver",
+            "label": "Silver case"
+          },
+          {
+            "id": "copper",
+            "label": "Copper case"
+          }
+        ],
+        "answer": "silver",
+        "clue": "She took the test weight from the silver case"
+      },
+      {
+        "prompt": "Lower the line",
+        "choices": [
+          {
+            "id": "east",
+            "label": "East dock"
+          },
+          {
+            "id": "west",
+            "label": "West dock"
+          }
+        ],
+        "answer": "west",
+        "clue": "Below the west dock, the shaft dropped straight down"
+      },
+      {
+        "prompt": "Work the reel",
+        "choices": [
+          {
+            "id": "lower",
+            "label": "Lower farther"
+          },
+          {
+            "id": "reel",
+            "label": "Wind it in"
+          },
+          {
+            "id": "lock",
+            "label": "Lock the reel"
+          }
+        ],
+        "answer": "reel",
+        "clue": "She wound the line back in"
+      }
+    ],
+    "result": "The test weight comes back wet. There is water below."
+  },
+  {
+    "title": "A Borrowed Eye",
+    "scene": "station",
+    "art": "jupiter.jpg",
+    "level": "M",
+    "lines": [
+      "Liquid water meant darkness. The probe would need a camera that could see in weak light. A padded silver case held the spare lens. Nova lifted it by its rim to keep her glove off the glass.",
+      "The probe hung in a cradle beside the shaft. Its other cradle stood empty, rocking on its hinges. Nova could see the probe’s nose inside the east dock.",
+      "The first picture showed only white specks. The lamp faced the lens, so every drifting grain of ice glared back. Nova swung the lamp to the side. A row of bolts appeared beyond the specks."
+    ],
+    "steps": [
+      {
+        "prompt": "Fit a night lens",
+        "choices": [
+          {
+            "id": "copper",
+            "label": "Copper case"
+          },
+          {
+            "id": "silver",
+            "label": "Silver case"
+          }
+        ],
+        "answer": "silver",
+        "clue": "A padded silver case held the spare lens"
+      },
+      {
+        "prompt": "Find the loaded cradle",
+        "choices": [
+          {
+            "id": "east",
+            "label": "East dock"
+          },
+          {
+            "id": "west",
+            "label": "West dock"
+          }
+        ],
+        "answer": "east",
+        "clue": "Nova could see the probe’s nose inside the east dock"
+      },
+      {
+        "prompt": "Aim the lamp",
+        "choices": [
+          {
+            "id": "front",
+            "label": "Straight ahead"
+          },
+          {
+            "id": "side",
+            "label": "From the side"
+          },
+          {
+            "id": "off",
+            "label": "Switch it off"
+          }
+        ],
+        "answer": "side",
+        "clue": "Nova swung the lamp to the side"
+      }
+    ],
+    "result": "The camera catches a row of bolts. The shape below is a machine."
+  },
+  {
+    "title": "Letters in the Dark",
+    "scene": "station",
+    "art": "nova.jpg",
+    "level": "M",
+    "lines": [
+      "Something had built that row of bolts. Nova wanted a picture sharp enough to read the plate beneath them. The copper case carried a soft brush for cleaning glass without making scratches.",
+      "She steered close. One dock screen showed the smooth back of the machine. On the west screen, a metal plate caught the light. Grains of ice clung to its face.",
+      "Pushing hard might scrape away the thin paint. Nova swept the brush lightly across the plate. One letter appeared, then another. KESTREL. It was the name of the survey machine her teacher had thought lost."
+    ],
+    "steps": [
+      {
+        "prompt": "Equip the cleaning tool",
+        "choices": [
+          {
+            "id": "silver",
+            "label": "Silver case"
+          },
+          {
+            "id": "copper",
+            "label": "Copper case"
+          }
+        ],
+        "answer": "copper",
+        "clue": "The copper case carried a soft brush"
+      },
+      {
+        "prompt": "Face the nameplate",
+        "choices": [
+          {
+            "id": "west",
+            "label": "West dock"
+          },
+          {
+            "id": "east",
+            "label": "East dock"
+          }
+        ],
+        "answer": "west",
+        "clue": "On the west screen, a metal plate caught the light"
+      },
+      {
+        "prompt": "Clear the letters",
+        "choices": [
+          {
+            "id": "scrape",
+            "label": "Scrape hard"
+          },
+          {
+            "id": "blow",
+            "label": "Use the jet"
+          },
+          {
+            "id": "brush",
+            "label": "Brush lightly"
+          }
+        ],
+        "answer": "brush",
+        "clue": "Nova swept the brush lightly across the plate"
+      }
+    ],
+    "result": "The plate identifies Kestrel, a survey machine lost years ago."
+  },
+  {
+    "title": "Six Minutes of Heat",
+    "scene": "station",
+    "art": "nova.jpg",
+    "level": "M",
+    "lines": [
+      "Kestrel had spent years asleep. Its last bit of power kept a drawer shut against the cold. Inside the copper case lay a flat heating pad. Nova pressed it against the probe’s arm.",
+      "Heat would pass through bare metal faster than through thick ice. One screen showed a frozen hinge. At the east dock she had a clear view of the bare latch.",
+      "The pad had enough power for six minutes, but the latch needed only a little warmth. She chose the shortest burst so there would be heat left for the trip up. The drawer opened a finger’s width."
+    ],
+    "steps": [
+      {
+        "prompt": "Pack the heater",
+        "choices": [
+          {
+            "id": "copper",
+            "label": "Copper case"
+          },
+          {
+            "id": "silver",
+            "label": "Silver case"
+          }
+        ],
+        "answer": "copper",
+        "clue": "Inside the copper case lay a flat heating pad"
+      },
+      {
+        "prompt": "Reach the latch",
+        "choices": [
+          {
+            "id": "west",
+            "label": "West dock"
+          },
+          {
+            "id": "east",
+            "label": "East dock"
+          }
+        ],
+        "answer": "east",
+        "clue": "At the east dock she had a clear view of the bare latch"
+      },
+      {
+        "prompt": "Set the heat cycle",
+        "choices": [
+          {
+            "id": "steady",
+            "label": "Steady heat"
+          },
+          {
+            "id": "short",
+            "label": "Short burst"
+          },
+          {
+            "id": "long",
+            "label": "Long burst"
+          }
+        ],
+        "answer": "short",
+        "clue": "She chose the shortest burst"
+      }
+    ],
+    "result": "Kestrel wakes long enough to release its sample drawer."
+  },
+  {
+    "title": "The Sealed Tube",
+    "scene": "station",
+    "art": "nova.jpg",
+    "level": "M",
+    "lines": [
+      "A tube rolled out of Kestrel’s drawer. Through the glass Nova could see a single bubble. The probe’s claws were too hard for glass, but the silver case held a pair of rubber grips.",
+      "By the time she fitted them, the tube had drifted into shadow. She watched for the little flash of the bubble. It winked on the west screen, just below a ledge.",
+      "Nova eased the grips around the tube. To bring it home, she needed both ends closed. One cap was already tight. She turned the loose cap until its marks lined up. Now the water inside could travel safely."
+    ],
+    "steps": [
+      {
+        "prompt": "Fit gentle grips",
+        "choices": [
+          {
+            "id": "silver",
+            "label": "Silver case"
+          },
+          {
+            "id": "copper",
+            "label": "Copper case"
+          }
+        ],
+        "answer": "silver",
+        "clue": "the silver case held a pair of rubber grips"
+      },
+      {
+        "prompt": "Catch the drifting tube",
+        "choices": [
+          {
+            "id": "east",
+            "label": "East dock"
+          },
+          {
+            "id": "west",
+            "label": "West dock"
+          }
+        ],
+        "answer": "west",
+        "clue": "It winked on the west screen"
+      },
+      {
+        "prompt": "Secure the sample",
+        "choices": [
+          {
+            "id": "shake",
+            "label": "Shake the tube"
+          },
+          {
+            "id": "seal",
+            "label": "Tighten cap"
+          },
+          {
+            "id": "open",
+            "label": "Remove cap"
+          }
+        ],
+        "answer": "seal",
+        "clue": "She turned the loose cap until its marks lined up"
+      }
+    ],
+    "result": "The sample is sealed. A tiny bubble hangs inside the tube."
+  },
+  {
+    "title": "Against the Current",
+    "scene": "station",
+    "art": "jupiter.jpg",
+    "level": "M",
+    "lines": [
+      "The water began to run faster. The probe’s motor whined as it pushed against the current. A tow line might bring it home. Nova found the long cable coiled in the silver case.",
+      "She could pull from either dock. If the cable rubbed against the ridge, its thin wires might snap. From the east dock the cable ran straight to the probe.",
+      "Pulling harder only tipped the probe on its nose. Behind the ridge, bits of ice floated almost still. She steered behind the ridge into the quiet water. The motor’s sharp cry faded to a hum."
+    ],
+    "steps": [
+      {
+        "prompt": "Take a tow cable",
+        "choices": [
+          {
+            "id": "copper",
+            "label": "Copper case"
+          },
+          {
+            "id": "silver",
+            "label": "Silver case"
+          }
+        ],
+        "answer": "silver",
+        "clue": "Nova found the long cable coiled in the silver case"
+      },
+      {
+        "prompt": "Anchor a straight line",
+        "choices": [
+          {
+            "id": "west",
+            "label": "West dock"
+          },
+          {
+            "id": "east",
+            "label": "East dock"
+          }
+        ],
+        "answer": "east",
+        "clue": "From the east dock the cable ran straight to the probe"
+      },
+      {
+        "prompt": "Choose a return path",
+        "choices": [
+          {
+            "id": "surface",
+            "label": "Tow straight up"
+          },
+          {
+            "id": "current",
+            "label": "Face the current"
+          },
+          {
+            "id": "shelter",
+            "label": "Behind the ridge"
+          }
+        ],
+        "answer": "shelter",
+        "clue": "She steered behind the ridge into the quiet water"
+      }
+    ],
+    "result": "The probe slips into the quiet water, still holding the tube."
+  },
+  {
+    "title": "Leave a Light",
+    "scene": "station",
+    "art": "nova.jpg",
+    "level": "M",
+    "lines": [
+      "Back inside, Nova held the tube against the light. A bubble alone could never tell her whether anything lived below. Another crew would need to find the same shaft. The copper case held a spare beacon.",
+      "Once the station lifted off, a beacon on its deck would point to the wrong place. Nova looked down through both docks. Solid rock stood beside the shaft below the west dock. She lowered the beacon onto that rock.",
+      "It could shine all night or save its power between flashes. The next crew was months away. Nova chose a slow pulse and watched the tiny light return, again and again, through the dark."
+    ],
+    "steps": [
+      {
+        "prompt": "Find a marker beacon",
+        "choices": [
+          {
+            "id": "silver",
+            "label": "Silver case"
+          },
+          {
+            "id": "copper",
+            "label": "Copper case"
+          }
+        ],
+        "answer": "copper",
+        "clue": "The copper case held a spare beacon"
+      },
+      {
+        "prompt": "Plant it beside the shaft",
+        "choices": [
+          {
+            "id": "west",
+            "label": "West dock"
+          },
+          {
+            "id": "east",
+            "label": "East dock"
+          }
+        ],
+        "answer": "west",
+        "clue": "Solid rock stood beside the shaft below the west dock"
+      },
+      {
+        "prompt": "Set the lasting signal",
+        "choices": [
+          {
+            "id": "steady",
+            "label": "Steady light"
+          },
+          {
+            "id": "pulse",
+            "label": "Slow pulse"
+          },
+          {
+            "id": "rapid",
+            "label": "Rapid flashes"
+          }
+        ],
+        "answer": "pulse",
+        "clue": "Nova chose a slow pulse"
+      }
+    ],
+    "result": "A steady pulse marks the shaft. The next crew will know where to look."
+  }
 ]

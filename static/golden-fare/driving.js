@@ -1,3 +1,4 @@
+import {onKey,keyLane,onIsland} from './lantern-key.js';
 import {inHeights,hillPose,project,width,stepJump,roadHeight,rampSlope} from './heights-road.js';
 import {cabSpecs,citySedan,MPS_PER_MPH} from './cab-specs.js';
 import {quayRoad,onQuay} from './quay-road.js';
@@ -56,7 +57,12 @@ export function recover(c,bodies=[],solids=[]){
   const current={x:c.x,z:c.z,yaw:c.yaw};
   const center=districtZ(c.z);
   const quay=onQuay(c.x,c.z);
-  if(quay){
+  const studio=onKey(c.x,c.z);
+  if(studio){
+    const p=keyLane(c.x,c.z);
+    c.yaw=p.vertical?(Math.cos(c.yaw)<0?Math.PI:0):(Math.sin(c.yaw)>0?Math.PI/2:-Math.PI/2);
+    c.x=p.x+3.6*Math.cos(c.yaw);c.z=p.z+3.6*Math.sin(c.yaw);
+  }else if(quay){
     const south=Math.cos(c.yaw)<0;
     c.x=quayRoad.spine+(south?-1.48:1.48);
     c.z=clamp(c.z,quayRoad.north+7,quayRoad.south-7);c.yaw=south?Math.PI:0;
@@ -68,7 +74,7 @@ export function recover(c,bodies=[],solids=[]){
     const east=Math.sin(c.yaw)>0;c.z=roadZ(c.z)+(east?5.8:-5.8);c.x=clamp(c.x,-EDGE+6,EDGE-6);c.yaw=east?Math.PI/2:-Math.PI/2;
   }
   const fx=Math.sin(c.yaw),fz=-Math.cos(c.yaw),x=c.x,z=c.z,span=onBridge(current.z);
-  const onSameRoad=()=>quay?c.z>quayRoad.north+5.45&&c.z<quayRoad.south-5.45:
+  const onSameRoad=()=>studio?(onIsland(c.x,c.z)||onKey(c.x,c.z)&&Math.abs(c.z)<7):quay?c.z>quayRoad.north+5.45&&c.z<quayRoad.south-5.45:
     onBridge(c.z)===span&&districtZ(c.z)===center&&
     (span||Math.abs(c.x)<=EDGE+ROAD-2.5&&Math.abs(c.z-center)<=EDGE+ROAD-2.5);
   function clear(){

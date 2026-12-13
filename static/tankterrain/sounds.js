@@ -1,7 +1,7 @@
 // WebAudio synthesis for Tank Terrain: engine rumble, every weapon, hits,
 // explosions, crumbling walls, pickups and stingers. No audio files.
 
-export function createSounds() {
+export function createSounds({ volume = 0.8 } = {}) {
   let ctx = null;
   let master = null;
   let muted = false;
@@ -14,7 +14,7 @@ export function createSounds() {
     try {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
       master = ctx.createGain();
-      master.gain.value = muted ? 0 : 0.8;
+      master.gain.value = muted ? 0 : volume;
       master.connect(ctx.destination);
       noise = noiseBuffer(2);
       startEngine();
@@ -256,7 +256,7 @@ export function createSounds() {
     flutter() { for (let i = 0; i < 6; i++) burst({ seconds: 0.05, from: 3000, to: 1500, gain: 0.06, type: 'bandpass', q: 1.5, delay: i * 0.07 }); },
     toggleMute() {
       muted = !muted;
-      if (master) master.gain.value = muted ? 0 : 0.8;
+      if (master) master.gain.value = muted ? 0 : volume;
       if (rotor && muted) rotor.gain.gain.value = 0;
       return muted;
     },

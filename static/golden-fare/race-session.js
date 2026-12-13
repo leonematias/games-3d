@@ -41,7 +41,7 @@ export function raceSession({scene,$,cab,vehicles,world,skidMarks,debris,audio,i
         if(Math.ceil(-before)!==Math.ceil(-r.clock))audio.bell();
         return;
       }
-      moveRivals(r,dt);
+      moveRivals(r,dt,cab);
       if(r.crash){
         const {age,parts}=r.crash;
         for(const part of parts)part.step(dt);

@@ -1,0 +1,652 @@
+[
+  {
+    "title": "The way to Auntie’s beach",
+    "scene": "channel",
+    "art": "art/canoe.jpg",
+    "level": "N",
+    "lines": [
+      "The boy set his paddle across his knees. From out here every bit of beach looked like the next. His sister had promised that today he could guide their canoe all the way to Auntie’s house.",
+      "They lived on Guanahaní, an island in what we now call the Bahamas. Their Lucayan family knew these waters well. White foam broke over the reef, a ridge of rock just under the surface. A dark blue gap ran through it. The boy dipped his paddle where the water was deep.",
+      "On the far beach, two palms leaned toward each other. Auntie had told him to look for the place where their tips touched. When the hull whispered against sand, he drew the canoe above the wet line that the last high tide had left. After lunch, Auntie would need it to check her nets."
+    ],
+    "steps": [
+      {
+        "prompt": "Guide the canoe past the reef",
+        "choices": [
+          {
+            "id": "gap",
+            "label": "Dark gap"
+          },
+          {
+            "id": "foam",
+            "label": "White foam"
+          }
+        ],
+        "answer": "gap",
+        "clue": "A dark blue gap ran through it.",
+        "miss": "Foam breaks over the rocks here.",
+        "caption": "The canoe slips through the reef."
+      },
+      {
+        "prompt": "Find the family landing",
+        "choices": [
+          {
+            "id": "single",
+            "label": "Single palm"
+          },
+          {
+            "id": "pair",
+            "label": "Leaning pair"
+          }
+        ],
+        "answer": "pair",
+        "clue": "where their tips touched",
+        "miss": "One trunk stands alone at this beach.",
+        "caption": "The two crowns meet above the landing."
+      },
+      {
+        "prompt": "Leave the canoe for Auntie",
+        "choices": [
+          {
+            "id": "low",
+            "label": "At the water"
+          },
+          {
+            "id": "high",
+            "label": "Above the tide line"
+          }
+        ],
+        "answer": "high",
+        "clue": "above the wet line",
+        "miss": "The rising water could carry it away.",
+        "caption": "The hull rests on dry sand."
+      }
+    ],
+    "result": "The canoe is waiting on Auntie’s beach. The boy can find his way back."
+  },
+  {
+    "title": "Three ships at Palos",
+    "scene": "harbor",
+    "art": "art/harbor.jpg",
+    "level": "N",
+    "lines": [
+      "Across the Atlantic Ocean, Christopher Columbus was trying to solve a different puzzle. European traders traveled east to reach Asia. Since Earth is round, he thought he could get there by sailing toward the setting sun. He guessed the ocean crossing would be much shorter than it really was.",
+      "King Ferdinand and Queen Isabella helped pay for the voyage. On August 3, 1492, three ships left Palos in Spain. The Niña and the Pinta sailed with the Santa María. From the deck of that third ship, Columbus could look out for the other two.",
+      "Imagine a sailor lifting a water cask onto the deck. It has to last for weeks. A round barrel set loose will roll with every wave. He wedges it between two blocks of wood, then waves to the people shrinking on the dock."
+    ],
+    "steps": [
+      {
+        "prompt": "Set the course Columbus proposed",
+        "choices": [
+          {
+            "id": "east",
+            "label": "East"
+          },
+          {
+            "id": "west",
+            "label": "West"
+          }
+        ],
+        "answer": "west",
+        "clue": "toward the setting sun",
+        "miss": "The sun rises in the east.",
+        "caption": "The bows swing toward the sunset."
+      },
+      {
+        "prompt": "Mark the ship carrying Columbus",
+        "choices": [
+          {
+            "id": "maria",
+            "label": "Santa María"
+          },
+          {
+            "id": "nina",
+            "label": "Niña"
+          }
+        ],
+        "answer": "maria",
+        "clue": "From the deck of that third ship",
+        "miss": "The Niña sailed alongside his ship.",
+        "caption": "The pennant marks the flagship."
+      },
+      {
+        "prompt": "Stow the water for a crossing",
+        "choices": [
+          {
+            "id": "blocks",
+            "label": "Between blocks"
+          },
+          {
+            "id": "deck",
+            "label": "On open planks"
+          }
+        ],
+        "answer": "blocks",
+        "clue": "will roll with every wave",
+        "miss": "A loose cask can roll across this deck.",
+        "caption": "The wooden blocks steady the cask."
+      }
+    ],
+    "result": "All three ships leave Palos with the water cask snug on deck."
+  },
+  {
+    "title": "A ship that would not turn",
+    "scene": "repair",
+    "art": "art/repair.jpg",
+    "level": "N",
+    "lines": [
+      "Only a few days out, the Pinta had trouble. Her sails still filled with wind. The trouble came when the crew tried to turn. The rudder had come loose. That broad blade at the back of the ship was what pushed against the water to steer her.",
+      "The sailors secured the blade, but the fix did not hold for long. Farther out there would be nothing to tie up to. In the Canary Islands there were sheltered places where workers could repair the ship.",
+      "Picture the test after the repair. A sailor moves the handle. The blade swings under the stern, and this time the bow swings too. A ship that can follow a bend can keep company with the other two. In September the three set out across the open Atlantic."
+    ],
+    "steps": [
+      {
+        "prompt": "Locate the damaged fitting",
+        "choices": [
+          {
+            "id": "sail",
+            "label": "Sail above"
+          },
+          {
+            "id": "rudder",
+            "label": "Blade astern"
+          }
+        ],
+        "answer": "rudder",
+        "clue": "broad blade at the back of the ship",
+        "miss": "The sail still catches the wind.",
+        "caption": "The rudder lifts into view."
+      },
+      {
+        "prompt": "Choose where to make the repair",
+        "choices": [
+          {
+            "id": "harbor",
+            "label": "Sheltered inlet"
+          },
+          {
+            "id": "ocean",
+            "label": "Open ocean"
+          }
+        ],
+        "answer": "harbor",
+        "clue": "sheltered places where workers could repair the ship",
+        "miss": "The swell rocks the stern away from the workers.",
+        "caption": "The Pinta enters shelter."
+      },
+      {
+        "prompt": "Test the repair",
+        "choices": [
+          {
+            "id": "speed",
+            "label": "Run straight"
+          },
+          {
+            "id": "turn",
+            "label": "Follow a bend"
+          }
+        ],
+        "answer": "turn",
+        "clue": "The blade swings under the stern, and this time the bow swings too.",
+        "miss": "A straight run tests speed but tells little about steering.",
+        "caption": "The bow follows the curve."
+      }
+    ],
+    "result": "The Pinta answers her helm and can join the crossing."
+  },
+  {
+    "title": "How far from home?",
+    "scene": "reckoning",
+    "art": "art/log.jpg",
+    "level": "N",
+    "lines": [
+      "For days there was no beach to measure anything against. The sailor on watch could see which way the ship pointed. Inside the little compass case, a needle kept its direction even when the deck tipped.",
+      "Distance was trickier. Imagine that yesterday the ship sailed west for a whole watch. Today she sails west for just as long, but the wind barely wrinkles the sail. The second stretch on a chart should take up less room than the first.",
+      "The crew used speed, time and direction to guess where they were. That kind of guess is called an estimate. A small mistake today could grow if tomorrow’s line began in the wrong place. No one could look over the rail and see a mark in the ocean to check their work."
+    ],
+    "steps": [
+      {
+        "prompt": "Find the heading",
+        "choices": [
+          {
+            "id": "compass",
+            "label": "Compass"
+          },
+          {
+            "id": "glass",
+            "label": "Sandglass"
+          }
+        ],
+        "answer": "compass",
+        "clue": "a needle kept its direction",
+        "miss": "The sandglass tells how much time has passed.",
+        "caption": "The compass card lines up with the course."
+      },
+      {
+        "prompt": "Draw the second stretch",
+        "choices": [
+          {
+            "id": "long",
+            "label": "Longer line"
+          },
+          {
+            "id": "short",
+            "label": "Shorter line"
+          }
+        ],
+        "answer": "short",
+        "clue": "the wind barely wrinkles the sail",
+        "miss": "A longer line would mean they traveled farther.",
+        "caption": "A short leg joins yesterday’s track."
+      },
+      {
+        "prompt": "Mark their position on the chart",
+        "choices": [
+          {
+            "id": "ring",
+            "label": "A ring of possible places"
+          },
+          {
+            "id": "pin",
+            "label": "One exact dot"
+          }
+        ],
+        "answer": "ring",
+        "clue": "A small mistake today could grow",
+        "miss": "One dot makes the position look certain.",
+        "caption": "A ring surrounds the estimated position."
+      }
+    ],
+    "result": "The chart keeps their best estimate and leaves room for doubt."
+  },
+  {
+    "title": "What the sea carried",
+    "scene": "evidence",
+    "art": "art/ocean.jpg",
+    "level": "N",
+    "lines": [
+      "On October 11 the sea began delivering parcels. The crew of the Pinta found cane in the water. The men also fished out a small piece of wood. One side bore cuts that looked like the work of a tool.",
+      "A wave could snap a stick. A wave would have a harder time making a row of neat cuts. Somewhere, someone might have held this very piece of wood and shaped it. But wood could drift a long way.",
+      "Over on the Niña, sailors found a branch with berries still on it. Put the finds together and there was good reason to watch the horizon. There was no shore in sight yet. The sailors still had to lift their eyes from the water."
+    ],
+    "steps": [
+      {
+        "prompt": "Look for a person’s handiwork",
+        "choices": [
+          {
+            "id": "cane",
+            "label": "Green cane"
+          },
+          {
+            "id": "cuts",
+            "label": "Cut wood"
+          }
+        ],
+        "answer": "cuts",
+        "clue": "a row of neat cuts",
+        "miss": "Cane can reach the sea without anyone cutting it.",
+        "caption": "The tool marks turn toward the light."
+      },
+      {
+        "prompt": "Place the berry branch aboard its ship",
+        "choices": [
+          {
+            "id": "nina",
+            "label": "Niña"
+          },
+          {
+            "id": "pinta",
+            "label": "Pinta"
+          }
+        ],
+        "answer": "nina",
+        "clue": "Over on the Niña, sailors found a branch",
+        "miss": "The Pinta recovered the worked wood.",
+        "caption": "The branch rests beside the Niña."
+      },
+      {
+        "prompt": "Choose the next watch",
+        "choices": [
+          {
+            "id": "water",
+            "label": "Search the wake"
+          },
+          {
+            "id": "horizon",
+            "label": "Scan the far edge"
+          }
+        ],
+        "answer": "horizon",
+        "clue": "lift their eyes from the water",
+        "miss": "The wake shows where the ship has already been.",
+        "caption": "The view opens toward the horizon."
+      }
+    ],
+    "result": "The finds point toward land. The lookout still has to see it."
+  },
+  {
+    "title": "A line in the dark",
+    "scene": "night",
+    "art": "art/night.jpg",
+    "level": "N",
+    "lines": [
+      "Night closed over the three ships. Columbus thought he saw a little light from the Santa María. It rose and fell, then disappeared. What could anyone mark on a chart from a light that would not stay put?",
+      "Hours later, early on October 12, Rodrigo de Triana saw land from the Pinta. Picture the difference. A wave lifts a silver edge for a moment. A strip of shore stays in place while the waves in front of it rise and fall.",
+      "The ships shortened sail and waited for daylight. At full speed they might run onto rocks before anyone could see them. As the stars faded, a low island took shape ahead. On the beach there were people who already knew every bend of that shore."
+    ],
+    "steps": [
+      {
+        "prompt": "Record the first light",
+        "choices": [
+          {
+            "id": "sure",
+            "label": "Mark a landing"
+          },
+          {
+            "id": "maybe",
+            "label": "Leave a question"
+          }
+        ],
+        "answer": "maybe",
+        "clue": "It rose and fell, then disappeared.",
+        "miss": "A vanishing light gives no firm place to mark.",
+        "caption": "A question marks the uncertain light."
+      },
+      {
+        "prompt": "Confirm Rodrigo’s sighting",
+        "choices": [
+          {
+            "id": "land",
+            "label": "Steady dark strip"
+          },
+          {
+            "id": "wave",
+            "label": "Silver crest"
+          }
+        ],
+        "answer": "land",
+        "clue": "stays in place while the waves in front of it rise and fall",
+        "miss": "The crest vanishes as the next wave rises.",
+        "caption": "The steady strip comes into focus."
+      },
+      {
+        "prompt": "Set sail for the hours before dawn",
+        "choices": [
+          {
+            "id": "full",
+            "label": "Spread full sail"
+          },
+          {
+            "id": "reef",
+            "label": "Gather the sail"
+          }
+        ],
+        "answer": "reef",
+        "clue": "waited for daylight",
+        "miss": "Full sail carries the ships toward unseen rocks.",
+        "caption": "The canvas gathers and the ships slow."
+      }
+    ],
+    "result": "Dawn reveals Guanahaní. Rodrigo saw from the ship what islanders saw every morning."
+  },
+  {
+    "title": "Two names on one shore",
+    "scene": "names",
+    "art": "art/shore.jpg",
+    "level": "N",
+    "lines": [
+      "On the morning of October 12, the girl and her brother in our story came to the beach again. Strange boats were coming in from the tall ships. The visitors needed a landing place. The boy could have found this one with his eyes shut.",
+      "Columbus stepped ashore carrying a royal banner. In front of witnesses he claimed the island for the Spanish rulers. The banner showed whose orders he carried. Nobody had asked the families on the beach whether their home could be given away.",
+      "The Lucayan name was Guanahaní. Columbus gave the island a Spanish name, San Salvador. If you put one name over the other on a map, a reader loses something. Leave room for both, and a reader can ask who used each one."
+    ],
+    "steps": [
+      {
+        "prompt": "Name the beach the boy returned to",
+        "choices": [
+          {
+            "id": "old",
+            "label": "Guanahaní"
+          },
+          {
+            "id": "new",
+            "label": "San Salvador"
+          }
+        ],
+        "answer": "old",
+        "clue": "The Lucayan name was Guanahaní.",
+        "miss": "The boy knew the beach before the Spaniards named it.",
+        "caption": "The island’s Lucayan name is set in place."
+      },
+      {
+        "prompt": "Place the banner with its source",
+        "choices": [
+          {
+            "id": "crown",
+            "label": "Spanish crown"
+          },
+          {
+            "id": "home",
+            "label": "Island families"
+          }
+        ],
+        "answer": "crown",
+        "clue": "The banner showed whose orders he carried.",
+        "miss": "The island families gave no such order.",
+        "caption": "The banner stands beside the Spanish claim."
+      },
+      {
+        "prompt": "Add the second name to the map",
+        "choices": [
+          {
+            "id": "cover",
+            "label": "Cover the first"
+          },
+          {
+            "id": "beside",
+            "label": "Lay it beside"
+          }
+        ],
+        "answer": "beside",
+        "clue": "Leave room for both",
+        "miss": "One label would hide the name the boy used.",
+        "caption": "Both names fit on the island map."
+      }
+    ],
+    "result": "Guanahaní and San Salvador share a place on the map."
+  },
+  {
+    "title": "A boat made from a tree",
+    "scene": "exchange",
+    "art": "art/exchange.jpg",
+    "level": "N",
+    "lines": [
+      "On the day after the landing, islanders paddled out to the ships. From above, Columbus watched narrow boats dart across the water. Each canoe had been hollowed out of a tree trunk. The boy in our story would have recognized how it was made by running his hand along the inside.",
+      "The visitors met people bringing balls of spun cotton. A single strand was thin enough to wind around a finger. Twist many strands together, and the same soft plant could make a strong fishing line.",
+      "Glass beads passed from the ships to the canoes. Cotton went the other way. Hands could show how to pass a gift across the gap between two boats. Hands alone could not explain everything the other person meant by giving it."
+    ],
+    "steps": [
+      {
+        "prompt": "Fit the hull of the island boat",
+        "choices": [
+          {
+            "id": "planks",
+            "label": "Joined planks"
+          },
+          {
+            "id": "trunk",
+            "label": "Hollow trunk"
+          }
+        ],
+        "answer": "trunk",
+        "clue": "hollowed out of a tree trunk",
+        "miss": "Plank seams would divide the inside of this hull.",
+        "caption": "The dugout takes its place beside the ship."
+      },
+      {
+        "prompt": "Make a fishing line from the cotton",
+        "choices": [
+          {
+            "id": "twist",
+            "label": "Twist strands"
+          },
+          {
+            "id": "single",
+            "label": "Use one strand"
+          }
+        ],
+        "answer": "twist",
+        "clue": "Twist many strands together",
+        "miss": "A single thread can snap under a fish’s pull.",
+        "caption": "The strands wind into a line."
+      },
+      {
+        "prompt": "Deliver the ship’s gift",
+        "choices": [
+          {
+            "id": "ship",
+            "label": "Beads to the deck"
+          },
+          {
+            "id": "canoe",
+            "label": "Beads to the canoe"
+          }
+        ],
+        "answer": "canoe",
+        "clue": "Glass beads passed from the ships to the canoes.",
+        "miss": "The beads began on the ship.",
+        "caption": "The beads cross to the canoe."
+      }
+    ],
+    "result": "The canoe carries beads back to shore. The spun cotton stays aboard the ship."
+  },
+  {
+    "title": "The paddle left behind",
+    "scene": "absence",
+    "art": "art/empty.jpg",
+    "level": "N",
+    "lines": [
+      "When Columbus wanted guides and people to interpret unfamiliar words, he took islanders aboard by force. Imagine the girl seeing a paddle left on the sand. Yesterday someone needed it to come home. Today the paddle was here and the paddler was gone.",
+      "The boy wondered if this was another exchange. A person who brought cotton could choose to paddle home. The people taken on the ship had no such choice. From the beach, the sister watched the distance between the ship and the canoe grow.",
+      "The voyage went on to Cuba and then to an island Columbus called Hispaniola. In letters, readers far away would learn where his ships had gone. A line drawn across a map could show the voyage. It could not tell a family when someone they loved would be back."
+    ],
+    "steps": [
+      {
+        "prompt": "Show why Columbus took people aboard",
+        "choices": [
+          {
+            "id": "guide",
+            "label": "Guide and interpret"
+          },
+          {
+            "id": "trade",
+            "label": "Bring cotton to trade"
+          }
+        ],
+        "answer": "guide",
+        "clue": "wanted guides and people to interpret unfamiliar words",
+        "miss": "An exchange would let a trader leave again.",
+        "caption": "The ship sets a course for another island."
+      },
+      {
+        "prompt": "Show the choice the captives had",
+        "choices": [
+          {
+            "id": "free",
+            "label": "A route back"
+          },
+          {
+            "id": "held",
+            "label": "A blocked return"
+          }
+        ],
+        "answer": "held",
+        "clue": "had no such choice",
+        "miss": "A free return would misrepresent what happened.",
+        "caption": "The outward track has no return leg."
+      },
+      {
+        "prompt": "Keep a trace of the family on shore",
+        "choices": [
+          {
+            "id": "paddle",
+            "label": "The waiting paddle"
+          },
+          {
+            "id": "ink",
+            "label": "The ship’s chart"
+          }
+        ],
+        "answer": "paddle",
+        "clue": "the paddle was here and the paddler was gone",
+        "miss": "The chart records the ship’s route.",
+        "caption": "The paddle stays on the sand beside the empty canoe."
+      }
+    ],
+    "result": "The ship sails on. The paddle stays with the family’s side of the story."
+  },
+  {
+    "title": "What the letter carried",
+    "scene": "print",
+    "art": "art/press.jpg",
+    "level": "N",
+    "lines": [
+      "Columbus returned to Spain in March 1493. He had crossed the Atlantic and reached Caribbean islands in the Americas, although he still believed he had reached islands near Asia. What a traveler believes and where a ship has been can be two different things.",
+      "His letter about the voyage reached a printer. Imagine a worker fitting little metal letters into rows, dabbing ink onto them and pressing paper against them. The worker could ink the same letters again. Soon people in distant towns could hold copies in their hands.",
+      "The sister and brother in this book are imagined. Their island, its Lucayan people and the voyage are real. Think back to the boy guiding the canoe. If his beach appears in a book only on the day Columbus arrives, where does that leave the boy’s whole journey to Auntie’s house? Our last page has room for both arrivals."
+    ],
+    "steps": [
+      {
+        "prompt": "Mark where the ships actually landed",
+        "choices": [
+          {
+            "id": "asia",
+            "label": "Asian islands"
+          },
+          {
+            "id": "caribbean",
+            "label": "Caribbean islands"
+          }
+        ],
+        "answer": "caribbean",
+        "clue": "reached Caribbean islands in the Americas",
+        "miss": "Asia was where Columbus believed he had arrived.",
+        "caption": "The landing is marked in the Caribbean."
+      },
+      {
+        "prompt": "Make another copy of the letter",
+        "choices": [
+          {
+            "id": "ink",
+            "label": "Ink the type again"
+          },
+          {
+            "id": "carve",
+            "label": "Carve new letters"
+          }
+        ],
+        "answer": "ink",
+        "clue": "could ink the same letters again",
+        "miss": "The letters are already set for the next sheet.",
+        "caption": "A second impression joins the first."
+      },
+      {
+        "prompt": "Choose the opening of your island history",
+        "choices": [
+          {
+            "id": "sails",
+            "label": "Start with the sails"
+          },
+          {
+            "id": "family",
+            "label": "Start with the canoe"
+          }
+        ],
+        "answer": "family",
+        "clue": "the boy guiding the canoe",
+        "miss": "The island already had families and traveled routes.",
+        "caption": "The family’s canoe appears before the ships."
+      }
+    ],
+    "result": "Close the book with two arrivals in mind. The boy reached a beach he knew. Columbus reached a shore that was new to him."
+  }
+]

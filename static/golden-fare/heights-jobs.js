@@ -1,4 +1,4 @@
-import {ascent,avenue,flowers,terrace,circle,descent,jump,measure,project,sample,survey,turn} from './heights-road.js';
+import {ascent,avenue,flowers,terrace,project,sample,survey} from './heights-road.js';
 const stop=(name,x,y,z,yaw)=>({name,x,y,z,yaw});
 const bell=stop('Bell Square',359,6,-293,0),bakery=stop('Bakery Door',351,6,-323,0);
 const market=stop('Flower Plaza',309,21,-323,Math.PI),glass=stop('Glasshouse',415,40,-301,0);
@@ -73,28 +73,4 @@ for(const [x0,x1] of [[305,345],[345,385],[385,428]]){
   heightsWalks.push({heights:true,stairs:true,axis:'x',x:(x0+x1)/2,z,span:x1-x0-20.4,base:a.y+.25,
     rise:b.y-a.y,sideRoom:.12,offset:x1%12,speed:.81});
 }
-// A northbound grid start and finish let the Cup share race records, rivals and recovery.
-function cup(){
-  const intro=survey([[76,-320],[76,-342],[81,-355],[95,-360],[125,-360],[139,-355],[144,-341],[144,-288]]);
-  const home=survey([[144,-144],[144,-90],[139,-77],[126,-72],[92,-72],[80,-77],[76,-91],[76,-320]]);
-  const loop=measure([...intro.slice(0,-1),...ascent.path.slice(0,-1),...flowers.path.slice(0,-1),
-    ...circle.path.filter(p=>p.at<circle.length-16),...survey([[534,-132,62],[523,-128,62],[518,-116,62]]),
-    ...descent.path.filter(p=>p.at>16).slice(0,-1),...home].map(p=>({...p})));
-  const length=loop.at(-1).at,wrap=d=>(d%length+length)%length,courseAt=(d,lane=0)=>sample(loop,wrap(d),lane);
-  const ramp=sample(descent.path,(jump.from+jump.to)/2);
-  const jumpAt=loop.find(p=>Math.hypot(p.x-ramp.x,p.z-ramp.z)<2).at;
-  const corners=[];
-  for(let d=12;d<length;d+=5){
-    const a=courseAt(d-11),b=courseAt(d+11),bend=turn(a.yaw,b.yaw);
-    if(Math.abs(bend)<.45||d-(corners.at(-1)?.at??-50)<38)continue;
-    corners.push({...courseAt(d),at:d,turn:Math.sign(bend)});
-  }
-  const gates=[...corners.map(p=>p.at+18),length];
-  const sections=gates.map((end,i)=>{
-    const start=gates[i-1]??-14,n=Math.ceil((end-start)/2);
-    return Array.from({length:n+1},(_,j)=>{const at=start+(end-start)*j/n;return {...courseAt(at),at};});
-  });
-  return {id:'heights',name:'Heights Cup',brief:'Climb to the dome and race back over Meridian Bridge.',color:'#ff86ad',laps:1,
-    prizes:[115,70,50,30],jumpAt,corners,gates,sections,wrap,courseAt,gateAt:i=>courseAt(gates[i]??0),lapLength:length,finish:length};
-}
-export const heightsCup=cup();
+export {heightsCup} from './heights-races.js';

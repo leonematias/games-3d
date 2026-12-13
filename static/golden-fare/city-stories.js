@@ -18,7 +18,7 @@ const backlotB=way([-69,40],[-69,-65],[-63,-70],[137,-70],[142,-63],[142,39]);
 const rematch=way([72,119],[72,-349],[69,-362.45],[45,-362.45],[38,-360.3]);
 export const stories=[
   {id:'double-fare',skill:'race',title:'Double Fare',rider:'Lena',cast:0,pickup:stop('Ferry taxi rank',-6.8,-119),drop:stop('Marlowe stage door',105,78.9),
-    base:43,award:15,deadline:66,paths:[race],pace:13,brief:'Val in the blue cab has the other lead actor. Face south. First taxi stopped at the Marlowe wins.',line:'“Val takes Foundry Road. The market streets could save us a turn.”'},
+    base:43,award:15,deadline:66,paths:[race],pace:15.7,brief:'Val in the blue cab has the other lead actor. Face south. First taxi stopped at the Marlowe wins.',line:'“Val takes Foundry Road. The market streets could save us a turn.”'},
   {id:'picture-car',skill:'tail',title:'Stay in the Picture',rider:'Kit',cast:1,pickup:stop('Cypress location office',-65.1,63),drop:studio,
     base:48,award:16,deadline:115,paths:[backlotA,backlotB],pace:8.8,brief:'Follow the plum picture car to its film set. Start facing north. Stay 12–55 m back and watch its indicators.',line:'“Keep it in sight. If we get too close the driver will recognize me.”'},
   {id:'last-train',skill:'train',title:'Last Train Connection',rider:'Ana',cast:3,pickup:stop('Mercer transfer',78.9,-112),drop:stations[0],
@@ -28,7 +28,7 @@ export const stories=[
   {id:'one-good-take',skill:'film',title:'One Good Take',rider:'Bea',cast:2,pickup:stop('East Basin camera stand',188.8,-542),drop:stop('Quayside cutting room',188.8,-370),
     base:74,award:26,deadline:47,brief:'Face south on East Basin Road. Film three shots from the left window while driving beside the elevated train.',line:'“Match the train near 13 mph. Keep it in the frame through each shot.”'},
   {id:'val-rematch',skill:'race',title:'Double Fare · The Rematch',rider:'Lena',cast:0,pickup:stop('Mercer starting grid',78.9,125),drop:stop('Orpheum stage door',35,-353.1),
-    base:105,award:38,deadline:34,paths:[rematch],pace:31.5,brief:'Val is back. Stage facing north and race across the bridge to the Orpheum. Marina Sport or Meridian RS recommended.',line:'“Save your boost for the bridge. We still have to stop at the stage door.”'}
+    base:105,award:38,deadline:34,paths:[rematch],pace:33.5,brief:'Val is back. Stage facing north and race across the bridge to the Orpheum. Marina Sport or Meridian RS recommended.',line:'“Save your boost for the bridge. We still have to stop at the stage door.”'}
 ];
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const roads=new Map(stories.flatMap(f=>(f.paths??[]).map(path=>{
@@ -87,9 +87,8 @@ export function advanceCar(f,s,dt,bodies){
   const left=segment.end-c.along;
   const bend=next?Math.acos(clamp(segment.dx*next.dx+segment.dz*next.dz,-1,1)):Math.PI;
   const cornerSpeed=next?Math.min(f.pace,6/Math.max(.1,bend)):0;
-  let target=Math.min(f.pace,Math.sqrt(cornerSpeed**2+14*Math.max(0,left-.25)));
-  // Val occasionally overbrakes on the harbor avenue. Both vehicles yield to real traffic.
-  if(f.id==='double-fare'&&i===2&&left<45)target=Math.min(target,8);
+  const braking=f.skill==='race'?8.8:7;
+  let target=Math.min(f.pace,Math.sqrt(cornerSpeed**2+2*braking*Math.max(0,left-.25)));
   let trafficSpeed=Infinity;
   for(const b of bodies){
     if(b===c)continue;
@@ -107,7 +106,8 @@ export function advanceCar(f,s,dt,bodies){
     old.pathX=segment.a.x+segment.dx*u;old.pathZ=segment.a.z+segment.dz*u;
     delete c.pass;delete c.stalled;
   }
-  c.speed+=clamp(target-c.speed,-11*dt,(f.pace>30?12:4.2)*dt);
+  const launch=f.id==='val-rematch'?13:f.skill==='race'?5.3:4.2;
+  c.speed+=clamp(target-c.speed,-11*dt,launch*dt);
   // Roll the final few centimetres into the bay, then settle before claiming a win.
   c.along=Math.min(total,c.along+Math.max(c.speed,left<.4?.6:0)*dt);
   const p=c.along>segment.end&&next?next:segment,u=c.along-p.start;

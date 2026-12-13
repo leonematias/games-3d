@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a0e">
+  <title>The Last Orbit · Lifeboat Two</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/games-3d/static/last-orbit-film/film.css">
+  <script type="importmap">{"imports":{
+    "three":"/games-3d/static/nuclear-tank-mobile/vendor/three.module.js",
+    "three/addons/geometries/RoundedBoxGeometry.js":"/games-3d/static/destructable-meshes/vendor/RoundedBoxGeometry.js",
+    "three/addons/utils/BufferGeometryUtils.js":"/games-3d/static/destructable-meshes/vendor/BufferGeometryUtils.js",
+    "three/addons/loaders/GLTFLoader.js":"/games-3d/static/castle-siege/vendor/GLTFLoader.js"
+  }}</script>
+</head>
+<body>
+  <main id="screen">
+    <canvas id="picture" aria-label="Real-time 3D film"></canvas>
+    <div id="fade" aria-hidden="true"></div>
+    <p id="chapter" hidden></p>
+    <div id="captions" hidden><strong id="speaker"></strong><span id="words"></span></div>
+    <section id="title" aria-labelledby="film-title">
+      <p class="series">The Last Orbit</p>
+      <h1 id="film-title">Lifeboat Two</h1>
+      <p id="description">Thirty-one children are trapped above Saturn. Something aboard the Meridian has learned to call for help.</p>
+      <button id="start" disabled>Loading film…</button>
+      <p id="format">17 minutes · Real-time 3D</p>
+      <a href="/games-3d/#narratives">Back to Narratives</a>
+    </section>
+    <footer id="controls" hidden aria-label="Film controls">
+      <input id="seek" type="range" min="0" max="1020" step="0.1" value="0" aria-label="Seek film">
+      <div class="toolbar">
+        <button id="pause" type="button">Pause</button>
+        <output id="time" for="seek">0:00 / 17:00</output>
+        <select id="chapters" aria-label="Jump to chapter"></select>
+        <button id="mute" type="button" aria-pressed="false">Mute</button>
+        <button id="subtitles" type="button" aria-label="Captions" aria-pressed="true" title="Captions (C)">CC</button>
+        <button id="fullscreen" type="button">Full screen</button>
+        <a href="/games-3d/#narratives">Narratives</a>
+      </div>
+    </footer>
+  </main>
+  <script type="module" src="/games-3d/static/last-orbit-film/player.js"></script>
+</body>
+</html>

@@ -1,3 +1,9 @@
+import {buildLanternKey} from './lantern-art.js';
+import {onKey} from './lantern-key.js';
+import {studioVisit,studioDirectory,studioStops} from './lantern-visit.js';
+import {clue,tip,checkpointKey,savedTrip} from './transit-jobs.js';
+import {footJobs} from './foot-jobs.js';
+import {footSession} from './foot-session.js';
 import {inHeights,project,hillPose} from './heights-road.js';
 import {heightsScene} from './heights-scene.js';
 import {scenicStops,heightsCup,heightsJobs,heightsWalks,tramAt,newTour,progress,reward} from './heights-jobs.js';
@@ -240,6 +246,8 @@ function openCityMap(){
   }
   if(tour?.id==='drive'||licensed&&!tour)
     for(const site of scenicStops)choices.push({site,point:site,type:'vista',label:'Scenic stop',district:'Heights'});
+  if(!tour||tour.id==='drive')for(const site of studioStops)
+    choices.push({site,point:site,type:'vista',label:'Studio entrance',district:'Lantern Key'});
   priorMode=mode;mode='map';skidMarks.disconnect();clearControls();audio.pause(true);
   atlas.open({cab,choices,bridgeOpen:bridgeOpen||!!tour,active:tour?null:siteNav,buildings:world.solids.filter(s=>s.kind==='building')});
 }
@@ -392,7 +400,7 @@ function restore(){
       const run=gtRuns.find(f=>f.id===s.call);if(!run||s.index!==0)return;fares=[run];
     }
     tripId=typeof s.tripId==='string'?s.tripId:'';
-    siteNav=[...sites,...(licensed?scenicStops:[])].find(place=>place.id===s.siteNav)??null;
+    siteNav=[...sites,...studioStops,...(licensed?scenicStops:[])].find(place=>place.id===s.siteNav)??null;
     if(s.district==='express')fares=expressDispatch();
     if(s.district==='open'){
       const call=radioCall(s.call);
@@ -599,11 +607,11 @@ function startRace(course=race.course){
     returnMode=mode==='paused'?priorMode:mode;
     save();storeFleet();
   }
-  $('hill-menu').hidden=$('find-menu').hidden=true;
+  $('foot-menu').hidden=$('hill-menu').hidden=$('find-menu').hidden=true;
   circuit??=raceSession({scene,$,cab,vehicles,world,skidMarks,debris,audio,input});
   $('dialog').close();clearControls();orbit.weight=orbit.yaw=orbit.pitch=0;
   // Temporarily lift the bridge gate without changing campaign permits.
-  downtown.setOpen(bridgeOpen||['meridian','heights'].includes(course.id));
+  downtown.setOpen(bridgeOpen||course.id==='meridian'||!!course.heights);
   world.trolley=null;race=circuit.begin(course);mode='drive';document.body.classList.add('racing');
   $('pause').disabled=false;$('toast').classList.remove('show');
   lastMap=-1;paint(0,true);
@@ -674,6 +682,103 @@ $('hill-menu').onclick=()=>{
   if(search?.visit)leaveSearch();else if(race?.course.id==='heights')leaveRace();
   if(mode==='drive')pause();pickHill();
 };
+const footPicker=$('foot-select');
+function pickFoot(){
+  if(search?.foot){leaveSearch();if(mode==='drive')pause();}
+  if(!['ready','paused'].includes(mode)||race||search||repairTime!==null)return;
+  pickerMode=mode;mode='foot-picker';clearControls();
+  $('foot-options').replaceChildren();
+  for(const [i,job] of footJobs.entries()){
+    const card=document.createElement('button');
+    let best;
+    try{best=Number(localStorage.getItem('golden-fare.foot.'+job.id));}catch{}
+    card.id='foot-'+job.id;if(job.transit)card.className='trip';
+    card.innerHTML='<i>'+String(i+1).padStart(2,'0')+'</i><strong>'+job.title+'</strong><span>'+job.tag+'</span><small>'+
+      (job.transit&&savedTrip(job.id)?'↪ Continue trip':best?'✓ Best '+raceTime(best):'$'+job.cost+(job.transit?' + $25 tip':' + $25 bonus'))+'</small>';
+    card.onclick=()=>startFoot(job);$('foot-options').append(card);
+  }
+  $('foot-info').textContent='Your cab stays where you park it. Come back to a door to drive again.';
+  footPicker.showModal();$('foot-options').firstChild.focus();
+}
+function closeFoot(){
+  if(mode!=='foot-picker')return;
+  footPicker.close();mode=pickerMode;clearControls();
+}
+$('foot-start').onclick=$('foot-menu').onclick=pickFoot;
+$('trip-jump').onclick=()=>{$('foot-magic').focus();$('foot-magic').scrollIntoView({block:'start'});};
+$('foot-back').onclick=closeFoot;footPicker.oncancel=e=>{e.preventDefault();closeFoot();};
+async function startFoot(job){
+  if(mode!=='foot-picker')return;
+  mode='foot-loading';$('foot-info').textContent='Setting the scene…';
+  downtown.setOpen(true);
+  let foot;
+  try{
+    foot=await footSession(job,{cab,walk,scene,world,heights,vehicles,people,audio,$,tourDisplay,roadMap,downtown,bay});
+  }catch(error){
+    console.error(error);downtown.setOpen(bridgeOpen);mode='foot-picker';
+    $('foot-info').textContent='Could not load this mission. Please try again.';return;
+  }
+  mode='foot-picker';closeFoot();
+  returnMode=mode==='paused'?priorMode:mode;
+  save();storeFleet();
+  search={foot,origin:{...cab},done:false};
+  $('dialog').close();clearControls();skidMarks.clear();debris.clear();
+  foot.activate(foot.m.active);foot.restore();cab.guest=true;vehicles.wear.repair(cab);vehicles.bodywork.restore();
+  document.body.classList.add('seeking','errand');
+  $('pause').disabled=false;$('toast').classList.remove('show');
+  mode=walk.guest?'walk':'drive';lastMap=-1;audio.start(false);paint(0,true);pause();
+  $('resume').textContent=foot.resumed?'Continue trip  →':'Start mission  →';
+}
+function finishFoot(){
+  const m=search.foot.m;
+  if(search.done||m.stage!=='done')return;
+  search.done=true;
+  const bonus=(m.transit?tip(m):m.time<=m.limit)?25:0,pay=m.cost+bonus;
+  account.cash+=100*pay;
+  try{
+    localStorage.setItem(fleetKey,JSON.stringify(account));
+    if(m.transit)localStorage.removeItem(checkpointKey(m.id));
+    const record='golden-fare.foot.'+m.id;
+    if(m.time<(Number(localStorage.getItem(record))||Infinity))localStorage.setItem(record,m.time);
+  }catch{}
+  const messages={magic:'The dove took flight!',switch:'Both cases are back with their musicians.',bay:'The captain heard his bell again!',express:'Across the Bay is on the big screen!',dog:'Pip is back with his owner!',movie:'The Last Fare is playing on the roof.',
+    bus:'Luz made the ferry with her camera.',crane:'The engine is at the repair shed.',
+    valet:'Three cars delivered and the last guest is home.',cable:'Mina and her violin made the show.'};
+  pause();$('modalKicker').textContent='MISSION COMPLETE  /  '+raceTime(m.time);
+  $('modalText').textContent=messages[m.id]+' Earned '+money(pay)+(bonus?(m.transit?' including a $25 tip.':' including the $25 time bonus.'):'.');
+  $('resume').textContent='Back to fares  →';$('race-exit').hidden=true;
+}
+function useFoot(){
+  if(mode==='walk'&&search?.foot){search.foot.use();paint(0,true);}
+}
+$('errand-use').onclick=()=>{if($('errand-use').dataset.keyAction==='use')useFoot();else toggleWalk();};
+$('errand-pause').onclick=pause;
+const inspection=$('trip-card');
+function inspectTrip(short=false){
+  if(mode!=='walk'||!search?.foot?.m.transit)return;
+  const card=clue(search.foot.m);
+  if(!card||short&&$('trip-short').hidden)return;
+  if(short)search.foot.short();
+  inspection.classList.toggle('montage',short);
+  const [header,title,detail]=short?['Return crossing','Back to the harbor','Van returned · Take the ferry home']:card;
+  $('clue-head').textContent=header;$('clue-title').textContent=title;$('clue-detail').textContent=detail;
+  inspection.dataset.job=search.foot.m.id;
+  mode='inspect';clearControls();inspection.showModal();
+}
+$('trip-inspect').onclick=()=>inspectTrip();
+$('trip-view').onclick=()=>{
+  if(mode==='walk'&&!$('trip-view').hidden){
+    const m=search.foot.m;m.scenic=!m.scenic;paint(0,true);
+  }
+};
+$('trip-short').onclick=()=>inspectTrip(true);
+$('clue-back').onclick=()=>inspection.close();
+inspection.onclose=()=>{mode='walk';clearControls();paint(0,true);};
+$('trip-reset').onclick=()=>{
+  const id=search.foot.m.id;
+  try{localStorage.removeItem(checkpointKey(id));}catch{}
+  pickFoot();$('foot-'+id).click();
+};
 function startSearch(visit=null){
   if(race||search||repairTime!==null||!['ready','paused'].includes(mode))return;
   const tour=visit&&visit.id!=='find'?newTour(visit):null;
@@ -694,6 +799,7 @@ function startSearch(visit=null){
   audio.start(false);pause();$('resume').textContent=tour?'Start drive  →':'Start looking  →';
 }
 function leaveSearch(){
+  $('trip-reset').hidden=true;search.foot?.end();$('foot-menu').hidden=true;
   clearControls();people.endSearch();downtown.setOpen(bridgeOpen);tourDisplay.clear();$('photos').replaceChildren();
   document.body.classList.remove('touring');skidMarks.clear();debris.clear();
   delete cab.guest;Object.assign(cab,search.origin);search=null;mode=returnMode;
@@ -727,7 +833,7 @@ function tourStep(t,dt){
   $('resume').textContent='Back to fares  →';$('race-exit').hidden=true;
 }
 function sayHello(){
-  if(!search||search.tour||mode!=='drive'||search.done)return;
+  if(!search||search.foot||search.tour||mode!=='drive'||search.done)return;
   const message=greeting(cab,people.searchPosition(cab,time),world.solids);
   if(message){toast(message);return;}
   search.done=true;account.cash+=searchPrize*100;
@@ -777,12 +883,14 @@ function loseShift(speed){
 }
 function pause(){
   if(mode==='paused'){resume();return;}
-  if(mode!=='drive'&&mode!=='ready')return;
+  if(mode!=='drive'&&mode!=='ready'&&!(mode==='walk'&&search?.foot))return;
   $('modalKicker').textContent='SAN PALOMA CAB CO.';skidMarks.disconnect();$('story-shift').hidden=true;$('job-receipt').hidden=true;$('express-shift').hidden=true;$('downtown-shift').hidden=true;priorMode=mode;mode='paused';clearControls();audio.pause(true);
   $('modalTitle').textContent='Shift paused';$('modalText').textContent='Your cab and fare will be here when you return.';$('resume').textContent='Resume shift  →';
+  $('studio-menu').hidden=!!race||!!(search&&!search.visit?.studio)||repairTime!==null;
   $('race-menu').hidden=!!search||repairTime!==null;$('race-exit').hidden=!race&&!search;
   $('find-menu').hidden=!!(race||search)||repairTime!==null;
   $('hill-menu').hidden=$('find-menu').hidden&&!(search?.visit||race?.course.id==='heights');
+  if(search?.visit?.studio)$('hill-menu').hidden=true;
   $('hill-menu').textContent=search||race?'Choose another Heights drive':'✦ Paloma Heights';
   if(search){
     $('modalKicker').textContent='CITY SEARCH  /  $'+searchPrize+' REWARD';
@@ -791,10 +899,20 @@ function pause(){
     $('resume').textContent='Keep looking  →';
   }
   if(search?.tour){
-    $('modalKicker').textContent='PALOMA HEIGHTS  /  DISTRICT 03';
+    $('modalKicker').textContent=search.visit?.studio?'LANTERN KEY  /  DISTRICT 04':'PALOMA HEIGHTS  /  DISTRICT 03';
     $('modalTitle').textContent=search.tour.title;
     $('modalText').textContent=search.tour.detail;
     $('resume').textContent='Keep driving  →';
+  }
+  $('trip-reset').hidden=!search?.foot?.m.transit||search.done;
+  $('foot-menu').hidden=!!race||!!(search&&!search.foot)||repairTime!==null;
+  $('foot-menu').textContent=search?.foot?'Choose another foot mission':'On foot · 10 missions';
+  if(search?.foot){
+    const m=search.foot.m;
+    $('modalKicker').textContent='ON FOOT  /  $'+m.cost+(m.transit?' + $25 TIP':' + $25 WITHIN '+raceTime(m.limit));
+    $('modalTitle').textContent=m.title;
+    $('modalText').textContent=m.detail+' F at a door to board or step out. E to interact. R recovers the vehicle. '+(m.transit?'I to inspect clues. V for a scenic view aboard. R on foot returns to the last handoff.':'The clock only affects the bonus.');
+    $('resume').textContent='Continue mission  →';
   }
   $('race-menu').textContent=race?'Restart or change circuit':'City races';
   if(race){
@@ -805,6 +923,7 @@ function pause(){
   $('dialog').showModal();
 }
 function resume(){
+  $('foot-menu').hidden=true;
   if(search?.done){leaveSearch();return;}
   $('hill-menu').hidden=$('find-menu').hidden=true;
   if(race?.done){startRace();return;}
@@ -812,7 +931,7 @@ function resume(){
   if(mode==='offers'){mode='ready';$('dialog').close();$('open-offers').hidden=true;return;}
   if((mode==='wrecked'||mode==='busted')&&$('dialog').open){newShift(regularSchedule??fares);return;}
   if(mode==='complete'){if(!returnFromContract())newShift();return;}
-  if(mode!=='paused')return;pad.suspend();mode=priorMode;$('dialog').close();if(mode==='drive')audio.pause(false);
+  if(mode!=='paused')return;pad.suspend();mode=priorMode;$('dialog').close();if(mode==='drive'||mode==='walk')audio.pause(false);
 }
 function returnFromContract(){
   const previous=parkedShift();
@@ -1075,6 +1194,9 @@ function step(dt){
     if(event==='recovered')paint(0,true);
     if(event==='finished')finishRace();
     return;
+  }
+  if(search?.foot){
+    search.foot.step(dt,input,scatterDebris);finishFoot();return;
   }
   time+=dt;
   const actor=!search&&storyShift()?job.story?.car:null;
@@ -1348,10 +1470,27 @@ function chase(dt,snap=false){
   camera.lookAt(look);camera.fov=55+3*elevated+20*grid+6.5*rush+Math.min(6,v*.21)+narrow*6+cargoFov+canopyFov;camera.updateProjectionMatrix();camera.updateMatrixWorld();
 }
 const walk=sightseeing(scene,$('view'),camera,keys,$);
+const studios=studioVisit({$,walk,getPeople:()=>people,resetKeys:clearControls,pay(dollars){
+  account.cash+=dollars*100;
+  // A studio visit can use the tour's loaner. Deposit the payout without saving its condition over the player's cab.
+  try{localStorage.setItem(fleetKey,JSON.stringify(account));}catch{}
+  fleetHud();
+}});
+studioDirectory($,job=>{
+  if(search?.visit?.studio){leaveSearch();if(mode==='drive')pause();}
+  startSearch(job);
+});
 let parkedMode;
 function toggleWalk(){
+  if(studios.level)return;
+  if(search?.foot){
+    if(mode!=='walk'&&mode!=='drive')return;
+    const next=search.foot.toggle();
+    if(next){mode=next;clearControls();skidMarks.disconnect();lastMap=-1;}
+    paint(0,true);finishFoot();return;
+  }
   if(walk.guest){
-    walk.exit();clearControls();mode=parkedMode;lastMap=-1;
+    studios.street(null,0,false);walk.exit();clearControls();mode=parkedMode;lastMap=-1;
     if(mode==='drive')audio.pause(false);
   }else{
     if((mode!=='ready'&&mode!=='drive')||race||repairTime!==null||cab.flight)return;
@@ -1366,7 +1505,8 @@ function toggleWalk(){
 $('step-out').onclick=$('walk-return').onclick=toggleWalk;
 function paint(dt,snap=false){
   if(!world||!vehicles)return;
-  const sideMission=!!(race||search);
+  if(studios.level){studios.draw(dt,renderer,camera);return;}
+  const foot=search?.foot,sideMission=!!(race||search);
   if(!sideMission)drawRadio();
   if(!sideMission&&mode==='drive'&&goal()!==ticketGoal)updateTicket();
   if(mode==='wrecked'){
@@ -1394,22 +1534,29 @@ function paint(dt,snap=false){
   }else if(repairTime!==null){
     const side=Math.sign(cab.x);
     camera.position.set(cab.x-side*4.7,2.5,cab.z+4.7);camera.lookAt(cab.x+side*.45,.83,cab.z);camera.updateMatrixWorld();
-  }else if(walk.guest)walk.draw(dt);
+  }else if(walk.guest){
+    // Aboard transit the floor moves before the stride and lens. The
+    // companion in the earlier missions follows the finished stride.
+    if(foot?.m.transit)foot.tickFoot(dt);
+    walk.draw(dt);studios.street(walk.guest,dt,!foot);
+    if(!foot?.m.transit)foot?.tickFoot(dt);
+  }
   else chase(dt,snap);
   people?.repairCrew(cab,repairTime);
-  const eye=walk.guest??cab,visualTime=time+(race?3+race.clock:walk.guest?.age??0),pickup=!sideMission&&waitingGuest();
-  world.update(eye,visualTime,camera,bridgeOpen);downtown?.update(eye,visualTime,camera,stage==='drop'?storyTrain:null);bay?.update(visualTime,Boolean(job.reroutedAt));
+  const eye=walk.guest??cab,visualTime=time+(race?3+race.clock:foot?.m.time??walk.guest?.age??0),pickup=!sideMission&&waitingGuest();
+  world.update(eye,visualTime,camera,bridgeOpen);downtown?.update(eye,visualTime,camera,foot?.train??(stage==='drop'?storyTrain:null));bay?.update(visualTime,Boolean(job.reroutedAt),foot?.ferry);
   const tour=search?.tour;
-  world.cup=race?.course.id==='heights';
-  world.heightsOpen=licensed||!!search?.visit||world.cup;
-  const trolley=race?null:tramAt(tour?.id==='violin'?tour.time:visualTime,tour?.id==='violin');
+  world.cup=!!race?.course.ramp;
+  world.heightsOpen=licensed||!!foot||!!search?.visit||!!race?.course.heights;
+  const trolley=race?null:foot?.tram??tramAt(tour?.id==='violin'?tour.time:visualTime,tour?.id==='violin');
   const dusk=tour?.id==='photo'?Math.min(1,.23+.77*tour.time/tour.limit):0;
   heights.update(eye,visualTime,world.heightsOpen,trolley,dusk);
-  vehicles.update(cab,walk.guest?0:dt,input,camera,tour&&tour.id!=='drive'?1:!sideMission&&stage==='drop'&&mode!=='complete'?cast():-1,pickup?service:0,goal(),walk.guest?time:visualTime,
+  vehicles.update(foot?.vehicle??cab,walk.guest||foot&&foot.vehicle!==cab?0:dt,input,camera,foot?foot.passenger:tour&&tour.id!=='drive'?1:!sideMission&&stage==='drop'&&mode!=='complete'?cast():-1,pickup?service:0,goal(),walk.guest?time:visualTime,
     !sideMission&&stage==='drop'&&fares[index].skill==='wedding'?job.story.guests:null,pickup,eye);
   const storyCar=!sideMission&&storyShift()&&mode!=='wrecked'&&mode!=='complete'?job.story?.car:null;
   vehicles.drawStoryCar(fares[index].skill,storyCar,visualTime);
   people?.update(eye,visualTime,dt,goal(),pickup&&!siteNav,sideMission?0:service,camera,cast());
+  foot?.draw(dt,snap);
   if(walk.guest){renderer.render(scene,camera);return;}
   const bulletin=$('pursuit');
   bulletin.hidden=!pursuit.active;
@@ -1436,7 +1583,7 @@ function paint(dt,snap=false){
   if($('nitro-fill').value!==percent)$('nitro-fill').value=percent;
   bottle.disabled=mode!=='drive'||remaining>0;
   const updateMap=time-lastMap>.1||lastMap<0;
-  if(search&&updateMap){
+  if(search&&!foot&&updateMap){
     const goal=tour?.stops[tour.n],road=goal?tourRoute(cab,goal):[];
     routeDist=roadMap(cab,goal,[],null,road,null,tour?.id==='violin'?trolley:null);lastMap=time;
     if(tour)tourDisplay.draw(tour,cab,road,routeDist);
@@ -1470,7 +1617,7 @@ function paint(dt,snap=false){
     const limit=speedLimitAt(cab.x,cab.z);$('limit').textContent=limit;
     $('limit').parentElement.classList.toggle('over',Math.abs(cab.speed)>limit*.44704);
   }
-  if(race||updateMap){
+  if(race||foot||updateMap){
     $('speed').textContent=String(mph(cab.speed)).padStart(2,'0');
     $('gear').textContent=Math.abs(cab.speed)<.18?'N':cab.speed<0?'R':'D'+Math.min(5,1+Math.floor(cab.speed/6));
     $('rev').style.width=(16+Math.abs(cab.speed)%6*9+15*input.gas)+'%';
@@ -1491,7 +1638,7 @@ function paint(dt,snap=false){
 let prev=0,acc=0;
 function frame(ms){
   const dt=Math.min(.10,Math.max(0,(ms-prev)/1000));prev=ms;
-  if(walk.guest){paint(windowActive?dt:0);requestAnimationFrame(frame);return;}
+  if(walk.guest){if(mode==='walk')paint(windowActive?dt:0);requestAnimationFrame(frame);return;}
   readInput();
   if(mode==='ready'||mode==='drive'||(mode==='wrecked'&&!$('dialog').open)){
     acc+=dt;while(acc>=1/60){step(1/60);acc-=1/60;}
@@ -1552,6 +1699,7 @@ function fireNitro(){
 }
 $('nitro').onclick=fireNitro;
 function recoverCab(){
+  if(search?.foot){if(mode==='drive')search.foot.recover();return;}
   if(race){
     if(mode==='drive'&&race.clock>=0&&!race.crash){circuit.recover();paint(0,true);}
     return;
@@ -1563,6 +1711,20 @@ function recoverCab(){
 }
 window.addEventListener('pointerdown',()=>showPadHints(false));
 window.addEventListener('keydown',e=>{
+  if($('studio-directory').open)return;
+  if(mode==='inspect'){if(!e.repeat&&['KeyI','KeyE'].includes(e.code))inspection.close();return;}
+  if(mode==='foot-picker'||mode==='foot-loading')return;
+  if(search?.foot&&mode==='walk'){
+    if(e.code==='Escape'){e.preventDefault();if(!e.repeat)pause();return;}
+    if(e.code==='KeyR'&&search.foot.m.transit){if(!e.repeat){search.foot.recover();paint(0,true);}return;}
+    if(e.code==='KeyV'){if(!e.repeat)$('trip-view').click();return;}
+    if(e.code==='KeyI'||e.code==='KeyQ'){if(!e.repeat)inspectTrip(e.code==='KeyQ');return;}
+    if(e.code==='KeyE'){if(!e.repeat)useFoot();return;}
+  }
+  if(walk.guest&&mode==='paused')return;
+  if(mode==='walk'&&!search?.foot&&e.code==='KeyE'){
+    e.preventDefault();if(!e.repeat)studios.use();return;
+  }
   if(e.code==='KeyF'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
     if(!e.repeat)toggleWalk();
     return;
@@ -1607,7 +1769,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='KeyH'&&mode==='drive'){holdKey('KeyH','keyboard');updateHorn();}if(e.code==='KeyU')toggleSound();
 });
 window.addEventListener('keyup',e=>{releaseKey(e.code,'keyboard');if(e.code==='KeyH')updateHorn();});
-function loseInput(){if(mode==='drive')pause();else clearControls();}
+function loseInput(){if(mode==='drive'||mode==='walk'&&search?.foot)pause();else clearControls();}
 window.addEventListener('blur',()=>{windowActive=false;loseInput();});
 window.addEventListener('focus',()=>{windowActive=true;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)loseInput();});
@@ -1686,6 +1848,7 @@ try{
   showroomDisplay=motorShops(scene,vehicles.displaySedan);vehicles.wear.restore(cab,account.scars);vehicles.bodywork.restore(account.bodywork);
   skidMarks=createSkidMarks(scene,vehicles.skidAxles);
   addLandmarks(scene);downtown=buildDowntown(scene,world.solids,world.streetTrees,tram,vehicles.transitRiders,traffic.crossings.sites,world.trees);downtown.setOpen(bridgeOpen);
+  buildLanternKey(scene,world);
   vehicles.installStops(world.solids);
   heights=heightsScene(scene,world);tourDisplay=tourView(scene,$);
   people.installSidewalkRoutes(world.solids,[...world.walkRoutes,...downtown.stationWalks,...heightsWalks]);
@@ -1711,4 +1874,4 @@ try{
   mode='ready';document.body.classList.remove('loading');$('start').disabled=false;$('start').textContent=index||stage==='drop'?'Continue shift':fares===harborFares?'Start harbor campaign':'Start shift';$('pause').disabled=false;
   updateTicket();paint(0,true);prev=performance.now();requestAnimationFrame(frame);
 }catch(error){$('start').textContent='City could not load';$('detail').textContent=error.message;console.error(error);}
-window.__goldenFare={snapshot:()=>({mode,fleet:{cash:account.cash,damage:account.damage,model:account.model,owned:[...account.owned],sport:account.model==='gt',repairTime},pursuit:{active:pursuit.active,unseen:pursuit.unseen,limit:speedLimitAt(cab.x,cab.z),units:pursuit.units.map(({x,z,yaw,chasing})=>({x,z,yaw,chasing}))},mission:fares[index].title??null,elapsedFare,deadline:fares[index].deadline,job:{...job},dispatch:regularSchedule?'radio':storyShift()?'stories':fares[index].kind?'open':fares[index].seconds?'express':fares===downtownFares?'downtown':'harbor',district:inHeights(cab.x,cab.z)?'heights':onBridge(cab.z)?'bridge':districtZ(cab.z)?'downtown':'harbor',bridgeOpen,index,stage,total,hits,service,time,cab:{...cab},goal:{...goal()},traffic:traffic.cars.map(({x,z,yaw,speed})=>({x,z,yaw,speed})),render:{...renderer.info.render},routeDist})};
+window.__goldenFare={snapshot:()=>({mode,fleet:{cash:account.cash,damage:account.damage,model:account.model,owned:[...account.owned],sport:account.model==='gt',repairTime},pursuit:{active:pursuit.active,unseen:pursuit.unseen,limit:speedLimitAt(cab.x,cab.z),units:pursuit.units.map(({x,z,yaw,chasing})=>({x,z,yaw,chasing}))},mission:fares[index].title??null,elapsedFare,deadline:fares[index].deadline,job:{...job},dispatch:regularSchedule?'radio':storyShift()?'stories':fares[index].kind?'open':fares[index].seconds?'express':fares===downtownFares?'downtown':'harbor',district:onKey(cab.x,cab.z)?'lantern':inHeights(cab.x,cab.z)?'heights':onBridge(cab.z)?'bridge':districtZ(cab.z)?'downtown':'harbor',bridgeOpen,index,stage,total,hits,service,time,cab:{...cab},goal:{...goal()},traffic:traffic.cars.map(({x,z,yaw,speed})=>({x,z,yaw,speed})),render:{...renderer.info.render},routeDist})};

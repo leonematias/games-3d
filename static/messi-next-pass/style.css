@@ -1,0 +1,37 @@
+:root{--ink:#142e35;--paper:#faf5e8;--gold:#eac66f;--teal:#16605f}
+article{background:#faf6ea;border-right:1px solid #beae8e}
+.sheet{padding:clamp(18px,3vw,46px);gap:14px;justify-content:safe center}
+header{justify-content:space-between;border-bottom:1px solid #ccbea2;padding-bottom:9px;font-size:13px;letter-spacing:.035em;color:#405651}
+header a{text-decoration:none;font-weight:900}
+h1{font:700 clamp(29px,3.5vw,58px)/1 Georgia,serif;white-space:normal;transform:none;letter-spacing:-.045em;margin:0}
+h1 em{display:block;font-size:.64em;font-weight:400;letter-spacing:-.025em;color:#286462}
+figure{border:0;border-radius:3px;box-shadow:none;transform:none;position:relative;isolation:isolate;background:#1b4242}
+figure #art{height:clamp(128px,20vh,210px);max-height:none;object-fit:cover}
+figcaption{position:absolute;bottom:0;left:0;background:#102c30ed;color:#fff5d9;padding:.35em .75em;font-size:13px}
+.chapters{gap:6px}.chapters button,.chapters #pages{border-color:#c7b998;border-radius:4px}
+.chapters #pages{font-weight:900;font-size:16px}
+#story{font:400 clamp(18px,1.4vw,23px)/1.55 Georgia,serif;letter-spacing:0}
+#story .word{font:inherit}#story p+p{margin-top:.75em}
+footer{display:flex;align-items:flex-start;justify-content:space-between;border-top:1px solid #ccbea2;padding-top:9px;font-size:13px;text-align:left;gap:10px;color:#47605c}
+#note{font-size:13px;color:inherit}details{max-width:68%;text-align:right}summary{cursor:pointer}
+details p{margin:.6em 0}#sources a{display:block;color:#195f66}
+#room{background:#588b9c}
+.matchhead{position:absolute;top:18px;left:4%;right:4%;color:white;pointer-events:none;text-shadow:0 1px 4px #000;display:flex;align-items:flex-start;gap:6px;flex-direction:column}
+#fixture,#score{background:#112d32ee;border-left:4px solid #e9bd60;padding:5px 11px;font-size:14px;letter-spacing:.02em}
+#score{font-size:17px}#room .bottom{inset:auto 3% 2.8%;gap:7px;display:flex;flex-direction:column;align-items:stretch;pointer-events:none}
+.guide-panel,.live-panel,.match-actions{background:#102b30ef;color:#fff9e8;border:1px solid #c0d6ca70;border-radius:7px;padding:10px 12px;pointer-events:auto}
+.toolbar{position:static;display:flex;justify-content:space-between;gap:6px}.toolbar #goal{margin:0;border:0;box-shadow:none;border-radius:0;background:transparent;padding:0;color:inherit;font-size:17px}
+#goal small{color:#e8c778}.bottom #reset{font:24px/1 sans-serif;min-width:35px;color:#fff}
+#room #hint{margin:6px 0;background:#f5e7c9;color:#1f3735;box-shadow:none;border:none;font:700 14px/1.35 Nunito;padding:6px;border-radius:4px}
+#moves{justify-content:flex-start;margin-top:6px}
+#moves button,#next,.match-actions button,.pad button,.match-actions select{border:1px solid #92ada9;border-radius:4px;padding:6px 10px;font:700 14px/1.3 Nunito;color:#fff;background:#20464b;box-shadow:none;min-width:0}
+.match-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px}.match-actions #play{background:#efcf83;border-color:#efcf83;color:#1d302c}
+.match-actions select{flex:1;min-width:108px;max-width:100%;background:#183a3b}.match-actions button:hover,.pad button:hover{filter:brightness(1.15)}
+#next{margin-top:6px}.pad,.directions,.kicks{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.pad{justify-content:space-between}
+.pad button{touch-action:none;user-select:none;min-height:37px;min-width:34px}.pad button:active{background:#786733}
+#live-status{font-size:15px}.keys{font-size:12px;margin-top:5px;color:#dfe9d8}#power{height:7px;width:100%;accent-color:#e3c86a}
+@media(max-width:680px) and (orientation:portrait){.sheet{gap:14px;padding:20px}#room{height:min(620px,140vw);max-height:none}h1{font-size:38px}figure #art{height:145px}.matchhead{top:10px}}
+@media(max-height:610px) and (orientation:landscape){.sheet{justify-content:flex-start}.guide-panel,.live-panel{padding:5px 8px}.keys{display:none}.matchhead{top:5px}.bottom{gap:3px}}
+.pitch-label{position:absolute;transform:translate(-50%,-100%);background:#132f35c9;color:white;border-radius:3px;padding:1px 5px;font:700 10px Nunito;pointer-events:none}
+.matchhead,.bottom{z-index:2}
+.offside-flag{position:absolute;top:24%;left:50%;transform:translateX(-50%);padding:5px 12px;background:#efca68;color:#2c311f;border-radius:4px;font-weight:900;pointer-events:none}

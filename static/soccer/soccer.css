@@ -69,7 +69,11 @@ body > canvas, #view canvas { position: fixed; inset: 0; }
 #penaltyAim .goal-outline { position: absolute; left: 12%; right: 12%; top: 15%; bottom: 15%; border: 2px solid rgba(255,255,255,.85); border-bottom-width: 4px; }
 #penaltyAimDot { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); color: #ffe08a; font-size: 18px; line-height: 1; text-shadow: 0 2px 4px #000; }
 #penaltyAimDot.out { color: #ff6262; }
-body.penalties #toast { top: 152px; width: min(520px, calc(100vw - 32px)); text-align: center; font: 800 17px/1.35 "Avenir Next", sans-serif; letter-spacing: .06em; }
+body.penalties #toast { top: 115px; width: min(520px, calc(100vw - 32px)); text-align: center; font: 800 17px/1.35 "Avenir Next", sans-serif; letter-spacing: .06em; }
+#keeperTimer {
+  position: fixed; z-index: 5; top: 141px; left: 50%; transform: translateX(-50%);
+  width: min(210px, 44vw); height: 7px; accent-color: #ffd23a; pointer-events: none;
+}
 
 #rightStack {
   position: fixed; z-index: 6; top: 14px; right: 16px;
@@ -88,6 +92,14 @@ body.penalties #toast { top: 152px; width: min(520px, calc(100vw - 32px)); text-
   background: rgba(8, 12, 24, 0.82); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 8px;
 }
 #help[hidden] { display: none; }
+#help { pointer-events: auto; }
+#muteBtn { margin: 6px 0; padding: 6px 10px; border: 1px solid #acbedb; border-radius: 6px; color: #fff; background: #16243b; cursor: pointer; }
+#playHint {
+  position: fixed; z-index: 5; bottom: 78px; left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: min(480px, 82vw); margin: 0; padding: 7px 12px;
+  color: #fff; background: #0a1429e6; border-radius: 6px; text-align: center;
+  font-size: 13px; font-weight: 700; pointer-events: none;
+}
 #help kbd { font-family: inherit; font-weight: 800; }
 #mapWrap { width: 150px; height: 210px; border: 2px solid rgba(255, 255, 255, 0.75); background: #145c28; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28); }
 #mapWrap canvas { width: 100%; height: 100%; display: block; position: static; }
@@ -109,8 +121,8 @@ body.penalties #toast { top: 152px; width: min(520px, calc(100vw - 32px)); text-
 #roundIntro strong { display: block; margin: 3px 0 5px; font: clamp(35px, 6vw, 60px) Impact, "Arial Black", sans-serif; letter-spacing: .08em; }
 #roundIntro small { font-size: clamp(10px, 2vw, 14px); }
 #replayTag {
-  position: fixed; z-index: 7; left: 26px; bottom: 7vh; pointer-events: none;
-  padding: 9px 16px; background: rgba(4, 13, 30, .88); border-left: 4px solid #ffd36d;
+  position: fixed; z-index: 7; left: 26px; bottom: 7vh; cursor: pointer; min-height: 44px;
+  padding: 9px 16px; background: rgba(4, 13, 30, .88); border: 1px solid #b0bdd3; border-left: 4px solid #ffd36d; border-radius: 6px;
   color: #fff7e3; font: 900 18px Impact, "Arial Black", sans-serif; letter-spacing: .2em;
 }
 #roundIntro[hidden], #replayTag[hidden] { display: none; }
@@ -121,7 +133,7 @@ body.replaying::before, body.replaying::after {
 body.replaying::before { top: 0; }
 body.replaying::after { bottom: 0; }
 body.replaying #stamina, body.replaying #power, body.replaying #penaltyAim,
-body.replaying #mapWrap, body.replaying #toast { visibility: hidden; }
+body.replaying #mapWrap, body.replaying #toast, body.replaying #keeperTimer { visibility: hidden; }
 #banner {
   inset: 0; display: grid; place-items: center; align-content: center;
   background: radial-gradient(circle at 50% 40%, rgba(255, 122, 24, 0.28), transparent 46%);
@@ -136,7 +148,8 @@ body.replaying #mapWrap, body.replaying #toast { visibility: hidden; }
 .mode-grid button:hover, .mode-grid button:focus-visible { border-color: #ffd23a; }
 .mode-grid strong { display: block; font: 28px Impact, sans-serif; margin-bottom: 12px; }
 .mode-grid span { font: 700 14px/1.4 "Avenir Next", sans-serif; }
-#modePenaltyPractice { padding: 10px 14px; color: #fff; background: #12203c; border: 1px solid #8eb6ff; border-radius: 8px; cursor: pointer; }
+#modePick .practice-link { padding: 10px 14px; margin: 0 4px 6px 0; color: #fff; background: #12203c; border: 1px solid #8eb6ff; border-radius: 8px; cursor: pointer; }
+#modePick #modeContinue { background: #1a4fbf; }
 #penaltyTrack { display: flex; justify-content: space-between; gap: 14px; margin-top: 7px; font-size: 17px; letter-spacing: .09em; }
 #penaltyTrack .goal { color: #ffd23a; } #penaltyTrack .miss { color: #ff7373; } #penaltyTrack .save { color: #67eab0; }
 body.penalties #stamina, body.penalties #mapWrap, body.penalties #practiceOpen { display: none; }
@@ -292,14 +305,13 @@ body.penalties #rightStack { top: 80px; }
 }
 #testOut { left: 16px; bottom: 64px; font: 12px/1.3 ui-monospace, monospace; color: #d6ffe0; text-shadow: 0 1px 2px #000; }
 
-/* Phone presentation is opt-in through mobile-controls; desktop rules above stay intact. */
-#touchControls, #touchPause, #touchSettings, #touchRotate { display: none; }
+/* Phone HUD and touch controls */
+#touchControls, #touchSettings, #touchRotate { display: none; }
 body.touch-capable #touchSettings { display: block; }
 body.touch-capable.penalties #help #touchSettings { display: block; }
 #touchSettings label { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin: 8px 0; }
 #touchSettings select { min-height: 38px; color: #fff; background: #16233b; border: 1px solid #7f93b5; border-radius: 6px; padding: 4px; }
 #touchSettings p { max-width: 300px; text-align: left; }
-body.mobile-controls #touchPause { display: block; }
 body.mobile-controls #touchControls:not([hidden]) { display: block; }
 #touchControls { position: fixed; inset: 0; z-index: 8; pointer-events: none; user-select: none; -webkit-user-select: none; }
 #touchControls button, #touchStick { touch-action: none; -webkit-touch-callout: none; pointer-events: auto; }
@@ -325,10 +337,16 @@ body.mobile-controls #touchControls:not([hidden]) { display: block; }
 #touchSuper.armed { background: #986619; border-color: #ffe16d; }
 #touchDives { position: absolute; bottom: max(28px, env(safe-area-inset-bottom)); left: max(22px, env(safe-area-inset-left)); right: max(22px, env(safe-area-inset-right)); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 #touchDives button { width: 132px; min-height: 70px; }
-#touchDives span { text-align: center; font-size: 12px; font-weight: 800; text-shadow: 0 2px 3px #000; }
 body.mobile-controls #topBar { top: max(6px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); gap: 5px; }
 body.mobile-controls #topBar button, body.mobile-controls #topBar a, body.mobile-controls #helpToggle { min-height: 44px; padding: 8px; font-size: 12px; }
 body.mobile-controls #practiceOpen { display: none; }
+body.mobile-controls #playHint { bottom: calc(193px + env(safe-area-inset-bottom)); font-size: 11px; }
+body.mobile-controls.penalties #rightStack { top: max(6px, env(safe-area-inset-top)); }
+body.mobile-controls.penalties #toast {
+  top: calc(94px + env(safe-area-inset-top)); width: max-content; padding: 3px 8px;
+  font-size: 12px; background: #081429eb; border-radius: 5px;
+}
+body.mobile-controls #keeperTimer { top: calc(120px + env(safe-area-inset-top)); }
 body.mobile-controls #rightStack { top: max(6px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); }
 body.mobile-controls #mapWrap { display: none; }
 body.mobile-controls #scorebug { top: max(5px, env(safe-area-inset-top)); min-width: 230px; padding: 5px 12px; max-width: 42vw; }
@@ -362,11 +380,84 @@ body.mobile-controls #modePick h1 { font-size: 32px; margin-bottom: 10px; }
 body.mobile-controls .mode-grid button { min-height: 90px; }
 body.mobile-controls #bannerTitle { font-size: clamp(55px, 12vw, 110px); }
 @media (orientation: portrait) {
-  body.mobile-controls #touchRotate:not([hidden]) { display: block; position: fixed; z-index: 7; top: calc(123px + env(safe-area-inset-top)); width: 100%; padding: 5px; text-align: center; font-size: 11px; color: #fff3ce; background: #101c2fb3; pointer-events: none; }
+  body.mobile-controls #touchRotate:not([hidden]) { display: block; position: fixed; z-index: 7; top: calc(132px + env(safe-area-inset-top)); width: 100%; padding: 5px; text-align: center; font-size: 11px; color: #fff3ce; background: #101c2fb3; pointer-events: none; }
   body.mobile-controls #scorebug { top: calc(54px + env(safe-area-inset-top)); max-width: 90vw; }
-  body.mobile-controls #toast { top: calc(157px + env(safe-area-inset-top)); max-width: 90vw; }
+  body.mobile-controls #toast, body.mobile-controls.penalties #toast {
+    top: calc(157px + env(safe-area-inset-top)); max-width: 90vw;
+  }
+  body.mobile-controls #keeperTimer { top: calc(184px + env(safe-area-inset-top)); }
   body.mobile-controls #roundIntro { top: calc(183px + env(safe-area-inset-top)); min-width: 280px; }
   body.mobile-controls #penaltyAim { bottom: calc(162px + env(safe-area-inset-bottom)); }
   body.mobile-controls #power { bottom: calc(235px + env(safe-area-inset-bottom)); width: 70vw; }
-  body.mobile-controls #touchDives span { position: absolute; left: 0; right: 0; top: -25px; }
+}
+
+/* Series fixture board and regulation score strip */
+#modeMatchdays {
+  grid-column: 1 / -1; min-height: 86px; padding: 15px 20px; position: relative; overflow: hidden;
+  border-color: #81ccb2; background: repeating-linear-gradient(110deg, #195647 0 42px, #195143 42px 84px);
+}
+#modeMatchdays::after {
+  content: ''; position: absolute; right: -16px; top: 50%; width: 90px; height: 56px;
+  border: 2px solid #b7e4bb59; transform: translateY(-50%) skew(-12deg); pointer-events: none;
+  background: radial-gradient(circle at center, transparent 10px, #b7e4bb59 11px 12px, transparent 13px),
+    linear-gradient(to right, transparent 49%, #b7e4bb59 49% 51%, transparent 51%);
+}
+#modeMatchdays strong { margin-bottom: 3px; }
+#matchdayPick:not([hidden]) {
+  position: fixed; inset: 0; z-index: 15; display: grid; place-items: center; overflow: auto;
+  padding: 12px; background: #060e1ddf;
+}
+#matchdayPick .sheet {
+  width: min(710px, 100%); max-height: 100%; overflow: auto; padding: clamp(16px, 3vw, 32px);
+  background: #0e1d31; border: 1px solid #60758b; border-top: 5px solid #f7ce59; box-shadow: 0 18px 54px #02071177;
+}
+#matchdayPick header { padding-bottom: 16px; border-bottom: 1px solid #41546a; }
+#matchdayPick .kicker, #matchdayProgress { margin: 0; font-weight: 700; }
+#matchdayPick .kicker { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #f7ce59; }
+#matchdayTitle { margin: 4px 0; font: 46px/1 Impact, "Arial Black", sans-serif; }
+#matchdayProgress { color: #c6d4de; font-size: 14px; }
+#matchdayGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 16px 0; }
+#matchdayGrid button {
+  display: flex; gap: 10px; align-items: center; text-align: left; min-height: 74px;
+  background: #153b36; color: #f9fffb; border: 1px solid #639c8a; padding: 9px 12px; cursor: pointer;
+}
+#matchdayGrid button:disabled { background: #18283b; border-color: #344457; color: #a7b6c5; cursor: default; }
+#matchdayGrid button:enabled:hover, #modeMatchdays:hover { border-color: #ffe28b; }
+#matchdayGrid .day-number { font: 28px/1 Impact, "Arial Black", sans-serif; color: #ffdc79; }
+#matchdayGrid :disabled .day-number { color: #8696aa; }
+#matchdayGrid strong, #matchdayGrid small { display: block; }
+#matchdayGrid strong { font-size: 16px; }
+#matchdayGrid small { margin-top: 3px; font-size: 12px; }
+#matchdayGrid b { margin-left: auto; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
+#matchdayBack { cursor: pointer; padding: 8px 12px; color: #edf3fb; border: 1px solid #768798; background: transparent; }
+body.matchdays #practiceOpen, body.matchdays #scoreSub { display: none; }
+body.matchdays:has(#card:not([hidden])) #mapWrap { visibility: hidden; }
+#matchdayStrip:not([hidden]) {
+  display: flex; gap: 9px; align-items: center; justify-content: center; margin-top: 5px;
+  font-size: 13px; font-weight: 700; line-height: 1.2;
+}
+#matchdayClock { padding: 2px 6px; color: #111c28; background: #ffda72; font-variant-numeric: tabular-nums; font-weight: 900; }
+body.matchdays #cardStars { color: #ffda72; font-size: 18px; font-weight: 800; }
+body.matchdays #cardKicker { text-transform: uppercase; font-size: 12px; letter-spacing: .14em; }
+body.matchdays #toast { top: 125px; }
+body.mobile-controls.matchdays #toast { top: calc(86px + env(safe-area-inset-top)); }
+@media (max-width: 520px) {
+  #matchdayGrid { grid-template-columns: 1fr; }
+  #matchdayGrid button { min-height: 55px; }
+  #modeMatchdays::after { opacity: .45; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  #modePick .mode-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 8px; }
+  #modePick .mode-grid button { min-height: 54px; padding: 8px 12px; }
+  #modePick .mode-grid strong { font-size: 21px; margin-bottom: 2px; }
+  #modePick .kicker { margin: 0; font-size: 10px; }
+  #matchdayPick header { padding-bottom: 8px; }
+  #matchdayTitle { font-size: 30px; }
+  #matchdayGrid { margin: 8px 0; }
+  #matchdayGrid button { min-height: 49px; padding: 5px 9px; }
+  #matchdayStrip:not([hidden]) { font-size: 12px; margin-top: 2px; }
+  body.mobile-controls.matchdays #playHint { bottom: 20px; max-width: 44vw; }
+}
+@media (orientation: portrait) {
+  body.mobile-controls.matchdays #toast { top: calc(164px + env(safe-area-inset-top)); }
 }

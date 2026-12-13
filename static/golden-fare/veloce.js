@@ -4,7 +4,7 @@ import {paintMat,mesh,box,shell,rail,badge} from './mesh-parts.js';
 
 // Longitudinal body stations define the flared shoulders, curved wheel openings,
 // tapered nose and rear deck. The canopy has its own sill, waist and roof sections.
-export function sportsTaxi(paint=paintMat('#ffb516',.48,.22)){
+export function sportsTaxi(paint=paintMat('#ffb516',.48,.22),taxi=true){
   const root=new T.Group(),body=new T.Group();root.add(body);
   const black=paintMat('#12181a',.32,.32),glass=paintMat('#233a46',.66,.12),metal=paintMat('#b7b5aa',.85,.23);
   const lamp=new T.MeshStandardMaterial({color:0xffeed8,emissive:0xfff1ce,emissiveIntensity:1.3});
@@ -41,7 +41,7 @@ export function sportsTaxi(paint=paintMat('#ffb516',.48,.22)){
   for(let i=0;i<6;i++)box(body,black,0,.862-i*.006,1.52+i*.067,.91,.025,.035);
   box(body,black,0,.21,-2.14,1.75,.045,.31);box(body,black,0,.76,2.17,1.83,.045,.19);
   box(body,black,0,.24,2.205,1.63,.10,.12);
-  box(body,black,0,1.37,.04,.53,.13,.22);badge(body,'TAXI',.49,.103,0,1.37,.153);
+  if(taxi){box(body,black,0,1.37,.04,.53,.13,.22);badge(body,'TAXI',.49,.103,0,1.37,.153);}
   badge(body,'VELOCE   GT',.79,.109,0,.56,2.239);badge(body,'SP • GT 01',.36,.105,0,.40,2.24);
   const wheels=[];
   for(const x of [-.91,.91])for(const z of [-1.36,1.34]){

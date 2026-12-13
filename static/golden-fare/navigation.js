@@ -1,3 +1,4 @@
+import {avenues as studioAvenues,lanes as studioLanes,island} from './lantern-key.js';
 import {chaseRange,sightOutline} from './police-sight.js';
 import {hills,heightsBoundary} from './heights-road.js';
 import {sites} from './fleet-care.js';
@@ -5,6 +6,12 @@ import {quayRoad} from './quay-road.js';
 import {coordinates,EDGE,BLOCK,nearest,districtZ,streetRoute,routeFrom,DOWNTOWN_Z,BRIDGE_X,ROAD} from './streets.js';
 export function drawStreets(c,w,h,scale,xx,zz){
   c.fillStyle='#487779';c.fillRect(0,0,w,h);c.fillStyle='#778b80';c.fillRect(xx(BRIDGE_X-ROAD),zz(DOWNTOWN_Z+EDGE),2*ROAD*scale,(-DOWNTOWN_Z-2*EDGE)*scale);
+  if(xx(-144)>0&&xx(island.west)<w){
+    c.fillStyle='#827769';c.fillRect(xx(island.west),zz(island.north),(island.east-island.west)*scale,172*scale);
+    c.lineWidth=8.5*scale;c.strokeStyle='#ded0ab';c.beginPath();
+    for(const x of studioAvenues){c.moveTo(xx(x),zz(-72));c.lineTo(xx(x),zz(72));}
+    for(const z of studioLanes){c.moveTo(xx(-504),zz(z));c.lineTo(xx(z===0?-144:-288),zz(z));}c.stroke();
+  }
   if(xx(610)>0&&xx(135)<w){
     c.fillStyle='#49604a';c.beginPath();c.ellipse(xx(420),zz(-209),204*scale,237*scale,0,0,2*Math.PI);c.fill();
     c.lineJoin='round';
@@ -82,9 +89,10 @@ function cruiser(c,unit,x,y,tx,ty){
 }
 export function navigation(canvas){
   const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
-  return function draw(cab,goal,patrols=[],lastSeen=null,road=goal&&streetRoute(cab,goal),alternative=null,subject=null,pursuit=null){
+  return function draw(cab,goal,patrols=[],lastSeen=null,road=goal&&streetRoute(cab,goal),alternative=null,subject=null,pursuit=null,overlay=null){
     const path=goal?routeFrom(cab,goal,road):null;
     let scale=!goal?1.45:Math.min(2.58,Math.max(1.36,265/(66+Math.hypot(cab.x-goal.x,cab.z-goal.z)*.48)));
+    if(cab.sightseeing&&overlay)scale=4;
     let centerX=cab.x,centerZ=cab.z,anchorY=.57;
     if(alternative&&Math.hypot(goal.x-cab.x,goal.z-cab.z)>60){
       const points=[...path,...alternative],xs=points.map(p=>p.x),zs=points.map(p=>p.z);
@@ -123,6 +131,7 @@ export function navigation(canvas){
       c.fillStyle='#9de4f2';c.strokeStyle='#183742';c.lineWidth=2;
       c.fillRect(-5,-5,10,10);c.strokeRect(-5,-5,10,10);c.restore();
     }
+    overlay?.(c,xx,zz);
     for(const unit of patrols)cruiser(c,unit,xx(unit.x),zz(unit.z),xx(cab.x),zz(cab.z));
     c.save();c.translate(xx(cab.x),zz(cab.z));c.rotate(cab.yaw);c.beginPath();c.moveTo(0,-13);c.lineTo(9.5,9);c.lineTo(0,5);c.lineTo(-9.5,9);c.closePath();c.fillStyle='#fff8da';c.fill();c.strokeStyle='#20372f';c.lineWidth=2.5;c.stroke();c.restore();
     if(!goal)return 0;

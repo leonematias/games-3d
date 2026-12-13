@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {hillPose} from './heights-road.js';
+import {buildings} from './lantern-key.js';
 
 export function tourView(scene,$){
   const geo=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([
@@ -8,18 +9,31 @@ export function tourView(scene,$){
   const mat=new T.MeshBasicMaterial({color:0xffd75b,side:T.DoubleSide,toneMapped:false});
   const arrows=new T.InstancedMesh(geo,mat,16),ring=new T.Mesh(new T.RingGeometry(3.4,3.76,56).rotateX(-Math.PI/2),mat);
   const dummy=new T.Object3D();arrows.frustumCulled=false;
+  const touch=window.matchMedia('(pointer: coarse)');
   scene.add(arrows,ring);
   function clear(){arrows.visible=ring.visible=false;}
   clear();
   return {clear,draw(t,c,path,dist){
     const goal=t.stops[t.n];clear();
     $('tour-name').textContent=t.title;
+    // A drive waypoint can clear before the driver gets out. Keep the
+    // handoff tied to the actual curb, including on a return visit.
+    const curb=t.studio&&(!goal||goal.studio)&&buildings.find(b=>
+      (!goal||goal.x===b.curb.x&&goal.z===b.curb.z)&&Math.hypot(c.x-b.curb.x,c.z-b.curb.z)<12);
+    $('cake').hidden=t.id!=='cake';
+    if(curb){
+      $('tour-stop').textContent=curb.name;
+      $('tour-note').textContent='Marquee entrance';
+      $('tour-bonus').textContent=Math.hypot(c.vx,c.vz)>=1.2?'Stop at the curb':
+        touch.matches?'Tap Walk to step out':'F · Step out';
+      return;
+    }
     $('tour-stop').textContent=goal?goal.name:t.id==='drive'?'Free drive':'Trip complete';
     $('tour-note').textContent=!goal?(t.id==='drive'?'Explore any road':'Delivered'):t.near?'Stop here':Math.ceil(dist)+' m  ·  '+(t.n+1)+' of '+t.stops.length;
     const left=Math.max(0,Math.ceil(t.limit-t.time));
     $('tour-bonus').textContent=t.id==='cake'?'Tip  $'+Math.round(t.icing*40):
-      t.limit?(left?(t.id==='photo'?'Sunset':'Bell')+'  '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'Finish for base pay'):'Altitude  '+Math.round(c.y)+' m';
-    $('cake').hidden=t.id!=='cake';$('cake').style.transform='rotate('+t.lean+'deg)';
+      t.limit?(left?(t.id==='photo'?'Sunset':'Bell')+'  '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'Finish for base pay'):t.studio?'Park by a marquee':'Altitude  '+Math.round(c.y)+' m';
+    $('cake').style.transform='rotate('+t.lean+'deg)';
     if(!goal)return;
     ring.position.set(goal.x,goal.y+.124,goal.z);ring.visible=true;
     arrows.visible=true;arrows.count=0;

@@ -10,7 +10,7 @@ const BED_TRIM = 0.08;
 // The goal clip peaks near 0.52. This lands it clearly over the bed.
 const GOAL_TRIM = 0.65;
 
-export function createSounds({ context = null, ambient = 1 } = {}) {
+export function createSounds({ context = null, ambient = 1, destination = null } = {}) {
   let ctx = null;
   let master = null;
   let send = null;
@@ -21,6 +21,7 @@ export function createSounds({ context = null, ambient = 1 } = {}) {
   let goalGain = null;
   let partySrc = null;
   let muted = false;
+  let crowdEnabled = true;
   let swellOn = false;
   let partyOn = false;
 
@@ -36,7 +37,7 @@ export function createSounds({ context = null, ambient = 1 } = {}) {
       limiter.release.value = 0.18;
       master = ctx.createGain();
       master.gain.value = muted ? 0 : LOUDNESS;
-      master.connect(limiter).connect(ctx.destination);
+      master.connect(limiter).connect(destination || ctx.destination);
       const n = Math.floor(ctx.sampleRate * 4);
       noise = ctx.createBuffer(1, n, ctx.sampleRate);
       const data = noise.getChannelData(0);
@@ -155,7 +156,7 @@ export function createSounds({ context = null, ambient = 1 } = {}) {
   }
 
   function crowdTarget() {
-    if (!(ambient > 0)) return 0;
+    if (!crowdEnabled || !(ambient > 0)) return 0;
     let level = 1;
     if (swellOn) level *= 1.8;
     if (partyOn) level *= 1.35;
@@ -226,6 +227,10 @@ export function createSounds({ context = null, ambient = 1 } = {}) {
       muted = !muted;
       if (ensure()) master.gain.value = muted ? 0 : LOUDNESS;
       return muted;
+    },
+    setCrowd(on) {
+      crowdEnabled = !!on;
+      if (ensure()) applyCrowd();
     },
     swell(on) {
       swellOn = !!on;

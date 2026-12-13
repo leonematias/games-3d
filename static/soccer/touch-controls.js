@@ -3,15 +3,12 @@ export function createTouchControls() {
   const root = document.createElement('div');
   root.id = 'touchControls';
   root.hidden = true;
-  root.innerHTML = `<div id="touchMove"><div id="touchStick" aria-label="Movement and aim pad"><span>▲</span><b id="touchKnob"></b><small id="touchMoveLabel">MOVE</small></div><div id="touchArrows" hidden><button data-pad="up" aria-label="Forward or aim up">▲</button><button data-pad="left" aria-label="Turn or aim left">◀</button><button data-pad="down" aria-label="Backward or aim down">▼</button><button data-pad="right" aria-label="Turn or aim right">▶</button></div></div><div id="touchActions"><button id="touchPass">Pass</button><button id="touchSkill">Skill</button><button id="touchShoot">Shoot</button><button id="touchSuper" hidden>Super shot</button></div><div id="touchDives" hidden><button data-dive="-1">◀ Dive left</button><span>Stay middle: don't dive</span><button data-dive="1">Dive right ▶</button></div>`;
+  root.innerHTML = `<div id="touchMove"><div id="touchStick" aria-label="Movement and aim pad"><span>▲</span><b id="touchKnob"></b><small id="touchMoveLabel">MOVE</small></div><div id="touchArrows" hidden><button data-pad="up" aria-label="Forward or aim up">▲</button><button data-pad="left" aria-label="Turn or aim left">◀</button><button data-pad="down" aria-label="Backward or aim down">▼</button><button data-pad="right" aria-label="Turn or aim right">▶</button></div></div><div id="touchActions"><button id="touchPass">Pass</button><button id="touchSkill">Skill</button><button id="touchShoot">Shoot</button><button id="touchSuper" hidden>Super shot</button></div><div id="touchDives" hidden><button data-dive="-1">◀ Dive left</button><button data-dive="1">Dive right ▶</button></div>`;
   document.body.append(root);
   const settings = document.createElement('div');
   settings.id = 'touchSettings';
   settings.innerHTML = `<label>Touch controls <select id="touchPreference"><option value="auto">Auto</option><option value="on">On</option><option value="off">Off</option></select></label><label>Movement pad <select id="touchPadType"><option value="stick">Joystick</option><option value="arrows">Arrows</option></select></label><p>Left thumb: move and steer. Push to the rim to sprint. Right thumb: hold Shoot, release to kick. Pass also calls for the ball. Skill picks a trick for the nearby defender.</p><p>Penalties: aim with the left pad while holding Shoot. Tap Super shot to arm it. When keeping, tap a dive button or stay in the middle.</p>`;
   document.getElementById('help').append(settings);
-  const pause = document.createElement('button');
-  pause.id = 'touchPause'; pause.textContent = 'Pause';
-  document.getElementById('topBar').append(pause);
   const rotate = document.createElement('div');
   rotate.id = 'touchRotate'; rotate.textContent = '↻ Turn your phone sideways for more room'; rotate.hidden = true;
   document.body.append(rotate);
@@ -48,7 +45,6 @@ export function createTouchControls() {
   window.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && !touched) { touched = true; refresh(); } }, { passive: true });
   $('touchPreference').addEventListener('change', (e) => { preference = e.target.value; try { localStorage.setItem('soccer-touch', preference); } catch {} refresh(); });
   $('touchPadType').addEventListener('change', (e) => { cancel(); padType = e.target.value; try { localStorage.setItem('soccer-touch-pad', padType); } catch {} refresh(); });
-  pause.addEventListener('click', () => { clear(); context.onPause?.(); });
   function move(e) {
     const r = stick.getBoundingClientRect(), radius = r.width * 0.36;
     let dx = (e.clientX - r.left - r.width / 2) / radius;
@@ -91,8 +87,6 @@ export function createTouchControls() {
   root.addEventListener('pointercancel', cancel);
   root.addEventListener('lostpointercapture', (e) => { if (e.pointerId === stickId || buttons.has(e.pointerId)) cancel(); });
   root.addEventListener('contextmenu', (e) => e.preventDefault());
-  window.addEventListener('blur', () => { if (enabled) cancel(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && enabled) cancel(); });
   window.addEventListener('resize', () => { if (enabled && (stickId !== null || buttons.size)) cancel(); });
   refresh();
   return {

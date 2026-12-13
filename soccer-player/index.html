@@ -23,14 +23,25 @@
       <div class="mode-grid">
         <button id="modeTournament" type="button"><strong>🏆 World Cup</strong><span>Play three knockout matches.</span></button>
         <button id="modePenalties" type="button"><strong>⚽ Penalty Showdown</strong><span>Shoot, dive, and win the shootout.</span></button>
+        <button id="modeMatchdays" type="button"><strong>Matchday Series</strong><span>Six situations · Up to 8:50 of regulation play</span></button>
       </div>
+      <button id="modeContinue" type="button" class="practice-link" hidden></button>
       <button id="modePenaltyPractice" type="button" class="practice-link">Practice penalty kicks</button>
     </div>
   </div>
+  <section id="matchdayPick" aria-labelledby="matchdayTitle" hidden>
+    <div class="sheet">
+      <header><p class="kicker">Aozora FC</p><h2 id="matchdayTitle">Matchday Series</h2>
+        <p id="matchdayProgress"></p></header>
+      <div id="matchdayGrid"></div>
+      <button id="matchdayBack" type="button">← Modes</button>
+    </div>
+  </section>
   <div id="topBar">
     <a href="/games-3d/">Menu</a>
     <button id="modeOpen" type="button">Modes</button>
     <button id="practiceOpen" type="button">Practice</button>
+    <button id="pauseBtn" type="button" aria-keyshortcuts="Escape">Pause</button>
   </div>
   <div id="scorebug">
     <em id="cupName">WORLD CUP</em>
@@ -41,11 +52,14 @@
       <b id="awayName">AKAGANE</b>
     </div>
     <small id="scoreSub">FIRST TO 3</small>
-    <div id="penaltyTrack" hidden><span id="homeKicks"></span><span id="awayKicks"></span></div>
+    <div id="matchdayStrip" hidden><time id="matchdayClock" aria-label="Time remaining"></time><span id="matchdayObjective"></span></div>
+    <div id="penaltyTrack" aria-label="Penalty kick record" hidden><span id="homeKicks"></span><span id="awayKicks"></span></div>
   </div>
   <div id="toast" hidden></div>
+  <p id="playHint" hidden></p>
+  <progress id="keeperTimer" max="1" value="0" aria-label="Time before the rival kicks" hidden></progress>
   <div id="roundIntro" hidden><span>WORLD CUP</span><strong id="roundIntroTitle"></strong><small id="roundIntroTeams"></small></div>
-  <div id="replayTag" hidden></div>
+  <button id="replayTag" type="button" hidden></button>
   <div id="banner" hidden>
     <p id="bannerTitle">GOAL</p>
     <p id="bannerSub"></p>
@@ -73,6 +87,7 @@
       <div>the shot path shows the target; the percent estimates keeper odds</div>
       <div>yellow lines on the map show winger runs</div>
       <div>a one-two or flair move gives your next shot a brief boost</div>
+      <button id="muteBtn" type="button" aria-pressed="false" aria-keyshortcuts="M">Mute audio</button>
       <div id="penaltyHelp">Shoot: hold Space and aim with all four arrows. Release for a controlled shot, or fill the bar to kick automatically. High power with Up can miss over the bar; extreme Left or Right can miss wide. After a save, hold X for a Super Shot. Save: watch the cue, then press ← or → to dive.</div>
     </div>
     <div id="mapWrap"><canvas id="map" width="150" height="210"></canvas></div>
@@ -136,6 +151,7 @@
       <p id="cardBody"></p>
       <div class="row">
         <button id="resumeBtn" type="button" hidden>Resume</button>
+        <button id="matchdayNext" type="button" class="primary" hidden></button>
         <button id="retryBtn" type="button" class="primary">Play again</button>
         <button id="modeBack" type="button" hidden>Choose mode</button>
         <button id="practiceBack" type="button" hidden>Return to cup</button>

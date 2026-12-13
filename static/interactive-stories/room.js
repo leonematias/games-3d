@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {monitor} from './instruments.js';
 import {astronaut, probe} from './cast.js';
 import {mesh} from './shapes.js';
 import {station, chest, door, cell, shadow} from './station.js';
@@ -7,16 +8,13 @@ import {inside, path, distance} from './walk.mjs';
 const smooth=x=>T.MathUtils.smoothstep(x,0,1);
 const $=id=>document.getElementById(id);
 
-export function room(canPlay,stopAudio,speak,paused) {
+export function room({step,decide,notice,availability}) {
   const canvas=document.querySelector('canvas');
   let renderer;
   try {
     renderer=new T.WebGLRenderer({canvas,antialias:true});
   } catch {
-    $('hint').hidden=false;
-    $('hint').textContent='The 3D room needs WebGL. Try another browser or turn on graphics acceleration. You can still read.';
-    $('controls').hidden=true;
-    return {reset(){},pause(){},hint(){}};
+    return {reset(){availability(false,'The 3D station needs WebGL. You can still turn every page.');},select(){}};
   }
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -42,158 +40,74 @@ export function room(canPlay,stopAudio,speak,paused) {
   const player=nova.root.position, follow=new T.Vector3();
   const bootShadow=shadow(nova.root,1.5,1.01);
   const droneShadow=shadow(scene,1.25,1.08);
-  const reward=cell(scene);
+  const reward=cell(scene), screen=monitor(scene);
   const ring=mesh(scene,new T.RingGeometry(1.07,1.13,64),new T.MeshBasicMaterial({color:0x8af7ff}));
   ring.rotation.x=-Math.PI/2;
-  let clues, goal, route=[], face, gait, stride, power, dock, signal, last, timeout, audio;
+  // Each recovered instrument is also visible on the probe at the dock.
+  const gearShapes=[
+    null, new T.TorusGeometry(.27,.055,12,32), new T.BoxGeometry(.64,.042,.44),
+    new T.SphereGeometry(.23), new T.CylinderGeometry(.22,.22,.12),
+    new T.CylinderGeometry(.08,.14,.54), new T.BoxGeometry(.42,.08,.32),
+    new T.CapsuleGeometry(.11,.36), new T.TorusGeometry(.27,.07,12,32),
+    new T.ConeGeometry(.18,.49)
+  ];
+  const gear=gearShapes.map((shape,i)=>shape?mesh(scene,shape,i===6?0xe79b45:0x95c7ce):reward);
+  let chapter=0, goal, route=[], face, gait, stride, power, dock, signal, last;
   function pause(){keys.clear(); goal=null; route=[]; redraw();}
-  function reset(page){
-    pause();
-    clues=page;
-    power=dock=signal=null;
-    lights(false);
+  function reset(page,index){
+    pause();chapter=index;power=dock=signal=null;
+    lights(false);screen.hide();
+    for(const item of gear)item.visible=false;
     for(const o of objects){
-      o.opened=null;
-      o.lights?.(false);
+      o.opened=null;o.lights?.(false);
       if(o.box){
-        o.x=(o.name==='copper'?1:-1)*(page.swap?-2.48:2.48);
+        o.x=(o.name==='copper'?1:-1)*(index%2?-2.48:2.48);
         o.root.position.x=o.x;
       }
     }
-    player.set(0,0,2.8);
-    follow.copy(player);
-    face=nova.root.rotation.y=Math.PI;
-    gait=stride=0;
-    $('reply').hidden=true;
-    $('hint').hidden=$('replay').hidden=true;
-    $('controls').hidden=false;
-    objective(1,'Find the power cell');
-  }
-  function objective(step,text){
-    $('stage').textContent=step?'MISSION   0'+step+' / 03':'SIGNAL RECEIVED';
-    $('mission').textContent=text;
-  }
-  function hint(message) {
-    $('hint').textContent = message;
-    $('hint').hidden = false;
-    clearTimeout(timeout);
-    if (!dock) timeout = setTimeout(() => $('hint').hidden = true, 3500);
-  }
-  function wake() {
-    if (window.AudioContext) {
-      audio ??= new AudioContext();
-      audio.resume().catch(() => {});
-    }
-  }
-  function chime(notes) {
-    if (!audio) return;
-    notes.forEach((hz,i) => {
-      const tone = audio.createOscillator(), env = audio.createGain();
-      const t = audio.currentTime + i * .14;
-      tone.frequency.value = hz;
-      env.gain.setValueAtTime(0,t);
-      env.gain.linearRampToValueAtTime(.06,t+.02);
-      env.gain.exponentialRampToValueAtTime(.0001,t+.4);
-      tone.connect(env).connect(audio.destination);
-      tone.start(t); tone.stop(t+.42);
-    });
-  }
-  function step(){
-    if(!audio) return;
-    const t=audio.currentTime, tone=audio.createOscillator(),env=audio.createGain();
-    tone.type='triangle';
-    tone.frequency.setValueAtTime(176,t);
-    tone.frequency.exponentialRampToValueAtTime(62,t+.08);
-    env.gain.setValueAtTime(.028,t);
-    env.gain.exponentialRampToValueAtTime(.0001,t+.16);
-    tone.connect(env).connect(audio.destination);
-    tone.start(t);tone.stop(t+.17);
+    player.set(0,0,2.8);follow.copy(player);
+    face=nova.root.rotation.y=Math.PI;gait=stride=0;
+    availability(true);
   }
   function open(o){
-    if(!o) return hint('Walk up to a case or dock.');
+    if(!o || !step()) return;
     pause();
     face=Math.atan2(o.x-player.x,o.z-player.z);
+    if(!step().choices.some(c=>c.id===o.name)) return notice('Check the current mission above.');
+    if(o.box)o.opened=performance.now();
+    if(!decide(o.name))return;
     if(o.box){
-      o.opened=performance.now();
-      if(power) return hint('Power cell ready. Which dock has the probe?');
-      if(o.name!==clues.box){
-        chime([110]);
-        return hint('Empty case. Which metal did Nova see?');
-      }
-      power={x:o.x,opened:o.opened};
-      lights(true);
-      for(const item of objects) item.lights?.(true);
-      objective(2,'Recover the probe');
-      chime([164,328]);
-      hint('Power cell ready. Which dock has the probe?');
-    } else if(!power) hint('No power. Find the charged cell first.');
-    else if(o.name===clues.door) hint('This dock is silent. Where did Nova hear the beats?');
-    else {
-      dock=o;
-      o.opened=performance.now();
-      o.from=player.clone();
-      objective(3,'Answer the signal');
-      $('controls').hidden=true;
-      $('reply').hidden=false;
-      hint('Send the same number of beats back to Europa.');
-      chime([196,147,98]);
-      stopAudio();
+      power={x:o.x,opened:o.opened};lights(true);
+      for(const item of objects)item.lights?.(true);
+    }else{
+      dock=o;o.opened=performance.now();o.from=player.clone();screen.show(chapter,Math.sign(dock.x),false);
     }
   }
-  const counts=['zero','one','two','three','four','five'];
-  function reply(word){
-    if(!dock||signal||!canPlay()) return;
-    wake();
-    if(word!==clues.beats) return hint('Check the last paragraph. How many beats did Nova hear?');
-    stopAudio();
-    signal={beat:0,count:counts.indexOf(word),last:-1};
-    $('reply').hidden=true;
-    hint('Sending the signal…');
+  function select(id){
+    if(!step())return;
+    if(dock){
+      if(decide(id)){signal=performance.now();screen.show(chapter,Math.sign(dock.x),true);redraw();}
+      return;
+    }
+    const o=objects.find(item=>item.name===id);
+    if(!o)return;
+    pause();goal=o;
+    route=path(player,o.box?{x:o.x-Math.sign(o.x)*1.26,z:.46}:{x:o.x,z:-3});
     redraw();
-  }
-  for(const b of $('reply').children) b.onclick=()=>reply(b.dataset.count);
-
-  function transmit(dt,fast){
-    drone.pulse.visible=false;
-    if(!signal||signal.done) return false;
-    if(paused()) return true;
-    const beat=signal.beat, n=signal.count;
-    signal.beat+=dt/.45;
-    const i=Math.floor(beat);
-    if(i>=2*n+3){
-      signal.done=true;
-      objective(0,'First contact');
-      hint('You sent '+counts[n]+' beats. Something under the ice sent back '+counts[n+1]+'.');
-      $('replay').hidden=false;
-      return false;
-    }
-    if(i===n||i===n+1){
-      if(i!==signal.last) hint('Listening…');
-    } else {
-      const response=i>n;
-      if(i!==signal.last){
-        hint((response?'Receiving':'Sending')+'  '+ '• '.repeat(response?i-n-1:i+1));
-        chime([response?164:328]);
-      }
-      drone.pulse.visible=!fast;
-      drone.pulse.scale.setScalar(response?2-(beat-i):1+(beat-i));
-    }
-    signal.last=i;
-    return true;
   }
   function nearest(){
     return objects.find(o=>distance(player,o)<(o.box?1.88:2.03));
   }
   const moves={ArrowLeft:'l',ArrowUp:'u',ArrowDown:'d',ArrowRight:'r',KeyW:'u',KeyA:'l',KeyS:'d',KeyD:'r'};
   window.addEventListener('keydown',e=>{
-    if(e.altKey || e.metaKey || e.ctrlKey || document.querySelector('dialog').open) return;
-    if(dock&&['2','3','4'].includes(e.key)&&!e.repeat){reply(counts[Number(e.key)]);return;}
+    if(e.altKey || e.metaKey || e.ctrlKey || e.target.closest('select,input,.word')) return;
+
     const act=e.code==='Space'||e.code==='KeyE';
     if((!act&&!moves[e.code])||(e.code==='Space'&&e.target.closest('button,a'))) return;
     e.preventDefault();
-    if(dock || e.repeat || !canPlay()) return;
+    if(dock || e.repeat || !step()) return;
     $('room').focus();
-    wake(); goal=null; route=[];
+    goal=null; route=[];
     if(act) open(nearest());
     else keys.add(moves[e.code]);
     redraw();
@@ -201,8 +115,8 @@ export function room(canPlay,stopAudio,speak,paused) {
   window.addEventListener('keyup',e=>keys.delete(moves[e.code]));
   window.addEventListener('blur',pause);
   canvas.onclick=e=>{
-    if(dock || !canPlay()) return;
-    wake();pause();
+    if(dock || !step()) return;
+    pause();
     const r=canvas.getBoundingClientRect();
     ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},camera);
     if(r.bottom>window.innerHeight) canvas.scrollIntoView({block:'nearest'});
@@ -214,10 +128,8 @@ export function room(canPlay,stopAudio,speak,paused) {
     else {
       let obj=hit.object;
       while(obj.parent!==scene) obj=obj.parent;
-      goal=objects.find(o=>o.root===obj);
-      const destination=goal.box?{x:goal.x-Math.sign(goal.x)*1.26,z:.46}:{x:goal.x,z:-3};
-      route=path(player,destination);
-      if(!route.length) goal=null;
+      const picked=objects.find(o=>o.root===obj);
+      if(picked)select(picked.name);
     }
   };
 
@@ -257,12 +169,13 @@ export function room(canPlay,stopAudio,speak,paused) {
       } else o.slide.position.y=-3.1*progress;
       if(o.opened!==null && age<1600) active=true;
     }
-    reward.visible=!!power&&!dock&&t-power.opened<1550;
-    if(reward.visible){
+    const instrument=gear[chapter]??reward;
+    instrument.visible=!!power&&!dock&&t-power.opened<1550;
+    if(instrument.visible){
       const f=fast?1:smooth((t-power.opened)/800);
-      reward.position.set(power.x,1.08+1.21*f,.25);
-      reward.rotation.set(0,f*2*Math.PI,-.47);
-      reward.scale.setScalar(f);
+      instrument.position.set(power.x,1.08+1.21*f,.25);
+      instrument.rotation.set(0,f*2*Math.PI,-.47);
+      instrument.scale.setScalar(f);
     }
     const focus=dock?null:goal||nearest();
     const marker=goal||route.at(-1)||focus;
@@ -285,14 +198,27 @@ export function room(canPlay,stopAudio,speak,paused) {
       drone.root.position.set(dock.x+.21*side,.94+.5*fly,-4.64+2.53*fly);
       droneShadow.position.set(drone.root.position.x,.012,drone.root.position.z);
       drone.root.rotation.y=-side*.48*fly;
-      active=transmit(dt,fast)||active||elapsed<2;
+      const time=signal===null?0:Math.min(1,(t-signal)/1500);
+      const swing=Math.sin(Math.PI*time);
+      drone.root.rotation.z=(chapter===2?Math.PI*time:chapter===8?.55*swing:0);
+      drone.root.position.y+=([3,5,6,7,9].includes(chapter)?-.42:.24)*swing;
+      drone.pulse.visible=signal!==null && (chapter!==0 || Math.floor(time*6)%2===0);
+      drone.pulse.scale.setScalar(1+.8*swing);
+      if(chapter>0){
+        instrument.visible=true;
+        instrument.position.copy(drone.root.position);
+        instrument.position.y-=.4;
+        instrument.rotation.y=time*Math.PI;
+        instrument.scale.setScalar(.75);
+      }
+      active=active||elapsed<2||(signal!==null&&time<1);
     }
     const turn=face-nova.root.rotation.y;
     const angle=Math.atan2(Math.sin(turn),Math.cos(turn));
     nova.root.rotation.y+=angle*(fast?1:1-Math.exp(-17*dt));
-    const phase=gait;
+
     gait+=moved*4.18;
-    if(!dock&&Math.floor(phase/Math.PI)!==Math.floor(gait/Math.PI)) step();
+
     stride=T.MathUtils.damp(stride,moved>.001?1:0,17,dt);
     nova.pose(gait,stride,reach,look);
     bootShadow.position.y=.011-player.y;
@@ -332,5 +258,5 @@ export function room(canPlay,stopAudio,speak,paused) {
     renderer.render(scene,camera);
   }
   requestAnimationFrame(frame);
-  return {reset,pause,hint};
+  return {reset,select};
 }

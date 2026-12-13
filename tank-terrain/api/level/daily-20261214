@@ -1,0 +1,3468 @@
+{
+ "id": "daily-20261214",
+ "name": "Daily fort 14 Dec",
+ "order": 99,
+ "description": "Today's fort: desert, tier 3, clear. Same seed for everyone.",
+ "parSeconds": 450,
+ "daily": true,
+ "seed": 20261214,
+ "terrain": {
+  "heightmap": "/games-3d/tank-terrain/assets/heightmap_daily-20261214.png",
+  "colorTexture": "/games-3d/tank-terrain/assets/terrain_color_daily-20261214.jpg",
+  "preview": "/games-3d/tank-terrain/assets/preview_daily-20261214.jpg",
+  "size": 1300,
+  "maxHeight": 85,
+  "waterLevel": null,
+  "style": "desert",
+  "encoding": "rg16"
+ },
+ "sky": "desert",
+ "weather": "clear",
+ "objective": {
+  "type": "turrets",
+  "text": "Destroy every turret"
+ },
+ "player": {
+  "x": -395.6,
+  "z": 430.2,
+  "headingDeg": 136.3,
+  "weapons": [
+   "cannon",
+   "mg",
+   "missile",
+   "mortar"
+  ],
+  "lives": 3
+ },
+ "fort": {
+  "x": 412.7,
+  "z": -415.3,
+  "headingDeg": 43.7,
+  "hw": 78,
+  "hd": 64,
+  "walls": [
+   {
+    "x": 314.9,
+    "z": -420.3,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "steel",
+    "h": 4.0
+   },
+   {
+    "x": 320.5,
+    "z": -414.9,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "steel",
+    "h": 4.0
+   },
+   {
+    "x": 326.2,
+    "z": -409.5,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 331.8,
+    "z": -404.1,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 337.5,
+    "z": -398.7,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "brick",
+    "h": 4.0
+   },
+   {
+    "x": 343.1,
+    "z": -393.3,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 348.7,
+    "z": -388.0,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "steel",
+    "h": 4.0
+   },
+   {
+    "x": 354.4,
+    "z": -382.6,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 360.0,
+    "z": -377.2,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "brick",
+    "h": 4.0
+   },
+   {
+    "x": 365.6,
+    "z": -371.8,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "gate",
+    "h": 3.6
+   },
+   {
+    "x": 371.3,
+    "z": -366.4,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "gate",
+    "h": 3.6
+   },
+   {
+    "x": 376.9,
+    "z": -361.0,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "brick",
+    "h": 4.0
+   },
+   {
+    "x": 382.6,
+    "z": -355.6,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 388.2,
+    "z": -350.2,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 393.8,
+    "z": -344.8,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 399.5,
+    "z": -339.4,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 405.1,
+    "z": -334.1,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 410.7,
+    "z": -328.7,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "brick",
+    "h": 4.0
+   },
+   {
+    "x": 416.4,
+    "z": -323.3,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 422.0,
+    "z": -317.9,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "steel",
+    "h": 4.0
+   },
+   {
+    "x": 403.3,
+    "z": -512.8,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "steel",
+    "h": 4.0
+   },
+   {
+    "x": 409.0,
+    "z": -507.4,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 414.6,
+    "z": -502.0,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 420.3,
+    "z": -496.6,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 425.9,
+    "z": -491.3,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 431.5,
+    "z": -485.9,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 437.2,
+    "z": -480.5,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 442.8,
+    "z": -475.1,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 448.5,
+    "z": -469.7,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "steel",
+    "h": 4.0
+   },
+   {
+    "x": 454.1,
+    "z": -464.3,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 459.7,
+    "z": -458.9,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "brick",
+    "h": 4.0
+   },
+   {
+    "x": 465.4,
+    "z": -453.5,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 471.0,
+    "z": -448.1,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 476.6,
+    "z": -442.7,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "brick",
+    "h": 4.0
+   },
+   {
+    "x": 482.3,
+    "z": -437.4,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 487.9,
+    "z": -432.0,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 493.6,
+    "z": -426.6,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 499.2,
+    "z": -421.2,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "brick",
+    "h": 4.0
+   },
+   {
+    "x": 504.8,
+    "z": -415.8,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 510.5,
+    "z": -410.4,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "steel",
+    "h": 4.0
+   },
+   {
+    "x": 397.8,
+    "z": -512.6,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "steel",
+    "h": 4.0
+   },
+   {
+    "x": 392.2,
+    "z": -506.8,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 386.7,
+    "z": -501.1,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 381.2,
+    "z": -495.3,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "brick",
+    "h": 4.0
+   },
+   {
+    "x": 375.7,
+    "z": -489.5,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "steel",
+    "h": 4.0
+   },
+   {
+    "x": 370.1,
+    "z": -483.7,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "brick",
+    "h": 4.0
+   },
+   {
+    "x": 364.6,
+    "z": -477.9,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 359.1,
+    "z": -472.1,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 353.5,
+    "z": -466.4,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 348.0,
+    "z": -460.6,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 342.5,
+    "z": -454.8,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 337.0,
+    "z": -449.0,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "brick",
+    "h": 4.0
+   },
+   {
+    "x": 331.4,
+    "z": -443.2,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "brick",
+    "h": 4.0
+   },
+   {
+    "x": 325.9,
+    "z": -437.4,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "brick",
+    "h": 4.0
+   },
+   {
+    "x": 320.4,
+    "z": -431.7,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "brick",
+    "h": 4.0
+   },
+   {
+    "x": 314.8,
+    "z": -425.9,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "steel",
+    "h": 4.0
+   },
+   {
+    "x": 510.5,
+    "z": -404.8,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "steel",
+    "h": 4.0
+   },
+   {
+    "x": 505.0,
+    "z": -399.0,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 499.5,
+    "z": -393.3,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "steel",
+    "h": 4.0
+   },
+   {
+    "x": 493.9,
+    "z": -387.5,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 488.4,
+    "z": -381.7,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 482.9,
+    "z": -375.9,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 477.4,
+    "z": -370.1,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "brick",
+    "h": 4.0
+   },
+   {
+    "x": 471.8,
+    "z": -364.3,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 466.3,
+    "z": -358.6,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "brick",
+    "h": 4.0
+   },
+   {
+    "x": 460.8,
+    "z": -352.8,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "brick",
+    "h": 4.0
+   },
+   {
+    "x": 455.2,
+    "z": -347.0,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 449.7,
+    "z": -341.2,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "steel",
+    "h": 4.0
+   },
+   {
+    "x": 444.2,
+    "z": -335.4,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "steel",
+    "h": 4.0
+   },
+   {
+    "x": 438.7,
+    "z": -329.6,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "brick",
+    "h": 4.0
+   },
+   {
+    "x": 433.1,
+    "z": -323.9,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "steel",
+    "h": 4.0
+   },
+   {
+    "x": 427.6,
+    "z": -318.1,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "steel",
+    "h": 4.0
+   },
+   {
+    "x": 380.6,
+    "z": -415.9,
+    "yawDeg": 43.7,
+    "len": 5.9,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 384.9,
+    "z": -411.8,
+    "yawDeg": 43.7,
+    "len": 5.9,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 389.1,
+    "z": -407.8,
+    "yawDeg": 43.7,
+    "len": 5.9,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 393.4,
+    "z": -403.7,
+    "yawDeg": 43.7,
+    "len": 5.9,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 397.6,
+    "z": -399.6,
+    "yawDeg": 43.7,
+    "len": 5.9,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 401.9,
+    "z": -395.5,
+    "yawDeg": 43.7,
+    "len": 5.9,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 406.2,
+    "z": -391.5,
+    "yawDeg": 43.7,
+    "len": 5.9,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 410.4,
+    "z": -387.4,
+    "yawDeg": 43.7,
+    "len": 5.9,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 414.7,
+    "z": -383.3,
+    "yawDeg": 43.7,
+    "len": 5.9,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 410.7,
+    "z": -447.4,
+    "yawDeg": 43.7,
+    "len": 5.9,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 414.9,
+    "z": -443.3,
+    "yawDeg": 43.7,
+    "len": 5.9,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 419.2,
+    "z": -439.2,
+    "yawDeg": 43.7,
+    "len": 5.9,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 423.5,
+    "z": -435.2,
+    "yawDeg": 43.7,
+    "len": 5.9,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 427.7,
+    "z": -431.1,
+    "yawDeg": 43.7,
+    "len": 5.9,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 432.0,
+    "z": -427.0,
+    "yawDeg": 43.7,
+    "len": 5.9,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 436.2,
+    "z": -422.9,
+    "yawDeg": 43.7,
+    "len": 5.9,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 440.5,
+    "z": -418.9,
+    "yawDeg": 43.7,
+    "len": 5.9,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 444.8,
+    "z": -414.8,
+    "yawDeg": 43.7,
+    "len": 5.9,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 406.4,
+    "z": -447.2,
+    "yawDeg": 133.7,
+    "len": 6.2,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 402.1,
+    "z": -442.7,
+    "yawDeg": 133.7,
+    "len": 6.2,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 397.8,
+    "z": -438.2,
+    "yawDeg": 133.7,
+    "len": 6.2,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 393.5,
+    "z": -433.7,
+    "yawDeg": 133.7,
+    "len": 6.2,
+    "material": "wood",
+    "h": 3.2
+   },
+   {
+    "x": 389.2,
+    "z": -429.2,
+    "yawDeg": 133.7,
+    "len": 6.2,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 384.9,
+    "z": -424.7,
+    "yawDeg": 133.7,
+    "len": 6.2,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 380.6,
+    "z": -420.2,
+    "yawDeg": 133.7,
+    "len": 6.2,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 444.7,
+    "z": -410.5,
+    "yawDeg": 133.7,
+    "len": 6.2,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 440.4,
+    "z": -406.0,
+    "yawDeg": 133.7,
+    "len": 6.2,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 436.2,
+    "z": -401.5,
+    "yawDeg": 133.7,
+    "len": 6.2,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 431.9,
+    "z": -397.0,
+    "yawDeg": 133.7,
+    "len": 6.2,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 427.6,
+    "z": -392.5,
+    "yawDeg": 133.7,
+    "len": 6.2,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 423.3,
+    "z": -388.0,
+    "yawDeg": 133.7,
+    "len": 6.2,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 419.0,
+    "z": -383.5,
+    "yawDeg": 133.7,
+    "len": 6.2,
+    "material": "brick",
+    "h": 3.2
+   }
+  ],
+  "towers": [
+   {
+    "x": 400.5,
+    "z": -515.5,
+    "turret": "cannon",
+    "radius": 4.0,
+    "h": 8.0
+   },
+   {
+    "x": 513.3,
+    "z": -407.7,
+    "turret": "missile",
+    "radius": 4.0,
+    "h": 8.0
+   },
+   {
+    "x": 312.1,
+    "z": -423.0,
+    "turret": "laser",
+    "radius": 4.0,
+    "h": 8.0
+   },
+   {
+    "x": 424.8,
+    "z": -315.2,
+    "turret": "cannon",
+    "radius": 4.0,
+    "h": 8.0
+   }
+  ],
+  "turrets": [
+   {
+    "x": 401.5,
+    "z": -470.4,
+    "type": "gun"
+   },
+   {
+    "x": 450.7,
+    "z": -373.3,
+    "type": "cannon"
+   },
+   {
+    "x": 386.8,
+    "z": -460.9,
+    "type": "missile"
+   },
+   {
+    "x": 413.8,
+    "z": -367.8,
+    "type": "laser"
+   }
+  ],
+  "huts": [
+   {
+    "x": 354.8,
+    "z": -400.5,
+    "yawDeg": 43.7,
+    "w": 7.1,
+    "d": 6.8,
+    "h": 3.8
+   },
+   {
+    "x": 422.5,
+    "z": -357.1,
+    "yawDeg": 133.7,
+    "w": 7.6,
+    "d": 6.3,
+    "h": 4.1
+   },
+   {
+    "x": 494.1,
+    "z": -404.7,
+    "yawDeg": 43.7,
+    "w": 10.6,
+    "d": 5.5,
+    "h": 3.3
+   }
+  ],
+  "flag": {
+   "x": 412.7,
+   "z": -415.3
+  },
+  "barrels": [
+   {
+    "x": 486.7,
+    "z": -396.7
+   },
+   {
+    "x": 339.2,
+    "z": -411.7
+   },
+   {
+    "x": 339.6,
+    "z": -417.5
+   },
+   {
+    "x": 395.0,
+    "z": -486.2
+   },
+   {
+    "x": 470.0,
+    "z": -384.9
+   },
+   {
+    "x": 441.6,
+    "z": -366.7
+   },
+   {
+    "x": 422.7,
+    "z": -342.3
+   },
+   {
+    "x": 437.5,
+    "z": -372.3
+   },
+   {
+    "x": 490.4,
+    "z": -416.9
+   },
+   {
+    "x": 411.4,
+    "z": -346.9
+   }
+  ],
+  "reinforcements": [
+   {
+    "type": "heavy",
+    "x": 411.9,
+    "z": -471.0,
+    "headingDeg": 223.7
+   },
+   {
+    "type": "rocket",
+    "x": 468.3,
+    "z": -417.1,
+    "headingDeg": 223.7
+   },
+   {
+    "type": "scout",
+    "x": 444.5,
+    "z": -448.7,
+    "headingDeg": 223.7
+   }
+  ],
+  "helis": [
+   {
+    "x": 484.6,
+    "z": -490.5,
+    "role": "patrol",
+    "patrolRadius": 110
+   },
+   {
+    "x": 464.3,
+    "z": -430.7,
+    "role": "alarm",
+    "patrolRadius": 60
+   }
+  ],
+  "command": {
+   "x": 447.2,
+   "z": -451.4,
+   "yawDeg": 133.7,
+   "calls": [
+    "scout",
+    "rocket"
+   ],
+   "every": 40,
+   "max": 6
+  },
+  "keep": {
+   "hw": 26.5,
+   "hd": 21.8
+  }
+ },
+ "enemies": [
+  {
+   "type": "heavy",
+   "x": 403.0,
+   "z": -359.2,
+   "headingDeg": 135.5,
+   "patrolRadius": 14,
+   "home": "fort"
+  },
+  {
+   "type": "rocket",
+   "x": 359.8,
+   "z": -448.3,
+   "headingDeg": 48.1,
+   "patrolRadius": 14,
+   "home": "fort"
+  },
+  {
+   "type": "scout",
+   "x": 346.3,
+   "z": -412.0,
+   "headingDeg": 113.2,
+   "patrolRadius": 14,
+   "home": "fort"
+  },
+  {
+   "type": "heavy",
+   "x": 429.5,
+   "z": -468.8,
+   "headingDeg": 0.8,
+   "patrolRadius": 14,
+   "home": "fort"
+  },
+  {
+   "type": "trooper",
+   "x": 377.9,
+   "z": -382.5,
+   "headingDeg": 333.4,
+   "patrolRadius": 8,
+   "home": "fort"
+  },
+  {
+   "type": "trooper",
+   "x": 354.0,
+   "z": -423.6,
+   "headingDeg": 341.0,
+   "patrolRadius": 8,
+   "home": "fort"
+  },
+  {
+   "type": "trooper",
+   "x": 374.0,
+   "z": -438.1,
+   "headingDeg": 113.2,
+   "patrolRadius": 8,
+   "home": "fort"
+  },
+  {
+   "type": "scout",
+   "x": 286.8,
+   "z": 58.2,
+   "headingDeg": 85.4,
+   "patrolRadius": 16,
+   "home": "radar-1"
+  },
+  {
+   "type": "rocket",
+   "x": 281.2,
+   "z": 59.7,
+   "headingDeg": 353.6,
+   "patrolRadius": 16,
+   "home": "radar-1"
+  },
+  {
+   "type": "scout",
+   "x": 156.0,
+   "z": 282.0,
+   "headingDeg": 235.8,
+   "patrolRadius": 12,
+   "home": "camp-1",
+   "camp": "camp-1"
+  },
+  {
+   "type": "heavy",
+   "x": 158.7,
+   "z": 283.0,
+   "headingDeg": 279.3,
+   "patrolRadius": 12,
+   "home": "camp-1",
+   "camp": "camp-1"
+  },
+  {
+   "type": "scout",
+   "x": 139.5,
+   "z": 263.7,
+   "headingDeg": 257.9,
+   "patrolRadius": 12,
+   "home": "camp-1",
+   "camp": "camp-1"
+  },
+  {
+   "type": "scout",
+   "x": -119.0,
+   "z": 148.1,
+   "headingDeg": 43.3,
+   "patrolRadius": 22,
+   "home": "outpost-1"
+  },
+  {
+   "type": "rocket",
+   "x": -117.7,
+   "z": 153.9,
+   "headingDeg": 234.6,
+   "patrolRadius": 22,
+   "home": "outpost-1"
+  },
+  {
+   "type": "heavy",
+   "x": -122.0,
+   "z": 137.6,
+   "headingDeg": 107.9,
+   "patrolRadius": 22,
+   "home": "outpost-1"
+  },
+  {
+   "type": "trooper",
+   "x": -106.5,
+   "z": 155.8,
+   "headingDeg": 136.2,
+   "patrolRadius": 6,
+   "home": "outpost-1"
+  },
+  {
+   "type": "scout",
+   "x": 153.4,
+   "z": -106.0,
+   "headingDeg": 126.0,
+   "patrolRadius": 22,
+   "home": "outpost-2"
+  },
+  {
+   "type": "rocket",
+   "x": 150.5,
+   "z": -112.0,
+   "headingDeg": 323.5,
+   "patrolRadius": 22,
+   "home": "outpost-2"
+  },
+  {
+   "type": "heavy",
+   "x": 170.3,
+   "z": -112.1,
+   "headingDeg": 223.5,
+   "patrolRadius": 22,
+   "home": "outpost-2"
+  },
+  {
+   "type": "trooper",
+   "x": 147.1,
+   "z": -111.2,
+   "headingDeg": 127.6,
+   "patrolRadius": 6,
+   "home": "outpost-2"
+  }
+ ],
+ "turrets": [
+  {
+   "x": 298.5,
+   "z": 60.9,
+   "type": "gun",
+   "guard": "radar-1"
+  },
+  {
+   "x": -491.5,
+   "z": 140.3,
+   "type": "cannon",
+   "guard": "depot-1"
+  },
+  {
+   "x": 162.2,
+   "z": 263.7,
+   "type": "missile",
+   "guard": "camp-1"
+  },
+  {
+   "x": -113.4,
+   "z": 146.0,
+   "type": "missile",
+   "home": "outpost-1"
+  },
+  {
+   "x": 158.8,
+   "z": -108.5,
+   "type": "missile",
+   "home": "outpost-2"
+  }
+ ],
+ "targets": [
+  {
+   "type": "radar",
+   "x": 291.5,
+   "z": 65.9,
+   "yawDeg": 218.6,
+   "id": "radar-1"
+  },
+  {
+   "type": "depot",
+   "x": -483.5,
+   "z": 134.3,
+   "yawDeg": 174.3,
+   "id": "depot-1",
+   "tanks": 6
+  },
+  {
+   "type": "camp",
+   "x": 152.2,
+   "z": 271.7,
+   "yawDeg": 72.4,
+   "id": "camp-1",
+   "trucks": 3
+  }
+ ],
+ "supply": {
+  "route": [
+   [
+    -583.0,
+    608.7
+   ],
+   [
+    -488.3,
+    424.4
+   ]
+  ],
+  "trucks": 3,
+  "weapon": "laser"
+ },
+ "bridges": [],
+ "fords": [],
+ "wildlife": [],
+ "outposts": [
+  {
+   "id": "outpost-1",
+   "x": -113.4,
+   "z": 146.0,
+   "headingDeg": 114.9
+  },
+  {
+   "id": "outpost-2",
+   "x": 158.8,
+   "z": -108.5,
+   "headingDeg": 160.9
+  }
+ ],
+ "boss": null,
+ "pickups": [
+  {
+   "type": "ammo",
+   "x": 442.7,
+   "z": -443.0
+  },
+  {
+   "type": "battery",
+   "x": 381.4,
+   "z": -472.9
+  },
+  {
+   "type": "repair",
+   "x": 391.8,
+   "z": -365.9
+  },
+  {
+   "type": "ammo",
+   "x": 408.6,
+   "z": -483.7
+  },
+  {
+   "type": "repair",
+   "x": 406.2,
+   "z": -492.1
+  },
+  {
+   "type": "weapon",
+   "weapon": "rocket",
+   "x": 429.8,
+   "z": -414.1
+  },
+  {
+   "type": "repair",
+   "x": 395.6,
+   "z": -416.6
+  },
+  {
+   "type": "ammo",
+   "x": -104.4,
+   "z": 142.0
+  },
+  {
+   "type": "weapon",
+   "weapon": "laser",
+   "x": -122.4,
+   "z": 151.0
+  },
+  {
+   "type": "ammo",
+   "x": 167.8,
+   "z": -112.5
+  },
+  {
+   "type": "weapon",
+   "weapon": "nuke",
+   "x": 149.8,
+   "z": -103.5
+  },
+  {
+   "type": "ammo",
+   "x": -320.5,
+   "z": -357.7
+  },
+  {
+   "type": "ammo",
+   "x": 161.2,
+   "z": -209.7
+  },
+  {
+   "type": "ammo",
+   "x": 48.5,
+   "z": 538.1
+  },
+  {
+   "type": "ammo",
+   "x": -529.8,
+   "z": 200.0
+  },
+  {
+   "type": "ammo",
+   "x": 512.2,
+   "z": 409.6
+  },
+  {
+   "type": "ammo",
+   "x": -228.9,
+   "z": 271.4
+  },
+  {
+   "type": "ammo",
+   "x": 561.5,
+   "z": 196.9
+  },
+  {
+   "type": "battery",
+   "x": 534.6,
+   "z": -272.7
+  },
+  {
+   "type": "battery",
+   "x": -469.9,
+   "z": -588.4
+  },
+  {
+   "type": "battery",
+   "x": -77.5,
+   "z": 165.7
+  },
+  {
+   "type": "battery",
+   "x": -292.3,
+   "z": -96.6
+  },
+  {
+   "type": "battery",
+   "x": -325.3,
+   "z": -577.5
+  },
+  {
+   "type": "battery",
+   "x": 620.2,
+   "z": 210.6
+  },
+  {
+   "type": "repair",
+   "x": 507.0,
+   "z": 325.6
+  },
+  {
+   "type": "repair",
+   "x": -91.4,
+   "z": -461.3
+  },
+  {
+   "type": "repair",
+   "x": -143.2,
+   "z": -492.9
+  },
+  {
+   "type": "repair",
+   "x": -245.9,
+   "z": -629.5
+  },
+  {
+   "type": "repair",
+   "x": 383.0,
+   "z": -604.0
+  },
+  {
+   "type": "repair",
+   "x": -390.4,
+   "z": 566.1
+  }
+ ],
+ "props": [
+  {
+   "kind": "tree",
+   "model": "DatePalm",
+   "x": 465.8,
+   "z": 41.6,
+   "scale": 1.21,
+   "yawDeg": 53.3
+  },
+  {
+   "kind": "tree",
+   "model": "BaobabTree",
+   "x": 301.7,
+   "z": 318.6,
+   "scale": 1.45,
+   "yawDeg": 103.0
+  },
+  {
+   "kind": "tree",
+   "model": "DatePalm",
+   "x": -159.3,
+   "z": 391.2,
+   "scale": 1.05,
+   "yawDeg": 340.7
+  },
+  {
+   "kind": "tree",
+   "model": "BaobabTree",
+   "x": 263.8,
+   "z": -421.6,
+   "scale": 1.4,
+   "yawDeg": 41.7
+  },
+  {
+   "kind": "tree",
+   "model": "SaguaroCactus",
+   "x": -279.1,
+   "z": 600.8,
+   "scale": 1.23,
+   "yawDeg": 254.1
+  },
+  {
+   "kind": "tree",
+   "model": "SaguaroCactus",
+   "x": 180.1,
+   "z": -6.6,
+   "scale": 1.21,
+   "yawDeg": 221.4
+  },
+  {
+   "kind": "tree",
+   "model": "SaguaroCactus",
+   "x": 304.3,
+   "z": 115.5,
+   "scale": 1.11,
+   "yawDeg": 246.7
+  },
+  {
+   "kind": "tree",
+   "model": "JoshuaTree",
+   "x": 416.4,
+   "z": 338.8,
+   "scale": 1.84,
+   "yawDeg": 173.7
+  },
+  {
+   "kind": "tree",
+   "model": "JoshuaTree",
+   "x": 444.3,
+   "z": 632.8,
+   "scale": 2.26,
+   "yawDeg": 25.6
+  },
+  {
+   "kind": "tree",
+   "model": "JoshuaTree",
+   "x": 424.2,
+   "z": -91.7,
+   "scale": 2.06,
+   "yawDeg": 353.9
+  },
+  {
+   "kind": "tree",
+   "model": "JoshuaTree",
+   "x": 499.8,
+   "z": -170.1,
+   "scale": 2.12,
+   "yawDeg": 248.6
+  },
+  {
+   "kind": "tree",
+   "model": "SaguaroCactus",
+   "x": -587.8,
+   "z": 288.2,
+   "scale": 1.07,
+   "yawDeg": 45.4
+  },
+  {
+   "kind": "tree",
+   "model": "BaobabTree",
+   "x": 215.8,
+   "z": -376.7,
+   "scale": 1.41,
+   "yawDeg": 273.3
+  },
+  {
+   "kind": "tree",
+   "model": "DatePalm",
+   "x": -292.0,
+   "z": -325.3,
+   "scale": 1.15,
+   "yawDeg": 358.6
+  },
+  {
+   "kind": "tree",
+   "model": "DatePalm",
+   "x": 209.7,
+   "z": -339.4,
+   "scale": 1.06,
+   "yawDeg": 91.7
+  },
+  {
+   "kind": "tree",
+   "model": "SaguaroCactus",
+   "x": -475.1,
+   "z": 263.3,
+   "scale": 1.16,
+   "yawDeg": 20.6
+  },
+  {
+   "kind": "tree",
+   "model": "JoshuaTree",
+   "x": 230.1,
+   "z": -634.4,
+   "scale": 1.8,
+   "yawDeg": 109.0
+  },
+  {
+   "kind": "tree",
+   "model": "DragonBloodTree",
+   "x": -589.6,
+   "z": 532.9,
+   "scale": 1.24,
+   "yawDeg": 233.5
+  },
+  {
+   "kind": "tree",
+   "model": "FlatAcacia",
+   "x": 428.2,
+   "z": -114.0,
+   "scale": 2.21,
+   "yawDeg": 52.1
+  },
+  {
+   "kind": "tree",
+   "model": "SaguaroCactus",
+   "x": 577.4,
+   "z": -496.7,
+   "scale": 1.2,
+   "yawDeg": 238.6
+  },
+  {
+   "kind": "tree",
+   "model": "DatePalm",
+   "x": -178.5,
+   "z": 276.2,
+   "scale": 1.28,
+   "yawDeg": 328.0
+  },
+  {
+   "kind": "tree",
+   "model": "DatePalm",
+   "x": 406.1,
+   "z": 442.8,
+   "scale": 1.12,
+   "yawDeg": 304.6
+  },
+  {
+   "kind": "tree",
+   "model": "DatePalm",
+   "x": -496.7,
+   "z": 338.8,
+   "scale": 1.26,
+   "yawDeg": 185.6
+  },
+  {
+   "kind": "tree",
+   "model": "DragonBloodTree",
+   "x": 286.8,
+   "z": 426.0,
+   "scale": 1.15,
+   "yawDeg": 46.4
+  },
+  {
+   "kind": "tree",
+   "model": "DragonBloodTree",
+   "x": 21.1,
+   "z": -273.6,
+   "scale": 1.19,
+   "yawDeg": 9.2
+  },
+  {
+   "kind": "tree",
+   "model": "BaobabTree",
+   "x": 441.1,
+   "z": -165.7,
+   "scale": 1.31,
+   "yawDeg": 311.3
+  },
+  {
+   "kind": "tree",
+   "model": "JoshuaTree",
+   "x": 568.9,
+   "z": 615.4,
+   "scale": 2.31,
+   "yawDeg": 280.0
+  },
+  {
+   "kind": "tree",
+   "model": "DragonBloodTree",
+   "x": 211.3,
+   "z": 625.5,
+   "scale": 1.15,
+   "yawDeg": 264.9
+  },
+  {
+   "kind": "tree",
+   "model": "BaobabTree",
+   "x": 162.9,
+   "z": 185.4,
+   "scale": 1.32,
+   "yawDeg": 33.6
+  },
+  {
+   "kind": "tree",
+   "model": "FlatAcacia",
+   "x": -610.3,
+   "z": -31.2,
+   "scale": 1.93,
+   "yawDeg": 70.4
+  },
+  {
+   "kind": "tree",
+   "model": "FlatAcacia",
+   "x": 313.8,
+   "z": -98.3,
+   "scale": 1.93,
+   "yawDeg": 202.0
+  },
+  {
+   "kind": "tree",
+   "model": "DragonBloodTree",
+   "x": -69.4,
+   "z": -138.0,
+   "scale": 1.14,
+   "yawDeg": 261.5
+  },
+  {
+   "kind": "tree",
+   "model": "DatePalm",
+   "x": 425.0,
+   "z": 466.4,
+   "scale": 1.13,
+   "yawDeg": 268.6
+  },
+  {
+   "kind": "tree",
+   "model": "SaguaroCactus",
+   "x": -231.8,
+   "z": 436.0,
+   "scale": 1.05,
+   "yawDeg": 205.9
+  },
+  {
+   "kind": "tree",
+   "model": "DatePalm",
+   "x": 114.4,
+   "z": 601.0,
+   "scale": 1.13,
+   "yawDeg": 127.5
+  },
+  {
+   "kind": "tree",
+   "model": "SaguaroCactus",
+   "x": -607.4,
+   "z": -102.4,
+   "scale": 1.14,
+   "yawDeg": 319.2
+  },
+  {
+   "kind": "tree",
+   "model": "FlatAcacia",
+   "x": 275.5,
+   "z": 213.8,
+   "scale": 2.14,
+   "yawDeg": 303.0
+  },
+  {
+   "kind": "tree",
+   "model": "JoshuaTree",
+   "x": 318.5,
+   "z": 314.5,
+   "scale": 2.24,
+   "yawDeg": 164.9
+  },
+  {
+   "kind": "tree",
+   "model": "BaobabTree",
+   "x": -70.4,
+   "z": 200.4,
+   "scale": 1.21,
+   "yawDeg": 357.2
+  },
+  {
+   "kind": "tree",
+   "model": "JoshuaTree",
+   "x": -385.8,
+   "z": 525.0,
+   "scale": 2.38,
+   "yawDeg": 193.6
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 241.1,
+   "z": -313.3,
+   "scale": 1.04,
+   "yawDeg": 337.6
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 334.1,
+   "z": -291.5,
+   "scale": 1.05,
+   "yawDeg": 265.0
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -578.6,
+   "z": 356.9,
+   "scale": 0.86,
+   "yawDeg": 265.9
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -567.3,
+   "z": 332.9,
+   "scale": 1.11,
+   "yawDeg": 163.8
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -190.2,
+   "z": 430.7,
+   "scale": 1.04,
+   "yawDeg": 316.3
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 201.3,
+   "z": -493.3,
+   "scale": 0.98,
+   "yawDeg": 38.8
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -327.6,
+   "z": 174.9,
+   "scale": 1.35,
+   "yawDeg": 322.6
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 542.3,
+   "z": 517.5,
+   "scale": 0.75,
+   "yawDeg": 291.5
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 68.2,
+   "z": -588.2,
+   "scale": 1.59,
+   "yawDeg": 272.7
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -495.9,
+   "z": -462.7,
+   "scale": 1.56,
+   "yawDeg": 104.5
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 543.7,
+   "z": -181.6,
+   "scale": 1.6,
+   "yawDeg": 318.8
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -156.8,
+   "z": -152.8,
+   "scale": 1.18,
+   "yawDeg": 6.7
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 168.9,
+   "z": -621.6,
+   "scale": 1.2,
+   "yawDeg": 309.1
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -110.4,
+   "z": -124.0,
+   "scale": 1.18,
+   "yawDeg": 154.4
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 32.1,
+   "z": 420.3,
+   "scale": 0.86,
+   "yawDeg": 213.4
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 527.9,
+   "z": 352.7,
+   "scale": 1.21,
+   "yawDeg": 6.8
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -500.4,
+   "z": -297.4,
+   "scale": 1.56,
+   "yawDeg": 230.1
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -149.9,
+   "z": 128.6,
+   "scale": 1.2,
+   "yawDeg": 348.3
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 511.0,
+   "z": 199.9,
+   "scale": 0.74,
+   "yawDeg": 221.6
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 43.6,
+   "z": -141.7,
+   "scale": 0.8,
+   "yawDeg": 331.5
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 280.9,
+   "z": -25.6,
+   "scale": 1.26,
+   "yawDeg": 173.6
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -0.9,
+   "z": -322.9,
+   "scale": 0.97,
+   "yawDeg": 116.1
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 625.6,
+   "z": -76.4,
+   "scale": 1.05,
+   "yawDeg": 236.0
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -256.2,
+   "z": -487.2,
+   "scale": 1.44,
+   "yawDeg": 349.2
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -8.2,
+   "z": -204.8,
+   "scale": 1.24,
+   "yawDeg": 250.7
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 190.4,
+   "z": 556.4,
+   "scale": 0.7,
+   "yawDeg": 110.5
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 624.1,
+   "z": -326.9,
+   "scale": 0.99,
+   "yawDeg": 149.1
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -353.7,
+   "z": -280.6,
+   "scale": 1.52,
+   "yawDeg": 64.8
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -58.8,
+   "z": 60.7,
+   "scale": 1.45,
+   "yawDeg": 0.6
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -589.8,
+   "z": 87.7,
+   "scale": 0.92,
+   "yawDeg": 28.0
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 300.7,
+   "z": -568.4,
+   "scale": 0.97,
+   "yawDeg": 36.9
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 146.4,
+   "z": 390.9,
+   "scale": 0.83,
+   "yawDeg": 59.7
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -403.3,
+   "z": -447.7,
+   "scale": 1.45,
+   "yawDeg": 198.9
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 122.4,
+   "z": 46.3,
+   "scale": 0.82,
+   "yawDeg": 280.0
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -193.2,
+   "z": 168.0,
+   "scale": 1.49,
+   "yawDeg": 4.9
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 335.6,
+   "z": -151.1,
+   "scale": 1.23,
+   "yawDeg": 353.6
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 428.1,
+   "z": 270.1,
+   "scale": 1.02,
+   "yawDeg": 193.6
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 488.4,
+   "z": -50.5,
+   "scale": 0.72,
+   "yawDeg": 220.5
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -457.6,
+   "z": -621.8,
+   "scale": 1.01,
+   "yawDeg": 104.1
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -599.6,
+   "z": -205.1,
+   "scale": 0.79,
+   "yawDeg": 152.6
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 538.8,
+   "z": 124.4,
+   "scale": 0.74,
+   "yawDeg": 312.5
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 339.0,
+   "z": 637.5,
+   "scale": 0.98,
+   "yawDeg": 337.1
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -554.7,
+   "z": 363.4,
+   "scale": 0.88,
+   "yawDeg": 43.6
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -571.9,
+   "z": 223.4,
+   "scale": 0.93,
+   "yawDeg": 117.0
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -564.9,
+   "z": 528.8,
+   "scale": 1.18,
+   "yawDeg": 166.6
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 498.3,
+   "z": 243.0,
+   "scale": 1.08,
+   "yawDeg": 103.3
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 411.9,
+   "z": 590.4,
+   "scale": 0.82,
+   "yawDeg": 164.4
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -549.1,
+   "z": 587.8,
+   "scale": 1.56,
+   "yawDeg": 3.5
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 118.3,
+   "z": 583.6,
+   "scale": 1.35,
+   "yawDeg": 105.5
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -218.0,
+   "z": -324.5,
+   "scale": 0.71,
+   "yawDeg": 31.9
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 210.3,
+   "z": -199.8,
+   "scale": 1.11,
+   "yawDeg": 317.3
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -224.3,
+   "z": -237.1,
+   "scale": 1.53,
+   "yawDeg": 274.4
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -137.5,
+   "z": 313.3,
+   "scale": 1.31,
+   "yawDeg": 315.0
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 261.9,
+   "z": -336.2,
+   "scale": 1.27,
+   "yawDeg": 338.3
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -32.9,
+   "z": -258.3,
+   "scale": 1.33,
+   "yawDeg": 225.4
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 559.3,
+   "z": -148.7,
+   "scale": 0.76,
+   "yawDeg": 268.3
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 524.7,
+   "z": 311.0,
+   "scale": 1.25,
+   "yawDeg": 235.5
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -291.0,
+   "z": -587.8,
+   "scale": 0.81,
+   "yawDeg": 184.0
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 542.0,
+   "z": -473.7,
+   "scale": 1.26,
+   "yawDeg": 85.0
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 52.6,
+   "z": 409.1,
+   "scale": 1.45,
+   "yawDeg": 334.0
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 219.4,
+   "z": -433.1,
+   "scale": 1.37,
+   "yawDeg": 162.4
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -253.2,
+   "z": -16.7,
+   "scale": 1.0,
+   "yawDeg": 296.3
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 536.4,
+   "z": -392.1,
+   "scale": 1.33,
+   "yawDeg": 75.8
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -562.9,
+   "z": 108.3,
+   "scale": 1.38,
+   "yawDeg": 192.3
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 339.7,
+   "z": 411.9,
+   "scale": 1.3,
+   "yawDeg": 104.6
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 167.9,
+   "z": 500.3,
+   "scale": 0.78,
+   "yawDeg": 132.0
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 142.0,
+   "z": 228.0,
+   "scale": 1.4,
+   "yawDeg": 348.3
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 277.5,
+   "z": -474.7,
+   "scale": 0.98,
+   "yawDeg": 170.0
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 366.0,
+   "z": -196.0,
+   "scale": 1.25,
+   "yawDeg": 85.2
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -94.9,
+   "z": -63.1,
+   "scale": 0.75,
+   "yawDeg": 229.9
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 401.8,
+   "z": -626.8,
+   "scale": 1.41,
+   "yawDeg": 191.8
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -228.3,
+   "z": -603.4,
+   "scale": 1.37,
+   "yawDeg": 286.9
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 13.2,
+   "z": -473.7,
+   "scale": 1.23,
+   "yawDeg": 225.1
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 30.6,
+   "z": -362.5,
+   "scale": 1.27,
+   "yawDeg": 53.8
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -18.6,
+   "z": 206.4,
+   "scale": 1.52,
+   "yawDeg": 129.4
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 82.8,
+   "z": -517.5,
+   "scale": 1.52,
+   "yawDeg": 106.1
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -418.5,
+   "z": -66.1,
+   "scale": 0.97,
+   "yawDeg": 211.8
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -80.1,
+   "z": 499.2,
+   "scale": 0.88,
+   "yawDeg": 137.8
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -619.9,
+   "z": -411.2,
+   "scale": 0.8,
+   "yawDeg": 290.2
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -570.6,
+   "z": 444.3,
+   "scale": 0.84,
+   "yawDeg": 68.4
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 605.3,
+   "z": 115.3,
+   "scale": 1.12,
+   "yawDeg": 150.3
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 70.5,
+   "z": 592.0,
+   "scale": 0.72,
+   "yawDeg": 198.8
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -233.9,
+   "z": -1.5,
+   "scale": 1.49,
+   "yawDeg": 97.2
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 460.8,
+   "z": -594.1,
+   "scale": 1.49,
+   "yawDeg": 44.2
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 550.3,
+   "z": 57.6,
+   "scale": 1.46,
+   "yawDeg": 55.7
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 487.8,
+   "z": 605.3,
+   "scale": 0.83,
+   "yawDeg": 257.6
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 61.2,
+   "z": -178.8,
+   "scale": 1.06,
+   "yawDeg": 289.4
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 583.2,
+   "z": 142.3,
+   "scale": 1.43,
+   "yawDeg": 11.7
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -611.9,
+   "z": 440.1,
+   "scale": 1.5,
+   "yawDeg": 109.3
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -61.8,
+   "z": -75.1,
+   "scale": 0.83,
+   "yawDeg": 299.6
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 572.3,
+   "z": 412.0,
+   "scale": 1.27,
+   "yawDeg": 188.3
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -258.2,
+   "z": -148.2,
+   "scale": 1.39,
+   "yawDeg": 178.9
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 207.4,
+   "z": 59.7,
+   "scale": 0.93,
+   "yawDeg": 131.6
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 96.1,
+   "z": -329.4,
+   "scale": 1.01,
+   "yawDeg": 295.1
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -375.4,
+   "z": 374.5,
+   "scale": 1.38,
+   "yawDeg": 200.6
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -108.8,
+   "z": 380.0,
+   "scale": 1.53,
+   "yawDeg": 48.8
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 372.5,
+   "z": 57.5,
+   "scale": 1.54,
+   "yawDeg": 313.5
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -426.2,
+   "z": 426.9,
+   "scale": 1.05,
+   "yawDeg": 101.3
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -102.8,
+   "z": -86.3,
+   "scale": 1.17,
+   "yawDeg": 230.5
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -462.5,
+   "z": 213.4,
+   "scale": 1.15,
+   "yawDeg": 170.8
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 183.3,
+   "z": 285.7,
+   "scale": 1.27,
+   "yawDeg": 210.4
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 307.9,
+   "z": -493.4,
+   "scale": 1.18,
+   "yawDeg": 18.0
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 163.2,
+   "z": -301.5,
+   "scale": 1.48,
+   "yawDeg": 89.4
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -457.7,
+   "z": -191.2,
+   "scale": 0.98,
+   "yawDeg": 3.6
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -20.0,
+   "z": 279.0,
+   "scale": 1.58,
+   "yawDeg": 4.2
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 215.1,
+   "z": -69.2,
+   "scale": 1.33,
+   "yawDeg": 31.7
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -463.7,
+   "z": 352.5,
+   "scale": 1.04,
+   "yawDeg": 349.1
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -513.4,
+   "z": 139.3,
+   "scale": 1.35,
+   "yawDeg": 236.1
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 541.2,
+   "z": -379.9,
+   "scale": 0.84,
+   "yawDeg": 264.0
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -42.4,
+   "z": -519.8,
+   "scale": 0.79,
+   "yawDeg": 29.9
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 273.1,
+   "z": -142.2,
+   "scale": 1.6,
+   "yawDeg": 92.1
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 441.2,
+   "z": -603.7,
+   "scale": 1.06,
+   "yawDeg": 76.8
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -252.8,
+   "z": 373.7,
+   "scale": 1.45,
+   "yawDeg": 340.7
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 363.6,
+   "z": 510.2,
+   "scale": 0.89,
+   "yawDeg": 208.7
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 599.8,
+   "z": -346.6,
+   "scale": 1.39,
+   "yawDeg": 223.2
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -74.3,
+   "z": -340.1,
+   "scale": 0.96,
+   "yawDeg": 114.8
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -532.7,
+   "z": 519.7,
+   "scale": 0.78,
+   "yawDeg": 32.0
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -616.7,
+   "z": -8.2,
+   "scale": 1.47,
+   "yawDeg": 105.4
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 483.8,
+   "z": -574.1,
+   "scale": 1.03,
+   "yawDeg": 3.9
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -346.5,
+   "z": -195.3,
+   "scale": 0.9,
+   "yawDeg": 268.0
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": 537.7,
+   "z": -93.6,
+   "scale": 0.83,
+   "yawDeg": 140.5
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -158.3,
+   "z": -630.3,
+   "scale": 1.11,
+   "yawDeg": 115.5
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": 103.3,
+   "z": 236.9,
+   "scale": 1.0,
+   "yawDeg": 116.0
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -299.4,
+   "z": -306.1,
+   "scale": 0.9,
+   "yawDeg": 3.8
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": -632.6,
+   "z": 214.2,
+   "scale": 0.96,
+   "yawDeg": 305.3
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": -208.4,
+   "z": -38.4,
+   "scale": 1.02,
+   "yawDeg": 183.9
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -572.9,
+   "z": -377.5,
+   "scale": 0.93,
+   "yawDeg": 356.6
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": 363.0,
+   "z": -602.0,
+   "scale": 0.94,
+   "yawDeg": 113.9
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": 28.3,
+   "z": -136.1,
+   "scale": 0.97,
+   "yawDeg": 171.3
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": -277.6,
+   "z": -132.1,
+   "scale": 0.86,
+   "yawDeg": 314.6
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": 444.7,
+   "z": 404.0,
+   "scale": 0.9,
+   "yawDeg": 182.8
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -320.3,
+   "z": -22.6,
+   "scale": 0.86,
+   "yawDeg": 123.8
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": 96.3,
+   "z": -169.5,
+   "scale": 0.97,
+   "yawDeg": 98.6
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": 248.2,
+   "z": -367.7,
+   "scale": 0.9,
+   "yawDeg": 179.5
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -539.8,
+   "z": -362.9,
+   "scale": 1.23,
+   "yawDeg": 204.0
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": -360.1,
+   "z": -79.8,
+   "scale": 0.81,
+   "yawDeg": 341.7
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": -153.7,
+   "z": 461.2,
+   "scale": 0.96,
+   "yawDeg": 247.0
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -249.6,
+   "z": -93.8,
+   "scale": 1.01,
+   "yawDeg": 116.0
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": -371.7,
+   "z": 107.5,
+   "scale": 0.88,
+   "yawDeg": 327.3
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": 30.7,
+   "z": 27.9,
+   "scale": 0.81,
+   "yawDeg": 162.9
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": 592.8,
+   "z": 575.8,
+   "scale": 1.21,
+   "yawDeg": 88.2
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": -54.1,
+   "z": -546.7,
+   "scale": 1.07,
+   "yawDeg": 0.3
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -290.6,
+   "z": -239.5,
+   "scale": 0.81,
+   "yawDeg": 110.5
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": 482.8,
+   "z": 360.4,
+   "scale": 0.85,
+   "yawDeg": 233.8
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": -260.1,
+   "z": -354.1,
+   "scale": 0.86,
+   "yawDeg": 233.6
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -605.5,
+   "z": 320.3,
+   "scale": 1.22,
+   "yawDeg": 318.1
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": 611.8,
+   "z": 626.1,
+   "scale": 1.27,
+   "yawDeg": 23.0
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -140.3,
+   "z": -361.9,
+   "scale": 1.01,
+   "yawDeg": 164.4
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": 453.3,
+   "z": -107.8,
+   "scale": 1.28,
+   "yawDeg": 290.0
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -366.9,
+   "z": -126.4,
+   "scale": 1.28,
+   "yawDeg": 52.3
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": 327.2,
+   "z": -81.4,
+   "scale": 0.97,
+   "yawDeg": 43.7
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": -164.9,
+   "z": 464.9,
+   "scale": 0.92,
+   "yawDeg": 35.4
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": 71.3,
+   "z": 409.6,
+   "scale": 0.83,
+   "yawDeg": 172.9
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -223.0,
+   "z": 385.6,
+   "scale": 1.14,
+   "yawDeg": 342.2
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": -215.6,
+   "z": -163.9,
+   "scale": 0.96,
+   "yawDeg": 8.0
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": 392.8,
+   "z": 394.3,
+   "scale": 1.09,
+   "yawDeg": 272.0
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": 253.4,
+   "z": 305.6,
+   "scale": 1.22,
+   "yawDeg": 69.9
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": -294.8,
+   "z": 218.9,
+   "scale": 0.86,
+   "yawDeg": 331.4
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": -332.6,
+   "z": -567.6,
+   "scale": 0.87,
+   "yawDeg": 141.4
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": 97.3,
+   "z": -531.8,
+   "scale": 1.08,
+   "yawDeg": 109.3
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": 193.7,
+   "z": 351.0,
+   "scale": 1.26,
+   "yawDeg": 18.1
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": 11.1,
+   "z": -592.0,
+   "scale": 1.02,
+   "yawDeg": 31.5
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": 612.6,
+   "z": -231.2,
+   "scale": 1.13,
+   "yawDeg": 172.0
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": 74.1,
+   "z": -51.5,
+   "scale": 0.98,
+   "yawDeg": 345.1
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": 161.9,
+   "z": -626.9,
+   "scale": 0.96,
+   "yawDeg": 335.8
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": 125.4,
+   "z": 550.9,
+   "scale": 1.0,
+   "yawDeg": 338.4
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": -564.5,
+   "z": 387.6,
+   "scale": 0.99,
+   "yawDeg": 195.0
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": 119.6,
+   "z": 440.0,
+   "scale": 0.92,
+   "yawDeg": 141.0
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": 403.5,
+   "z": 602.1,
+   "scale": 0.95,
+   "yawDeg": 318.9
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -600.2,
+   "z": 396.1,
+   "scale": 0.99,
+   "yawDeg": 44.3
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": -523.7,
+   "z": -582.0,
+   "scale": 1.23,
+   "yawDeg": 51.7
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": 81.3,
+   "z": -366.7,
+   "scale": 1.17,
+   "yawDeg": 48.3
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": 254.4,
+   "z": 195.8,
+   "scale": 0.98,
+   "yawDeg": 273.8
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -56.3,
+   "z": 430.7,
+   "scale": 0.85,
+   "yawDeg": 252.3
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": 400.0,
+   "z": -178.1,
+   "scale": 1.24,
+   "yawDeg": 184.1
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -162.7,
+   "z": -305.1,
+   "scale": 0.83,
+   "yawDeg": 230.9
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": -322.7,
+   "z": -533.6,
+   "scale": 1.17,
+   "yawDeg": 287.9
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": -530.4,
+   "z": -476.5,
+   "scale": 1.23,
+   "yawDeg": 163.1
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": -125.1,
+   "z": 582.9,
+   "scale": 1.02,
+   "yawDeg": 102.7
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": -169.3,
+   "z": -141.3,
+   "scale": 1.15,
+   "yawDeg": 279.7
+  }
+ ],
+ "road": [
+  [
+   -395.6,
+   430.2
+  ],
+  [
+   -382.4,
+   414.7
+  ],
+  [
+   -369.3,
+   399.1
+  ],
+  [
+   -356.1,
+   383.6
+  ],
+  [
+   -342.9,
+   368.0
+  ],
+  [
+   -329.7,
+   352.5
+  ],
+  [
+   -316.6,
+   336.9
+  ],
+  [
+   -303.4,
+   321.4
+  ],
+  [
+   -290.2,
+   305.8
+  ],
+  [
+   -277.0,
+   290.3
+  ],
+  [
+   -263.9,
+   274.7
+  ],
+  [
+   -250.7,
+   259.2
+  ],
+  [
+   -237.5,
+   243.6
+  ],
+  [
+   -224.3,
+   228.1
+  ],
+  [
+   -211.2,
+   212.5
+  ],
+  [
+   -194.6,
+   201.3
+  ],
+  [
+   -176.1,
+   192.7
+  ],
+  [
+   -157.6,
+   184.1
+  ],
+  [
+   -139.1,
+   175.5
+  ],
+  [
+   -120.5,
+   166.9
+  ],
+  [
+   -102.0,
+   158.3
+  ],
+  [
+   -83.5,
+   149.7
+  ],
+  [
+   -65.0,
+   141.1
+  ],
+  [
+   -46.4,
+   132.5
+  ],
+  [
+   -27.9,
+   123.9
+  ],
+  [
+   -9.4,
+   115.3
+  ],
+  [
+   9.1,
+   106.7
+  ],
+  [
+   27.7,
+   98.1
+  ],
+  [
+   46.2,
+   89.5
+  ],
+  [
+   64.7,
+   80.9
+  ],
+  [
+   80.3,
+   69.6
+  ],
+  [
+   86.9,
+   50.3
+  ],
+  [
+   93.6,
+   31.0
+  ],
+  [
+   100.3,
+   11.7
+  ],
+  [
+   107.0,
+   -7.6
+  ],
+  [
+   113.7,
+   -26.9
+  ],
+  [
+   120.3,
+   -46.2
+  ],
+  [
+   127.0,
+   -65.5
+  ],
+  [
+   133.7,
+   -84.8
+  ],
+  [
+   140.4,
+   -104.1
+  ],
+  [
+   147.1,
+   -123.4
+  ],
+  [
+   153.7,
+   -142.7
+  ],
+  [
+   160.4,
+   -162.0
+  ],
+  [
+   167.1,
+   -181.3
+  ],
+  [
+   173.8,
+   -200.6
+  ],
+  [
+   180.5,
+   -219.9
+  ],
+  [
+   191.8,
+   -236.1
+  ],
+  [
+   207.7,
+   -249.0
+  ],
+  [
+   223.6,
+   -261.9
+  ],
+  [
+   239.5,
+   -274.8
+  ],
+  [
+   255.4,
+   -287.7
+  ],
+  [
+   271.4,
+   -300.7
+  ],
+  [
+   287.3,
+   -313.6
+  ],
+  [
+   303.2,
+   -326.5
+  ],
+  [
+   319.1,
+   -339.4
+  ],
+  [
+   335.1,
+   -352.4
+  ],
+  [
+   351.0,
+   -365.3
+  ],
+  [
+   366.9,
+   -378.2
+  ],
+  [
+   382.8,
+   -391.1
+  ],
+  [
+   398.8,
+   -404.0
+  ],
+  [
+   412.7,
+   -415.3
+  ]
+ ]
+}

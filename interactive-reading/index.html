@@ -5,38 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Interactive Reading</title>
 <link rel="stylesheet" href="/games-3d/static/interactive-reading/shelf.css">
-<script type="module" src="/games-3d/static/interactive-reading/shelf.js"></script>
 </head>
 <body>
 <main>
-  <a class="back" href="/games-3d/#narratives" aria-label="Back to arcade">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg><span>Arcade</span>
-  </a>
   <header>
+    <a class="back" href="/games-3d/#narratives" aria-label="Back to arcade">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg>Arcade
+    </a>
     <h1>Interactive <span>Reading</span></h1>
-    <h2 id="pick">Pick a book</h2>
   </header>
   <nav aria-labelledby="pick">
-    <button type="button" id="prev" hidden aria-label="Previous books">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg>
-    </button>
-    <ul id="books">
-      <li>
-        <a class="book" href="/games-3d/dark-orbit" aria-label="Open book Dark Orbit">
-          <div class="cover"><img src="/games-3d/static/interactive-stories/orbit-cover.jpg" alt="Dark Orbit"></div>
-          <span class="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg>Open book</span>
-        </a>
-      </li>
-      <li>
-        <a class="book" href="/games-3d/peles-promise" aria-label="Open book Pelé’s Promise">
-          <div class="cover"><img src="/games-3d/static/peles-promise/cover.jpg" alt="Pelé’s Promise"></div>
-          <span class="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg>Open book</span>
-        </a>
-      </li>
-    </ul>
-    <button type="button" id="next" hidden aria-label="Next books">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg>
-    </button>
+    <div class="shelf-nav">
+      <h2 id="pick">Pick a book</h2>
+      <a class="more" href="#shelf-2">More books <span aria-hidden="true">↓</span></a>
+    </div>
+    <div class="bookcase">
+      <ul class="shelf" id="shelf-1" aria-label="Shelf 1">
+        <li>
+          <a class="book" href="/games-3d/dark-orbit" aria-label="Open book Dark Orbit">
+            <span class="cover"><img src="/games-3d/static/interactive-stories/orbit-cover.jpg" alt=""></span>
+            <span class="title">Dark Orbit <span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+        </li>
+        <li>
+          <a class="book" href="/games-3d/peles-promise" aria-label="Open book Pelé’s Promise">
+            <span class="cover"><img src="/games-3d/static/peles-promise/cover.jpg" alt=""></span>
+            <span class="title">Pelé’s Promise <span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+        </li>
+      </ul>
+      <ul class="shelf" id="shelf-2" aria-label="Shelf 2">
+        <li>
+          <a class="book" href="/games-3d/messi-next-pass" aria-label="Open book Leo Messi and the Next Pass">
+            <span class="cover"><img src="/games-3d/static/messi-next-pass/cover.jpg" alt=""></span>
+            <span class="title">Leo Messi and the Next Pass <span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+        </li>
+        <li>
+          <a class="book" href="/games-3d/columbus-voyage" aria-label="Open book Columbus and the Island with Two Names">
+            <span class="cover"><img src="/games-3d/static/columbus-voyage/cover.jpg" alt=""></span>
+            <span class="title">Columbus and the Island with Two Names <span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+        </li>
+      </ul>
+      <ul class="shelf" id="shelf-3" aria-label="Shelf 3">
+        <li>
+          <a class="book" href="/games-3d/argentina-extra-time" aria-label="Open book Argentina in Extra Time">
+            <span class="cover"><img src="/games-3d/static/argentina-extra-time/cover.jpg" alt=""></span>
+            <span class="title">Argentina in Extra Time <span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+        </li>
+      </ul>
+    </div>
   </nav>
 </main>
 </body>

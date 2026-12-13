@@ -1,0 +1,10 @@
+:root{--ink:#172d47;--paper:#faf4df}
+article{background:#faf4df}
+header,h1,footer{color:#15365c}
+h1 em{color:#366d9a}
+figure #art{height:clamp(135px,22vh,238px);object-position:center}
+.match-record{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid #a9b7b5;padding-bottom:7px;color:#163857}
+#round{font:700 13px Nunito,sans-serif}#full-time{font:700 16px Georgia,serif}
+#keeper-pad{display:flex;gap:8px;pointer-events:auto}
+#keeper-pad button{flex:1;padding:10px;font-weight:700;color:white;background:#183a52;border:1px solid #a6c8cf;border-radius:5px}
+[hidden]{display:none!important}

@@ -1,35 +1,601 @@
 [
   {
-    "title": "The Promise",
-    "place": "1950 · Brazil",
-    "art": "home",
-    "alt": "A young Pelé puts his hand on his father's shoulder beside a wooden radio.",
+    "title": "Beside the Radio",
+    "scene": "home",
+    "art": "home.jpg",
+    "level": "M",
     "lines": [
-      "The news came crackling over the radio. Brazil had lost the World Cup to Uruguay.",
-      "Beside the radio sat Dad, with tears rolling down his cheeks. Pelé was nine, and he had never seen his father cry.",
-      "How could he cheer Dad up? Half joking, Pelé promised that one day he would win the World Cup for him."
-    ]
+      "In Brazil in 1950, nine-year-old Pelé could tell when a goal was near. The grown-ups leaned closer to the radio on the table. Then the voice inside the wooden box gave the final score. Uruguay had won.",
+      "Pelé looked around the room. A ball lay by the wall, right where he had left it. For once he walked past it. His father sat in the chair, with tears on his face.",
+      "Pelé had never seen his father cry over a match. What could a boy give him that afternoon? He promised to win the World Cup for his father. It was a bigger promise than either of them could quite imagine."
+    ],
+    "steps": [
+      {
+        "prompt": "Find the source of the score",
+        "choices": [
+          {
+            "id": "ball",
+            "label": "Pick up ball"
+          },
+          {
+            "id": "radio",
+            "label": "Tune radio"
+          }
+        ],
+        "answer": "radio",
+        "clue": "the radio on the table",
+        "voice": "radio",
+        "caption": "The match is over. Uruguay two, Brazil one."
+      },
+      {
+        "prompt": "Find the person who needs you",
+        "choices": [
+          {
+            "id": "dad",
+            "label": "Go to Dad"
+          },
+          {
+            "id": "ball",
+            "label": "Go to the ball"
+          }
+        ],
+        "answer": "dad",
+        "clue": "His father sat in the chair"
+      },
+      {
+        "prompt": "Choose Pelé’s promise",
+        "choices": [
+          {
+            "id": "train",
+            "label": "A new football"
+          },
+          {
+            "id": "promise",
+            "label": "A World Cup"
+          },
+          {
+            "id": "ticket",
+            "label": "A match ticket"
+          }
+        ],
+        "answer": "promise",
+        "clue": "He promised to win the World Cup for his father"
+      }
+    ],
+    "result": "Beside his father, Pelé makes a promise that will last eight years.",
+    "voice": "promise"
   },
   {
-    "title": "The First Goal",
-    "place": "1956 · Brazil",
-    "art": "practice",
-    "alt": "Pelé runs to meet a pass on a sunny practice field.",
+    "title": "A Gate on the Street",
+    "scene": "street",
+    "art": "practice.jpg",
+    "level": "M",
     "lines": [
-      "Six years later, Pelé played his first match for the Santos senior team. At fifteen, he was playing against grown men. He even scored a goal!",
-      "Imagine you are Pelé at practice. Slip between the two blue cones to receive a pass from your teammate.",
-      "The goalkeeper guards the right side. Which corner has he left wide open?"
-    ]
+      "A promise was easy to make beside a radio. Learning to keep one took longer. Imagine a practice game on a narrow street. A friend marked two gates. The orange gate stood for the gap between two doorsteps.",
+      "A wild kick could end the game if the ball rolled down the hill. Pelé’s friend stood uphill on his right. Pelé carried the ball up the right side, taking small touches to keep it close.",
+      "His friend was ready, but a hard shot would fly past his feet. Pelé wanted him to keep playing. He rolled a short pass to his friend. Now the two boys could start the move again."
+    ],
+    "steps": [
+      {
+        "prompt": "Enter the doorstep gate",
+        "choices": [
+          {
+            "id": "blue",
+            "label": "Blue gate"
+          },
+          {
+            "id": "orange",
+            "label": "Orange gate"
+          }
+        ],
+        "answer": "orange",
+        "clue": "The orange gate stood for the gap between two doorsteps"
+      },
+      {
+        "prompt": "Carry the ball uphill",
+        "choices": [
+          {
+            "id": "left",
+            "label": "Left lane"
+          },
+          {
+            "id": "right",
+            "label": "Right lane"
+          }
+        ],
+        "answer": "right",
+        "clue": "Pelé carried the ball up the right side"
+      },
+      {
+        "prompt": "Keep the game going",
+        "choices": [
+          {
+            "id": "shoot",
+            "label": "Shoot at goal"
+          },
+          {
+            "id": "pass",
+            "label": "Pass to a friend"
+          }
+        ],
+        "answer": "pass",
+        "clue": "He rolled a short pass to his friend"
+      }
+    ],
+    "result": "The ball rolls through the gap. This small patch of ground is enough."
   },
   {
-    "title": "Over the Defender",
-    "place": "1958 · Sweden",
-    "art": "final",
-    "alt": "Pelé slips past a Swedish defender as the ball sails over his head.",
+    "title": "Eyes Up",
+    "scene": "street",
+    "art": "practice.jpg",
+    "level": "M",
     "lines": [
-      "Eight years after his promise, Pelé was playing for Brazil in the World Cup final. He was just seventeen.",
-      "A Swedish defender blocked his path. Pelé flicked the ball over the head of the defender and slipped around him.",
-      "As the ball dropped, Pelé struck it before it touched the grass. That kind of kick is called a volley."
-    ]
+      "At first, Pelé looked down at the ball with every step. A player who did that could easily miss a friend calling for a pass. In this drill his friend waited by the blue cones, ready to send the ball back.",
+      "Pelé lifted his head. A defender was hurrying toward the friend, leaving the other side empty. There was room on the left if Pelé could get there before the defender changed his mind.",
+      "Pelé ran into that space and opened his arms. He called for the return pass. The ball seemed to find him by itself, but the little glance he had taken made all the difference."
+    ],
+    "steps": [
+      {
+        "prompt": "Meet your partner",
+        "choices": [
+          {
+            "id": "orange",
+            "label": "Orange gate"
+          },
+          {
+            "id": "blue",
+            "label": "Blue gate"
+          }
+        ],
+        "answer": "blue",
+        "clue": "his friend waited by the blue cones"
+      },
+      {
+        "prompt": "Run into space",
+        "choices": [
+          {
+            "id": "right",
+            "label": "Right lane"
+          },
+          {
+            "id": "left",
+            "label": "Left lane"
+          }
+        ],
+        "answer": "left",
+        "clue": "There was room on the left"
+      },
+      {
+        "prompt": "Complete the exchange",
+        "choices": [
+          {
+            "id": "receive",
+            "label": "Call for the ball"
+          },
+          {
+            "id": "shoot",
+            "label": "Take a shot"
+          }
+        ],
+        "answer": "receive",
+        "clue": "He called for the return pass"
+      }
+    ],
+    "result": "The return pass reaches Pelé before the defender can turn."
+  },
+  {
+    "title": "A Trial at Santos",
+    "scene": "practice",
+    "art": "practice.jpg",
+    "level": "M",
+    "lines": [
+      "When Pelé went to the Santos football club, he had to show what he could do among older players. Picture a trial on the training field. At the blue gate, a teammate raised his hand to offer Pelé a pass.",
+      "The goalkeeper stepped toward the right post. He spread his arms as wide as he could. A strip of net lay open on the left. Pelé took his first touch toward that strip.",
+      "The grass was smooth ahead of him. A high kick would give the keeper time to jump. Pelé kept his shot low and followed it with his eyes. The net shook before the keeper reached it."
+    ],
+    "steps": [
+      {
+        "prompt": "Meet the offered pass",
+        "choices": [
+          {
+            "id": "blue",
+            "label": "Blue gate"
+          },
+          {
+            "id": "orange",
+            "label": "Orange gate"
+          }
+        ],
+        "answer": "blue",
+        "clue": "At the blue gate, a teammate raised his hand"
+      },
+      {
+        "prompt": "Line up the open corner",
+        "choices": [
+          {
+            "id": "right",
+            "label": "Right lane"
+          },
+          {
+            "id": "left",
+            "label": "Left lane"
+          }
+        ],
+        "answer": "left",
+        "clue": "A strip of net lay open on the left"
+      },
+      {
+        "prompt": "Choose the finish",
+        "choices": [
+          {
+            "id": "high",
+            "label": "Lift the ball"
+          },
+          {
+            "id": "low",
+            "label": "Shoot low"
+          }
+        ],
+        "answer": "low",
+        "clue": "Pelé kept his shot low"
+      }
+    ],
+    "result": "A low shot finds the open corner. Pelé has shown what he can see.",
+    "voice": "practice"
+  },
+  {
+    "title": "A Step Ahead",
+    "scene": "practice",
+    "art": "practice.jpg",
+    "level": "M",
+    "lines": [
+      "Playing for Santos meant learning to share the field with men who ran faster than Pelé did. In this practice move, he started at the orange gate, where a rolling ball had come to rest.",
+      "A teammate raced ahead. Passing to the spot where the runner stood now would leave the ball behind him. The runner was heading into the right lane, so Pelé turned his body that way.",
+      "There was a patch of grass between the runner and the goal. Pelé passed into the empty space ahead. His teammate reached the ball at full speed. Sometimes empty grass was the best target of all."
+    ],
+    "steps": [
+      {
+        "prompt": "Collect the waiting ball",
+        "choices": [
+          {
+            "id": "blue",
+            "label": "Blue gate"
+          },
+          {
+            "id": "orange",
+            "label": "Orange gate"
+          }
+        ],
+        "answer": "orange",
+        "clue": "he started at the orange gate"
+      },
+      {
+        "prompt": "Follow the runner’s route",
+        "choices": [
+          {
+            "id": "right",
+            "label": "Right lane"
+          },
+          {
+            "id": "left",
+            "label": "Left lane"
+          }
+        ],
+        "answer": "right",
+        "clue": "The runner was heading into the right lane"
+      },
+      {
+        "prompt": "Lead your teammate",
+        "choices": [
+          {
+            "id": "feet",
+            "label": "Pass to his feet"
+          },
+          {
+            "id": "lead",
+            "label": "Pass ahead"
+          }
+        ],
+        "answer": "lead",
+        "clue": "Pelé passed into the empty space ahead"
+      }
+    ],
+    "result": "The teammate runs onto the ball without breaking stride."
+  },
+  {
+    "title": "Waiting in Sweden",
+    "scene": "stadium",
+    "art": "final.jpg",
+    "level": "M",
+    "lines": [
+      "At the 1958 World Cup in Sweden, Pelé was seventeen. He had to wait through Brazil’s first two games before he could play. Imagine him warming up beside the field. He began on the left, where the grass was clear.",
+      "A teammate sent the ball skimming over. Pelé could hear boots on the grass behind him. He turned toward the right touchline, away from the sound, to make room for the next touch.",
+      "The ball came back faster than before. A stiff foot would send it bouncing away. He let his foot give a little and trapped the ball. Waiting had given him time to practice being ready."
+    ],
+    "steps": [
+      {
+        "prompt": "Start the warm-up",
+        "choices": [
+          {
+            "id": "left",
+            "label": "Left lane"
+          },
+          {
+            "id": "right",
+            "label": "Right lane"
+          }
+        ],
+        "answer": "left",
+        "clue": "He began on the left"
+      },
+      {
+        "prompt": "Turn into room",
+        "choices": [
+          {
+            "id": "wideLeft",
+            "label": "Left touchline"
+          },
+          {
+            "id": "wideRight",
+            "label": "Right touchline"
+          }
+        ],
+        "answer": "wideRight",
+        "clue": "He turned toward the right touchline"
+      },
+      {
+        "prompt": "Control the return",
+        "choices": [
+          {
+            "id": "volley",
+            "label": "Volley at once"
+          },
+          {
+            "id": "trap",
+            "label": "Cushion the ball"
+          }
+        ],
+        "answer": "trap",
+        "clue": "He let his foot give a little and trapped the ball"
+      }
+    ],
+    "result": "Pelé cushions the return ball. When his turn comes, he is ready."
+  },
+  {
+    "title": "One Goal Against Wales",
+    "scene": "stadium",
+    "art": "final.jpg",
+    "level": "M",
+    "lines": [
+      "In the quarterfinal against Wales, neither side could find a way to score. In this replay, Pelé watched the space near the goal. He slipped into the right lane to meet the ball with a defender close behind.",
+      "If Pelé faced the defender for long, the gap would close. He felt pressure at his right shoulder. He turned out to the left, letting the ball roll just beyond the defender’s reach.",
+      "There was time for one touch before the defender caught him. Pelé chose a quick shot. His goal was the only one of the match. A single opening had been enough to send Brazil into the semifinal."
+    ],
+    "steps": [
+      {
+        "prompt": "Meet the ball",
+        "choices": [
+          {
+            "id": "left",
+            "label": "Left lane"
+          },
+          {
+            "id": "right",
+            "label": "Right lane"
+          }
+        ],
+        "answer": "right",
+        "clue": "He slipped into the right lane"
+      },
+      {
+        "prompt": "Escape the challenge",
+        "choices": [
+          {
+            "id": "wideRight",
+            "label": "Turn right"
+          },
+          {
+            "id": "wideLeft",
+            "label": "Turn left"
+          }
+        ],
+        "answer": "wideLeft",
+        "clue": "He turned out to the left"
+      },
+      {
+        "prompt": "Use the opening",
+        "choices": [
+          {
+            "id": "wait",
+            "label": "Hold the ball"
+          },
+          {
+            "id": "low",
+            "label": "Shoot now"
+          }
+        ],
+        "answer": "low",
+        "clue": "Pelé chose a quick shot"
+      }
+    ],
+    "result": "There is room for one shot. One goal carries Brazil through."
+  },
+  {
+    "title": "Back for the Rebound",
+    "scene": "stadium",
+    "art": "final.jpg",
+    "level": "M",
+    "lines": [
+      "Against France in the semifinal, Pelé would score three times. A player calls that a hat trick. To replay a rebound, start where he can see the whole goal. The left lane gives him a clear view.",
+      "The first shot strikes the keeper’s hands. Everyone takes a breath, but the ball is still moving. It spills out to the right. Pelé follows while the defenders are still looking at the keeper.",
+      "There is no need for a mighty swing from so close. A low tap will carry the ball over the line. Pelé meets it on the move. Being ready for a second chance matters as much as taking the first."
+    ],
+    "steps": [
+      {
+        "prompt": "Watch the first shot",
+        "choices": [
+          {
+            "id": "right",
+            "label": "Right lane"
+          },
+          {
+            "id": "left",
+            "label": "Left lane"
+          }
+        ],
+        "answer": "left",
+        "clue": "The left lane gives him a clear view"
+      },
+      {
+        "prompt": "Chase the rebound",
+        "choices": [
+          {
+            "id": "wideLeft",
+            "label": "Break left"
+          },
+          {
+            "id": "wideRight",
+            "label": "Break right"
+          }
+        ],
+        "answer": "wideRight",
+        "clue": "It spills out to the right"
+      },
+      {
+        "prompt": "Finish from close range",
+        "choices": [
+          {
+            "id": "low",
+            "label": "Tap it low"
+          },
+          {
+            "id": "high",
+            "label": "Lift it high"
+          }
+        ],
+        "answer": "low",
+        "clue": "A low tap will carry the ball over the line"
+      }
+    ],
+    "result": "Pelé finishes the loose ball. Three goals in one match make a hat trick."
+  },
+  {
+    "title": "Over His Head",
+    "scene": "stadium",
+    "art": "final.jpg",
+    "level": "M",
+    "lines": [
+      "Sweden, the host team, stood between Brazil and the trophy. A defender filled the space ahead of Pelé. Going straight through him was impossible. Pelé flicked the ball up over his head.",
+      "The defender had to turn to find it. In our replay Pelé runs around him on the right, taking the shorter path to the falling ball. For a moment the ball and the boy travel on opposite sides of the man.",
+      "A bounce would give the defender time to catch up. Pelé struck the ball before it touched the grass. A kick like that is called a volley. This time the goalkeeper could only watch."
+    ],
+    "steps": [
+      {
+        "prompt": "Beat the defender",
+        "choices": [
+          {
+            "id": "roll",
+            "label": "Roll it forward"
+          },
+          {
+            "id": "flick",
+            "label": "Flick it over"
+          }
+        ],
+        "answer": "flick",
+        "clue": "Pelé flicked the ball up over his head"
+      },
+      {
+        "prompt": "Get around him",
+        "choices": [
+          {
+            "id": "wideRight",
+            "label": "Run right"
+          },
+          {
+            "id": "wideLeft",
+            "label": "Run left"
+          }
+        ],
+        "answer": "wideRight",
+        "clue": "Pelé runs around him on the right"
+      },
+      {
+        "prompt": "Meet the falling ball",
+        "choices": [
+          {
+            "id": "trap",
+            "label": "Wait for a bounce"
+          },
+          {
+            "id": "volley",
+            "label": "Volley"
+          }
+        ],
+        "answer": "volley",
+        "clue": "Pelé struck the ball before it touched the grass"
+      }
+    ],
+    "result": "The volley hits the net. Brazil leads Sweden three goals to one.",
+    "voice": "volley"
+  },
+  {
+    "title": "A Promise Kept",
+    "scene": "stadium",
+    "art": "final.jpg",
+    "level": "M",
+    "lines": [
+      "Near the end of the final, Pelé still had enough breath for another run. Imagine following the move from his boots. He carried the ball into the left lane, drawing a defender toward him.",
+      "One player could not make a cross and meet it at the same time. Pelé needed help. He passed to his teammate out wide, then ran straight toward the goal while the ball came sailing back.",
+      "The cross was too high for his foot. Pelé met it with his head and scored again. Brazil won five to two. Eight years after a boy had tried to comfort his father, the World Cup was finally theirs."
+    ],
+    "steps": [
+      {
+        "prompt": "Start the final run",
+        "choices": [
+          {
+            "id": "right",
+            "label": "Right lane"
+          },
+          {
+            "id": "left",
+            "label": "Left lane"
+          }
+        ],
+        "answer": "left",
+        "clue": "He carried the ball into the left lane"
+      },
+      {
+        "prompt": "Set up the cross",
+        "choices": [
+          {
+            "id": "shoot",
+            "label": "Shoot from here"
+          },
+          {
+            "id": "pass",
+            "label": "Pass out wide"
+          }
+        ],
+        "answer": "pass",
+        "clue": "He passed to his teammate out wide"
+      },
+      {
+        "prompt": "Finish the cross",
+        "choices": [
+          {
+            "id": "volley",
+            "label": "Use a boot"
+          },
+          {
+            "id": "header",
+            "label": "Head the ball"
+          }
+        ],
+        "answer": "header",
+        "clue": "Pelé met it with his head"
+      }
+    ],
+    "result": "Brazil 5, Sweden 2. Eight years after the radio fell quiet, the promise is kept."
   }
 ]

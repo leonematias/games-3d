@@ -167,11 +167,11 @@ export async function makeVehicles(scene,renderer,traffic){
     destroyed=car;
     return {center:copy.position,step:burst.step,dispose(){burst.dispose();destroyed=null;}};
   }
-  return {root,wear,bodywork,wreckCar,displaySedan,drawStoryCar,cabAxles,skidAxles,warmTransit,transitRiders:seated,installStops(solids){updateStops=transitStops(scene,shelter.scene,seated,solids,traffic.filter(a=>a.line));},
+  return {jobFleet:{sedan,hatch,coach,courier,driver:occupants.drivers[1]},root,wear,bodywork,wreckCar,displaySedan,drawStoryCar,cabAxles,skidAxles,warmTransit,transitRiders:seated,installStops(solids){updateStops=transitStops(scene,shelter.scene,seated,solids,traffic.filter(a=>a.line));},
     update(c,dt,input,camera,riderIndex=-1,service=0,goal=null,time=0,party=null,boarding=riderIndex<0,eye=c){
     const spec=cabSpecs(c.model??c.sport);
     const custom=customCabs[spec.id];
-    playerDriver.visible=!!seatAnchor[spec.id]&&!eye.sightseeing;
+    playerDriver.visible=!!seatAnchor[spec.id]&&!eye.sightseeing&&!c.unoccupied;
     if(lastSpec!==spec){
       (custom?.body??body).add(playerDriver);
       if(seatAnchor[spec.id])playerDriver.position.set(...(custom?seatAnchor[spec.id]:seatAnchor.cab));
@@ -242,7 +242,7 @@ export async function makeVehicles(scene,renderer,traffic){
     const count=variants.map(()=>0),occupied=variants.map(()=>0);
     transit.begin();middle.begin();far.begin(camera);markings.begin();
     for(const a of traffic){
-      if(c.racing||(c.guest&&a.police)||a===destroyed)continue;
+      if(c.racing||c.footJob||(c.guest&&a.police)||a===destroyed)continue;
       const dx=a.x-eye.x,dz=a.z-eye.z,range=dx*dx+dz*dz;
       if(range>430**2)continue;
       // Retain a generous shadow margin beyond the view, while keeping unseen
@@ -294,6 +294,29 @@ class ResidentPivot extends T.Group {
   updateMatrixWorld(force){
     if(this.visible)super.updateMatrixWorld(force);
   }
+}
+
+// Project the cab number in the hoodie's bind pose so it bends with the
+// cloth. The driver's wardrobe material is private to this rig.
+function driverUniform(hoodie){
+  const patch=canvasTexture(256,256,c=>{
+    c.textAlign='center';c.fillStyle='#ffc555';c.font='bold 54px Arial';
+    c.fillText('TAXI',128,63);
+    c.fillStyle='#fff2ce';c.font='bold 126px Arial';c.fillText('018',128,172);
+    c.fillStyle='#ffc555';
+    for(let i=0;i<12;i++)c.fillRect(32+i*16,193+(i%2)*16,16,16);
+  });
+  hoodie.material.color.set('#317875');
+  hoodie.material.onBeforeCompile=shader=>{
+    shader.uniforms.driverPatch={value:patch};
+    shader.vertexShader='varying vec3 uniformPos;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n uniformPos=position;');
+    shader.fragmentShader='varying vec3 uniformPos; uniform sampler2D driverPatch;\n'+
+      shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+        vec2 patchUV=vec2(-uniformPos.x,uniformPos.y-1.16)/.25+.5;
+        vec4 badge=texture2D(driverPatch,patchUV);
+        if(uniformPos.z<0.)diffuseColor.rgb=mix(diffuseColor.rgb,badge.rgb,badge.a);`);
+  };
 }
 
 export async function makePeople(scene,walkerSlots=56){
@@ -367,18 +390,46 @@ export async function makePeople(scene,walkerSlots=56){
   // The clip's planted foot travels back about 1.6 m per second of animation.
   const walkClipSpeed=1.6;
   for(let i=0;i<walkerSlots;i++)walkers.push(person(i,'walk',true));
-  const paths=[],riders=rigs.map((_,i)=>{
-    const actor=person(i,'wave');actor.pivot.visible=false;
+  function withGaits(actor){
+    actor.pivot.visible=false;
     const gait=name=>{
       const a=actor.mix.clipAction(T.AnimationClip.findByName(actor.clips,name));a.play().setEffectiveWeight(0);a.paused=true;return a;
     };
     actor.walk=gait('walk');actor.run=gait('run');return actor;
-  });
+  }
+  // Both clips lead with the same leg. Sample the same fraction of each
+  // cycle so changing gait mid-step doesn't swap the planted foot.
+  function poseStride({action,walk,run,mix},moving,running,phase,dt){
+    action.setEffectiveWeight(1-moving);
+    walk.setEffectiveWeight(moving*(1-running));
+    run.setEffectiveWeight(moving*running);
+    walk.enabled=walk.weight>0;
+    run.enabled=run.weight>0;
+    walk.time=phase*walk.getClip().duration;
+    run.time=phase*run.getClip().duration;
+    mix.update(dt);
+  }
+  const paths=[],riders=rigs.map((_,i)=>withGaits(person(i,'wave')));
   let passenger=riders[passengerCast[0]];
   const target=new T.Vector3(),bend=new T.Vector3();
   const doorClearance=1.2,rearSeatZ=.57;
   let doorSide=1,lastService=0,gaitWeight=0,stridePhase=0,runBlend=0,stopX,stopZ;
-  const actors=[...walkers,passenger],crossers=[];
+  // Use the same resident and teal outfit as the cab's seated driver.
+  const driver=withGaits(person(1,'idle'));
+  driver.pivot.name='Driver on foot';
+  driver.pivot.traverse(o=>{
+    if(o.name==='bandana')o.visible=false;
+    if(o.name==='hoodie')driverUniform(o);
+    if(o.name==='hair_long_wavy')o.material.color.set('#733c2a');
+  });
+  function drawDriver(p,dt){
+    driver.pivot.visible=!!p.sightseeing;
+    if(!driver.pivot.visible)return;
+    driver.pivot.position.set(p.x,p.y,p.z);
+    driver.pivot.rotation.y=Math.PI-p.yaw-p.facing;
+    poseStride(driver,p.gait,p.runBlend,p.stride,dt);
+  }
+  const actors=[...walkers,passenger,driver],crossers=[];
   function installCrossings(sites){
     for(const site of sites)for(const walker of site.walkers){
       const actor=person(1+crossers.length,'idle',true);
@@ -389,7 +440,7 @@ export async function makePeople(scene,walkerSlots=56){
       crossers.push(actor);actors.push(actor);
     }
   }
-  const capacity=(actors.length+1+busStops.length+crossingSites.length*2+3)*5,geometry=contactPlane.clone(),material=supportShadow.clone();
+  const capacity=(actors.length+1+busStops.length+crossingSites.length*2+4)*5,geometry=contactPlane.clone(),material=supportShadow.clone();
   material.vertexColors=true;
   const tint=new T.InstancedBufferAttribute(new Float32Array(capacity*4).fill(1),4);
   tint.setUsage(T.DynamicDrawUsage);geometry.setAttribute('color',tint);
@@ -409,7 +460,7 @@ export async function makePeople(scene,walkerSlots=56){
     if(lastPassengerTime===time&&lastPickup===pickup&&stopX===goal.x&&stopZ===goal.z&&
        lastService===service&&shown===passenger.pivot.visible)return;
     lastPassengerTime=time;lastPickup=pickup;
-    const {pivot,mix,action:wave,walk,run}=passenger;
+    const {pivot,walk,run}=passenger;
     const walkLength=walkClipSpeed*walk.getClip().duration,runLength=4.7*run.getClip().duration;
     pivot.visible=shown;
     if(!pickup){stopX=undefined;return;}
@@ -481,14 +532,7 @@ export async function makePeople(scene,walkerSlots=56){
       stridePhase=(stridePhase+travel/strideLength)%1;
     }
     gaitWeight=T.MathUtils.clamp(gaitWeight+(walking?1:-1)*dt/.1,0,1);
-    wave.setEffectiveWeight(1-gaitWeight);
-    walk.setEffectiveWeight(gaitWeight*(1-runBlend));
-    run.setEffectiveWeight(gaitWeight*runBlend);
-    walk.enabled=walk.weight>0;
-    run.enabled=run.weight>0;
-    walk.time=stridePhase*walk.getClip().duration;
-    run.time=stridePhase*run.getClip().duration;
-    mix.update(dt);
+    poseStride(passenger,gaitWeight,runBlend,stridePhase,dt);
     if(entering>0){
       for(const side of ['Left','Right']){
         const thigh=pivot.getObjectByName('mixamorig'+side+'UpLeg'),shin=pivot.getObjectByName('mixamorig'+side+'Leg');
@@ -513,7 +557,7 @@ export async function makePeople(scene,walkerSlots=56){
     }
     for(const actor of actors){
       if(!actor.pivot.visible)continue;
-      onCrossing=!!actor.walker;walkGround=actor.path?.ground;
+      onCrossing=!!actor.walker;walkGround=actor===driver?actor.pivot.position.y:actor.path?.ground;
       // Diffuse occlusion from the legs. Fade it where the curb breaks the plane.
       if(actor.middle){
         shade(actor.pivot.position,actor.pivot.rotation.y,.87,1.05,.36);continue;
@@ -693,7 +737,50 @@ export async function makePeople(scene,walkerSlots=56){
       }
     };
   }
-  return {beginSearch,searchPosition,endSearch,repairCrew,contacts,updatePassenger,installSidewalkRoutes,installTenderCrew,installCrossings,warmCostumes,installMarketGuests,installStopQueues(cars){
+  const guides=[];let guide;
+  function guideAt(p,id,time){
+    if(!p){if(guide)guide.pivot.visible=false;return;}
+    if(guide)guide.pivot.visible=false;
+    if(!guides[id]){guides[id]=person(id,'idle');actors.push(guides[id]);}
+    guide=guides[id];
+    const motion=p.motion??'idle';
+    if((guide.motion??'idle')!==motion){
+      guide.action.stop();guide.motion=motion;
+      guide.action=guide.mix.clipAction(T.AnimationClip.findByName(guide.clips,motion));guide.action.play();
+    }
+    guide.path={ground:p.y};guide.pivot.visible=true;guide.pivot.position.set(p.x,p.y,p.z);
+    guide.pivot.rotation.y=p.yaw||0;guide.mix.setTime(time);
+  }
+  let studioGuards;
+  function studioCrew(interior){
+    studioGuards??=[0,2].map(i=>{
+      const guard=person(i,'walk');
+      guard.pivot.traverse(o=>{
+        if(['hoodie','coverall','jacket'].includes(o.name))o.material.color.set('#293e59');
+        if(o.name==='pants_long')o.material.color.set('#283844');
+      });
+      return guard;
+    });
+    for(const actor of studioGuards){interior.add(actor.pivot);actor.pivot.visible=true;}
+    interior.add(driver.pivot);
+    const hand=driver.pivot.getObjectByName('mixamorigRightHand');
+    const shoulders=['Left','Right'].map(side=>driver.pivot.getObjectByName('mixamorig'+side+'Arm'));
+    const outward=new T.Vector3(),left=new T.Vector3();
+    return {roots:studioGuards.map(actor=>actor.pivot),grip(position,offset){
+      left.setFromMatrixPosition(shoulders[0].matrixWorld);
+      outward.setFromMatrixPosition(shoulders[1].matrixWorld).sub(left);
+      outward.y=0;outward.normalize();
+      position.setFromMatrixPosition(hand.matrixWorld).addScaledVector(outward,offset);
+      return driver.pivot.rotation.y;
+    },pose(i,p,fx,fz,time){
+      const actor=studioGuards[i];actor.pivot.position.set(p.x,0,p.z);
+      actor.pivot.rotation.y=Math.atan2(fx,fz);actor.mix.setTime(time*.72+i*.31);
+    },release(){
+      scene.add(driver.pivot);
+      for(const actor of studioGuards)actor.pivot.removeFromParent();
+    }};
+  }
+  return {studioCrew,drawDriver,guideAt,beginSearch,searchPosition,endSearch,repairCrew,contacts,updatePassenger,installSidewalkRoutes,installTenderCrew,installCrossings,warmCostumes,installMarketGuests,installStopQueues(cars){
     queues=stopQueues((...args)=>{const rider=person(...args);actors.push(rider);return rider;},cars);
   },update(c,time,dt,goal,pickup,service,camera,cast=0){
     if(camera)frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
@@ -749,6 +836,7 @@ export async function makePeople(scene,walkerSlots=56){
     }
     queues?.update(c,time,dt,camera && frustum,bounds);
     if(!c.sightseeing)updatePassenger(c,time,dt,goal,pickup,service,cast);
+    drawDriver(c,dt);
     updateSoles();
   }};
 }

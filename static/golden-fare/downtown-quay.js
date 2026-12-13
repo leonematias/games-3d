@@ -166,11 +166,11 @@ export function northQuay(scene,b,tram,transitRiders){
     b.part(x,3.4,stationZ+5.9,.55,6.7,.65,'#969990');
     b.part(x,8.1,stationZ+6.8,.22,3.1,.22,'#5b6964');
   }
-  for(let i=0;i<34;i++)b.part(124,6.85-i*.2,stationZ+8+i*.31,2.2,.32,.37,'#a8a397');
+  for(let i=0;i<34;i++)b.part(124,7.05-i*.206,stationZ+8+i*.31,2.2,.32,.37,'#a8a397');
   const eastSign=b.label('ESPLANADE EAST','NORTHLINE  •  PLATFORM 1','#28534b','#f6e5b9','sans-serif');
-  b.part(122,3.2,stationZ+17,6,.85,.15,'#345951');
-  b.part(122,3.2,stationZ+17.1,5.9,.78,1,'white',0,{g:b.flat,m:eastSign});
-  for(const x of [119.5,124.5])b.part(x,1.6,stationZ+17,.14,3.2,.14,'#586361');
+  b.part(124,3.48,stationZ+19,6,.85,.15,'#345951');
+  b.part(124,3.48,stationZ+19.1,5.9,.78,1,'white',0,{g:b.flat,m:eastSign});
+  for(const x of [121.5,126.5])b.part(x,1.74,stationZ+19,.14,3.48,.14,'#586361');
   function storyRail(skill,t){
     let d,speed=0,terminal=false;
     if(skill==='film'){
@@ -220,5 +220,13 @@ export function northQuay(scene,b,tram,transitRiders){
     }
     carriage.updateMatrixWorld(true);skeleton.update();
   }
-  return {update,storyRail,tenderDuty:tender.duty,ready:Promise.all([basin.ready,launch.ready,tender.ready])};
+  let fraction,lastPose;
+  function passengerRail(u){
+    if(u===fraction)return lastPose;
+    const distance=stop+(east-stop)*u;
+    const a=trackPoint((distance+.97)/len,-1.88,.053),b=trackPoint((distance-.97)/len,-1.88,.053);
+    fraction=u;
+    return lastPose={x:(a.x+b.x)/2,z:(a.z+b.z)/2,y:a.y+.75,yaw:Math.atan2(b.z-a.z,a.x-b.x),distance};
+  }
+  return {update,storyRail,passengerRail,tenderDuty:tender.duty,ready:Promise.all([basin.ready,launch.ready,tender.ready])};
 }

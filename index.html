@@ -92,7 +92,7 @@
     .menu-tab[aria-selected="true"]:hover { color: #0c0f1a; filter: brightness(1.04); }
     .games {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
       gap: 22px;
       max-width: 1560px;
       margin: 0 auto;
@@ -193,8 +193,8 @@
     }
     .record { min-height: 18px; font-size: 13px; color: #a7f3d0; margin-top: -4px; }
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; padding-top: 4px; }
-    .actions .wide { grid-column: 1 / -1; }
-    button {
+    .actions .wide, .actions > .primary { grid-column: 1 / -1; }
+    button, .actions > a {
       padding: 12px;
       border-radius: 10px;
       border: none;
@@ -204,11 +204,21 @@
       color: #0c0f1a;
       transition: transform 120ms ease, filter 120ms ease;
     }
-    button:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    button:hover, .actions > a:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .actions > :is(a, button) {
+      min-height: 44px;
+      font-family: inherit;
+      line-height: 1.2;
+      text-align: center;
+      text-decoration: none;
+    }
+    .actions > a { display: grid; place-items: center; }
+    :where(.actions) > .primary { background: #e2e8f0; }
+    .actions > :is(a, button):focus-visible { outline: 3px solid #f8fafc; outline-offset: 3px; }
     button[hidden] { display: none; }
     .tank .primary { background: var(--tank); box-shadow: 0 12px 30px rgba(34, 211, 238, 0.3); }
-    .box .primary { background: var(--box); box-shadow: 0 12px 30px rgba(255, 173, 103, 0.25); text-align:center; text-decoration:none; padding:12px; border-radius:10px; color:#0c0f1a; font-weight:700; }
-    .scrap .primary { background: #8ff8eb; text-align: center; text-decoration: none; padding: 12px; border-radius: 10px; color: #0c0f1a; font-weight: 700; }
+    .box .primary { background: var(--box); box-shadow: 0 12px 30px rgba(255, 173, 103, 0.25); }
+    .scrap .primary { background: #8ff8eb; }
     .scrap .tag { color: #8ff8eb; }
     .solar .primary { background: var(--solar); color: #071521; box-shadow: 0 12px 30px rgba(133,228,237,.25); }
     .mars .primary { background: var(--mars); box-shadow: 0 12px 30px rgba(251, 146, 60, 0.3); }
@@ -218,11 +228,13 @@
     .descap .primary { background: var(--descap); box-shadow: 0 12px 30px rgba(142, 163, 106, 0.3); }
     .explorer .primary { background: var(--explorer); box-shadow: 0 12px 30px rgba(210, 161, 90, 0.32); }
     .fighter .primary { background: var(--fighter); box-shadow: 0 12px 30px rgba(92, 255, 122, 0.3); }
+    .steel .primary { background:#ffbf53; color:#131d20; }
+    .steel .secondary { color:#a4f7e3; background:#102c36; border-color:#43867f; }
+    .steel .primary:focus-visible { outline:3px solid white; outline-offset:3px; }
     .tankterrain .primary { background: var(--tankterrain); box-shadow: 0 12px 30px rgba(155, 255, 138, 0.3); }
     .moviemaker .primary { background: var(--moviemaker); box-shadow: 0 12px 30px rgba(255, 138, 216, 0.3); }
     .gravity .primary { background: var(--gravity); box-shadow: 0 12px 30px rgba(158, 203, 255, 0.32); }
     .elements .primary { background: var(--elements); box-shadow: 0 12px 30px rgba(127, 224, 214, 0.3); }
-    .elements a.primary { text-align:center; text-decoration:none; padding:12px; border-radius:10px; color:#0c0f1a; font-weight:700; }
     .medieval .primary { background: var(--medieval); box-shadow: 0 12px 30px rgba(232, 192, 96, 0.3); }
     .soccer .primary { background: var(--soccer); box-shadow: 0 12px 30px rgba(110, 176, 255, 0.32); }
     .mech .primary { background: var(--mech); box-shadow: 0 12px 30px rgba(226, 161, 74, 0.3); }
@@ -232,7 +244,7 @@
     .character .primary { background: var(--character); box-shadow: 0 12px 30px rgba(224, 122, 95, 0.3); }
     .terrain .primary { background: var(--terrain); box-shadow: 0 12px 30px rgba(143, 209, 106, 0.3); }
     .levelplan .primary { background: var(--levelplan); box-shadow: 0 12px 30px rgba(185, 163, 255, 0.3); }
-    .sfx .primary { display: block; background: #68d3d0; color: #0c0f1a; text-align: center; text-decoration: none; padding: 12px; border-radius: 10px; font-weight: 700; }
+    .sfx .primary { background: #68d3d0; }
     .levelplan .tag { color: var(--levelplan); }
     .continue { background: #facc15; box-shadow: 0 12px 30px rgba(250, 204, 21, 0.25); }
     .daily { background: #f97316; box-shadow: 0 12px 30px rgba(249, 115, 22, 0.28); }
@@ -247,7 +259,7 @@
     .moviemaker .tag { color: var(--moviemaker); }
     .gravity .tag { color: var(--gravity); }
     #elementsStats[hidden] { display: none; }
-    #elementsLands { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 2px 0 10px; }
+    #elementsLands { display: grid; grid-template-columns: repeat(auto-fit, minmax(58px, 1fr)); gap: 6px; margin: 2px 0 10px; }
     #elementsLands button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 4px; font: inherit; font-size: 11.5px; line-height: 1.2; color: var(--text); background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; cursor: pointer; }
     #elementsLands button svg { width: 20px; height: 20px; fill: none; stroke: var(--tone); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
     #elementsLands button.won { border-color: var(--tone); }
@@ -287,7 +299,7 @@
     <section class="game mars" aria-labelledby="goldenFareTitle">
       <div class="hero"><img src="/games-3d/static/images/golden-fare.jpg" alt="Cab 018 on a palm-lined avenue in San Paloma"><span class="tag">City driving</span><h2 id="goldenFareTitle">Golden Fare</h2></div>
       <div class="body"><p>Six fares until showtime. Get the crew, costumes and master recording from the harbor to the Orpheum’s stage door.</p><div class="record" id="goldenFareBest" hidden></div>
-      <div class="controls"><kbd>WASD</kbd> drive · <kbd>Space</kbd> handbrake · <kbd>H</kbd> horn</div><div class="actions"><a class="primary wide" href="/games-3d/golden-fare/">Drive a shift</a></div></div>
+      <div class="controls"><kbd>WASD</kbd> drive · <kbd>Space</kbd> handbrake · <kbd>H</kbd> horn</div><div class="actions"><a class="primary wide" href="/games-3d/static/golden-fare/index.html">Drive a shift</a></div></div>
     </section>
     <script>window.addEventListener('pageshow',()=>{try{const best=Number(localStorage.getItem('golden-fare.best'));if(best>0){const label=document.getElementById('goldenFareBest');label.textContent='Best shift · $'+best.toFixed(2);label.hidden=false;}}catch{}});</script>
     <section class="game box" aria-labelledby="boxTitle">
@@ -297,9 +309,9 @@
         <h2 id="boxTitle">Box Physics</h2>
       </div>
       <div class="body">
-        <p>Escape through three connected sectors. Reuse your step box, lure monsters into furnace traps, ride freight lifts, and climb the evacuation tower.</p>
+        <p>Escape six sectors of Outpost 07. Throw salvage cells, rig a cargo hoist, bridge the spillway, and light the rescue beacon.</p>
         <div class="controls"><kbd>Arrows</kbd> move and turn · <kbd>Space</kbd> interact/throw · <kbd>X</kbd> climb</div>
-        <div class="actions"><a class="primary wide" href="/games-3d/box-physics?level=1">1 · Cargo Lockdown</a><a href="/games-3d/box-physics?level=2">2 · Furnace Works</a><a href="/games-3d/box-physics?level=3">3 · Evacuation Tower</a></div>
+        <div class="actions"><a class="primary wide" href="/games-3d/box-physics?level=1">Play · Cargo Lockdown</a><a class="secondary" href="/games-3d/box-physics?level=2">2 · Furnace Works</a><a class="secondary" href="/games-3d/box-physics?level=3">3 · Evacuation Tower</a><a class="secondary" href="/games-3d/box-physics?level=4">4 · Counterweight Dock</a><a class="secondary" href="/games-3d/box-physics?level=5">5 · Split Spillway</a><a class="secondary wide" href="/games-3d/box-physics?level=6">6 · Beacon Array</a></div>
       </div>
     </section>
     <section class="game tankmobile" aria-labelledby="tankMobileTitle">
@@ -424,9 +436,15 @@
     </div>
 
     <div class="games" id="narrativesPanel" role="tabpanel" aria-labelledby="tabNarratives" hidden>
+    <section class="game soccer" aria-labelledby="orbitFilmTitle">
+      <div class="hero"><img src="/games-3d/static/images/lifeboat-two.jpg" alt="Lifeboat Two passes the rings of Saturn"><span class="tag">17 min film</span><h2 id="orbitFilmTitle">The Last Orbit · Lifeboat Two</h2></div>
+      <div class="body"><p>Watch Kestrel board a ship in distress and race to launch a stranded lifeboat as something hunts through the decks.</p>
+        <div class="actions"><a class="primary wide" href="/games-3d/last-orbit-film">Watch film</a></div>
+      </div>
+    </section>
     <section class="game soccer" aria-labelledby="readingTitle">
       <div class="hero"><img src="/games-3d/static/interactive-stories/nova.jpg" alt="Nova above Europa in Dark Orbit"><span class="tag">Playable books</span><h2 id="readingTitle">Interactive Reading</h2></div>
-      <div class="body"><p>Pick a book, read the page, and play the scene. Answer a signal from beneath the ice of Europa or play as Pelé in the World Cup final.</p>
+      <div class="body"><p>Pick a book, read the page, and play the scene. Explore Europa with Nova, follow Pelé to the World Cup final, play six World Cups with Leo Messi, follow Columbus to Guanahaní, or replay Argentina’s 2026 World Cup.</p>
         <div class="controls"><kbd>Arrows</kbd> walk · <kbd>Space</kbd> open · Or tap to play</div>
         <div class="actions"><a class="primary wide" href="/games-3d/interactive-reading">Pick a book</a></div>
       </div>

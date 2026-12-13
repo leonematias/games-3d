@@ -15,7 +15,7 @@ const kit={
 const templates=new Map(), loader=new GLTFLoader();
 function source(role){
   if(role==='santos'||role==='brazil') return 'striker.glb';
-  const id={boy:'pele-nine',dad:'pele-dad'}[role]||'ren-kisaragi';
+  const id={boy:'pele-nine',street:'pele-nine',dad:'pele-dad'}[role]||'ren-kisaragi';
   return '/games-3d/character/api/characters/'+id+'/glb';
 }
 function number(role){
@@ -125,15 +125,23 @@ function reach(bone,at,t,side='Left'){
   point(elbow,hand,at,t);
 }
 
+function loadModel(url){
+  if(!templates.has(url))templates.set(url,loader.loadAsync(url).catch(err=>{
+    templates.delete(url);throw err;
+  }));
+  return templates.get(url);
+}
+
 export function player(scene,role,x,z){
   const root=group(scene,x,0,z), url=source(role);
   // Keep a generous target around moving limbs for touch input.
   const target=mesh(root,new T.BoxGeometry(.82,1.78,.69),new T.MeshBasicMaterial({visible:false}),0,.89,0);
   const result={root,target,pose(){}};
-  if(!templates.has(url)) templates.set(url,loader.loadAsync(url).catch(err=>{
-    templates.delete(url);throw err;
-  }));
-  result.ready=templates.get(url).then(({scene:model,animations})=>{
+  // The younger rig ships walking clips. Borrow only joint rotations for
+  // football moves so the striker's longer limbs never change the child's scale.
+  const sourceModel=loadModel(url);
+  const footballMoves=role==='street'?loadModel('striker.glb'):null;
+  result.ready=Promise.all([sourceModel,footballMoves]).then(([{scene:model,animations},striker])=>{
     const actor=clone(model);
     dress(actor,role);
     const scale=({santos:.93,brazil:.97,keeper:1.04,sweden:1.02})[role]||1;
@@ -142,6 +150,12 @@ export function player(scene,role,x,z){
     root.add(actor);
     const mixer=new T.AnimationMixer(actor);
     const clips=new Map(animations.map(c=>[c.name,c]));
+    if(striker)for(const clip of striker.animations){
+      if(!clips.has(clip.name)){
+        const rotations=clip.tracks.filter(track=>track.name.endsWith('.quaternion'));
+        clips.set(clip.name,new T.AnimationClip(clip.name,clip.duration,rotations));
+      }
+    }
     const actions=new Map();
     const bone=name=>actor.getObjectByName('mixamorig'+name);
     const home=!kit[role], dad=role==='dad';

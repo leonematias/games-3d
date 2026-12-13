@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="/games-3d/static/argentina-extra-time/"><title>Argentina in Extra Time · Interactive Reading</title>
+<link rel="icon" href="cover.jpg"><link rel="stylesheet" href="../interactive-stories/style.css">
+<link rel="stylesheet" href="../interactive-reading/book.css"><link rel="stylesheet" href="../messi-next-pass/style.css"><link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"/games-3d/static/nuclear-tank-mobile/vendor/three.module.js","three/addons/loaders/GLTFLoader.js":"/games-3d/static/castle-siege/vendor/GLTFLoader.js","three/addons/utils/SkeletonUtils.js":"/games-3d/static/castle-siege/vendor/SkeletonUtils.js"}}</script>
+<script type="module" src="page.js"></script></head>
+<body><main><article><div class="sheet">
+<header><a href="/games-3d/interactive-reading">‹ Bookshelf</a><span>World Cup 2026</span></header>
+<h1>Argentina <em>in Extra Time</em></h1>
+<figure><img id="art" alt=""><figcaption id="place"></figcaption></figure>
+<div class="match-record"><span id="round"></span><strong id="full-time"></strong></div>
+<nav class="chapters" aria-label="Book pages"><button id="prev" aria-label="Previous page">‹</button><select id="pages" aria-label="Choose a page"></select><button id="forward" aria-label="Next page">›</button></nav>
+<section id="story" aria-label="Reading page"></section>
+<footer><span id="note" role="status">Tap a word to hear it.</span><details><summary>History &amp; sources</summary><p id="history"></p><div id="sources"></div></details></footer>
+</div></article>
+<section id="room" aria-label="Playable soccer pitch" tabindex="0" data-mode="guide">
+<canvas tabindex="0" title="Play on the pitch" aria-label="Soccer pitch. Use the named moves below or choose Play the moment for direct control."></canvas>
+<div class="matchhead"><div id="fixture"></div><div id="score"></div></div>
+<div class="bottom"><div class="guide-panel"><div class="toolbar"><div id="goal"><div><small id="stage"></small><strong id="mission" aria-live="polite"></strong></div></div><button id="reset" aria-label="Restart scene">↻</button></div>
+<div id="hint" role="status" hidden></div><div id="moves" role="group" aria-label="Scene actions"></div><button id="next" hidden></button></div>
+<div class="live-panel" hidden><div id="live-status" role="status"></div><progress id="power" aria-label="Shot power" max="1" value="0"></progress>
+<div class="pad"><div class="directions"><button data-key="ArrowLeft" aria-label="Turn left">◀</button><button data-key="ArrowUp" aria-label="Run forward">▲</button><button data-key="ArrowDown" aria-label="Run backward">▼</button><button data-key="ArrowRight" aria-label="Turn right">▶</button></div><div class="kicks"><button data-key="KeyC">Pass / call</button><button data-key="Space">Shoot</button><button data-key="KeyV">Skill</button><button data-key="KeyX">Sprint</button></div></div>
+<p class="keys">Arrows move · C pass / call · Hold Space to shoot · X sprint · V skill</p></div>
+<div id="keeper-pad" hidden><button data-dive="-1">Dive left</button><button data-dive="1">Dive right</button></div>
+<div class="match-actions"><select id="possession" aria-label="Choose a match moment"></select><button id="play" disabled>Play the moment</button><button id="watch" disabled>Watch replay</button><button id="guide" hidden>Back to page moves</button><button id="pause" hidden>Pause</button><button type="button" id="pitch-sound" aria-label="Pitch sound and music" aria-pressed="true">Sound on</button></div>
+</div></section></main></body></html>

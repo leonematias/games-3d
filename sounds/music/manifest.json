@@ -1,27 +1,30 @@
 {
  "tracks": {
   "apollo-17/regolith": {
+   "title": "Regolith",
+   "game": "apollo-17",
    "about": "Surface excursions at Taurus\u2013Littrow. A soft, measured pulse beneath distant glass and low bowed strings. Leave space between phrases for suit radio.",
-   "barSeconds": 3.076923,
-   "body": [
-    12.307687,
-    98.461542
+   "tags": [
+    "lunar",
+    "exploration"
    ],
-   "bpm": 78.0,
-   "bytes": 1503152,
-   "duration": 98.462,
    "files": {
     "base": "apollo-17/regolith.mp3"
    },
-   "game": "apollo-17",
-   "key": "D minor",
    "loop": [
     15.947687,
     102.101542
    ],
+   "body": [
+    12.307687,
+    98.461542
+   ],
+   "duration": 98.462,
+   "bpm": 78.0,
+   "key": "D minor",
+   "barSeconds": 3.076923,
    "lufs": -18.12,
-   "rendered": "2026-11-22T19:52:28",
-   "score": "scores/apollo-17/regolith.json",
+   "bytes": 1503152,
    "sections": [
     [
      "Arrival",
@@ -40,34 +43,36 @@
      73.846
     ]
    ],
-   "tags": [
-    "lunar",
-    "exploration"
-   ],
-   "title": "Regolith"
+   "score": "scores/apollo-17/regolith.json",
+   "rendered": "2026-11-22T19:52:28"
   },
   "box-physics/outpost-pulse": {
+   "title": "Outpost Pulse",
+   "game": "box-physics",
    "about": "Outpost crate puzzles: urgent industrial motion without losing space to think. A faster low detuned bass and heavier machinery beat drive the climb; dark pads, sharp telemetry, brass stabs, and a rising pulse motif build tension. Original dramatic science-fiction cue in E phrygian.",
-   "barSeconds": 2.44898,
-   "body": [
-    9.795918,
-    88.163265
+   "tags": [
+    "industrial",
+    "sci-fi",
+    "puzzle",
+    "dramatic"
    ],
-   "bpm": 98.0,
-   "bytes": 1648304,
-   "duration": 88.163,
    "files": {
     "base": "box-physics/outpost-pulse.mp3"
    },
-   "game": "box-physics",
-   "key": "E phrygian",
    "loop": [
     13.435918,
     91.803265
    ],
+   "body": [
+    9.795918,
+    88.163265
+   ],
+   "duration": 88.163,
+   "bpm": 98.0,
+   "key": "E phrygian",
+   "barSeconds": 2.44898,
    "lufs": -17.99,
-   "rendered": "2026-11-14T15:50:24",
-   "score": "scores/box-physics/outpost-pulse.json",
+   "bytes": 1648304,
    "sections": [
     [
      "intro",
@@ -90,36 +95,36 @@
      68.571
     ]
    ],
-   "tags": [
-    "industrial",
-    "sci-fi",
-    "puzzle",
-    "dramatic"
-   ],
-   "title": "Outpost Pulse"
+   "score": "scores/box-physics/outpost-pulse.json",
+   "rendered": "2026-11-14T15:50:24"
   },
   "eagle-ford/under-the-eagle": {
+   "title": "Under the Eagle",
+   "game": "eagle-ford",
    "about": "A battle march for the crossing at the ford. A low brass signal calls the ranks into step, then the pipes take it up over a G pedal. Open fifths, dry plucked strings and alternating heavy and light drum strokes hold the pace.",
-   "barSeconds": 2.222222,
-   "body": [
-    4.444444,
-    48.888889
+   "tags": [
+    "Roman-inspired",
+    "battle march",
+    "brass",
+    "reeds"
    ],
-   "bpm": 108.0,
-   "bytes": 797466,
-   "duration": 48.889,
    "files": {
     "base": "eagle-ford/under-the-eagle.mp3"
    },
-   "game": "eagle-ford",
-   "key": "G phrygian",
    "loop": [
     5.994444,
     50.438889
    ],
+   "body": [
+    4.444444,
+    48.888889
+   ],
+   "duration": 48.889,
+   "bpm": 108.0,
+   "key": "G phrygian",
+   "barSeconds": 2.222222,
    "lufs": -17.08,
-   "rendered": "2026-11-21T06:45:54",
-   "score": "scores/eagle-ford/under-the-eagle.json",
+   "bytes": 797466,
    "sections": [
     [
      "Signal",
@@ -138,37 +143,36 @@
      31.111
     ]
    ],
-   "tags": [
-    "Roman-inspired",
-    "battle march",
-    "brass",
-    "reeds"
-   ],
-   "title": "Under the Eagle"
+   "score": "scores/eagle-ford/under-the-eagle.json",
+   "rendered": "2026-11-21T06:45:54"
   },
   "fighter/afterburner": {
+   "title": "Afterburner",
+   "game": "fighter",
    "about": "Fighter Plane sortie music: synthwave at speed. The base layer is cruise (drums, pumping bass, pad, arp). The combat layer adds the lead, stabs and extra percussion; fade it in when bandits are up.",
-   "barSeconds": 1.621622,
-   "body": [
-    6.486485,
-    71.351361
+   "tags": [
+    "synthwave",
+    "action",
+    "layers"
    ],
-   "bpm": 148.0,
-   "bytes": 2954036,
-   "duration": 71.351,
    "files": {
     "base": "fighter/afterburner.base.mp3",
     "combat": "fighter/afterburner.combat.mp3"
    },
-   "game": "fighter",
-   "key": "E minor",
    "loop": [
     9.136485,
     74.001361
    ],
+   "body": [
+    6.486485,
+    71.351361
+   ],
+   "duration": 71.351,
+   "bpm": 148.0,
+   "key": "E minor",
+   "barSeconds": 1.621622,
    "lufs": -15.14,
-   "rendered": "2026-11-06T14:28:57",
-   "score": "scores/fighter/afterburner.json",
+   "bytes": 2954036,
    "sections": [
     [
      "intro",
@@ -195,35 +199,35 @@
      58.378
     ]
    ],
-   "tags": [
-    "synthwave",
-    "action",
-    "layers"
-   ],
-   "title": "Afterburner"
+   "score": "scores/fighter/afterburner.json",
+   "rendered": "2026-11-06T14:28:57"
   },
   "golden-fare/meter-on-lexington": {
+   "title": "Meter on Lexington",
+   "game": "golden-fare",
    "about": "A cab-radio quintet in F. The tenor comes in on the and of one, the bass walks through rhythm changes, and a muted trumpet trades with the tenor over the bridge.",
-   "barSeconds": 1.578947,
-   "body": [
-    3.157891,
-    53.684218
+   "tags": [
+    "jazz",
+    "hard bop",
+    "driving"
    ],
-   "bpm": 152.0,
-   "bytes": 1158965,
-   "duration": 53.684,
    "files": {
     "base": "golden-fare/meter-on-lexington.mp3"
    },
-   "game": "golden-fare",
-   "key": "F major",
    "loop": [
     5.147891,
     55.674218
    ],
+   "body": [
+    3.157891,
+    53.684218
+   ],
+   "duration": 53.684,
+   "bpm": 152.0,
+   "key": "F major",
+   "barSeconds": 1.578947,
    "lufs": -16.56,
-   "rendered": "2026-11-29T18:10:57",
-   "score": "scores/golden-fare/meter-on-lexington.json",
+   "bytes": 1158965,
    "sections": [
     [
      "Flag drop",
@@ -246,36 +250,36 @@
      41.053
     ]
    ],
-   "tags": [
-    "jazz",
-    "hard bop",
-    "driving"
-   ],
-   "title": "Meter on Lexington"
+   "score": "scores/golden-fare/meter-on-lexington.json",
+   "rendered": "2026-11-29T18:10:57"
   },
   "golden-fare/under-the-el": {
-   "about": "A minor-key chase beneath the elevated tracks. A three-hit electric bass figure and clipped brass share the downbeat. Muted guitar scratches split the snare hits and the middle eight drops to a half-time break.",
-   "barSeconds": 1.363636,
-   "body": [
-    0.0,
-    43.636372
-   ],
-   "bpm": 176.0,
-   "bytes": 1743631,
-   "duration": 43.636,
-   "files": {
-    "band": "golden-fare/under-the-el.band.mp3",
-    "base": "golden-fare/under-the-el.base.mp3"
-   },
+   "title": "Under the El",
    "game": "golden-fare",
-   "key": "D minor",
+   "about": "A minor-key chase beneath the elevated tracks. A three-hit electric bass figure and clipped brass share the downbeat. Muted guitar scratches split the snare hits and the middle eight drops to a half-time break.",
+   "tags": [
+    "jazz funk",
+    "pursuit",
+    "action"
+   ],
+   "files": {
+    "base": "golden-fare/under-the-el.base.mp3",
+    "band": "golden-fare/under-the-el.band.mp3"
+   },
    "loop": [
     1.99,
     45.626372
    ],
+   "body": [
+    0.0,
+    43.636372
+   ],
+   "duration": 43.636,
+   "bpm": 176.0,
+   "key": "D minor",
+   "barSeconds": 1.363636,
    "lufs": -16.01,
-   "rendered": "2026-11-29T19:43:14",
-   "score": "scores/golden-fare/under-the-el.json",
+   "bytes": 1743631,
    "sections": [
     [
      "In the mirror",
@@ -294,35 +298,34 @@
      32.727
     ]
    ],
-   "tags": [
-    "jazz funk",
-    "pursuit",
-    "action"
-   ],
-   "title": "Under the El"
+   "score": "scores/golden-fare/under-the-el.json",
+   "rendered": "2026-11-29T19:43:14"
   },
   "hell-creek/afterlight": {
+   "title": "Afterlight",
+   "game": "hell-creek",
    "about": "A shadowed descent for winds and bowed strings.",
-   "barSeconds": 3.75,
-   "body": [
-    15.0,
-    120.0
+   "tags": [
+    "prehistoric",
+    "landscape"
    ],
-   "bpm": 64.0,
-   "bytes": 1820173,
-   "duration": 120.0,
    "files": {
     "base": "hell-creek/afterlight.mp3"
    },
-   "game": "hell-creek",
-   "key": "D minor",
    "loop": [
     18.64,
     123.64
    ],
+   "body": [
+    15.0,
+    120.0
+   ],
+   "duration": 120.0,
+   "bpm": 64.0,
+   "key": "D minor",
+   "barSeconds": 3.75,
    "lufs": -19.1,
-   "rendered": "2026-11-22T19:59:57",
-   "score": "scores/hell-creek/afterlight.json",
+   "bytes": 1820173,
    "sections": [
     [
      "Bank",
@@ -341,34 +344,34 @@
      90.0
     ]
    ],
+   "score": "scores/hell-creek/afterlight.json",
+   "rendered": "2026-11-22T19:59:57"
+  },
+  "hell-creek/oxbow": {
+   "title": "Oxbow",
+   "game": "hell-creek",
+   "about": "An unhurried reed call over low strings for the waking river.",
    "tags": [
     "prehistoric",
     "landscape"
    ],
-   "title": "Afterlight"
-  },
-  "hell-creek/oxbow": {
-   "about": "An unhurried reed call over low strings for the waking river.",
-   "barSeconds": 2.926829,
-   "body": [
-    11.707324,
-    93.658526
-   ],
-   "bpm": 82.0,
-   "bytes": 1397079,
-   "duration": 93.659,
    "files": {
     "base": "hell-creek/oxbow.mp3"
    },
-   "game": "hell-creek",
-   "key": "G major",
    "loop": [
     15.347324,
     97.298526
    ],
+   "body": [
+    11.707324,
+    93.658526
+   ],
+   "duration": 93.659,
+   "bpm": 82.0,
+   "key": "G major",
+   "barSeconds": 2.926829,
    "lufs": -19.12,
-   "rendered": "2026-11-22T19:59:48",
-   "score": "scores/hell-creek/oxbow.json",
+   "bytes": 1397079,
    "sections": [
     [
      "Bank",
@@ -387,66 +390,731 @@
      70.244
     ]
    ],
+   "score": "scores/hell-creek/oxbow.json",
+   "rendered": "2026-11-22T19:59:48"
+  },
+  "last-orbit-film/bed-six": {
+   "title": "Bed Six",
+   "game": "last-orbit-film",
+   "about": "Lifeboat Two \u2022 Medical intake.\nA sterile two-note monitor gradually loses its rhythm.\nGlass, plucked strings and English horn.",
    "tags": [
-    "prehistoric",
-    "landscape"
+    "film",
+    "sci-fi"
    ],
-   "title": "Oxbow"
+   "files": {
+    "base": "last-orbit-film/bed-six.mp3"
+   },
+   "loop": null,
+   "body": null,
+   "duration": 58.835,
+   "bpm": 67.36842,
+   "key": "D minor",
+   "barSeconds": 3.5625,
+   "lufs": -18.0,
+   "bytes": 914239,
+   "sections": [
+    [
+     "Intake",
+     0.0
+    ],
+    [
+     "Chart",
+     14.25
+    ],
+    [
+     "Flat line",
+     28.5
+    ],
+    [
+     "Other trace",
+     42.75
+    ]
+   ],
+   "score": "scores/last-orbit-film/bed-six.json",
+   "rendered": "2026-12-12T17:26:24"
+  },
+  "last-orbit-film/behind-steel": {
+   "title": "Behind Steel",
+   "game": "last-orbit-film",
+   "about": "Lifeboat Two \u2022 The sealed partition.\nIrregular taps close in on the airlock.\nPizzicato strings, bowed metal colours and bass.",
+   "tags": [
+    "film",
+    "sci-fi"
+   ],
+   "files": {
+    "base": "last-orbit-film/behind-steel.mp3"
+   },
+   "loop": null,
+   "body": null,
+   "duration": 59.5,
+   "bpm": 84.21053,
+   "key": "D phrygian",
+   "barSeconds": 2.85,
+   "lufs": -18.0,
+   "bytes": 962756,
+   "sections": [
+    [
+     "Seal",
+     0.0
+    ],
+    [
+     "Pipes",
+     11.4
+    ],
+    [
+     "False voice",
+     34.2
+    ],
+    [
+     "Airlock",
+     45.6
+    ]
+   ],
+   "score": "scores/last-orbit-film/behind-steel.json",
+   "rendered": "2026-12-12T17:26:31"
+  },
+  "last-orbit-film/borrowed-voice": {
+   "title": "Borrowed Voice",
+   "game": "last-orbit-film",
+   "about": "Lifeboat Two \u2022 The imitation at the sealed door.\nAmina\u2019s third sours. The high strings move against each other until the creature hits the door.\nCelesta, glass, divided strings and a low brass snarl.",
+   "tags": [
+    "film",
+    "sci-fi"
+   ],
+   "files": {
+    "base": "last-orbit-film/borrowed-voice.mp3"
+   },
+   "loop": null,
+   "body": null,
+   "duration": 40.36,
+   "bpm": 96.0,
+   "key": "C minor",
+   "barSeconds": 2.5,
+   "lufs": -18.0,
+   "bytes": 613613,
+   "sections": [
+    [
+     "Handprint",
+     0.0
+    ],
+    [
+     "Two dispatchers",
+     10.0
+    ],
+    [
+     "The wrong mouth",
+     20.0
+    ],
+    [
+     "Impact",
+     30.0
+    ]
+   ],
+   "score": "scores/last-orbit-film/borrowed-voice.json",
+   "rendered": "2026-12-12T21:21:23"
+  },
+  "last-orbit-film/carrier-wave": {
+   "title": "Carrier Wave",
+   "game": "last-orbit-film",
+   "about": "Lifeboat Two \u2022 Powering the antenna.\nTwo pitches chase each other until the receivers align.\nPlucked synth, strings and a horn call.",
+   "tags": [
+    "film",
+    "sci-fi"
+   ],
+   "files": {
+    "base": "last-orbit-film/carrier-wave.mp3"
+   },
+   "loop": null,
+   "body": null,
+   "duration": 59.5,
+   "bpm": 101.05263,
+   "key": "D minor",
+   "barSeconds": 2.375,
+   "lufs": -18.0,
+   "bytes": 1015434,
+   "sections": [
+    [
+     "Drive",
+     0.0
+    ],
+    [
+     "Amber",
+     9.5
+    ],
+    [
+     "Blue",
+     28.5
+    ],
+    [
+     "Alignment",
+     47.5
+    ]
+   ],
+   "score": "scores/last-orbit-film/carrier-wave.json",
+   "rendered": "2026-12-12T17:26:39"
+  },
+  "last-orbit-film/free-drift": {
+   "title": "Free Drift",
+   "game": "last-orbit-film",
+   "about": "Lifeboat Two \u2022 Weightless freight.\nThe first relay opens a view into the hold.\nHarp harmonics, high strings and a slow bass swell.",
+   "tags": [
+    "film",
+    "sci-fi"
+   ],
+   "files": {
+    "base": "last-orbit-film/free-drift.mp3"
+   },
+   "loop": null,
+   "body": null,
+   "duration": 43.977,
+   "bpm": 68.57143,
+   "key": "D dorian",
+   "barSeconds": 3.5,
+   "lufs": -18.0,
+   "bytes": 751627,
+   "sections": [
+    [
+     "Release",
+     0.0
+    ],
+    [
+     "Rail",
+     14.0
+    ],
+    [
+     "Contact",
+     28.0
+    ]
+   ],
+   "score": "scores/last-orbit-film/free-drift.json",
+   "rendered": "2026-12-12T17:26:45"
+  },
+  "last-orbit-film/isolation-glass": {
+   "title": "Isolation Glass",
+   "game": "last-orbit-film",
+   "about": "Lifeboat Two \u2022 Bed six and the creature in the reflection.\nA high answering scrape, a lopsided sprint, a hole torn in the score where the glass gives way.\nBowed semitones, detuned bass, brass and bells.",
+   "tags": [
+    "film",
+    "sci-fi"
+   ],
+   "files": {
+    "base": "last-orbit-film/isolation-glass.mp3"
+   },
+   "loop": null,
+   "body": null,
+   "duration": 87.324,
+   "bpm": 96.0,
+   "key": "D phrygian",
+   "barSeconds": 2.5,
+   "lufs": -18.0,
+   "bytes": 1449060,
+   "sections": [
+    [
+     "Behind her",
+     0.0
+    ],
+    [
+     "Reflection",
+     5.0
+    ],
+    [
+     "Cornered",
+     15.0
+    ],
+    [
+     "Hold",
+     30.0
+    ],
+    [
+     "Glass",
+     35.0
+    ],
+    [
+     "Archive",
+     45.0
+    ],
+    [
+     "Intake lock",
+     65.0
+    ]
+   ],
+   "score": "scores/last-orbit-film/isolation-glass.json",
+   "rendered": "2026-12-12T21:21:18"
+  },
+  "last-orbit-film/leave-a-light": {
+   "title": "Leave a Light",
+   "game": "last-orbit-film",
+   "about": "Lifeboat Two \u2022 Crossing the broken hull.\nJune\u2019s piano gives way to the school bell before the tow.\nSolo cello, piano, celesta and a French horn over strings.",
+   "tags": [
+    "film",
+    "sci-fi"
+   ],
+   "files": {
+    "base": "last-orbit-film/leave-a-light.mp3"
+   },
+   "loop": null,
+   "body": null,
+   "duration": 62.035,
+   "bpm": 80.0,
+   "key": "D minor",
+   "barSeconds": 3.0,
+   "lufs": -18.0,
+   "bytes": 1019821,
+   "sections": [
+    [
+     "Step off",
+     0.0
+    ],
+    [
+     "Belt",
+     12.0
+    ],
+    [
+     "No return fuel",
+     24.0
+    ],
+    [
+     "Leda",
+     36.0
+    ],
+    [
+     "Ignition",
+     48.0
+    ]
+   ],
+   "score": "scores/last-orbit-film/leave-a-light.json",
+   "rendered": "2026-12-12T19:06:54"
+  },
+  "last-orbit-film/ore-lock": {
+   "title": "The Ore Lock",
+   "game": "last-orbit-film",
+   "about": "Lifeboat Two \u2022 Another carrier and the final turn.\nA distant knock interrupts the lullaby. Kestrel takes up the original call.\nCelesta, hollow taps and a solo horn.",
+   "tags": [
+    "film",
+    "sci-fi"
+   ],
+   "files": {
+    "base": "last-orbit-film/ore-lock.mp3"
+   },
+   "loop": null,
+   "body": null,
+   "duration": 60.12,
+   "bpm": 65.08475,
+   "key": "D minor",
+   "barSeconds": 3.6875,
+   "lufs": -18.0,
+   "bytes": 964426,
+   "sections": [
+    [
+     "Interference",
+     0.0
+    ],
+    [
+     "Seven",
+     14.75
+    ],
+    [
+     "Coming back",
+     29.5
+    ],
+    [
+     "End titles",
+     44.25
+    ]
+   ],
+   "score": "scores/last-orbit-film/ore-lock.json",
+   "rendered": "2026-12-12T17:27:05"
+  },
+  "last-orbit-film/ringlight": {
+   "title": "Ringlight",
+   "game": "last-orbit-film",
+   "about": "Lifeboat Two \u2022 Approach to Saturn.\nA rescue call hangs unanswered over the rings.\nGlass bells sketch D\u2013A\u2013F above cello and choir.",
+   "tags": [
+    "film",
+    "sci-fi"
+   ],
+   "files": {
+    "base": "last-orbit-film/ringlight.mp3"
+   },
+   "loop": null,
+   "body": null,
+   "duration": 50.388,
+   "bpm": 80.0,
+   "key": "D minor",
+   "barSeconds": 3.0,
+   "lufs": -18.0,
+   "bytes": 841163,
+   "sections": [
+    [
+     "Saturn",
+     0.0
+    ],
+    [
+     "Carrier",
+     12.0
+    ],
+    [
+     "Mayday",
+     24.0
+    ],
+    [
+     "Dock",
+     36.0
+    ]
+   ],
+   "score": "scores/last-orbit-film/ringlight.json",
+   "rendered": "2026-12-12T17:27:12"
+  },
+  "last-orbit-film/tap-back": {
+   "title": "Tap Back",
+   "game": "last-orbit-film",
+   "about": "Lifeboat Two \u2022 The greenhouse stalk.\nStop in the pump noise. Leave the child a pocket of quiet before the final valve.\nHigh violin, brass bites, bass pulses and the radio theme.",
+   "tags": [
+    "film",
+    "sci-fi"
+   ],
+   "files": {
+    "base": "last-orbit-film/tap-back.mp3"
+   },
+   "loop": null,
+   "body": null,
+   "duration": 100.088,
+   "bpm": 87.27273,
+   "key": "D minor",
+   "barSeconds": 2.75,
+   "lufs": -18.0,
+   "bytes": 1658007,
+   "sections": [
+    [
+     "Overhead",
+     0.0
+    ],
+    [
+     "Frozen",
+     11.0
+    ],
+    [
+     "Cycle",
+     16.5
+    ],
+    [
+     "The girl",
+     38.5
+    ],
+    [
+     "Blind corner",
+     55.0
+    ],
+    [
+     "Lunge",
+     60.5
+    ],
+    [
+     "Lab",
+     77.0
+    ],
+    [
+     "Still coming",
+     88.0
+    ]
+   ],
+   "score": "scores/last-orbit-film/tap-back.json",
+   "rendered": "2026-12-12T21:21:35"
+  },
+  "last-orbit-film/through-the-rings": {
+   "title": "Through the Rings",
+   "game": "last-orbit-film",
+   "about": "Lifeboat Two \u2022 Lifeboat Two launches.\nThe call from the opening finally gets a major-key answer.\nHorn and harp give way to the children\u2019s celesta.",
+   "tags": [
+    "film",
+    "sci-fi"
+   ],
+   "files": {
+    "base": "last-orbit-film/through-the-rings.mp3"
+   },
+   "loop": null,
+   "body": null,
+   "duration": 85.5,
+   "bpm": 69.39759,
+   "key": "F major",
+   "barSeconds": 3.458333,
+   "lufs": -18.0,
+   "bytes": 1440663,
+   "sections": [
+    [
+     "Push",
+     0.0
+    ],
+    [
+     "Waving",
+     13.833
+    ],
+    [
+     "Sunlight",
+     27.667
+    ],
+    [
+     "Thirty-two",
+     55.333
+    ],
+    [
+     "Home",
+     69.167
+    ]
+   ],
+   "score": "scores/last-orbit-film/through-the-rings.json",
+   "rendered": "2026-12-12T19:06:45"
+  },
+  "last-orbit-film/twelve-seconds": {
+   "title": "Twelve Seconds",
+   "game": "last-orbit-film",
+   "about": "Lifeboat Two \u2022 Two creatures converge.\nAn antiphonal scream, six bars of one-second pulses and a violent leap. Hold back the horn until she survives.\nViolin, tremolo strings, bass, brass and taiko.",
+   "tags": [
+    "film",
+    "sci-fi"
+   ],
+   "files": {
+    "base": "last-orbit-film/twelve-seconds.mp3"
+   },
+   "loop": null,
+   "body": null,
+   "duration": 86.261,
+   "bpm": 120.0,
+   "key": "D minor",
+   "barSeconds": 2.0,
+   "lufs": -18.0,
+   "bytes": 1495070,
+   "sections": [
+    [
+     "Two jaws",
+     0.0
+    ],
+    [
+     "Flanking",
+     8.0
+    ],
+    [
+     "Closing",
+     14.0
+    ],
+    [
+     "Hold",
+     30.0
+    ],
+    [
+     "Last four",
+     38.0
+    ],
+    [
+     "Leap",
+     42.0
+    ],
+    [
+     "Still here",
+     50.0
+    ],
+    [
+     "Clear",
+     56.0
+    ],
+    [
+     "Corridor",
+     72.0
+    ]
+   ],
+   "score": "scores/last-orbit-film/twelve-seconds.json",
+   "rendered": "2026-12-12T21:21:48"
+  },
+  "last-orbit-film/under-the-crane": {
+   "title": "Under the Crane",
+   "game": "last-orbit-film",
+   "about": "Lifeboat Two \u2022 First full view of the Reaver.\nA shriek across the stereo field stops dead when the pilot holds her breath.\nTremolo strings and solo violin grind a semitone apart over brass and broken taiko.",
+   "tags": [
+    "film",
+    "sci-fi"
+   ],
+   "files": {
+    "base": "last-orbit-film/under-the-crane.mp3"
+   },
+   "loop": null,
+   "body": null,
+   "duration": 101.896,
+   "bpm": 96.0,
+   "key": "D phrygian",
+   "barSeconds": 2.5,
+   "lufs": -18.0,
+   "bytes": 1705864,
+   "sections": [
+    [
+     "Drop",
+     0.0
+    ],
+    [
+     "Don\u2019t breathe",
+     10.0
+    ],
+    [
+     "Listen",
+     15.0
+    ],
+    [
+     "Decoy",
+     35.0
+    ],
+    [
+     "Falling steel",
+     55.0
+    ],
+    [
+     "At her heels",
+     65.0
+    ],
+    [
+     "Gravity",
+     85.0
+    ]
+   ],
+   "score": "scores/last-orbit-film/under-the-crane.json",
+   "rendered": "2026-12-12T21:21:07"
+  },
+  "last-orbit-film/warm-cups": {
+   "title": "Two Warm Cups",
+   "game": "last-orbit-film",
+   "about": "Lifeboat Two \u2022 Empty gallery and first contact.\nA half-remembered lullaby answers a cautious tread.\nFelt piano, celesta and soft strings.",
+   "tags": [
+    "film",
+    "sci-fi"
+   ],
+   "files": {
+    "base": "last-orbit-film/warm-cups.mp3"
+   },
+   "loop": null,
+   "body": null,
+   "duration": 87.126,
+   "bpm": 67.76471,
+   "key": "D minor",
+   "barSeconds": 3.541666,
+   "lufs": -18.0,
+   "bytes": 1389774,
+   "sections": [
+    [
+     "Gallery",
+     0.0
+    ],
+    [
+     "Window",
+     14.167
+    ],
+    [
+     "Knocking",
+     42.5
+    ],
+    [
+     "Hale",
+     56.667
+    ],
+    [
+     "School trip",
+     70.833
+    ]
+   ],
+   "score": "scores/last-orbit-film/warm-cups.json",
+   "rendered": "2026-12-12T19:05:16"
+  },
+  "last-orbit-film/wet-leaves": {
+   "title": "Wet Leaves",
+   "game": "last-orbit-film",
+   "about": "Lifeboat Two \u2022 Entering Hydroponics.\nA liquid figure travels from left to right among the leaves.\nKalimba echoes over harp and a warm pad.",
+   "tags": [
+    "film",
+    "sci-fi"
+   ],
+   "files": {
+    "base": "last-orbit-film/wet-leaves.mp3"
+   },
+   "loop": null,
+   "body": null,
+   "duration": 44.951,
+   "bpm": 66.97674,
+   "key": "G dorian",
+   "barSeconds": 3.583334,
+   "lufs": -18.0,
+   "bytes": 704427,
+   "sections": [
+    [
+     "Mist",
+     0.0
+    ],
+    [
+     "Valves",
+     14.333
+    ],
+    [
+     "Pressure",
+     28.667
+    ]
+   ],
+   "score": "scores/last-orbit-film/wet-leaves.json",
+   "rendered": "2026-12-12T17:28:47"
   },
   "mars-shooter/last-bastion": {
+   "title": "Recording 2026-11-22 10-56-29",
+   "game": "mars-shooter",
    "about": "Last Bastion spaceport siege. Rendered from the saved Music Decomposer MIDI arrangement.",
-   "barSeconds": 2,
-   "body": [
-    0,
-    80.12
+   "tags": [
+    "siege",
+    "midi"
    ],
-   "bpm": 120,
-   "bytes": 1698943,
-   "duration": 80.12,
    "files": {
     "base": "mars-shooter/last-bastion.mp3"
    },
-   "game": "mars-shooter",
-   "key": "Unspecified key",
    "loop": [
     0,
     80.12
    ],
+   "body": [
+    0,
+    80.12
+   ],
+   "duration": 80.12,
+   "bpm": 120,
+   "key": "Unspecified key",
+   "barSeconds": 2,
    "lufs": -18.3,
+   "bytes": 1698943,
    "sections": [
     [
      "Siege",
      0
     ]
-   ],
-   "tags": [
-    "siege",
-    "midi"
-   ],
-   "title": "Recording 2026-11-22 10-56-29"
+   ]
   },
   "mars-shooter/rift-signal": {
+   "title": "Rift Signal",
+   "game": "mars-shooter",
    "about": "Ares Rift: a dangerous march through a Martian canyon. Driving space techno at 138 BPM in D minor, with a quieter orbital breakdown. Electro drums, ducked reese bass, stereo plucks, dark pads and a restrained synth beacon.",
-   "barSeconds": 1.73913,
-   "body": [
-    0.0,
-    48.695646
+   "tags": [
+    "space",
+    "techno",
+    "combat"
    ],
-   "bpm": 138.0,
-   "bytes": 1059208,
-   "duration": 48.696,
    "files": {
     "base": "mars-shooter/rift-signal.mp3"
    },
-   "game": "mars-shooter",
-   "key": "D minor",
    "loop": [
     1.99,
     50.685646
    ],
+   "body": [
+    0.0,
+    48.695646
+   ],
+   "duration": 48.696,
+   "bpm": 138.0,
+   "key": "D minor",
+   "barSeconds": 1.73913,
    "lufs": -17.98,
-   "rendered": "2026-11-15T20:22:50",
-   "score": "scores/mars-shooter/rift-signal.json",
+   "bytes": 1059208,
    "sections": [
     [
      "approach",
@@ -465,91 +1133,91 @@
      34.783
     ]
    ],
-   "tags": [
-    "space",
-    "techno",
-    "combat"
-   ],
-   "title": "Rift Signal"
+   "score": "scores/mars-shooter/rift-signal.json",
+   "rendered": "2026-11-15T20:22:50"
   },
   "shared/defeat": {
+   "title": "Defeat",
+   "game": "shared",
    "about": "The run is over: low strings fall through a minor line and stop on a dark chord with one deep hit. It is meant to be dull: the report will say there is no air above 6 kHz. One shot; play it with music.stinger().",
-   "barSeconds": 3.333333,
-   "body": null,
-   "bpm": 72.0,
-   "bytes": 192937,
-   "duration": 13.608,
+   "tags": [
+    "stinger",
+    "lose"
+   ],
    "files": {
     "base": "shared/defeat.mp3"
    },
-   "game": "shared",
-   "key": "D minor",
    "loop": null,
+   "body": null,
+   "duration": 13.608,
+   "bpm": 72.0,
+   "key": "D minor",
+   "barSeconds": 3.333333,
    "lufs": -16.0,
-   "rendered": "2026-11-06T14:29:32",
-   "score": "scores/shared/defeat.json",
+   "bytes": 192937,
    "sections": [
     [
      "fall",
      0.0
     ]
    ],
-   "tags": [
-    "stinger",
-    "lose"
-   ],
-   "title": "Defeat"
+   "score": "scores/shared/defeat.json",
+   "rendered": "2026-11-06T14:29:32"
   },
   "shared/victory": {
+   "title": "Victory",
+   "game": "shared",
    "about": "A level is won: a four-bar brass fanfare that lands on a held major chord. One shot; play it with music.stinger().",
-   "barSeconds": 1.818182,
-   "body": null,
-   "bpm": 132.0,
-   "bytes": 157835,
-   "duration": 9.095,
+   "tags": [
+    "stinger",
+    "win"
+   ],
    "files": {
     "base": "shared/victory.mp3"
    },
-   "game": "shared",
-   "key": "C major",
    "loop": null,
+   "body": null,
+   "duration": 9.095,
+   "bpm": 132.0,
+   "key": "C major",
+   "barSeconds": 1.818182,
    "lufs": -14.0,
-   "rendered": "2026-11-06T14:29:33",
-   "score": "scores/shared/victory.json",
+   "bytes": 157835,
    "sections": [
     [
      "fanfare",
      0.0
     ]
    ],
-   "tags": [
-    "stinger",
-    "win"
-   ],
-   "title": "Victory"
+   "score": "scores/shared/victory.json",
+   "rendered": "2026-11-06T14:29:33"
   },
   "soccer/kickoff": {
+   "title": "Kickoff",
+   "game": "soccer",
    "about": "Soccer Player, a match in a 1990s sports anime: bright rock at full speed. Overdriven power chords and a picked bass drive it, a trumpet plays the tune like a theme song, brass punches the off-beats, and the bridge drops to half time before the last chorus.",
-   "barSeconds": 1.6,
-   "body": [
-    6.4,
-    70.4
+   "tags": [
+    "rock",
+    "sports",
+    "happy"
    ],
-   "bpm": 150.0,
-   "bytes": 1314555,
-   "duration": 70.4,
    "files": {
     "base": "soccer/kickoff.mp3"
    },
-   "game": "soccer",
-   "key": "A mixolydian",
    "loop": [
     8.39,
     72.39
    ],
+   "body": [
+    6.4,
+    70.4
+   ],
+   "duration": 70.4,
+   "bpm": 150.0,
+   "key": "A mixolydian",
+   "barSeconds": 1.6,
    "lufs": -15.07,
-   "rendered": "2026-11-06T14:29:39",
-   "score": "scores/soccer/kickoff.json",
+   "bytes": 1314555,
    "sections": [
     [
      "intro",
@@ -576,36 +1244,37 @@
      57.6
     ]
    ],
-   "tags": [
-    "rock",
-    "sports",
-    "happy"
-   ],
-   "title": "Kickoff"
+   "score": "scores/soccer/kickoff.json",
+   "rendered": "2026-11-06T14:29:39"
   },
   "soccer/spotlight": {
+   "title": "Spotlight",
+   "game": "soccer",
    "about": "Penalty Showdown, one kick at a time under the stadium lights: suspenseful but bright enough for a child. A heartbeat kick and picked bass make room for the shot, while clipped guitar and a short trumpet hook answer with a sports-anime lift. A clutch layer adds toms and brass in sudden death.",
-   "barSeconds": 1.846154,
-   "body": [
-    7.384626,
-    66.461542
+   "tags": [
+    "sports",
+    "suspense",
+    "rock",
+    "layers"
    ],
-   "bpm": 130.0,
-   "bytes": 2131813,
-   "duration": 66.462,
    "files": {
     "base": "soccer/spotlight.base.mp3",
     "clutch": "soccer/spotlight.clutch.mp3"
    },
-   "game": "soccer",
-   "key": "A mixolydian",
    "loop": [
     9.374626,
     68.451542
    ],
+   "body": [
+    7.384626,
+    66.461542
+   ],
+   "duration": 66.462,
+   "bpm": 130.0,
+   "key": "A mixolydian",
+   "barSeconds": 1.846154,
    "lufs": -16.17,
-   "rendered": "2026-11-13T11:02:20",
-   "score": "scores/soccer/spotlight.json",
+   "bytes": 2131813,
    "sections": [
     [
      "intro",
@@ -628,36 +1297,35 @@
      51.692
     ]
    ],
-   "tags": [
-    "sports",
-    "suspense",
-    "rock",
-    "layers"
-   ],
-   "title": "Spotlight"
+   "score": "scores/soccer/spotlight.json",
+   "rendered": "2026-11-13T11:02:20"
   },
   "tank/iron-road": {
+   "title": "Iron Road",
+   "game": "tank",
    "about": "Main drive theme for Nuclear Tank: a march that rolls. Low strings saw away under a horn tune, brass punches the bar lines.",
-   "barSeconds": 1.935484,
-   "body": [
-    7.741927,
-    69.677415
+   "tags": [
+    "action",
+    "military",
+    "orchestral-hybrid"
    ],
-   "bpm": 124.0,
-   "bytes": 1312151,
-   "duration": 69.677,
    "files": {
     "base": "tank/iron-road.mp3"
    },
-   "game": "tank",
-   "key": "D minor",
    "loop": [
     11.381927,
     73.317415
    ],
+   "body": [
+    7.741927,
+    69.677415
+   ],
+   "duration": 69.677,
+   "bpm": 124.0,
+   "key": "D minor",
+   "barSeconds": 1.935484,
    "lufs": -16.12,
-   "rendered": "2026-11-06T14:29:48",
-   "score": "scores/tank/iron-road.json",
+   "bytes": 1312151,
    "sections": [
     [
      "intro",
@@ -680,35 +1348,35 @@
      54.194
     ]
    ],
-   "tags": [
-    "action",
-    "military",
-    "orchestral-hybrid"
-   ],
-   "title": "Iron Road"
+   "score": "scores/tank/iron-road.json",
+   "rendered": "2026-11-06T14:29:48"
   },
   "tankterrain/open-country": {
+   "title": "Open Country",
+   "game": "tankterrain",
    "about": "Tank Terrain, the drive across open country to the fort: broad and determined, a war film more than an arcade. A marching snare and a low drum under bowed strings, a French horn theme with room to breathe, a choir behind it, and a trumpet that joins for the last pass.",
-   "barSeconds": 2.142857,
-   "body": [
-    8.571429,
-    77.142857
+   "tags": [
+    "orchestral",
+    "march",
+    "heroic"
    ],
-   "bpm": 112.0,
-   "bytes": 1352068,
-   "duration": 77.143,
    "files": {
     "base": "tankterrain/open-country.mp3"
    },
-   "game": "tankterrain",
-   "key": "B minor",
    "loop": [
     12.211429,
     80.782857
    ],
+   "body": [
+    8.571429,
+    77.142857
+   ],
+   "duration": 77.143,
+   "bpm": 112.0,
+   "key": "B minor",
+   "barSeconds": 2.142857,
    "lufs": -16.15,
-   "rendered": "2026-11-06T14:29:59",
-   "score": "scores/tankterrain/open-country.json",
+   "bytes": 1352068,
    "sections": [
     [
      "intro",
@@ -731,35 +1399,35 @@
      60.0
     ]
    ],
-   "tags": [
-    "orchestral",
-    "march",
-    "heroic"
-   ],
-   "title": "Open Country"
+   "score": "scores/tankterrain/open-country.json",
+   "rendered": "2026-11-06T14:29:59"
   },
   "voyager/island-morning": {
+   "title": "Island Morning",
+   "game": "voyager",
    "about": "Island Voyager, daytime on an island: easy and sunny. A nylon guitar strums a three-three-two rhythm, a marimba rolls over it, congas and a shaker keep it moving, a pan flute carries the tune and steel drums take the middle.",
-   "barSeconds": 2.5,
-   "body": [
-    10.0,
-    70.0
+   "tags": [
+    "island",
+    "happy",
+    "calm"
    ],
-   "bpm": 96.0,
-   "bytes": 1489131,
-   "duration": 70.0,
    "files": {
     "base": "voyager/island-morning.mp3"
    },
-   "game": "voyager",
-   "key": "G major",
    "loop": [
     11.99,
     71.99
    ],
+   "body": [
+    10.0,
+    70.0
+   ],
+   "duration": 70.0,
+   "bpm": 96.0,
+   "key": "G major",
+   "barSeconds": 2.5,
    "lufs": -17.23,
-   "rendered": "2026-11-06T14:30:08",
-   "score": "scores/voyager/island-morning.json",
+   "bytes": 1489131,
    "sections": [
     [
      "intro",
@@ -778,12 +1446,8 @@
      50.0
     ]
    ],
-   "tags": [
-    "island",
-    "happy",
-    "calm"
-   ],
-   "title": "Island Morning"
+   "score": "scores/voyager/island-morning.json",
+   "rendered": "2026-11-06T14:30:08"
   }
  }
 }

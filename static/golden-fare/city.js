@@ -312,7 +312,7 @@ export async function buildCity(scene){
     }
   }
   // Ocean Drive has a narrow quay on either side of Ocean Motor Works.
-  for(const [start,end] of [[-151,26],[42,151]]){
+  for(const [start,end] of [[-151,-10],[10,26],[42,151]]){
     box(-156.4,.015,(start+end)/2,2,.1,end-start,parkPaving);
     addWalkers('z',-156.4,start,end);
   }
@@ -484,6 +484,7 @@ export async function buildCity(scene){
   // Guarded waterfront edges close the driveable grid. Open railings keep the bay visible.
   for(const side of [-1,1])for(const axis of ['x','z']){
     for(let t=-154;t<=154;t+=4){
+      if(side===-1&&axis==='z'&&Math.abs(t)<10)continue;
       if(side===-1&&axis==='x'&&(Math.abs(t-BRIDGE_X)<ROAD+1.8||t>=134))continue;
       const coord=side*(EDGE+ROAD+.3),x=axis==='z'?coord:t,z=axis==='z'?t:coord;
       post(x,.55,z,.13,1.1,'#596b68');

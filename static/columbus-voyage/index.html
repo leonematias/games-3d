@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Columbus and the Island with Two Names · Interactive Reading</title>
+<base href="/games-3d/static/columbus-voyage/">
+<link rel="icon" href="cover.jpg">
+<link rel="stylesheet" href="../interactive-stories/style.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../interactive-reading/book.css">
+<script type="importmap">{"imports":{"three":"/games-3d/static/nuclear-tank-mobile/vendor/three.module.js","https://unpkg.com/three@0.158.0/build/three.module.js":"/games-3d/static/nuclear-tank-mobile/vendor/three.module.js","three/addons/loaders/GLTFLoader.js":"/games-3d/static/castle-siege/vendor/GLTFLoader.js","three/addons/utils/SkeletonUtils.js":"/games-3d/static/castle-siege/vendor/SkeletonUtils.js"}}</script>
+<script type="module" src="page.js"></script>
+</head>
+<body><main>
+<article><div class="sheet">
+<header><a class="round" href="/games-3d/interactive-reading" aria-label="Bookshelf">‹</a><h1>Columbus <em>and the Island with Two Names</em></h1></header>
+<figure><img id="art" alt=""></figure>
+<nav class="chapters" aria-label="Book pages"><button id="prev" aria-label="Previous page">‹</button><select id="pages" aria-label="Choose a page"></select><button id="forward" aria-label="Next page">›</button></nav>
+<section id="story" aria-label="Reading page"></section>
+<footer><div id="note" role="status">Tap a word to hear it.</div>
+<details><summary>History and sources</summary>
+<p>The Lucayan family and their canoe trip are imagined. The route, land sighting, landing, exchanges and taking of islanders by force come from accounts of the first voyage. The journal survives in a later account by Bartolomé de las Casas.</p>
+<p><a href="https://pressbooks.nvcc.edu/eng255/chapter/the-journals-of-christopher-columbus-during-his-first-voyage-1492-1493/">Read the voyage journal</a> · <a href="https://www.loc.gov/exhibits/exploring-the-early-americas/columbus-and-the-taino.html">Explore Taíno objects and Columbus’s letter</a></p>
+</details></footer>
+</div></article>
+<section id="room" aria-label="Playable 3D scene" tabindex="0">
+<canvas title="Choose a move on the voyage table" aria-label="Tap a labeled tile or use the action buttons below the voyage table."></canvas>
+<div class="toolbar"><div id="goal"><div><small id="stage"></small><strong id="mission" aria-live="polite"></strong></div></div><button id="reset" class="round" aria-label="Restart scene" title="Restart scene">↻</button></div>
+<div class="bottom"><div id="hint" role="status" hidden></div><div id="moves" role="group" aria-label="Scene actions"></div><button class="big primary" id="next" hidden></button></div>
+</section></main></body></html>

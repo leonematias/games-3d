@@ -13,8 +13,8 @@ export function cityMap(dialog,apply,close){
     const w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(devicePixelRatio,2);
     if(!w||!h)return;
     canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);
-    const scale=Math.min((w-32)/800,(h-52)/(2*EDGE-DOWNTOWN_Z+30));
-    const xx=x=>w/2+(x-220)*scale,zz=z=>h/2+(z-DOWNTOWN_Z/2)*scale;
+    const scale=Math.min((w-32)/1230,(h-52)/(2*EDGE-DOWNTOWN_Z+30));
+    const xx=x=>w/2+(x-65)*scale,zz=z=>h/2+(z-DOWNTOWN_Z/2)*scale;
     drawStreets(ctx,w,h,scale,xx,zz);
     // Draw the same building footprints and bridge landings used by the driver.
     ctx.fillStyle='#69796d';ctx.strokeStyle='#40554c';ctx.lineWidth=.65;
@@ -33,6 +33,7 @@ export function cityMap(dialog,apply,close){
       ctx.fillStyle=color;ctx.fillText(text,x,y);
     }
     ctx.font='700 15px Georgia';
+    label('Lantern Key',xx(-396),zz(-92));
     label('Paloma Heights',xx(416),zz(-455));
     label('Downtown',xx(0),zz(DOWNTOWN_Z-EDGE)-10);
     label('Harbor District',xx(0),zz(EDGE)+20);

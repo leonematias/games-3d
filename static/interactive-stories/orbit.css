@@ -17,7 +17,6 @@ p+p{margin-top:.65em}
 .big,.round,dialog,#reply button{border:1px solid #577181;border-radius:5px;box-shadow:none;background:#1a303e;font-weight:620}
 .big{font-size:clamp(16px,min(1.45vw,2.7vh),25px)}
 .primary{background:var(--teal);color:#071823;border-color:var(--teal)}
-.recording{background:#fa876c;border-color:#fa876c}
 :focus-visible{outline-color:var(--gold)}
 #note{color:#b3c8d8;font-weight:450;margin-top:.7em}
 dialog{background:var(--paper);line-height:1.45}
@@ -40,17 +39,3 @@ kbd{color:#afeaff;background:#203444;box-shadow:none;font:600 .93em system-ui}
 @media(max-width:680px) and (orientation:portrait){h1{font-size:6.45vw}.sheet{padding:6%}article{border:0}}
 @media(max-height:610px) and (orientation:landscape){.sheet{padding:12px 5%}#story{font-size:17px}.page{display:none}.big{white-space:normal}}
 @media(max-width:370px){.page{display:none}}
-#coachMode,#noMic{display:inline-block;font-size:clamp(14px,1.1vw,18px);margin:.55em .35em .12em}
-#noMic{color:var(--teal);text-decoration:underline}
-#note{margin-top:.33em}
-#note:empty{display:none}
-#feedback{padding:.52em .77em;background:#182c39;border:1px solid var(--rule);
-  border-left:3px solid var(--teal);border-radius:3px;font-size:clamp(16px,1.23vw,21px)}
-#feedback strong,#feedback svg{color:var(--teal)}
-#feedback svg{margin-right:.38em;vertical-align:middle}
-#feedback button{text-align:left;padding:.32em .12em;width:100%}
-#feedback button:hover{background:#254052}
-@media(min-width:861px) and (min-height:611px){
-  .sheet{gap:1.43vh;padding-block:1.44vh}
-  figure img{max-height:16vh}
-}

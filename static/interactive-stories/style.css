@@ -27,7 +27,6 @@ p{margin:0;text-wrap:pretty}
 p+p{margin-top:.57em}
 .word{letter-spacing:inherit;border-radius:.22em}
 .word:hover,.lit{background:#ffe38a}
-.word.practice{box-shadow:inset 0 -.17em #49cdc9}
 footer{text-align:center}
 .actions{gap:4%}
 .big{justify-content:center;gap:.51em;border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 4px var(--ink);padding:.7em .65em;font-size:clamp(17px,min(1.67vw,3.2vh),27px);font-weight:900;background:#fffdf5}
@@ -38,10 +37,6 @@ footer{text-align:center}
 .big:active:not(:disabled),.round:active{transform:translateY(3px);box-shadow:none}
 #note,#review{font-size:clamp(15px,1.28vw,21px);color:#50516c}
 #note{margin-top:1.12em}
-#review,#assess{text-decoration:underline;color:var(--teal);margin:.25em .5em;font-size:clamp(15px,1.28vw,21px)}
-.recording{background:#bb3643}
-.recording svg{animation:pulse 1s infinite alternate}
-@keyframes pulse{to{opacity:.45}}
 #room{background:#291c62;position:relative;isolation:isolate;overflow:hidden;outline-offset:-5px}
 canvas{position:absolute;width:100%;height:100%;cursor:pointer;touch-action:manipulation}
 .toolbar{position:absolute;inset:3.7% 5% auto;gap:12px;pointer-events:none}
@@ -85,8 +80,3 @@ h2{font-size:36px;margin:0 38px 16px 0}
  article,#room{height:min(100dvh,max(700px,85vw))}
  .sheet{gap:18px;padding:18px 5%}
 }
-/* Each practice cue may have a local narrator example. */
-#feedback .cue{display:flex;align-items:center;gap:.6em}
-#feedback .cue button+button{width:auto;flex:none;color:var(--teal);font-size:.89em;
-  padding:.44em .56em;border:1px solid currentColor;border-radius:5px}
-@media(max-width:980px){#feedback .cue button+button{max-width:5.6em;text-align:center;line-height:1.2}}

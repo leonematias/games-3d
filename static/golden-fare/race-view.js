@@ -1,4 +1,5 @@
-import {hillPose} from './heights-road.js';
+import {onBridge} from './streets.js';
+import {hillPose,inHeights} from './heights-road.js';
 import * as T from 'three';
 import {canvasTexture} from './city.js';
 import {hyperTaxi} from './hyper-taxis.js';
@@ -45,7 +46,7 @@ function track(course){
     if(!positions.length)continue;
     const arrows=new T.InstancedMesh(tile,arrow,positions.length);
     for(const [i,d] of positions.entries()){
-      const p=courseAt(d),braking=corners.some(k=>d>=k.at-43&&d<k.at+5);
+      const p=courseAt(d),braking=corners.some(k=>d>=(k.entry??k.at)-43&&d<(k.exit??k.at+5));
       arrows.setMatrixAt(i,matrix.makeRotationFromEuler(new T.Euler(Math.atan(p.slope||0),-p.yaw,0,'YXZ')).setPosition(p.x,(p.y||0)+.106,p.z));
       arrows.setColorAt(i,new T.Color(braking?gold:color));
     }
@@ -62,8 +63,7 @@ function track(course){
       c.fillRect(0,0,512,4);c.fillRect(0,116,512,4);
       for(let i=0;i<5;i++)chevron(c,64+i*96,60,turn*37,43);
     });
-    for(const k of corners.filter(k=>k.turn===turn)){
-      if(course.id==='heights')continue;
+    for(const k of (course.boards??corners).filter(k=>k.turn===turn)){
       sign(13,3,board,k.x+8*Math.sin(k.yaw),2.16,k.z-8*Math.cos(k.yaw),k.yaw,layer(k.at)===inbound?inbound:scenery);
     }
   }
@@ -105,19 +105,26 @@ function racer(r){
   label.position.y=2.04;car.root.add(label,shadow);return {...car,label};
 }
 export function circuitMap(canvas,course){
-  const {courseAt,lapLength,color,corners}=course;
+  const {courseAt,lapLength,color}=course;
   const c=canvas.getContext('2d'),path=new Path2D();
-  const xs=corners.map(k=>k.x),zs=corners.map(k=>k.z);
+  const points=Array.from({length:Math.ceil(lapLength/4)},(_,i)=>courseAt(i*4));
+  const xs=points.map(k=>k.x),zs=points.map(k=>k.z);
   const left=Math.min(...xs),top=Math.min(...zs),width=Math.max(...xs)-left,height=Math.max(...zs)-top;
   const scale=Math.min((canvas.width-38)/width,(canvas.height-38)/height);
   const X=x=>canvas.width/2+(x-left-width/2)*scale,Y=z=>canvas.height/2+(z-top-height/2)*scale;
-  for(let i=0;i<lapLength;i+=4){const p=courseAt(i);path.lineTo(X(p.x),Y(p.z));}
+  for(const p of points)path.lineTo(X(p.x),Y(p.z));
   path.closePath();
   const dot=(p,color,r)=>{c.fillStyle=color;c.beginPath();c.arc(X(p.x),Y(p.z),r,0,Math.PI*2);c.fill();};
   return (r,cab)=>{
     c.clearRect(0,0,canvas.width,canvas.height);
-    c.strokeStyle=r?'#779098':color;c.lineWidth=9;c.lineJoin='round';c.stroke(path);
+    c.strokeStyle=r?'#779098':color;c.lineWidth=course.heights?5:9;c.lineJoin='round';c.stroke(path);
     if(!r){dot(courseAt(0),gold,10);return;}
+    if(course.cityLoop&&!r.done){
+      // Highlight the leg to the next gate on the full-city map.
+      c.beginPath();
+      for(const p of course.sections[r.gate])c.lineTo(X(p.x),Y(p.z));
+      c.strokeStyle=color;c.lineWidth=7;c.stroke();
+    }
     dot(course.gateAt(r.gate),color,10);
     for(const a of r.cars)if(!a.finished)dot(a,a.paint,7);
     c.save();c.translate(X(cab.x),Y(cab.z));c.rotate(cab.yaw);
@@ -143,7 +150,7 @@ export function raceView(scene,$){
     const {corners,laps,lapLength}=r.course,{gate,outbound,inbound}=active;
     outbound.visible=r.gate<3;inbound.visible=!outbound.visible;
     const p=r.course.gateAt(r.gate);
-    gate.visible=r.gate<corners.length;gate.position.set(p.x,p.y||0,p.z);gate.rotation.y=-p.yaw;
+    gate.visible=r.gate<r.course.gates.length-1;gate.position.set(p.x,p.y||0,p.z);gate.rotation.y=-p.yaw;
     for(const [i,a] of r.cars.entries()){
       const car=models[i],dist=Math.hypot(a.x-cab.x,a.z-cab.z);
       car.root.visible=!a.finished&&a!==r.victim;
@@ -159,7 +166,10 @@ export function raceView(scene,$){
     text('race-time',raceTime(r.clock));text('race-lap','LAP '+r.lap+' / '+laps);
     text('race-flash',r.crash?'Rejoining…':r.clock<0?String(Math.ceil(-r.clock)):r.clock<.78?'GO!':r.lap===2&&r.distance<lapLength+30?'FINAL LAP':'');
     $('race-recover').classList.toggle('needed',r.off);
-    $('race-hud').classList.toggle('braking',corners.some(k=>Math.abs(k.at-(r.distance%lapLength))<44)||r.off);
+    const d=r.distance%lapLength;
+    $('race-hud').classList.toggle('braking',corners.some(k=>d>(k.entry??k.at)-44&&d<(k.exit??k.at+44))||r.off);
+    text('race-area',!r.course.cityLoop?'':inHeights(cab.x,cab.z)?'Paloma Heights':
+      onBridge(cab.z)?'Meridian Bridge':cab.z<-216?'Downtown':'Harbor District');
     map(r,cab);
   }};
 }

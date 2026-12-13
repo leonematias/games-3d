@@ -4,24 +4,34 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Box Physics — Outpost 07</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/games-3d/static/box-physics/game.css">
-  <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.158.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.158.0/examples/jsm/","rapier":"/games-3d/static/box-physics/vendor/rapier.mjs"}}</script>
-  <script>window.addEventListener('error',e=>{document.getElementById('loading').textContent=`STARTUP ERROR: ${e.message}`});window.addEventListener('unhandledrejection',e=>{document.getElementById('loading').textContent=`STARTUP ERROR: ${e.reason}`});</script>
+  <script type="importmap">{"imports":{"three":"/games-3d/static/nuclear-tank-mobile/vendor/three.module.js","three/addons/loaders/GLTFLoader.js":"/games-3d/static/castle-siege/vendor/GLTFLoader.js","three/addons/utils/SkeletonUtils.js":"/games-3d/static/castle-siege/vendor/SkeletonUtils.js","rapier":"/games-3d/static/box-physics/vendor/rapier.mjs"}}</script>
 </head>
 <body>
-  <div id="loading">INITIALIZING OUTPOST 07…</div>
+  <div id="loading">Initializing Outpost 07…</div>
   <div id="vignette"></div>
-  <header><a href="/games-3d/">← MENU</a><strong>SECTOR <em id="outpost-number">07</em></strong><span id="room">CARGO BAY</span></header>
-  <div id="crosshair">＋</div>
-  <div id="hint">Grab a salvage cell and throw it at wooden crates to uncover the amber key.</div>
+  <header>
+    <nav><a href="/games-3d/">← Menu</a><button id="pause" disabled>Ⅱ Pause</button></nav>
+    <div class="chapter"><span>Sector <b id="outpost-number"></b></span><strong id="room"></strong></div>
+    <div class="status"><span id="key-amber">Amber key</span><span id="key-cyan">Cyan key</span><span id="health" aria-label="Suit integrity">Suit <b id="health-value">● ● ●</b></span></div>
+  </header>
+  <section id="mission" aria-label="Current objective"><b id="objective-title"></b><div id="hint"></div></section>
+  <div id="toast" role="status"></div>
+  <div id="crosshair" aria-hidden="true"></div>
   <div id="prompt"></div>
-  <div id="toast"></div>
-  <aside id="objectives"><b>MISSION / RESTORE ACCESS</b><ol><li id="obj-amber">Break wood; use amber key</li><li id="obj-panel">Breach service panel with a cell</li><li id="obj-cross">Climb across thermal conduit</li><li id="obj-cyan">Find and use cyan key</li><li id="obj-exit">Cool furnace; reach upstairs exit</li></ol></aside>
-  <div id="keys"><span id="key-amber">AMBER</span><span id="key-cyan">CYAN</span></div>
-  <div id="health">SUIT INTEGRITY <b id="health-value">● ● ●</b></div>
-  <div id="charge" hidden><span>THROW ENERGY</span><div><i id="charge-fill"></i></div><b id="charge-percent">0%</b></div>
-  <div id="controls">↑ ↓ move&nbsp; · &nbsp;← → turn&nbsp; · &nbsp;SPACE grab cell / charge throw / move step box / use key&nbsp; · &nbsp;X climb&nbsp; · &nbsp;R restart</div>
-  <div id="end" hidden><h1>EVACUATION COMPLETE</h1><p>Cargo secured. Furnaces silenced. You made it out of Outpost 07.</p><button id="restart">Play again</button><a href="/games-3d/">Menu</a></div>
+  <div id="charge" hidden><span>Throw energy</span><div><i id="charge-fill"></i></div><b id="charge-percent">0%</b></div>
+  <footer id="controls"><span><kbd>↑ ↓</kbd> Move</span><span><kbd>← →</kbd> Turn</span><span><kbd>Space</kbd> Handle / use</span><span><kbd>X</kbd> Climb</span><span><kbd>R</kbd> Restart</span></footer>
+  <dialog id="pause-card"><div class="kicker">Mission paused</div><h1 id="pause-title"></h1><ol id="objectives"></ol><div class="dialog-actions"><button id="resume" autofocus>Resume</button><a href="/games-3d/">Menu</a></div></dialog>
+  <section id="end" hidden><div class="end-card"><div class="kicker">Outpost 07 · Rescue confirmed</div><h1>Evacuation complete</h1><p>Your beacon brought the shuttle home.</p><div class="dialog-actions"><button id="restart">Play again</button><a href="/games-3d/">Menu</a></div></div></section>
+  <script>
+    function showStartupError(message) {
+      const loading = document.getElementById('loading');
+      if (!loading.hidden) loading.textContent = 'Unable to start this sector. ' + message;
+    }
+    window.addEventListener('error', event => showStartupError(event.message));
+    window.addEventListener('unhandledrejection', event => showStartupError(event.reason));
+  </script>
   <script type="module" src="/games-3d/static/box-physics/game.js"></script>
 </body>
 </html>
