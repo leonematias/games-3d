@@ -28,21 +28,8 @@ export function landmarks(side,index,{mesh,box,armor,dark,white,cyan,amber}){
   }
 }
 
-const shell=new THREE.IcosahedronGeometry(1,1);
-const chitin=new THREE.MeshStandardMaterial({color:0x434957,metalness:.56,roughness:.38,flatShading:true});
-const tissue=new THREE.MeshStandardMaterial({color:0xff9360,emissive:0xfd4c23,emissiveIntensity:1.1});
 export function fitArmor(e){
-  if(!e.armor){
-    const flank=new THREE.Group(),height=e.root.worldToLocal(e.aimPoint()).y;
-    for(const side of [-1,1]){
-      const seam=new THREE.Mesh(shell,tissue);seam.position.set(side*.82,height,.05);seam.scale.set(.23,.29,.8);e.root.add(seam);
-    }
-    for(let i=0;i<3;i++){
-      const plate=new THREE.Mesh(shell,chitin);plate.position.set(0,height+.16+i*.06,-.85+i*.51);
-      plate.scale.set(1.02,.41,.68);plate.rotation.x=-.26;flank.add(plate);
-    }
-    e.root.add(flank);e.armor={plates:flank};
-  }
+  e.armor??={plates:e.model.getObjectByName('Chitin_plates')};
   e.armor.integrity=84;e.armor.plates.visible=true;
 }
 

@@ -339,5 +339,10 @@ export function buildReaver(){
     }
   }
   pose(0,0,'stalk',100,0,false);
-  return {root,pose};
+  function setDamage(count){
+    for(const {i,s,upper,lower,foot,shadow} of legs){
+      upper.visible=lower.visible=foot.visible=shadow.visible=i*2+(s>0?1:0)>=count;
+    }
+  }
+  return {root,pose,setDamage};
 }

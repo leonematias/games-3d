@@ -58,5 +58,5 @@ export function createGrenades({scene,world,enemies,player,damageEnemy,hurt,soun
     }
     effects.update(dt);
   }
-  return {launch,update,projectiles,blasts,warmup,get lastImpact(){return lastImpact;}};
+  return {burst:effects.burst,launch,update,projectiles,blasts,warmup,get lastImpact(){return lastImpact;}};
 }

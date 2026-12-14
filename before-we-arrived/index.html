@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Mars · Before We Arrived</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/games-3d/static/before-we-arrived/film.css" />
+    <script type="importmap">
+      { "imports": { "three": "/games-3d/static/nuclear-tank-mobile/vendor/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <main id="screen" hidden>
+      <div id="frame">
+        <canvas aria-label="Mars, Before We Arrived"></canvas>
+        <svg id="survey" viewBox="0 0 1000 500" aria-hidden="true" hidden>
+          <defs>
+            <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+              <path d="M32 0H0V32" fill="none" stroke="white" opacity=".45" />
+            </pattern>
+          </defs>
+          <g fill="none" stroke="#fff1cc" stroke-width="1.6">
+            <rect x="372" y="122" width="256" height="256" fill="url(#grid)" />
+            <path d="M372 110v-12m0 6h256m0-6v12M490 250h20m-10-10v20" />
+            <path id="scan" d="M372 122h256" stroke-width="2" stroke="#fff" />
+          </g>
+          <text x="500" y="92" text-anchor="middle" font-size="16" letter-spacing="3" fill="white">8 KM</text>
+        </svg>
+        <div id="super"></div>
+        <div id="veil"></div>
+      </div>
+      <div id="captions"></div>
+      <header>
+        <a href="/games-3d/#narratives">← Narratives</a><span>Mars &nbsp; / &nbsp; Before We Arrived</span>
+      </header>
+      <section id="end" hidden>
+        <div class="kicker">End of preview</div>
+        <h2>Before We Arrived</h2>
+        <p>
+          This imagined expedition draws on the arcade’s Mars Colony simulation.
+          The mission, station and landing survey are fictional.
+        </p>
+        <small
+          >Voice by Kokoro · Planet maps by
+          <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> under
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, lit and color graded in
+          3D.</small
+        >
+      </section>
+      <footer>
+        <input id="seek" type="range" aria-label="Film time" min="0" max="600" step="0.1" value="0" />
+        <div class="row">
+          <button id="play">Pause</button><output id="clock">0:00 / 10:00</output>
+          <select id="chapter" aria-label="Chapter"></select>
+          <button id="cc" aria-label="Captions" aria-pressed="true">CC</button>
+          <button id="mute">Mute</button>
+          <button id="full" aria-label="Fullscreen">⛶</button>
+        </div>
+      </footer>
+    </main>
+    <section id="cover">
+      <header>
+        <a href="/games-3d/#narratives">← &nbsp; Narratives</a><span>Film preview &nbsp; / &nbsp; 10:00</span>
+      </header>
+      <article>
+        <div class="kicker">A future expedition</div>
+        <h1>Mars<small>Before We Arrived</small></h1>
+        <p>Four beds. An empty habitat. Something on Mars is already breathing.</p>
+        <div class="actions">
+          <button id="watch"><span aria-hidden="true">▶</span> Watch film</button>
+          <button id="continue">Part 2 · 5:00</button>
+        </div>
+        <div id="status" role="status"></div>
+      </article>
+      <aside>Speculative documentary &nbsp; / &nbsp; English with captions</aside>
+    </section>
+    <script type="module" src="/games-3d/static/before-we-arrived/player.js"></script>
+  </body>
+</html>

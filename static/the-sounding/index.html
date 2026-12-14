@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Buenos Aires · The First Wind</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/games-3d/static/the-sounding/film.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/games-3d/static/nuclear-tank-mobile/vendor/three.module.js",
+          "https://unpkg.com/three@0.158.0/build/three.module.js": "/games-3d/static/nuclear-tank-mobile/vendor/three.module.js",
+          "three/addons/loaders/GLTFLoader.js": "/games-3d/static/castle-siege/vendor/GLTFLoader.js",
+          "three/addons/utils/SkeletonUtils.js": "/games-3d/static/castle-siege/vendor/SkeletonUtils.js",
+          "lab/": "/games-3d/cinematic-tools/assets/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main id="screen" hidden>
+      <div id="frame">
+        <canvas aria-label="Buenos Aires · The First Wind"></canvas>
+        <div id="veil"></div>
+        <div id="super"></div>
+      </div>
+      <div id="captions"><span id="speaker"></span><span id="words"></span></div>
+      <header><a href="/games-3d/#narratives">← Narratives</a><span>The First Wind</span></header>
+      <section id="end" hidden>
+        <div class="kicker">End of preview</div>
+        <h2>The First Wind</h2>
+        <p>
+          Pedro de Mendoza’s expedition established the first Buenos Aires in 1536. The Spanish abandoned it in
+          1541. Juan de Garay founded a new city at the port in 1580.
+        </p>
+        <p>
+          The prayer, characters and exchange are dramatized. The port’s name honors Nuestra Señora del Buen
+          Aire.
+        </p>
+        <small>Game3D · Cinematic Lab &nbsp; / &nbsp; Kokoro rehearsal voices</small>
+      </section>
+      <footer>
+        <input id="seek" type="range" aria-label="Film time" min="0" max="300" step="0.1" value="0" />
+        <div class="row">
+          <button id="play">Pause</button>
+          <output id="clock">0:00 / 5:00</output>
+          <select id="chapter" aria-label="Chapter"></select>
+          <button id="cc" aria-label="Captions" aria-pressed="true">CC</button>
+          <button id="mute">Mute</button>
+          <button id="full" aria-label="Fullscreen">⛶</button>
+        </div>
+      </footer>
+    </main>
+    <section id="cover">
+      <header>
+        <a href="/games-3d/#narratives">← &nbsp; Narratives</a><span>Film preview &nbsp; / &nbsp; 05:00</span>
+      </header>
+      <article>
+        <div class="kicker">The First Wind &nbsp; · &nbsp; 1536</div>
+        <h1>Buenos<br /><i>Aires</i></h1>
+        <p>Five months at sea. A fleet on the horizon. One afternoon to raise a roof before the storm.</p>
+        <button id="watch"><span aria-hidden="true">▶</span> Watch film</button>
+        <div id="status" role="status"></div>
+      </article>
+      <aside>A historical drama &nbsp; / &nbsp; English &amp; Spanish with captions</aside>
+    </section>
+    <script type="module" src="/games-3d/static/the-sounding/player.js"></script>
+  </body>
+</html>

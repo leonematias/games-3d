@@ -1,874 +1,874 @@
 {
- "id": "daily-20261213",
- "name": "Daily fort 13 Dec",
+ "id": "daily-20261214",
+ "name": "Daily fort 14 Dec",
  "order": 99,
- "description": "Today's fort: coast, tier 3, rain. Same seed for everyone.",
+ "description": "Today's fort: desert, tier 3, clear. Same seed for everyone.",
  "parSeconds": 450,
  "daily": true,
- "seed": 20261213,
+ "seed": 20261214,
  "terrain": {
-  "heightmap": "/games-3d/tank-terrain/assets/heightmap_daily-20261213.png",
-  "colorTexture": "/games-3d/tank-terrain/assets/terrain_color_daily-20261213.jpg",
-  "preview": "/games-3d/tank-terrain/assets/preview_daily-20261213.jpg",
+  "heightmap": "/games-3d/tank-terrain/assets/heightmap_daily-20261214.png",
+  "colorTexture": "/games-3d/tank-terrain/assets/terrain_color_daily-20261214.jpg",
+  "preview": "/games-3d/tank-terrain/assets/preview_daily-20261214.jpg",
   "size": 1300,
-  "maxHeight": 80,
-  "waterLevel": 24.0,
-  "style": "coast",
+  "maxHeight": 85,
+  "waterLevel": null,
+  "style": "desert",
   "encoding": "rg16"
  },
- "sky": "sunset",
- "weather": "rain",
+ "sky": "desert",
+ "weather": "clear",
  "objective": {
   "type": "turrets",
   "text": "Destroy every turret"
  },
  "player": {
-  "x": -425.0,
-  "z": 425.5,
-  "headingDeg": 127.2,
+  "x": -395.6,
+  "z": 430.2,
+  "headingDeg": 136.3,
   "weapons": [
    "cannon",
    "mg",
-   "mortar",
-   "laser"
+   "missile",
+   "mortar"
   ],
   "lives": 3
  },
  "fort": {
-  "x": 413.8,
-  "z": -210.8,
-  "headingDeg": 52.8,
+  "x": 412.7,
+  "z": -415.3,
+  "headingDeg": 43.7,
   "hw": 78,
   "hd": 64,
   "walls": [
    {
-    "x": 318.0,
-    "z": -231.2,
-    "yawDeg": 52.8,
+    "x": 314.9,
+    "z": -420.3,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "steel",
     "h": 4.0
    },
    {
-    "x": 322.8,
-    "z": -225.0,
-    "yawDeg": 52.8,
+    "x": 320.5,
+    "z": -414.9,
+    "yawDeg": 43.7,
     "len": 7.8,
-    "material": "brick",
+    "material": "steel",
     "h": 4.0
    },
    {
-    "x": 327.5,
-    "z": -218.8,
-    "yawDeg": 52.8,
-    "len": 7.8,
-    "material": "concrete",
-    "h": 4.0
-   },
-   {
-    "x": 332.2,
-    "z": -212.5,
-    "yawDeg": 52.8,
+    "x": 326.2,
+    "z": -409.5,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "concrete",
     "h": 4.0
    },
    {
-    "x": 336.9,
-    "z": -206.3,
-    "yawDeg": 52.8,
-    "len": 7.8,
-    "material": "brick",
-    "h": 4.0
-   },
-   {
-    "x": 341.6,
-    "z": -200.1,
-    "yawDeg": 52.8,
-    "len": 7.8,
-    "material": "brick",
-    "h": 4.0
-   },
-   {
-    "x": 346.3,
-    "z": -193.9,
-    "yawDeg": 52.8,
+    "x": 331.8,
+    "z": -404.1,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "concrete",
     "h": 4.0
    },
    {
-    "x": 351.0,
-    "z": -187.7,
-    "yawDeg": 52.8,
+    "x": 337.5,
+    "z": -398.7,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "brick",
     "h": 4.0
    },
    {
-    "x": 355.8,
-    "z": -181.5,
-    "yawDeg": 52.8,
+    "x": 343.1,
+    "z": -393.3,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "concrete",
     "h": 4.0
    },
    {
-    "x": 360.5,
-    "z": -175.2,
-    "yawDeg": 52.8,
+    "x": 348.7,
+    "z": -388.0,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "steel",
+    "h": 4.0
+   },
+   {
+    "x": 354.4,
+    "z": -382.6,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 360.0,
+    "z": -377.2,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "brick",
+    "h": 4.0
+   },
+   {
+    "x": 365.6,
+    "z": -371.8,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "gate",
     "h": 3.6
    },
    {
-    "x": 365.2,
-    "z": -169.0,
-    "yawDeg": 52.8,
+    "x": 371.3,
+    "z": -366.4,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "gate",
     "h": 3.6
    },
    {
-    "x": 369.9,
-    "z": -162.8,
-    "yawDeg": 52.8,
-    "len": 7.8,
-    "material": "concrete",
-    "h": 4.0
-   },
-   {
-    "x": 374.6,
-    "z": -156.6,
-    "yawDeg": 52.8,
+    "x": 376.9,
+    "z": -361.0,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "brick",
     "h": 4.0
    },
    {
-    "x": 379.3,
-    "z": -150.4,
-    "yawDeg": 52.8,
+    "x": 382.6,
+    "z": -355.6,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 388.2,
+    "z": -350.2,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 393.8,
+    "z": -344.8,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 399.5,
+    "z": -339.4,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 405.1,
+    "z": -334.1,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 410.7,
+    "z": -328.7,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "brick",
     "h": 4.0
    },
    {
-    "x": 384.0,
-    "z": -144.2,
-    "yawDeg": 52.8,
+    "x": 416.4,
+    "z": -323.3,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "concrete",
     "h": 4.0
    },
    {
-    "x": 388.7,
-    "z": -138.0,
-    "yawDeg": 52.8,
-    "len": 7.8,
-    "material": "concrete",
-    "h": 4.0
-   },
-   {
-    "x": 393.5,
-    "z": -131.7,
-    "yawDeg": 52.8,
-    "len": 7.8,
-    "material": "concrete",
-    "h": 4.0
-   },
-   {
-    "x": 398.2,
-    "z": -125.5,
-    "yawDeg": 52.8,
-    "len": 7.8,
-    "material": "brick",
-    "h": 4.0
-   },
-   {
-    "x": 402.9,
-    "z": -119.3,
-    "yawDeg": 52.8,
-    "len": 7.8,
-    "material": "concrete",
-    "h": 4.0
-   },
-   {
-    "x": 407.6,
-    "z": -113.1,
-    "yawDeg": 52.8,
+    "x": 422.0,
+    "z": -317.9,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "steel",
     "h": 4.0
    },
    {
-    "x": 420.0,
-    "z": -308.5,
-    "yawDeg": 52.8,
+    "x": 403.3,
+    "z": -512.8,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "steel",
     "h": 4.0
    },
    {
-    "x": 424.7,
-    "z": -302.3,
-    "yawDeg": 52.8,
+    "x": 409.0,
+    "z": -507.4,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "concrete",
     "h": 4.0
    },
    {
-    "x": 429.5,
-    "z": -296.1,
-    "yawDeg": 52.8,
+    "x": 414.6,
+    "z": -502.0,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "concrete",
     "h": 4.0
    },
    {
-    "x": 434.2,
-    "z": -289.9,
-    "yawDeg": 52.8,
+    "x": 420.3,
+    "z": -496.6,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "concrete",
     "h": 4.0
    },
    {
-    "x": 438.9,
-    "z": -283.7,
-    "yawDeg": 52.8,
+    "x": 425.9,
+    "z": -491.3,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "concrete",
     "h": 4.0
    },
    {
-    "x": 443.6,
-    "z": -277.5,
-    "yawDeg": 52.8,
+    "x": 431.5,
+    "z": -485.9,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 437.2,
+    "z": -480.5,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 442.8,
+    "z": -475.1,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 448.5,
+    "z": -469.7,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "steel",
     "h": 4.0
    },
    {
-    "x": 448.3,
-    "z": -271.2,
-    "yawDeg": 52.8,
+    "x": 454.1,
+    "z": -464.3,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "concrete",
     "h": 4.0
    },
    {
-    "x": 453.0,
-    "z": -265.0,
-    "yawDeg": 52.8,
-    "len": 7.8,
-    "material": "concrete",
-    "h": 4.0
-   },
-   {
-    "x": 457.7,
-    "z": -258.8,
-    "yawDeg": 52.8,
-    "len": 7.8,
-    "material": "concrete",
-    "h": 4.0
-   },
-   {
-    "x": 462.4,
-    "z": -252.6,
-    "yawDeg": 52.8,
+    "x": 459.7,
+    "z": -458.9,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "brick",
     "h": 4.0
    },
    {
-    "x": 467.2,
-    "z": -246.4,
-    "yawDeg": 52.8,
+    "x": 465.4,
+    "z": -453.5,
+    "yawDeg": 43.7,
     "len": 7.8,
-    "material": "brick",
+    "material": "concrete",
     "h": 4.0
    },
    {
-    "x": 471.9,
-    "z": -240.2,
-    "yawDeg": 52.8,
+    "x": 471.0,
+    "z": -448.1,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "concrete",
     "h": 4.0
    },
    {
     "x": 476.6,
-    "z": -234.0,
-    "yawDeg": 52.8,
-    "len": 7.8,
-    "material": "concrete",
-    "h": 4.0
-   },
-   {
-    "x": 481.3,
-    "z": -227.7,
-    "yawDeg": 52.8,
-    "len": 7.8,
-    "material": "concrete",
-    "h": 4.0
-   },
-   {
-    "x": 486.0,
-    "z": -221.5,
-    "yawDeg": 52.8,
+    "z": -442.7,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "brick",
     "h": 4.0
    },
    {
-    "x": 490.7,
-    "z": -215.3,
-    "yawDeg": 52.8,
+    "x": 482.3,
+    "z": -437.4,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "concrete",
     "h": 4.0
    },
    {
-    "x": 495.4,
-    "z": -209.1,
-    "yawDeg": 52.8,
+    "x": 487.9,
+    "z": -432.0,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "concrete",
     "h": 4.0
    },
    {
-    "x": 500.2,
-    "z": -202.9,
-    "yawDeg": 52.8,
+    "x": 493.6,
+    "z": -426.6,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "concrete",
     "h": 4.0
    },
    {
-    "x": 504.9,
-    "z": -196.7,
-    "yawDeg": 52.8,
+    "x": 499.2,
+    "z": -421.2,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "brick",
     "h": 4.0
    },
    {
-    "x": 509.6,
-    "z": -190.5,
-    "yawDeg": 52.8,
+    "x": 504.8,
+    "z": -415.8,
+    "yawDeg": 43.7,
+    "len": 7.8,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 510.5,
+    "z": -410.4,
+    "yawDeg": 43.7,
     "len": 7.8,
     "material": "steel",
     "h": 4.0
    },
    {
-    "x": 414.5,
-    "z": -309.2,
-    "yawDeg": 142.8,
+    "x": 397.8,
+    "z": -512.6,
+    "yawDeg": 133.7,
     "len": 8.0,
     "material": "steel",
     "h": 4.0
    },
    {
-    "x": 408.1,
-    "z": -304.4,
-    "yawDeg": 142.8,
-    "len": 8.0,
-    "material": "steel",
-    "h": 4.0
-   },
-   {
-    "x": 401.7,
-    "z": -299.6,
-    "yawDeg": 142.8,
+    "x": 392.2,
+    "z": -506.8,
+    "yawDeg": 133.7,
     "len": 8.0,
     "material": "concrete",
     "h": 4.0
    },
    {
-    "x": 395.4,
-    "z": -294.7,
-    "yawDeg": 142.8,
+    "x": 386.7,
+    "z": -501.1,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 381.2,
+    "z": -495.3,
+    "yawDeg": 133.7,
     "len": 8.0,
     "material": "brick",
     "h": 4.0
    },
    {
-    "x": 389.0,
-    "z": -289.9,
-    "yawDeg": 142.8,
+    "x": 375.7,
+    "z": -489.5,
+    "yawDeg": 133.7,
     "len": 8.0,
-    "material": "concrete",
+    "material": "steel",
     "h": 4.0
    },
    {
-    "x": 382.6,
-    "z": -285.1,
-    "yawDeg": 142.8,
-    "len": 8.0,
-    "material": "concrete",
-    "h": 4.0
-   },
-   {
-    "x": 376.2,
-    "z": -280.2,
-    "yawDeg": 142.8,
-    "len": 8.0,
-    "material": "concrete",
-    "h": 4.0
-   },
-   {
-    "x": 369.9,
-    "z": -275.4,
-    "yawDeg": 142.8,
-    "len": 8.0,
-    "material": "concrete",
-    "h": 4.0
-   },
-   {
-    "x": 363.5,
-    "z": -270.5,
-    "yawDeg": 142.8,
+    "x": 370.1,
+    "z": -483.7,
+    "yawDeg": 133.7,
     "len": 8.0,
     "material": "brick",
     "h": 4.0
    },
    {
-    "x": 357.1,
-    "z": -265.7,
-    "yawDeg": 142.8,
-    "len": 8.0,
-    "material": "steel",
-    "h": 4.0
-   },
-   {
-    "x": 350.7,
-    "z": -260.9,
-    "yawDeg": 142.8,
+    "x": 364.6,
+    "z": -477.9,
+    "yawDeg": 133.7,
     "len": 8.0,
     "material": "concrete",
     "h": 4.0
    },
    {
-    "x": 344.4,
-    "z": -256.0,
-    "yawDeg": 142.8,
+    "x": 359.1,
+    "z": -472.1,
+    "yawDeg": 133.7,
     "len": 8.0,
     "material": "concrete",
     "h": 4.0
    },
    {
-    "x": 338.0,
-    "z": -251.2,
-    "yawDeg": 142.8,
+    "x": 353.5,
+    "z": -466.4,
+    "yawDeg": 133.7,
     "len": 8.0,
     "material": "concrete",
     "h": 4.0
    },
    {
-    "x": 331.6,
-    "z": -246.4,
-    "yawDeg": 142.8,
-    "len": 8.0,
-    "material": "steel",
-    "h": 4.0
-   },
-   {
-    "x": 325.2,
-    "z": -241.5,
-    "yawDeg": 142.8,
+    "x": 348.0,
+    "z": -460.6,
+    "yawDeg": 133.7,
     "len": 8.0,
     "material": "concrete",
     "h": 4.0
    },
    {
-    "x": 318.9,
-    "z": -236.7,
-    "yawDeg": 142.8,
+    "x": 342.5,
+    "z": -454.8,
+    "yawDeg": 133.7,
     "len": 8.0,
-    "material": "steel",
+    "material": "concrete",
     "h": 4.0
    },
    {
-    "x": 508.8,
-    "z": -184.9,
-    "yawDeg": 142.8,
-    "len": 8.0,
-    "material": "steel",
-    "h": 4.0
-   },
-   {
-    "x": 502.4,
-    "z": -180.1,
-    "yawDeg": 142.8,
+    "x": 337.0,
+    "z": -449.0,
+    "yawDeg": 133.7,
     "len": 8.0,
     "material": "brick",
     "h": 4.0
    },
    {
-    "x": 496.0,
-    "z": -175.3,
-    "yawDeg": 142.8,
-    "len": 8.0,
-    "material": "steel",
-    "h": 4.0
-   },
-   {
-    "x": 489.6,
-    "z": -170.4,
-    "yawDeg": 142.8,
+    "x": 331.4,
+    "z": -443.2,
+    "yawDeg": 133.7,
     "len": 8.0,
     "material": "brick",
     "h": 4.0
    },
    {
-    "x": 483.3,
-    "z": -165.6,
-    "yawDeg": 142.8,
+    "x": 325.9,
+    "z": -437.4,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "brick",
+    "h": 4.0
+   },
+   {
+    "x": 320.4,
+    "z": -431.7,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "brick",
+    "h": 4.0
+   },
+   {
+    "x": 314.8,
+    "z": -425.9,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "steel",
+    "h": 4.0
+   },
+   {
+    "x": 510.5,
+    "z": -404.8,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "steel",
+    "h": 4.0
+   },
+   {
+    "x": 505.0,
+    "z": -399.0,
+    "yawDeg": 133.7,
     "len": 8.0,
     "material": "concrete",
     "h": 4.0
    },
    {
-    "x": 476.9,
-    "z": -160.8,
-    "yawDeg": 142.8,
+    "x": 499.5,
+    "z": -393.3,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "steel",
+    "h": 4.0
+   },
+   {
+    "x": 493.9,
+    "z": -387.5,
+    "yawDeg": 133.7,
     "len": 8.0,
     "material": "concrete",
     "h": 4.0
    },
    {
-    "x": 470.5,
-    "z": -155.9,
-    "yawDeg": 142.8,
-    "len": 8.0,
-    "material": "steel",
-    "h": 4.0
-   },
-   {
-    "x": 464.1,
-    "z": -151.1,
-    "yawDeg": 142.8,
+    "x": 488.4,
+    "z": -381.7,
+    "yawDeg": 133.7,
     "len": 8.0,
     "material": "concrete",
     "h": 4.0
    },
    {
-    "x": 457.8,
-    "z": -146.3,
-    "yawDeg": 142.8,
-    "len": 8.0,
-    "material": "brick",
-    "h": 4.0
-   },
-   {
-    "x": 451.4,
-    "z": -141.4,
-    "yawDeg": 142.8,
-    "len": 8.0,
-    "material": "brick",
-    "h": 4.0
-   },
-   {
-    "x": 445.0,
-    "z": -136.6,
-    "yawDeg": 142.8,
-    "len": 8.0,
-    "material": "brick",
-    "h": 4.0
-   },
-   {
-    "x": 438.6,
-    "z": -131.8,
-    "yawDeg": 142.8,
-    "len": 8.0,
-    "material": "steel",
-    "h": 4.0
-   },
-   {
-    "x": 432.3,
-    "z": -126.9,
-    "yawDeg": 142.8,
-    "len": 8.0,
-    "material": "steel",
-    "h": 4.0
-   },
-   {
-    "x": 425.9,
-    "z": -122.1,
-    "yawDeg": 142.8,
-    "len": 8.0,
-    "material": "brick",
-    "h": 4.0
-   },
-   {
-    "x": 419.5,
-    "z": -117.2,
-    "yawDeg": 142.8,
+    "x": 482.9,
+    "z": -375.9,
+    "yawDeg": 133.7,
     "len": 8.0,
     "material": "concrete",
     "h": 4.0
    },
    {
-    "x": 413.1,
-    "z": -112.4,
-    "yawDeg": 142.8,
+    "x": 477.4,
+    "z": -370.1,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "brick",
+    "h": 4.0
+   },
+   {
+    "x": 471.8,
+    "z": -364.3,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 466.3,
+    "z": -358.6,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "brick",
+    "h": 4.0
+   },
+   {
+    "x": 460.8,
+    "z": -352.8,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "brick",
+    "h": 4.0
+   },
+   {
+    "x": 455.2,
+    "z": -347.0,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "concrete",
+    "h": 4.0
+   },
+   {
+    "x": 449.7,
+    "z": -341.2,
+    "yawDeg": 133.7,
     "len": 8.0,
     "material": "steel",
     "h": 4.0
    },
    {
-    "x": 382.2,
-    "z": -216.5,
-    "yawDeg": 52.8,
+    "x": 444.2,
+    "z": -335.4,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "steel",
+    "h": 4.0
+   },
+   {
+    "x": 438.7,
+    "z": -329.6,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "brick",
+    "h": 4.0
+   },
+   {
+    "x": 433.1,
+    "z": -323.9,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "steel",
+    "h": 4.0
+   },
+   {
+    "x": 427.6,
+    "z": -318.1,
+    "yawDeg": 133.7,
+    "len": 8.0,
+    "material": "steel",
+    "h": 4.0
+   },
+   {
+    "x": 380.6,
+    "z": -415.9,
+    "yawDeg": 43.7,
     "len": 5.9,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 385.8,
-    "z": -211.8,
-    "yawDeg": 52.8,
+    "x": 384.9,
+    "z": -411.8,
+    "yawDeg": 43.7,
     "len": 5.9,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 389.4,
-    "z": -207.1,
-    "yawDeg": 52.8,
+    "x": 389.1,
+    "z": -407.8,
+    "yawDeg": 43.7,
     "len": 5.9,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 392.9,
-    "z": -202.4,
-    "yawDeg": 52.8,
+    "x": 393.4,
+    "z": -403.7,
+    "yawDeg": 43.7,
     "len": 5.9,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 396.5,
-    "z": -197.7,
-    "yawDeg": 52.8,
+    "x": 397.6,
+    "z": -399.6,
+    "yawDeg": 43.7,
     "len": 5.9,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 400.0,
-    "z": -193.0,
-    "yawDeg": 52.8,
+    "x": 401.9,
+    "z": -395.5,
+    "yawDeg": 43.7,
     "len": 5.9,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 403.6,
-    "z": -188.3,
-    "yawDeg": 52.8,
+    "x": 406.2,
+    "z": -391.5,
+    "yawDeg": 43.7,
     "len": 5.9,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 407.2,
-    "z": -183.6,
-    "yawDeg": 52.8,
+    "x": 410.4,
+    "z": -387.4,
+    "yawDeg": 43.7,
+    "len": 5.9,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 414.7,
+    "z": -383.3,
+    "yawDeg": 43.7,
     "len": 5.9,
     "material": "brick",
     "h": 3.2
    },
    {
     "x": 410.7,
-    "z": -178.9,
-    "yawDeg": 52.8,
+    "z": -447.4,
+    "yawDeg": 43.7,
     "len": 5.9,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 416.9,
-    "z": -242.8,
-    "yawDeg": 52.8,
+    "x": 414.9,
+    "z": -443.3,
+    "yawDeg": 43.7,
     "len": 5.9,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 420.5,
-    "z": -238.1,
-    "yawDeg": 52.8,
+    "x": 419.2,
+    "z": -439.2,
+    "yawDeg": 43.7,
     "len": 5.9,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 424.0,
-    "z": -233.4,
-    "yawDeg": 52.8,
+    "x": 423.5,
+    "z": -435.2,
+    "yawDeg": 43.7,
     "len": 5.9,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 427.6,
-    "z": -228.7,
-    "yawDeg": 52.8,
+    "x": 427.7,
+    "z": -431.1,
+    "yawDeg": 43.7,
     "len": 5.9,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 431.1,
-    "z": -224.0,
-    "yawDeg": 52.8,
+    "x": 432.0,
+    "z": -427.0,
+    "yawDeg": 43.7,
     "len": 5.9,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 434.7,
-    "z": -219.3,
-    "yawDeg": 52.8,
+    "x": 436.2,
+    "z": -422.9,
+    "yawDeg": 43.7,
     "len": 5.9,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 438.3,
-    "z": -214.6,
-    "yawDeg": 52.8,
+    "x": 440.5,
+    "z": -418.9,
+    "yawDeg": 43.7,
     "len": 5.9,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 441.8,
-    "z": -209.9,
-    "yawDeg": 52.8,
+    "x": 444.8,
+    "z": -414.8,
+    "yawDeg": 43.7,
     "len": 5.9,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 445.4,
-    "z": -205.2,
-    "yawDeg": 52.8,
-    "len": 5.9,
-    "material": "brick",
-    "h": 3.2
-   },
-   {
-    "x": 412.6,
-    "z": -243.2,
-    "yawDeg": 142.8,
+    "x": 406.4,
+    "z": -447.2,
+    "yawDeg": 133.7,
     "len": 6.2,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 407.7,
-    "z": -239.5,
-    "yawDeg": 142.8,
-    "len": 6.2,
-    "material": "brick",
-    "h": 3.2
-   },
-   {
-    "x": 402.7,
-    "z": -235.7,
-    "yawDeg": 142.8,
+    "x": 402.1,
+    "z": -442.7,
+    "yawDeg": 133.7,
     "len": 6.2,
     "material": "brick",
     "h": 3.2
    },
    {
     "x": 397.8,
-    "z": -231.9,
-    "yawDeg": 142.8,
+    "z": -438.2,
+    "yawDeg": 133.7,
+    "len": 6.2,
+    "material": "brick",
+    "h": 3.2
+   },
+   {
+    "x": 393.5,
+    "z": -433.7,
+    "yawDeg": 133.7,
     "len": 6.2,
     "material": "wood",
     "h": 3.2
    },
    {
-    "x": 392.8,
-    "z": -228.2,
-    "yawDeg": 142.8,
+    "x": 389.2,
+    "z": -429.2,
+    "yawDeg": 133.7,
     "len": 6.2,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 387.9,
-    "z": -224.4,
-    "yawDeg": 142.8,
+    "x": 384.9,
+    "z": -424.7,
+    "yawDeg": 133.7,
     "len": 6.2,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 382.9,
-    "z": -220.7,
-    "yawDeg": 142.8,
+    "x": 380.6,
+    "z": -420.2,
+    "yawDeg": 133.7,
     "len": 6.2,
     "material": "brick",
     "h": 3.2
    },
    {
     "x": 444.7,
-    "z": -201.0,
-    "yawDeg": 142.8,
+    "z": -410.5,
+    "yawDeg": 133.7,
     "len": 6.2,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 439.7,
-    "z": -197.2,
-    "yawDeg": 142.8,
+    "x": 440.4,
+    "z": -406.0,
+    "yawDeg": 133.7,
     "len": 6.2,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 434.8,
-    "z": -193.4,
-    "yawDeg": 142.8,
+    "x": 436.2,
+    "z": -401.5,
+    "yawDeg": 133.7,
     "len": 6.2,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 429.8,
-    "z": -189.7,
-    "yawDeg": 142.8,
+    "x": 431.9,
+    "z": -397.0,
+    "yawDeg": 133.7,
     "len": 6.2,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 424.9,
-    "z": -185.9,
-    "yawDeg": 142.8,
+    "x": 427.6,
+    "z": -392.5,
+    "yawDeg": 133.7,
     "len": 6.2,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 419.9,
-    "z": -182.2,
-    "yawDeg": 142.8,
+    "x": 423.3,
+    "z": -388.0,
+    "yawDeg": 133.7,
     "len": 6.2,
     "material": "brick",
     "h": 3.2
    },
    {
-    "x": 415.0,
-    "z": -178.4,
-    "yawDeg": 142.8,
+    "x": 419.0,
+    "z": -383.5,
+    "yawDeg": 133.7,
     "len": 6.2,
     "material": "brick",
     "h": 3.2
@@ -876,29 +876,29 @@
   ],
   "towers": [
    {
-    "x": 417.7,
-    "z": -311.6,
+    "x": 400.5,
+    "z": -515.5,
     "turret": "cannon",
     "radius": 4.0,
     "h": 8.0
    },
    {
-    "x": 511.9,
-    "z": -187.4,
+    "x": 513.3,
+    "z": -407.7,
     "turret": "missile",
     "radius": 4.0,
     "h": 8.0
    },
    {
-    "x": 315.7,
-    "z": -234.3,
+    "x": 312.1,
+    "z": -423.0,
     "turret": "laser",
     "radius": 4.0,
     "h": 8.0
    },
    {
-    "x": 410.0,
-    "z": -110.0,
+    "x": 424.8,
+    "z": -315.2,
     "turret": "cannon",
     "radius": 4.0,
     "h": 8.0
@@ -906,136 +906,136 @@
   ],
   "turrets": [
    {
-    "x": 461.4,
-    "z": -165.9,
+    "x": 401.5,
+    "z": -470.4,
     "type": "gun"
    },
    {
-    "x": 436.0,
-    "z": -142.1,
+    "x": 450.7,
+    "z": -373.3,
     "type": "cannon"
    },
    {
-    "x": 374.8,
-    "z": -214.6,
+    "x": 386.8,
+    "z": -460.9,
     "type": "missile"
    },
    {
-    "x": 450.4,
-    "z": -234.4,
+    "x": 413.8,
+    "z": -367.8,
     "type": "laser"
    }
   ],
   "huts": [
    {
-    "x": 384.7,
-    "z": -178.4,
-    "yawDeg": 142.8,
-    "w": 8.2,
-    "d": 6.6,
-    "h": 3.7
+    "x": 354.8,
+    "z": -400.5,
+    "yawDeg": 43.7,
+    "w": 7.1,
+    "d": 6.8,
+    "h": 3.8
    },
    {
-    "x": 491.8,
-    "z": -188.8,
-    "yawDeg": 142.8,
-    "w": 8.3,
-    "d": 7.6,
-    "h": 3.0
+    "x": 422.5,
+    "z": -357.1,
+    "yawDeg": 133.7,
+    "w": 7.6,
+    "d": 6.3,
+    "h": 4.1
    },
    {
-    "x": 372.3,
-    "z": -196.8,
-    "yawDeg": 52.8,
-    "w": 10.2,
-    "d": 5.2,
-    "h": 4.5
+    "x": 494.1,
+    "z": -404.7,
+    "yawDeg": 43.7,
+    "w": 10.6,
+    "d": 5.5,
+    "h": 3.3
    }
   ],
   "flag": {
-   "x": 413.8,
-   "z": -210.8
+   "x": 412.7,
+   "z": -415.3
   },
   "barrels": [
    {
-    "x": 428.8,
-    "z": -263.0
+    "x": 486.7,
+    "z": -396.7
    },
    {
-    "x": 484.0,
-    "z": -209.3
+    "x": 339.2,
+    "z": -411.7
    },
    {
-    "x": 367.7,
-    "z": -184.0
+    "x": 339.6,
+    "z": -417.5
    },
    {
-    "x": 411.1,
-    "z": -295.7
+    "x": 395.0,
+    "z": -486.2
    },
    {
-    "x": 479.2,
-    "z": -210.4
+    "x": 470.0,
+    "z": -384.9
    },
    {
-    "x": 451.5,
-    "z": -181.6
+    "x": 441.6,
+    "z": -366.7
    },
    {
-    "x": 446.4,
-    "z": -177.0
+    "x": 422.7,
+    "z": -342.3
    },
    {
-    "x": 436.2,
-    "z": -173.3
+    "x": 437.5,
+    "z": -372.3
    },
    {
-    "x": 348.3,
-    "z": -229.7
+    "x": 490.4,
+    "z": -416.9
    },
    {
-    "x": 397.9,
-    "z": -173.1
+    "x": 411.4,
+    "z": -346.9
    }
   ],
   "reinforcements": [
    {
     "type": "heavy",
-    "x": 421.9,
-    "z": -265.9,
-    "headingDeg": 232.8
+    "x": 411.9,
+    "z": -471.0,
+    "headingDeg": 223.7
    },
    {
     "type": "rocket",
-    "x": 469.0,
-    "z": -203.7,
-    "headingDeg": 232.8
+    "x": 468.3,
+    "z": -417.1,
+    "headingDeg": 223.7
    },
    {
     "type": "scout",
-    "x": 450.5,
-    "z": -238.7,
-    "headingDeg": 232.8
+    "x": 444.5,
+    "z": -448.7,
+    "headingDeg": 223.7
    }
   ],
   "helis": [
    {
-    "x": 496.7,
-    "z": -273.7,
+    "x": 484.6,
+    "z": -490.5,
     "role": "patrol",
     "patrolRadius": 110
    },
    {
-    "x": 348.8,
-    "z": -239.5,
+    "x": 464.3,
+    "z": -430.7,
     "role": "alarm",
     "patrolRadius": 60
    }
   ],
   "command": {
-   "x": 453.6,
-   "z": -241.0,
-   "yawDeg": 142.8,
+   "x": 447.2,
+   "z": -451.4,
+   "yawDeg": 133.7,
    "calls": [
     "scout",
     "rocket"
@@ -1051,196 +1051,196 @@
  "enemies": [
   {
    "type": "heavy",
-   "x": 391.9,
-   "z": -275.7,
-   "headingDeg": 315.1,
+   "x": 403.0,
+   "z": -359.2,
+   "headingDeg": 135.5,
    "patrolRadius": 14,
    "home": "fort"
   },
   {
    "type": "rocket",
-   "x": 380.9,
-   "z": -161.9,
-   "headingDeg": 25.9,
+   "x": 359.8,
+   "z": -448.3,
+   "headingDeg": 48.1,
    "patrolRadius": 14,
    "home": "fort"
   },
   {
    "type": "scout",
-   "x": 362.7,
-   "z": -222.9,
-   "headingDeg": 302.5,
+   "x": 346.3,
+   "z": -412.0,
+   "headingDeg": 113.2,
    "patrolRadius": 14,
    "home": "fort"
   },
   {
    "type": "heavy",
-   "x": 424.1,
-   "z": -282.7,
-   "headingDeg": 238.4,
+   "x": 429.5,
+   "z": -468.8,
+   "headingDeg": 0.8,
    "patrolRadius": 14,
    "home": "fort"
   },
   {
    "type": "trooper",
-   "x": 406.3,
-   "z": -282.1,
-   "headingDeg": 203.2,
+   "x": 377.9,
+   "z": -382.5,
+   "headingDeg": 333.4,
    "patrolRadius": 8,
    "home": "fort"
   },
   {
    "type": "trooper",
-   "x": 421.6,
-   "z": -131.5,
-   "headingDeg": 50.5,
+   "x": 354.0,
+   "z": -423.6,
+   "headingDeg": 341.0,
    "patrolRadius": 8,
    "home": "fort"
   },
   {
    "type": "trooper",
-   "x": 416.9,
-   "z": -270.6,
-   "headingDeg": 354.9,
+   "x": 374.0,
+   "z": -438.1,
+   "headingDeg": 113.2,
    "patrolRadius": 8,
    "home": "fort"
   },
   {
    "type": "scout",
-   "x": -263.8,
-   "z": 568.1,
-   "headingDeg": 19.5,
+   "x": 286.8,
+   "z": 58.2,
+   "headingDeg": 85.4,
    "patrolRadius": 16,
    "home": "radar-1"
   },
   {
    "type": "rocket",
-   "x": -243.3,
-   "z": 572.4,
-   "headingDeg": 254.7,
+   "x": 281.2,
+   "z": 59.7,
+   "headingDeg": 353.6,
    "patrolRadius": 16,
    "home": "radar-1"
   },
   {
    "type": "scout",
-   "x": 325.9,
-   "z": 218.1,
-   "headingDeg": 105.8,
+   "x": 156.0,
+   "z": 282.0,
+   "headingDeg": 235.8,
    "patrolRadius": 12,
    "home": "camp-1",
    "camp": "camp-1"
   },
   {
    "type": "heavy",
-   "x": 304.0,
-   "z": 215.5,
-   "headingDeg": 117.1,
+   "x": 158.7,
+   "z": 283.0,
+   "headingDeg": 279.3,
    "patrolRadius": 12,
    "home": "camp-1",
    "camp": "camp-1"
   },
   {
    "type": "scout",
-   "x": 303.3,
-   "z": 219.2,
-   "headingDeg": 161.4,
+   "x": 139.5,
+   "z": 263.7,
+   "headingDeg": 257.9,
    "patrolRadius": 12,
    "home": "camp-1",
    "camp": "camp-1"
   },
   {
    "type": "scout",
-   "x": -179.7,
-   "z": 170.4,
-   "headingDeg": 151.3,
+   "x": -119.0,
+   "z": 148.1,
+   "headingDeg": 43.3,
    "patrolRadius": 22,
    "home": "outpost-1"
   },
   {
    "type": "rocket",
-   "x": -174.0,
-   "z": 164.0,
-   "headingDeg": 244.1,
+   "x": -117.7,
+   "z": 153.9,
+   "headingDeg": 234.6,
    "patrolRadius": 22,
    "home": "outpost-1"
   },
   {
    "type": "heavy",
-   "x": -169.5,
-   "z": 161.9,
-   "headingDeg": 223.6,
+   "x": -122.0,
+   "z": 137.6,
+   "headingDeg": 107.9,
    "patrolRadius": 22,
    "home": "outpost-1"
   },
   {
    "type": "trooper",
-   "x": -185.8,
-   "z": 169.6,
-   "headingDeg": 329.6,
+   "x": -106.5,
+   "z": 155.8,
+   "headingDeg": 136.2,
    "patrolRadius": 6,
    "home": "outpost-1"
   },
   {
    "type": "scout",
-   "x": 161.4,
-   "z": 58.0,
-   "headingDeg": 233.8,
+   "x": 153.4,
+   "z": -106.0,
+   "headingDeg": 126.0,
    "patrolRadius": 22,
    "home": "outpost-2"
   },
   {
    "type": "rocket",
-   "x": 167.9,
-   "z": 55.1,
-   "headingDeg": 0.3,
+   "x": 150.5,
+   "z": -112.0,
+   "headingDeg": 323.5,
    "patrolRadius": 22,
    "home": "outpost-2"
   },
   {
    "type": "heavy",
-   "x": 171.1,
-   "z": 54.7,
-   "headingDeg": 78.4,
+   "x": 170.3,
+   "z": -112.1,
+   "headingDeg": 223.5,
    "patrolRadius": 22,
    "home": "outpost-2"
   },
   {
    "type": "trooper",
-   "x": 157.5,
-   "z": 40.5,
-   "headingDeg": 57.1,
+   "x": 147.1,
+   "z": -111.2,
+   "headingDeg": 127.6,
    "patrolRadius": 6,
    "home": "outpost-2"
   }
  ],
  "turrets": [
   {
-   "x": -248.0,
-   "z": 565.0,
+   "x": 298.5,
+   "z": 60.9,
    "type": "gun",
    "guard": "radar-1"
   },
   {
-   "x": 442.1,
-   "z": 245.6,
+   "x": -491.5,
+   "z": 140.3,
    "type": "cannon",
    "guard": "depot-1"
   },
   {
-   "x": 326.6,
-   "z": 204.2,
+   "x": 162.2,
+   "z": 263.7,
    "type": "missile",
    "guard": "camp-1"
   },
   {
-   "x": -174.3,
-   "z": 173.0,
+   "x": -113.4,
+   "z": 146.0,
    "type": "missile",
    "home": "outpost-1"
   },
   {
-   "x": 159.4,
-   "z": 52.3,
+   "x": 158.8,
+   "z": -108.5,
    "type": "missile",
    "home": "outpost-2"
   }
@@ -1248,24 +1248,24 @@
  "targets": [
   {
    "type": "radar",
-   "x": -255.0,
-   "z": 570.0,
-   "yawDeg": 283.6,
+   "x": 291.5,
+   "z": 65.9,
+   "yawDeg": 218.6,
    "id": "radar-1"
   },
   {
    "type": "depot",
-   "x": 450.1,
-   "z": 239.6,
-   "yawDeg": 341.7,
+   "x": -483.5,
+   "z": 134.3,
+   "yawDeg": 174.3,
    "id": "depot-1",
    "tanks": 6
   },
   {
    "type": "camp",
-   "x": 316.6,
-   "z": 212.2,
-   "yawDeg": 84.8,
+   "x": 152.2,
+   "z": 271.7,
+   "yawDeg": 72.4,
    "id": "camp-1",
    "trucks": 3
   }
@@ -1273,2381 +1273,2196 @@
  "supply": {
   "route": [
    [
-    244.2,
-    350.4
+    -583.0,
+    608.7
    ],
    [
-    292.9,
-    156.0
+    -488.3,
+    424.4
    ]
   ],
   "trucks": 3,
-  "weapon": "nuke"
+  "weapon": "laser"
  },
- "bridges": [
-  {
-   "x1": -7.2,
-   "z1": 161.5,
-   "x2": 50.1,
-   "z2": 142.7,
-   "width": 9.0,
-   "wired": true
-  }
- ],
- "fords": [
-  [
-   [
-    114.9,
-    55.9
-   ],
-   [
-    -114.9,
-    65.2
-   ]
-  ]
- ],
- "wildlife": [
-  {
-   "kind": "deer",
-   "x": -309.8,
-   "z": 348.6,
-   "count": 3
-  },
-  {
-   "kind": "deer",
-   "x": 571.3,
-   "z": 86.7,
-   "count": 3
-  },
-  {
-   "kind": "deer",
-   "x": 521.5,
-   "z": 155.9,
-   "count": 5
-  },
-  {
-   "kind": "deer",
-   "x": -202.5,
-   "z": 530.2,
-   "count": 3
-  }
- ],
+ "bridges": [],
+ "fords": [],
+ "wildlife": [],
  "outposts": [
   {
    "id": "outpost-1",
-   "x": -174.3,
-   "z": 173.0,
-   "headingDeg": 99.4
+   "x": -113.4,
+   "z": 146.0,
+   "headingDeg": 114.9
   },
   {
    "id": "outpost-2",
-   "x": 159.4,
-   "z": 52.3,
-   "headingDeg": 123.1
+   "x": 158.8,
+   "z": -108.5,
+   "headingDeg": 160.9
   }
  ],
  "boss": null,
  "pickups": [
   {
    "type": "ammo",
-   "x": 429.6,
-   "z": -155.9
+   "x": 442.7,
+   "z": -443.0
   },
   {
    "type": "battery",
-   "x": 448.7,
-   "z": -223.8
+   "x": 381.4,
+   "z": -472.9
   },
   {
    "type": "repair",
-   "x": 399.8,
-   "z": -249.3
+   "x": 391.8,
+   "z": -365.9
   },
   {
    "type": "ammo",
-   "x": 440.6,
-   "z": -232.0
+   "x": 408.6,
+   "z": -483.7
   },
   {
    "type": "repair",
-   "x": 472.7,
-   "z": -225.3
+   "x": 406.2,
+   "z": -492.1
   },
   {
    "type": "weapon",
    "weapon": "rocket",
-   "x": 430.5,
-   "z": -206.8
+   "x": 429.8,
+   "z": -414.1
   },
   {
    "type": "repair",
-   "x": 397.1,
-   "z": -214.8
+   "x": 395.6,
+   "z": -416.6
   },
   {
    "type": "ammo",
-   "x": -165.3,
-   "z": 169.0
+   "x": -104.4,
+   "z": 142.0
+  },
+  {
+   "type": "weapon",
+   "weapon": "laser",
+   "x": -122.4,
+   "z": 151.0
+  },
+  {
+   "type": "ammo",
+   "x": 167.8,
+   "z": -112.5
   },
   {
    "type": "weapon",
    "weapon": "nuke",
-   "x": -183.3,
-   "z": 178.0
+   "x": 149.8,
+   "z": -103.5
   },
   {
    "type": "ammo",
-   "x": 168.4,
-   "z": 48.3
-  },
-  {
-   "type": "weapon",
-   "weapon": "missile",
-   "x": 150.4,
-   "z": 57.3
+   "x": -320.5,
+   "z": -357.7
   },
   {
    "type": "ammo",
-   "x": 131.8,
-   "z": 80.6
+   "x": 161.2,
+   "z": -209.7
   },
   {
    "type": "ammo",
-   "x": 230.2,
-   "z": 35.1
+   "x": 48.5,
+   "z": 538.1
   },
   {
    "type": "ammo",
-   "x": -252.9,
-   "z": 596.2
+   "x": -529.8,
+   "z": 200.0
   },
   {
    "type": "ammo",
-   "x": -257.7,
-   "z": -193.1
+   "x": 512.2,
+   "z": 409.6
   },
   {
    "type": "ammo",
-   "x": -557.9,
-   "z": -252.6
+   "x": -228.9,
+   "z": 271.4
   },
   {
    "type": "ammo",
-   "x": 172.9,
-   "z": 49.8
-  },
-  {
-   "type": "ammo",
-   "x": -350.2,
-   "z": -285.1
+   "x": 561.5,
+   "z": 196.9
   },
   {
    "type": "battery",
-   "x": 350.6,
-   "z": 168.7
+   "x": 534.6,
+   "z": -272.7
   },
   {
    "type": "battery",
-   "x": 76.9,
-   "z": 38.9
+   "x": -469.9,
+   "z": -588.4
   },
   {
    "type": "battery",
-   "x": -54.2,
-   "z": 5.0
+   "x": -77.5,
+   "z": 165.7
   },
   {
    "type": "battery",
-   "x": 258.5,
-   "z": 277.4
+   "x": -292.3,
+   "z": -96.6
   },
   {
    "type": "battery",
-   "x": 453.5,
-   "z": -3.8
+   "x": -325.3,
+   "z": -577.5
   },
   {
    "type": "battery",
-   "x": -107.0,
-   "z": 275.2
+   "x": 620.2,
+   "z": 210.6
   },
   {
    "type": "repair",
-   "x": 224.4,
-   "z": -33.4
+   "x": 507.0,
+   "z": 325.6
   },
   {
    "type": "repair",
-   "x": -281.0,
-   "z": 418.6
+   "x": -91.4,
+   "z": -461.3
   },
   {
    "type": "repair",
-   "x": 155.5,
-   "z": 362.4
+   "x": -143.2,
+   "z": -492.9
   },
   {
    "type": "repair",
-   "x": 179.8,
-   "z": 92.7
+   "x": -245.9,
+   "z": -629.5
   },
   {
    "type": "repair",
-   "x": -381.3,
-   "z": 144.1
+   "x": 383.0,
+   "z": -604.0
   },
   {
    "type": "repair",
-   "x": -192.6,
-   "z": -385.0
+   "x": -390.4,
+   "z": 566.1
   }
  ],
  "props": [
   {
    "kind": "tree",
-   "model": "FanPalm",
-   "x": 573.8,
-   "z": -210.8,
-   "scale": 1.05,
-   "yawDeg": 357.2
+   "model": "DatePalm",
+   "x": 465.8,
+   "z": 41.6,
+   "scale": 1.21,
+   "yawDeg": 53.3
   },
   {
    "kind": "tree",
-   "model": "RoyalPalm",
-   "x": 508.1,
-   "z": -5.1,
-   "scale": 0.96,
-   "yawDeg": 338.7
-  },
-  {
-   "kind": "tree",
-   "model": "FanPalm",
-   "x": -93.7,
-   "z": -82.9,
-   "scale": 1.13,
-   "yawDeg": 69.1
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -404.4,
-   "z": 218.4,
-   "scale": 1.0,
-   "yawDeg": 351.2
-  },
-  {
-   "kind": "tree",
-   "model": "RoyalPalm",
-   "x": -136.2,
-   "z": -43.7,
-   "scale": 0.97,
-   "yawDeg": 128.9
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -201.1,
-   "z": -72.2,
-   "scale": 1.06,
-   "yawDeg": 211.9
+   "model": "BaobabTree",
+   "x": 301.7,
+   "z": 318.6,
+   "scale": 1.45,
+   "yawDeg": 103.0
   },
   {
    "kind": "tree",
    "model": "DatePalm",
-   "x": -501.5,
-   "z": 301.6,
-   "scale": 1.13,
-   "yawDeg": 358.1
+   "x": -159.3,
+   "z": 391.2,
+   "scale": 1.05,
+   "yawDeg": 340.7
   },
   {
    "kind": "tree",
-   "model": "RoyalPalm",
-   "x": 531.1,
-   "z": 229.0,
-   "scale": 0.9,
-   "yawDeg": 261.0
-  },
-  {
-   "kind": "tree",
-   "model": "RoyalPalm",
-   "x": 508.8,
-   "z": 116.0,
-   "scale": 0.96,
+   "model": "BaobabTree",
+   "x": 263.8,
+   "z": -421.6,
+   "scale": 1.4,
    "yawDeg": 41.7
   },
   {
    "kind": "tree",
-   "model": "RoyalPalm",
-   "x": -189.9,
-   "z": 127.1,
-   "scale": 0.97,
-   "yawDeg": 283.2
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": 602.1,
-   "z": -256.8,
-   "scale": 1.11,
-   "yawDeg": 178.8
-  },
-  {
-   "kind": "tree",
-   "model": "DatePalm",
-   "x": -207.4,
-   "z": -61.8,
-   "scale": 1.08,
-   "yawDeg": 305.3
-  },
-  {
-   "kind": "tree",
-   "model": "DatePalm",
-   "x": -358.0,
-   "z": 140.8,
-   "scale": 1.17,
-   "yawDeg": 67.0
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": 251.2,
-   "z": 375.3,
-   "scale": 0.99,
-   "yawDeg": 200.3
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -218.8,
-   "z": 415.2,
-   "scale": 1.03,
-   "yawDeg": 136.5
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -150.8,
-   "z": -295.6,
-   "scale": 1.02,
-   "yawDeg": 73.8
-  },
-  {
-   "kind": "tree",
-   "model": "RoyalPalm",
-   "x": 97.1,
-   "z": -96.8,
-   "scale": 0.86,
-   "yawDeg": 125.6
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": 568.5,
-   "z": -259.9,
-   "scale": 1.12,
-   "yawDeg": 152.8
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -554.1,
-   "z": 154.6,
-   "scale": 1.14,
-   "yawDeg": 58.0
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": 620.0,
-   "z": 128.1,
-   "scale": 1.06,
-   "yawDeg": 271.4
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": 245.4,
-   "z": 326.8,
-   "scale": 1.05,
-   "yawDeg": 316.5
-  },
-  {
-   "kind": "tree",
-   "model": "RoyalPalm",
-   "x": 536.5,
-   "z": -235.8,
-   "scale": 0.93,
-   "yawDeg": 34.5
-  },
-  {
-   "kind": "tree",
-   "model": "DatePalm",
-   "x": -170.8,
-   "z": -47.3,
-   "scale": 1.25,
-   "yawDeg": 282.1
-  },
-  {
-   "kind": "tree",
-   "model": "RoyalPalm",
-   "x": -135.4,
-   "z": 312.2,
-   "scale": 0.97,
-   "yawDeg": 153.0
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -194.0,
-   "z": -374.4,
-   "scale": 1.06,
-   "yawDeg": 182.6
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -299.7,
-   "z": -114.7,
-   "scale": 1.02,
-   "yawDeg": 334.8
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -471.0,
-   "z": 69.2,
-   "scale": 1.0,
-   "yawDeg": 254.7
-  },
-  {
-   "kind": "tree",
-   "model": "RoyalPalm",
-   "x": -14.2,
-   "z": -211.5,
-   "scale": 0.86,
-   "yawDeg": 341.1
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": 438.0,
-   "z": 34.5,
-   "scale": 1.12,
-   "yawDeg": 132.0
-  },
-  {
-   "kind": "tree",
-   "model": "FanPalm",
-   "x": 118.3,
-   "z": -30.8,
-   "scale": 1.08,
-   "yawDeg": 89.2
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -474.5,
-   "z": -337.8,
-   "scale": 1.0,
-   "yawDeg": 7.9
-  },
-  {
-   "kind": "tree",
-   "model": "RoyalPalm",
-   "x": 178.0,
-   "z": -343.2,
-   "scale": 0.94,
-   "yawDeg": 293.1
-  },
-  {
-   "kind": "tree",
-   "model": "DatePalm",
-   "x": -140.9,
-   "z": 219.5,
-   "scale": 1.19,
-   "yawDeg": 327.7
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": 296.9,
-   "z": 12.7,
-   "scale": 1.13,
-   "yawDeg": 30.6
-  },
-  {
-   "kind": "tree",
-   "model": "RoyalPalm",
-   "x": -504.0,
-   "z": 5.5,
-   "scale": 1.0,
-   "yawDeg": 328.9
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -617.4,
-   "z": 570.9,
-   "scale": 1.08,
-   "yawDeg": 87.9
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -474.4,
-   "z": 454.1,
-   "scale": 1.1,
-   "yawDeg": 322.5
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": 512.7,
-   "z": 212.9,
-   "scale": 0.97,
-   "yawDeg": 195.5
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -328.8,
-   "z": -470.1,
-   "scale": 1.01,
-   "yawDeg": 274.5
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -603.1,
-   "z": 362.4,
-   "scale": 1.02,
-   "yawDeg": 251.0
-  },
-  {
-   "kind": "tree",
-   "model": "FanPalm",
-   "x": 183.6,
-   "z": 396.8,
-   "scale": 1.02,
-   "yawDeg": 117.8
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -46.9,
-   "z": 20.5,
-   "scale": 1.08,
-   "yawDeg": 215.4
-  },
-  {
-   "kind": "tree",
-   "model": "FanPalm",
-   "x": -368.1,
-   "z": 235.3,
-   "scale": 1.04,
-   "yawDeg": 72.3
-  },
-  {
-   "kind": "tree",
-   "model": "DatePalm",
-   "x": 358.3,
-   "z": 410.0,
-   "scale": 1.25,
-   "yawDeg": 313.6
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": 584.9,
-   "z": 282.6,
-   "scale": 1.1,
-   "yawDeg": 120.8
-  },
-  {
-   "kind": "tree",
-   "model": "DatePalm",
-   "x": 415.4,
-   "z": 75.2,
-   "scale": 1.18,
-   "yawDeg": 196.7
-  },
-  {
-   "kind": "tree",
-   "model": "DatePalm",
-   "x": -545.2,
-   "z": 451.1,
-   "scale": 1.2,
-   "yawDeg": 116.0
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": 561.2,
-   "z": -227.0,
-   "scale": 1.11,
-   "yawDeg": 76.5
-  },
-  {
-   "kind": "tree",
-   "model": "FanPalm",
-   "x": -260.4,
-   "z": -450.8,
-   "scale": 1.11,
-   "yawDeg": 73.6
-  },
-  {
-   "kind": "tree",
-   "model": "DatePalm",
-   "x": -364.7,
-   "z": 509.1,
-   "scale": 1.18,
-   "yawDeg": 160.2
-  },
-  {
-   "kind": "tree",
-   "model": "RoyalPalm",
-   "x": -72.5,
-   "z": -52.3,
-   "scale": 0.87,
-   "yawDeg": 184.4
-  },
-  {
-   "kind": "tree",
-   "model": "RoyalPalm",
-   "x": -288.9,
-   "z": -532.4,
-   "scale": 0.86,
-   "yawDeg": 126.3
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -399.7,
-   "z": -20.3,
-   "scale": 1.12,
-   "yawDeg": 249.7
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -70.3,
-   "z": 436.2,
-   "scale": 1.06,
-   "yawDeg": 210.9
-  },
-  {
-   "kind": "tree",
-   "model": "FanPalm",
-   "x": 157.1,
-   "z": -201.0,
-   "scale": 1.09,
-   "yawDeg": 109.2
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -429.7,
-   "z": -18.2,
-   "scale": 0.99,
-   "yawDeg": 60.1
-  },
-  {
-   "kind": "tree",
-   "model": "DatePalm",
-   "x": -561.7,
-   "z": 45.3,
-   "scale": 1.28,
-   "yawDeg": 118.8
-  },
-  {
-   "kind": "tree",
-   "model": "DatePalm",
-   "x": -243.3,
-   "z": 167.5,
-   "scale": 1.13,
-   "yawDeg": 37.2
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": 92.0,
-   "z": -69.2,
-   "scale": 1.02,
-   "yawDeg": 73.1
-  },
-  {
-   "kind": "tree",
-   "model": "RoyalPalm",
-   "x": 382.9,
-   "z": 268.5,
-   "scale": 0.98,
-   "yawDeg": 117.5
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -631.6,
-   "z": 192.4,
-   "scale": 1.08,
-   "yawDeg": 319.7
-  },
-  {
-   "kind": "tree",
-   "model": "RoyalPalm",
-   "x": 609.2,
-   "z": -208.3,
-   "scale": 0.87,
-   "yawDeg": 208.4
-  },
-  {
-   "kind": "tree",
-   "model": "FanPalm",
-   "x": -224.8,
-   "z": -140.0,
-   "scale": 1.01,
-   "yawDeg": 67.3
-  },
-  {
-   "kind": "tree",
-   "model": "DatePalm",
-   "x": -239.1,
-   "z": 248.2,
-   "scale": 1.2,
-   "yawDeg": 214.4
-  },
-  {
-   "kind": "tree",
-   "model": "FanPalm",
-   "x": -366.3,
-   "z": -431.5,
-   "scale": 1.14,
-   "yawDeg": 182.7
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": 244.9,
-   "z": -216.3,
-   "scale": 1.13,
-   "yawDeg": 303.6
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": 483.7,
-   "z": -15.9,
-   "scale": 0.97,
-   "yawDeg": 300.5
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -318.7,
-   "z": 310.9,
-   "scale": 0.97,
-   "yawDeg": 76.8
-  },
-  {
-   "kind": "tree",
-   "model": "DatePalm",
-   "x": 111.8,
-   "z": -141.4,
-   "scale": 1.06,
-   "yawDeg": 186.5
-  },
-  {
-   "kind": "tree",
-   "model": "RoyalPalm",
-   "x": -548.2,
-   "z": 43.5,
-   "scale": 0.97,
-   "yawDeg": 29.6
-  },
-  {
-   "kind": "tree",
-   "model": "DatePalm",
-   "x": 413.8,
-   "z": 164.9,
-   "scale": 1.21,
-   "yawDeg": 41.9
-  },
-  {
-   "kind": "tree",
-   "model": "DatePalm",
-   "x": -456.7,
-   "z": 126.8,
-   "scale": 1.17,
-   "yawDeg": 98.4
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -79.6,
-   "z": 425.2,
-   "scale": 1.09,
-   "yawDeg": 190.2
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": 550.2,
-   "z": -58.3,
-   "scale": 1.11,
-   "yawDeg": 103.8
-  },
-  {
-   "kind": "tree",
-   "model": "FanPalm",
-   "x": 125.3,
-   "z": 332.3,
-   "scale": 1.14,
-   "yawDeg": 169.4
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -293.8,
-   "z": -34.4,
-   "scale": 0.99,
-   "yawDeg": 175.8
-  },
-  {
-   "kind": "tree",
-   "model": "FanPalm",
-   "x": -183.7,
-   "z": -333.9,
-   "scale": 0.98,
-   "yawDeg": 210.9
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": 587.9,
-   "z": 125.5,
-   "scale": 1.06,
-   "yawDeg": 24.0
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -176.9,
-   "z": 289.0,
-   "scale": 1.13,
-   "yawDeg": 147.9
-  },
-  {
-   "kind": "tree",
-   "model": "RoyalPalm",
-   "x": -477.9,
-   "z": 160.8,
-   "scale": 0.87,
-   "yawDeg": 323.4
-  },
-  {
-   "kind": "tree",
-   "model": "RoyalPalm",
-   "x": -327.6,
-   "z": -269.0,
-   "scale": 0.99,
-   "yawDeg": 11.9
-  },
-  {
-   "kind": "tree",
-   "model": "RoyalPalm",
-   "x": -310.3,
-   "z": -417.1,
-   "scale": 0.87,
-   "yawDeg": 129.1
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -525.6,
-   "z": -175.3,
-   "scale": 0.99,
-   "yawDeg": 336.7
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -565.4,
-   "z": 14.7,
-   "scale": 0.96,
-   "yawDeg": 264.4
-  },
-  {
-   "kind": "tree",
-   "model": "FanPalm",
-   "x": 178.0,
-   "z": -115.2,
-   "scale": 1.18,
-   "yawDeg": 337.2
-  },
-  {
-   "kind": "tree",
-   "model": "RoyalPalm",
-   "x": 140.7,
-   "z": 592.5,
-   "scale": 0.96,
-   "yawDeg": 51.6
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": 551.2,
-   "z": -173.1,
-   "scale": 0.96,
-   "yawDeg": 130.3
-  },
-  {
-   "kind": "tree",
-   "model": "RoyalPalm",
-   "x": -357.3,
-   "z": 410.3,
-   "scale": 0.98,
-   "yawDeg": 203.6
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -207.3,
-   "z": 418.0,
-   "scale": 1.13,
-   "yawDeg": 66.1
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -623.5,
-   "z": 404.0,
-   "scale": 1.04,
-   "yawDeg": 26.6
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": 584.8,
-   "z": -73.3,
-   "scale": 0.99,
-   "yawDeg": 28.5
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": 336.0,
-   "z": 364.4,
-   "scale": 1.08,
-   "yawDeg": 284.2
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -454.0,
-   "z": 308.2,
-   "scale": 1.08,
-   "yawDeg": 119.7
-  },
-  {
-   "kind": "tree",
-   "model": "RoyalPalm",
-   "x": -534.7,
-   "z": 186.5,
-   "scale": 0.89,
-   "yawDeg": 331.3
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -390.6,
-   "z": -211.4,
-   "scale": 0.99,
-   "yawDeg": 97.6
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": 496.5,
-   "z": 222.6,
-   "scale": 1.02,
-   "yawDeg": 118.9
-  },
-  {
-   "kind": "tree",
-   "model": "RoyalPalm",
-   "x": -422.6,
-   "z": 97.5,
-   "scale": 0.87,
-   "yawDeg": 151.9
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": 227.9,
-   "z": 250.1,
-   "scale": 1.0,
-   "yawDeg": 40.7
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -477.8,
-   "z": 572.4,
-   "scale": 1.14,
-   "yawDeg": 196.2
-  },
-  {
-   "kind": "tree",
-   "model": "DatePalm",
-   "x": 111.6,
-   "z": 346.8,
-   "scale": 1.16,
-   "yawDeg": 329.1
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": 585.3,
-   "z": 27.6,
-   "scale": 1.1,
-   "yawDeg": 238.5
-  },
-  {
-   "kind": "tree",
-   "model": "RoyalPalm",
-   "x": -552.1,
-   "z": 551.5,
-   "scale": 1.0,
-   "yawDeg": 94.4
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -481.6,
-   "z": 85.7,
-   "scale": 1.11,
-   "yawDeg": 157.0
-  },
-  {
-   "kind": "tree",
-   "model": "DatePalm",
-   "x": -293.4,
-   "z": 578.8,
-   "scale": 1.09,
-   "yawDeg": 89.4
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": -378.6,
-   "z": -470.4,
-   "scale": 0.98,
-   "yawDeg": 231.3
-  },
-  {
-   "kind": "tree",
-   "model": "DatePalm",
-   "x": 94.3,
-   "z": -276.2,
-   "scale": 1.19,
-   "yawDeg": 6.1
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": 525.3,
-   "z": -3.6,
-   "scale": 1.11,
-   "yawDeg": 98.8
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": 145.4,
-   "z": 251.7,
-   "scale": 0.95,
-   "yawDeg": 23.4
-  },
-  {
-   "kind": "tree",
-   "model": "CoconutPalm",
-   "x": 259.5,
-   "z": -121.7,
-   "scale": 0.95,
-   "yawDeg": 56.2
-  },
-  {
-   "kind": "tree",
-   "model": "FanPalm",
-   "x": -466.4,
-   "z": 498.5,
-   "scale": 1.04,
-   "yawDeg": 207.3
-  },
-  {
-   "kind": "rock",
-   "model": "Boulder",
-   "x": 631.9,
-   "z": -158.8,
-   "scale": 0.95,
-   "yawDeg": 46.8
-  },
-  {
-   "kind": "rock",
-   "model": "Roca",
-   "x": 424.0,
-   "z": 272.7,
-   "scale": 1.3,
-   "yawDeg": 278.1
-  },
-  {
-   "kind": "rock",
-   "model": "Boulder",
-   "x": -531.6,
-   "z": -167.5,
-   "scale": 1.14,
-   "yawDeg": 154.9
-  },
-  {
-   "kind": "rock",
-   "model": "Roca",
-   "x": -580.3,
-   "z": 251.4,
-   "scale": 0.79,
-   "yawDeg": 172.8
-  },
-  {
-   "kind": "rock",
-   "model": "SmallRock",
-   "x": -564.8,
-   "z": 496.6,
-   "scale": 0.7,
-   "yawDeg": 178.8
-  },
-  {
-   "kind": "rock",
-   "model": "SmallRock",
-   "x": -31.9,
-   "z": -4.3,
+   "model": "SaguaroCactus",
+   "x": -279.1,
+   "z": 600.8,
    "scale": 1.23,
-   "yawDeg": 162.8
+   "yawDeg": 254.1
   },
   {
-   "kind": "rock",
-   "model": "SmallRock",
-   "x": -598.5,
-   "z": 607.7,
-   "scale": 1.58,
-   "yawDeg": 258.9
+   "kind": "tree",
+   "model": "SaguaroCactus",
+   "x": 180.1,
+   "z": -6.6,
+   "scale": 1.21,
+   "yawDeg": 221.4
   },
   {
-   "kind": "rock",
-   "model": "Boulder",
-   "x": -279.4,
-   "z": -358.6,
-   "scale": 0.98,
-   "yawDeg": 134.9
+   "kind": "tree",
+   "model": "SaguaroCactus",
+   "x": 304.3,
+   "z": 115.5,
+   "scale": 1.11,
+   "yawDeg": 246.7
   },
   {
-   "kind": "rock",
-   "model": "Roca",
-   "x": 437.9,
-   "z": 157.3,
-   "scale": 1.49,
-   "yawDeg": 286.0
+   "kind": "tree",
+   "model": "JoshuaTree",
+   "x": 416.4,
+   "z": 338.8,
+   "scale": 1.84,
+   "yawDeg": 173.7
   },
   {
-   "kind": "rock",
-   "model": "SmallRock",
-   "x": -542.2,
-   "z": -199.8,
-   "scale": 0.81,
-   "yawDeg": 174.1
+   "kind": "tree",
+   "model": "JoshuaTree",
+   "x": 444.3,
+   "z": 632.8,
+   "scale": 2.26,
+   "yawDeg": 25.6
   },
   {
-   "kind": "rock",
-   "model": "Boulder",
-   "x": 128.3,
-   "z": 262.6,
-   "scale": 0.79,
-   "yawDeg": 237.5
+   "kind": "tree",
+   "model": "JoshuaTree",
+   "x": 424.2,
+   "z": -91.7,
+   "scale": 2.06,
+   "yawDeg": 353.9
   },
   {
-   "kind": "rock",
-   "model": "Boulder",
-   "x": -319.6,
-   "z": -586.9,
-   "scale": 1.55,
-   "yawDeg": 197.2
+   "kind": "tree",
+   "model": "JoshuaTree",
+   "x": 499.8,
+   "z": -170.1,
+   "scale": 2.12,
+   "yawDeg": 248.6
   },
   {
-   "kind": "rock",
-   "model": "SmallRock",
-   "x": -455.0,
-   "z": 250.4,
-   "scale": 1.38,
-   "yawDeg": 294.1
+   "kind": "tree",
+   "model": "SaguaroCactus",
+   "x": -587.8,
+   "z": 288.2,
+   "scale": 1.07,
+   "yawDeg": 45.4
   },
   {
-   "kind": "rock",
-   "model": "Boulder",
-   "x": 39.6,
-   "z": 8.7,
-   "scale": 0.77,
-   "yawDeg": 29.1
+   "kind": "tree",
+   "model": "BaobabTree",
+   "x": 215.8,
+   "z": -376.7,
+   "scale": 1.41,
+   "yawDeg": 273.3
   },
   {
-   "kind": "rock",
-   "model": "Roca",
-   "x": 416.6,
-   "z": 206.7,
+   "kind": "tree",
+   "model": "DatePalm",
+   "x": -292.0,
+   "z": -325.3,
    "scale": 1.15,
-   "yawDeg": 289.5
+   "yawDeg": 358.6
   },
   {
-   "kind": "rock",
-   "model": "SmallRock",
-   "x": 158.6,
-   "z": 356.8,
-   "scale": 1.32,
-   "yawDeg": 228.6
+   "kind": "tree",
+   "model": "DatePalm",
+   "x": 209.7,
+   "z": -339.4,
+   "scale": 1.06,
+   "yawDeg": 91.7
   },
   {
-   "kind": "rock",
-   "model": "Boulder",
-   "x": -329.6,
-   "z": -571.5,
-   "scale": 1.39,
-   "yawDeg": 109.4
+   "kind": "tree",
+   "model": "SaguaroCactus",
+   "x": -475.1,
+   "z": 263.3,
+   "scale": 1.16,
+   "yawDeg": 20.6
   },
   {
-   "kind": "rock",
-   "model": "Boulder",
-   "x": -535.5,
-   "z": -291.2,
-   "scale": 0.91,
-   "yawDeg": 181.6
+   "kind": "tree",
+   "model": "JoshuaTree",
+   "x": 230.1,
+   "z": -634.4,
+   "scale": 1.8,
+   "yawDeg": 109.0
   },
   {
-   "kind": "rock",
-   "model": "Boulder",
-   "x": -570.2,
-   "z": -73.6,
-   "scale": 0.98,
-   "yawDeg": 217.4
+   "kind": "tree",
+   "model": "DragonBloodTree",
+   "x": -589.6,
+   "z": 532.9,
+   "scale": 1.24,
+   "yawDeg": 233.5
   },
   {
-   "kind": "rock",
-   "model": "Roca",
-   "x": -428.4,
-   "z": 477.5,
-   "scale": 0.71,
-   "yawDeg": 150.4
+   "kind": "tree",
+   "model": "FlatAcacia",
+   "x": 428.2,
+   "z": -114.0,
+   "scale": 2.21,
+   "yawDeg": 52.1
   },
   {
-   "kind": "rock",
-   "model": "Roca",
-   "x": 350.1,
-   "z": 231.9,
-   "scale": 1.19,
-   "yawDeg": 109.8
+   "kind": "tree",
+   "model": "SaguaroCactus",
+   "x": 577.4,
+   "z": -496.7,
+   "scale": 1.2,
+   "yawDeg": 238.6
   },
   {
-   "kind": "rock",
-   "model": "SmallRock",
-   "x": -500.0,
-   "z": 246.2,
-   "scale": 1.31,
-   "yawDeg": 191.2
+   "kind": "tree",
+   "model": "DatePalm",
+   "x": -178.5,
+   "z": 276.2,
+   "scale": 1.28,
+   "yawDeg": 328.0
   },
   {
-   "kind": "rock",
-   "model": "Roca",
-   "x": -234.0,
-   "z": 549.4,
-   "scale": 0.8,
-   "yawDeg": 339.2
-  },
-  {
-   "kind": "rock",
-   "model": "Roca",
-   "x": 156.4,
-   "z": 128.5,
-   "scale": 1.58,
-   "yawDeg": 260.4
-  },
-  {
-   "kind": "rock",
-   "model": "SmallRock",
-   "x": -107.0,
-   "z": 437.1,
-   "scale": 1.49,
-   "yawDeg": 284.7
-  },
-  {
-   "kind": "rock",
-   "model": "Roca",
-   "x": -176.9,
-   "z": -43.0,
-   "scale": 0.72,
-   "yawDeg": 285.3
-  },
-  {
-   "kind": "rock",
-   "model": "Roca",
-   "x": -336.8,
-   "z": -267.2,
-   "scale": 0.81,
-   "yawDeg": 207.0
-  },
-  {
-   "kind": "rock",
-   "model": "SmallRock",
-   "x": -637.2,
-   "z": -247.2,
-   "scale": 1.22,
-   "yawDeg": 321.5
-  },
-  {
-   "kind": "rock",
-   "model": "Boulder",
-   "x": -555.7,
-   "z": 227.7,
-   "scale": 1.57,
-   "yawDeg": 273.7
-  },
-  {
-   "kind": "rock",
-   "model": "Boulder",
-   "x": -155.5,
-   "z": -12.2,
-   "scale": 1.4,
-   "yawDeg": 16.5
-  },
-  {
-   "kind": "rock",
-   "model": "SmallRock",
-   "x": -429.3,
-   "z": 295.6,
-   "scale": 0.89,
-   "yawDeg": 191.9
-  },
-  {
-   "kind": "rock",
-   "model": "SmallRock",
-   "x": 136.1,
-   "z": -181.1,
-   "scale": 1.43,
-   "yawDeg": 66.4
-  },
-  {
-   "kind": "rock",
-   "model": "Boulder",
-   "x": -199.8,
-   "z": 463.2,
-   "scale": 1.25,
-   "yawDeg": 109.4
-  },
-  {
-   "kind": "rock",
-   "model": "Roca",
-   "x": -233.4,
-   "z": -158.1,
-   "scale": 1.25,
-   "yawDeg": 82.4
-  },
-  {
-   "kind": "rock",
-   "model": "SmallRock",
-   "x": -330.3,
-   "z": -27.1,
-   "scale": 1.42,
-   "yawDeg": 240.6
-  },
-  {
-   "kind": "rock",
-   "model": "SmallRock",
-   "x": -117.6,
-   "z": -120.7,
-   "scale": 1.25,
-   "yawDeg": 169.0
-  },
-  {
-   "kind": "rock",
-   "model": "SmallRock",
-   "x": -349.2,
-   "z": 601.7,
-   "scale": 1.09,
-   "yawDeg": 120.6
-  },
-  {
-   "kind": "rock",
-   "model": "Roca",
-   "x": 425.7,
-   "z": 248.5,
-   "scale": 0.92,
-   "yawDeg": 353.1
-  },
-  {
-   "kind": "rock",
-   "model": "Roca",
-   "x": -550.2,
-   "z": -333.5,
-   "scale": 1.1,
-   "yawDeg": 90.9
-  },
-  {
-   "kind": "rock",
-   "model": "Boulder",
-   "x": -211.2,
-   "z": 102.9,
-   "scale": 0.76,
+   "kind": "tree",
+   "model": "DatePalm",
+   "x": 406.1,
+   "z": 442.8,
+   "scale": 1.12,
    "yawDeg": 304.6
   },
   {
-   "kind": "rock",
-   "model": "SmallRock",
-   "x": -360.1,
-   "z": 523.2,
-   "scale": 1.28,
-   "yawDeg": 259.3
+   "kind": "tree",
+   "model": "DatePalm",
+   "x": -496.7,
+   "z": 338.8,
+   "scale": 1.26,
+   "yawDeg": 185.6
   },
   {
-   "kind": "rock",
-   "model": "Roca",
-   "x": -300.5,
-   "z": 193.7,
+   "kind": "tree",
+   "model": "DragonBloodTree",
+   "x": 286.8,
+   "z": 426.0,
+   "scale": 1.15,
+   "yawDeg": 46.4
+  },
+  {
+   "kind": "tree",
+   "model": "DragonBloodTree",
+   "x": 21.1,
+   "z": -273.6,
    "scale": 1.19,
-   "yawDeg": 102.8
+   "yawDeg": 9.2
   },
   {
-   "kind": "rock",
-   "model": "Roca",
-   "x": 387.3,
-   "z": 261.6,
-   "scale": 1.06,
-   "yawDeg": 287.9
+   "kind": "tree",
+   "model": "BaobabTree",
+   "x": 441.1,
+   "z": -165.7,
+   "scale": 1.31,
+   "yawDeg": 311.3
   },
   {
-   "kind": "rock",
-   "model": "Roca",
-   "x": -423.4,
-   "z": 16.7,
-   "scale": 1.48,
-   "yawDeg": 175.3
+   "kind": "tree",
+   "model": "JoshuaTree",
+   "x": 568.9,
+   "z": 615.4,
+   "scale": 2.31,
+   "yawDeg": 280.0
   },
   {
-   "kind": "rock",
-   "model": "SmallRock",
-   "x": -547.5,
-   "z": -136.9,
-   "scale": 1.17,
-   "yawDeg": 189.1
+   "kind": "tree",
+   "model": "DragonBloodTree",
+   "x": 211.3,
+   "z": 625.5,
+   "scale": 1.15,
+   "yawDeg": 264.9
   },
   {
-   "kind": "rock",
-   "model": "SmallRock",
-   "x": -616.6,
-   "z": 58.3,
-   "scale": 0.78,
-   "yawDeg": 172.1
+   "kind": "tree",
+   "model": "BaobabTree",
+   "x": 162.9,
+   "z": 185.4,
+   "scale": 1.32,
+   "yawDeg": 33.6
   },
   {
-   "kind": "rock",
-   "model": "Roca",
-   "x": 522.8,
-   "z": 10.9,
+   "kind": "tree",
+   "model": "FlatAcacia",
+   "x": -610.3,
+   "z": -31.2,
+   "scale": 1.93,
+   "yawDeg": 70.4
+  },
+  {
+   "kind": "tree",
+   "model": "FlatAcacia",
+   "x": 313.8,
+   "z": -98.3,
+   "scale": 1.93,
+   "yawDeg": 202.0
+  },
+  {
+   "kind": "tree",
+   "model": "DragonBloodTree",
+   "x": -69.4,
+   "z": -138.0,
    "scale": 1.14,
-   "yawDeg": 352.7
+   "yawDeg": 261.5
   },
   {
-   "kind": "rock",
-   "model": "SmallRock",
-   "x": -210.8,
-   "z": -158.2,
-   "scale": 1.44,
-   "yawDeg": 13.3
+   "kind": "tree",
+   "model": "DatePalm",
+   "x": 425.0,
+   "z": 466.4,
+   "scale": 1.13,
+   "yawDeg": 268.6
   },
   {
-   "kind": "rock",
-   "model": "Roca",
-   "x": 385.9,
-   "z": -355.2,
-   "scale": 0.73,
-   "yawDeg": 144.3
+   "kind": "tree",
+   "model": "SaguaroCactus",
+   "x": -231.8,
+   "z": 436.0,
+   "scale": 1.05,
+   "yawDeg": 205.9
   },
   {
-   "kind": "rock",
-   "model": "SmallRock",
-   "x": -267.3,
-   "z": 362.2,
-   "scale": 1.18,
-   "yawDeg": 303.8
+   "kind": "tree",
+   "model": "DatePalm",
+   "x": 114.4,
+   "z": 601.0,
+   "scale": 1.13,
+   "yawDeg": 127.5
   },
   {
-   "kind": "rock",
-   "model": "Boulder",
-   "x": 572.8,
-   "z": -201.0,
-   "scale": 1.39,
-   "yawDeg": 15.9
+   "kind": "tree",
+   "model": "SaguaroCactus",
+   "x": -607.4,
+   "z": -102.4,
+   "scale": 1.14,
+   "yawDeg": 319.2
   },
   {
-   "kind": "rock",
-   "model": "SmallRock",
-   "x": -199.3,
-   "z": 432.3,
-   "scale": 1.1,
-   "yawDeg": 316.2
+   "kind": "tree",
+   "model": "FlatAcacia",
+   "x": 275.5,
+   "z": 213.8,
+   "scale": 2.14,
+   "yawDeg": 303.0
   },
   {
-   "kind": "rock",
-   "model": "Roca",
-   "x": 319.2,
-   "z": 283.5,
-   "scale": 0.78,
-   "yawDeg": 118.7
+   "kind": "tree",
+   "model": "JoshuaTree",
+   "x": 318.5,
+   "z": 314.5,
+   "scale": 2.24,
+   "yawDeg": 164.9
   },
   {
-   "kind": "rock",
-   "model": "Boulder",
-   "x": -616.6,
-   "z": 145.8,
-   "scale": 1.44,
-   "yawDeg": 252.1
+   "kind": "tree",
+   "model": "BaobabTree",
+   "x": -70.4,
+   "z": 200.4,
+   "scale": 1.21,
+   "yawDeg": 357.2
   },
   {
-   "kind": "rock",
-   "model": "Roca",
-   "x": -388.3,
-   "z": 22.9,
-   "scale": 1.42,
-   "yawDeg": 228.0
-  },
-  {
-   "kind": "rock",
-   "model": "Boulder",
-   "x": -620.7,
-   "z": -149.3,
-   "scale": 1.5,
-   "yawDeg": 8.2
-  },
-  {
-   "kind": "rock",
-   "model": "Boulder",
-   "x": 81.4,
-   "z": -284.6,
-   "scale": 1.46,
-   "yawDeg": 182.4
-  },
-  {
-   "kind": "rock",
-   "model": "Boulder",
-   "x": -389.0,
-   "z": -396.4,
-   "scale": 1.57,
-   "yawDeg": 294.9
-  },
-  {
-   "kind": "rock",
-   "model": "SmallRock",
-   "x": 505.2,
-   "z": 130.6,
-   "scale": 1.2,
-   "yawDeg": 88.8
-  },
-  {
-   "kind": "rock",
-   "model": "Boulder",
-   "x": -197.9,
-   "z": 276.7,
-   "scale": 0.8,
-   "yawDeg": 33.2
-  },
-  {
-   "kind": "rock",
-   "model": "Boulder",
-   "x": -33.0,
-   "z": 114.8,
-   "scale": 1.07,
-   "yawDeg": 310.8
+   "kind": "tree",
+   "model": "JoshuaTree",
+   "x": -385.8,
+   "z": 525.0,
+   "scale": 2.38,
+   "yawDeg": 193.6
   },
   {
    "kind": "rock",
    "model": "Roca",
-   "x": -608.7,
-   "z": -246.6,
-   "scale": 1.46,
-   "yawDeg": 300.1
+   "x": 241.1,
+   "z": -313.3,
+   "scale": 1.04,
+   "yawDeg": 337.6
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 334.1,
+   "z": -291.5,
+   "scale": 1.05,
+   "yawDeg": 265.0
   },
   {
    "kind": "rock",
    "model": "Boulder",
-   "x": -288.3,
-   "z": 612.7,
-   "scale": 1.19,
-   "yawDeg": 63.4
+   "x": -578.6,
+   "z": 356.9,
+   "scale": 0.86,
+   "yawDeg": 265.9
   },
   {
    "kind": "rock",
-   "model": "SmallRock",
-   "x": -442.3,
-   "z": 177.4,
-   "scale": 0.97,
-   "yawDeg": 202.5
+   "model": "Roca",
+   "x": -567.3,
+   "z": 332.9,
+   "scale": 1.11,
+   "yawDeg": 163.8
   },
   {
    "kind": "rock",
-   "model": "SmallRock",
-   "x": 351.2,
-   "z": 115.6,
+   "model": "RockFace",
+   "x": -190.2,
+   "z": 430.7,
+   "scale": 1.04,
+   "yawDeg": 316.3
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 201.3,
+   "z": -493.3,
    "scale": 0.98,
-   "yawDeg": 41.6
-  },
-  {
-   "kind": "rock",
-   "model": "Boulder",
-   "x": -55.2,
-   "z": 347.0,
-   "scale": 1.54,
-   "yawDeg": 349.9
+   "yawDeg": 38.8
   },
   {
    "kind": "rock",
    "model": "Roca",
-   "x": -550.6,
-   "z": 427.7,
-   "scale": 1.41,
-   "yawDeg": 169.8
+   "x": -327.6,
+   "z": 174.9,
+   "scale": 1.35,
+   "yawDeg": 322.6
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 542.3,
+   "z": 517.5,
+   "scale": 0.75,
+   "yawDeg": 291.5
   },
   {
    "kind": "rock",
    "model": "Boulder",
-   "x": 242.6,
-   "z": -40.8,
+   "x": 68.2,
+   "z": -588.2,
+   "scale": 1.59,
+   "yawDeg": 272.7
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -495.9,
+   "z": -462.7,
+   "scale": 1.56,
+   "yawDeg": 104.5
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 543.7,
+   "z": -181.6,
+   "scale": 1.6,
+   "yawDeg": 318.8
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -156.8,
+   "z": -152.8,
+   "scale": 1.18,
+   "yawDeg": 6.7
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 168.9,
+   "z": -621.6,
+   "scale": 1.2,
+   "yawDeg": 309.1
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -110.4,
+   "z": -124.0,
+   "scale": 1.18,
+   "yawDeg": 154.4
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 32.1,
+   "z": 420.3,
+   "scale": 0.86,
+   "yawDeg": 213.4
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 527.9,
+   "z": 352.7,
+   "scale": 1.21,
+   "yawDeg": 6.8
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -500.4,
+   "z": -297.4,
+   "scale": 1.56,
+   "yawDeg": 230.1
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -149.9,
+   "z": 128.6,
+   "scale": 1.2,
+   "yawDeg": 348.3
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 511.0,
+   "z": 199.9,
+   "scale": 0.74,
+   "yawDeg": 221.6
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 43.6,
+   "z": -141.7,
+   "scale": 0.8,
+   "yawDeg": 331.5
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 280.9,
+   "z": -25.6,
+   "scale": 1.26,
+   "yawDeg": 173.6
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -0.9,
+   "z": -322.9,
+   "scale": 0.97,
+   "yawDeg": 116.1
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 625.6,
+   "z": -76.4,
+   "scale": 1.05,
+   "yawDeg": 236.0
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -256.2,
+   "z": -487.2,
+   "scale": 1.44,
+   "yawDeg": 349.2
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -8.2,
+   "z": -204.8,
+   "scale": 1.24,
+   "yawDeg": 250.7
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 190.4,
+   "z": 556.4,
+   "scale": 0.7,
+   "yawDeg": 110.5
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 624.1,
+   "z": -326.9,
+   "scale": 0.99,
+   "yawDeg": 149.1
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -353.7,
+   "z": -280.6,
+   "scale": 1.52,
+   "yawDeg": 64.8
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -58.8,
+   "z": 60.7,
+   "scale": 1.45,
+   "yawDeg": 0.6
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -589.8,
+   "z": 87.7,
+   "scale": 0.92,
+   "yawDeg": 28.0
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 300.7,
+   "z": -568.4,
+   "scale": 0.97,
+   "yawDeg": 36.9
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 146.4,
+   "z": 390.9,
+   "scale": 0.83,
+   "yawDeg": 59.7
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -403.3,
+   "z": -447.7,
+   "scale": 1.45,
+   "yawDeg": 198.9
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 122.4,
+   "z": 46.3,
+   "scale": 0.82,
+   "yawDeg": 280.0
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -193.2,
+   "z": 168.0,
+   "scale": 1.49,
+   "yawDeg": 4.9
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 335.6,
+   "z": -151.1,
+   "scale": 1.23,
+   "yawDeg": 353.6
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 428.1,
+   "z": 270.1,
+   "scale": 1.02,
+   "yawDeg": 193.6
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 488.4,
+   "z": -50.5,
+   "scale": 0.72,
+   "yawDeg": 220.5
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -457.6,
+   "z": -621.8,
+   "scale": 1.01,
+   "yawDeg": 104.1
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -599.6,
+   "z": -205.1,
+   "scale": 0.79,
+   "yawDeg": 152.6
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 538.8,
+   "z": 124.4,
+   "scale": 0.74,
+   "yawDeg": 312.5
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 339.0,
+   "z": 637.5,
+   "scale": 0.98,
+   "yawDeg": 337.1
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -554.7,
+   "z": 363.4,
+   "scale": 0.88,
+   "yawDeg": 43.6
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -571.9,
+   "z": 223.4,
+   "scale": 0.93,
+   "yawDeg": 117.0
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -564.9,
+   "z": 528.8,
+   "scale": 1.18,
+   "yawDeg": 166.6
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 498.3,
+   "z": 243.0,
+   "scale": 1.08,
+   "yawDeg": 103.3
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 411.9,
+   "z": 590.4,
+   "scale": 0.82,
+   "yawDeg": 164.4
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -549.1,
+   "z": 587.8,
+   "scale": 1.56,
+   "yawDeg": 3.5
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 118.3,
+   "z": 583.6,
+   "scale": 1.35,
+   "yawDeg": 105.5
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -218.0,
+   "z": -324.5,
+   "scale": 0.71,
+   "yawDeg": 31.9
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 210.3,
+   "z": -199.8,
+   "scale": 1.11,
+   "yawDeg": 317.3
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -224.3,
+   "z": -237.1,
+   "scale": 1.53,
+   "yawDeg": 274.4
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -137.5,
+   "z": 313.3,
+   "scale": 1.31,
+   "yawDeg": 315.0
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 261.9,
+   "z": -336.2,
+   "scale": 1.27,
+   "yawDeg": 338.3
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -32.9,
+   "z": -258.3,
+   "scale": 1.33,
+   "yawDeg": 225.4
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 559.3,
+   "z": -148.7,
+   "scale": 0.76,
+   "yawDeg": 268.3
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 524.7,
+   "z": 311.0,
+   "scale": 1.25,
+   "yawDeg": 235.5
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -291.0,
+   "z": -587.8,
+   "scale": 0.81,
+   "yawDeg": 184.0
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 542.0,
+   "z": -473.7,
+   "scale": 1.26,
+   "yawDeg": 85.0
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 52.6,
+   "z": 409.1,
+   "scale": 1.45,
+   "yawDeg": 334.0
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 219.4,
+   "z": -433.1,
    "scale": 1.37,
+   "yawDeg": 162.4
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -253.2,
+   "z": -16.7,
+   "scale": 1.0,
+   "yawDeg": 296.3
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 536.4,
+   "z": -392.1,
+   "scale": 1.33,
+   "yawDeg": 75.8
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -562.9,
+   "z": 108.3,
+   "scale": 1.38,
+   "yawDeg": 192.3
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 339.7,
+   "z": 411.9,
+   "scale": 1.3,
+   "yawDeg": 104.6
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 167.9,
+   "z": 500.3,
+   "scale": 0.78,
+   "yawDeg": 132.0
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 142.0,
+   "z": 228.0,
+   "scale": 1.4,
+   "yawDeg": 348.3
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 277.5,
+   "z": -474.7,
+   "scale": 0.98,
+   "yawDeg": 170.0
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 366.0,
+   "z": -196.0,
+   "scale": 1.25,
+   "yawDeg": 85.2
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -94.9,
+   "z": -63.1,
+   "scale": 0.75,
+   "yawDeg": 229.9
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 401.8,
+   "z": -626.8,
+   "scale": 1.41,
+   "yawDeg": 191.8
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -228.3,
+   "z": -603.4,
+   "scale": 1.37,
+   "yawDeg": 286.9
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 13.2,
+   "z": -473.7,
+   "scale": 1.23,
+   "yawDeg": 225.1
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 30.6,
+   "z": -362.5,
+   "scale": 1.27,
+   "yawDeg": 53.8
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -18.6,
+   "z": 206.4,
+   "scale": 1.52,
+   "yawDeg": 129.4
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 82.8,
+   "z": -517.5,
+   "scale": 1.52,
+   "yawDeg": 106.1
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -418.5,
+   "z": -66.1,
+   "scale": 0.97,
+   "yawDeg": 211.8
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -80.1,
+   "z": 499.2,
+   "scale": 0.88,
+   "yawDeg": 137.8
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -619.9,
+   "z": -411.2,
+   "scale": 0.8,
+   "yawDeg": 290.2
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -570.6,
+   "z": 444.3,
+   "scale": 0.84,
+   "yawDeg": 68.4
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 605.3,
+   "z": 115.3,
+   "scale": 1.12,
+   "yawDeg": 150.3
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 70.5,
+   "z": 592.0,
+   "scale": 0.72,
+   "yawDeg": 198.8
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -233.9,
+   "z": -1.5,
+   "scale": 1.49,
+   "yawDeg": 97.2
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 460.8,
+   "z": -594.1,
+   "scale": 1.49,
+   "yawDeg": 44.2
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 550.3,
+   "z": 57.6,
+   "scale": 1.46,
+   "yawDeg": 55.7
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 487.8,
+   "z": 605.3,
+   "scale": 0.83,
+   "yawDeg": 257.6
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 61.2,
+   "z": -178.8,
+   "scale": 1.06,
+   "yawDeg": 289.4
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 583.2,
+   "z": 142.3,
+   "scale": 1.43,
    "yawDeg": 11.7
   },
   {
    "kind": "rock",
-   "model": "SmallRock",
-   "x": 301.0,
-   "z": -132.6,
-   "scale": 0.91,
-   "yawDeg": 78.3
+   "model": "RockFace",
+   "x": -611.9,
+   "z": 440.1,
+   "scale": 1.5,
+   "yawDeg": 109.3
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -61.8,
+   "z": -75.1,
+   "scale": 0.83,
+   "yawDeg": 299.6
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 572.3,
+   "z": 412.0,
+   "scale": 1.27,
+   "yawDeg": 188.3
   },
   {
    "kind": "rock",
    "model": "Boulder",
-   "x": -180.6,
-   "z": 454.3,
-   "scale": 1.3,
-   "yawDeg": 43.5
+   "x": -258.2,
+   "z": -148.2,
+   "scale": 1.39,
+   "yawDeg": 178.9
   },
   {
-   "kind": "bush",
-   "model": "Arbusto",
-   "x": -32.1,
-   "z": 200.7,
-   "scale": 0.92,
-   "yawDeg": 238.7
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 207.4,
+   "z": 59.7,
+   "scale": 0.93,
+   "yawDeg": 131.6
   },
   {
-   "kind": "bush",
-   "model": "Fern",
-   "x": 197.8,
-   "z": 293.8,
-   "scale": 1.09,
-   "yawDeg": 15.5
-  },
-  {
-   "kind": "bush",
-   "model": "Arbusto",
-   "x": 143.3,
-   "z": -347.3,
-   "scale": 1.15,
-   "yawDeg": 234.8
-  },
-  {
-   "kind": "bush",
-   "model": "Arbusto",
-   "x": 291.2,
-   "z": -116.0,
-   "scale": 1.1,
-   "yawDeg": 129.4
-  },
-  {
-   "kind": "bush",
-   "model": "Fern",
-   "x": 288.3,
-   "z": -269.7,
-   "scale": 1.02,
-   "yawDeg": 274.0
-  },
-  {
-   "kind": "bush",
-   "model": "Fern",
-   "x": -511.1,
-   "z": 354.6,
-   "scale": 1.11,
-   "yawDeg": 265.3
-  },
-  {
-   "kind": "bush",
-   "model": "Arbusto",
-   "x": -27.1,
-   "z": 356.4,
-   "scale": 1.27,
-   "yawDeg": 217.1
-  },
-  {
-   "kind": "bush",
-   "model": "Bush",
-   "x": 155.8,
-   "z": -69.4,
-   "scale": 1.3,
-   "yawDeg": 238.9
-  },
-  {
-   "kind": "bush",
-   "model": "Fern",
-   "x": 435.3,
-   "z": 280.6,
-   "scale": 0.85,
-   "yawDeg": 354.4
-  },
-  {
-   "kind": "bush",
-   "model": "Bush",
-   "x": -345.4,
-   "z": 610.4,
-   "scale": 0.88,
-   "yawDeg": 150.3
-  },
-  {
-   "kind": "bush",
-   "model": "Arbusto",
-   "x": 567.0,
-   "z": 199.3,
-   "scale": 0.85,
-   "yawDeg": 130.3
-  },
-  {
-   "kind": "bush",
-   "model": "Fern",
-   "x": -285.7,
-   "z": -236.6,
-   "scale": 1.14,
-   "yawDeg": 311.5
-  },
-  {
-   "kind": "bush",
-   "model": "Fern",
-   "x": -279.0,
-   "z": 37.6,
-   "scale": 1.2,
-   "yawDeg": 114.3
-  },
-  {
-   "kind": "bush",
-   "model": "Fern",
-   "x": 231.8,
-   "z": 153.8,
-   "scale": 1.06,
-   "yawDeg": 273.0
-  },
-  {
-   "kind": "bush",
-   "model": "Fern",
-   "x": -363.0,
-   "z": 323.3,
-   "scale": 1.05,
-   "yawDeg": 265.3
-  },
-  {
-   "kind": "bush",
-   "model": "Fern",
-   "x": 514.3,
-   "z": -335.9,
-   "scale": 1.11,
-   "yawDeg": 137.9
-  },
-  {
-   "kind": "bush",
-   "model": "Fern",
-   "x": -522.1,
-   "z": 500.0,
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 96.1,
+   "z": -329.4,
    "scale": 1.01,
-   "yawDeg": 99.4
+   "yawDeg": 295.1
   },
   {
-   "kind": "bush",
-   "model": "Arbusto",
-   "x": -547.1,
-   "z": -67.3,
-   "scale": 0.98,
-   "yawDeg": 348.2
+   "kind": "rock",
+   "model": "Roca",
+   "x": -375.4,
+   "z": 374.5,
+   "scale": 1.38,
+   "yawDeg": 200.6
   },
   {
-   "kind": "bush",
-   "model": "Arbusto",
-   "x": -403.1,
-   "z": 27.2,
-   "scale": 0.92,
-   "yawDeg": 192.6
+   "kind": "rock",
+   "model": "Roca",
+   "x": -108.8,
+   "z": 380.0,
+   "scale": 1.53,
+   "yawDeg": 48.8
   },
   {
-   "kind": "bush",
-   "model": "Arbusto",
-   "x": 524.4,
-   "z": 207.6,
-   "scale": 1.09,
-   "yawDeg": 140.0
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 372.5,
+   "z": 57.5,
+   "scale": 1.54,
+   "yawDeg": 313.5
   },
   {
-   "kind": "bush",
-   "model": "Bush",
-   "x": -445.9,
-   "z": 494.9,
-   "scale": 1.26,
-   "yawDeg": 339.0
+   "kind": "rock",
+   "model": "Roca",
+   "x": -426.2,
+   "z": 426.9,
+   "scale": 1.05,
+   "yawDeg": 101.3
   },
   {
-   "kind": "bush",
-   "model": "Arbusto",
-   "x": -437.2,
-   "z": -460.6,
-   "scale": 1.3,
-   "yawDeg": 131.1
-  },
-  {
-   "kind": "bush",
-   "model": "Bush",
-   "x": -283.3,
-   "z": 286.1,
-   "scale": 0.87,
-   "yawDeg": 31.1
-  },
-  {
-   "kind": "bush",
-   "model": "Fern",
-   "x": -158.0,
-   "z": 201.9,
-   "scale": 1.02,
-   "yawDeg": 46.5
-  },
-  {
-   "kind": "bush",
-   "model": "Arbusto",
-   "x": -591.1,
-   "z": 101.9,
-   "scale": 1.08,
-   "yawDeg": 91.5
-  },
-  {
-   "kind": "bush",
-   "model": "Fern",
-   "x": -557.1,
-   "z": -386.3,
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -102.8,
+   "z": -86.3,
    "scale": 1.17,
-   "yawDeg": 315.5
+   "yawDeg": 230.5
   },
   {
-   "kind": "bush",
-   "model": "Bush",
-   "x": -468.4,
-   "z": 88.8,
-   "scale": 0.8,
-   "yawDeg": 91.2
+   "kind": "rock",
+   "model": "Roca",
+   "x": -462.5,
+   "z": 213.4,
+   "scale": 1.15,
+   "yawDeg": 170.8
   },
   {
-   "kind": "bush",
-   "model": "Fern",
-   "x": 118.3,
-   "z": 627.8,
-   "scale": 0.84,
-   "yawDeg": 13.7
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 183.3,
+   "z": 285.7,
+   "scale": 1.27,
+   "yawDeg": 210.4
   },
   {
-   "kind": "bush",
-   "model": "Arbusto",
-   "x": -525.8,
-   "z": 327.9,
-   "scale": 1.14,
-   "yawDeg": 44.2
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 307.9,
+   "z": -493.4,
+   "scale": 1.18,
+   "yawDeg": 18.0
   },
   {
-   "kind": "bush",
-   "model": "Fern",
-   "x": 512.8,
-   "z": 59.8,
-   "scale": 1.1,
-   "yawDeg": 289.3
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 163.2,
+   "z": -301.5,
+   "scale": 1.48,
+   "yawDeg": 89.4
   },
   {
-   "kind": "bush",
-   "model": "Arbusto",
-   "x": 199.7,
-   "z": -122.5,
-   "scale": 1.12,
-   "yawDeg": 227.0
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -457.7,
+   "z": -191.2,
+   "scale": 0.98,
+   "yawDeg": 3.6
   },
   {
-   "kind": "bush",
-   "model": "Arbusto",
-   "x": 322.7,
-   "z": -33.5,
-   "scale": 1.19,
-   "yawDeg": 85.1
+   "kind": "rock",
+   "model": "Roca",
+   "x": -20.0,
+   "z": 279.0,
+   "scale": 1.58,
+   "yawDeg": 4.2
   },
   {
-   "kind": "bush",
-   "model": "Arbusto",
-   "x": -275.0,
-   "z": -163.2,
-   "scale": 0.81,
-   "yawDeg": 100.9
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 215.1,
+   "z": -69.2,
+   "scale": 1.33,
+   "yawDeg": 31.7
   },
   {
-   "kind": "bush",
-   "model": "Arbusto",
-   "x": -434.1,
-   "z": 336.8,
-   "scale": 0.95,
-   "yawDeg": 58.2
-  },
-  {
-   "kind": "bush",
-   "model": "Bush",
-   "x": -592.6,
-   "z": 584.3,
-   "scale": 1.03,
-   "yawDeg": 298.0
-  },
-  {
-   "kind": "bush",
-   "model": "Bush",
-   "x": 60.8,
-   "z": -107.2,
-   "scale": 1.1,
-   "yawDeg": 164.0
-  },
-  {
-   "kind": "bush",
-   "model": "Bush",
-   "x": -39.4,
-   "z": 243.8,
-   "scale": 1.03,
-   "yawDeg": 237.5
-  },
-  {
-   "kind": "bush",
-   "model": "Fern",
-   "x": 133.8,
-   "z": -83.8,
-   "scale": 1.14,
-   "yawDeg": 117.9
-  },
-  {
-   "kind": "bush",
-   "model": "Fern",
-   "x": 107.2,
-   "z": -83.0,
-   "scale": 0.83,
-   "yawDeg": 72.8
-  },
-  {
-   "kind": "bush",
-   "model": "Bush",
-   "x": -584.5,
-   "z": 412.0,
-   "scale": 1.12,
-   "yawDeg": 300.4
-  },
-  {
-   "kind": "bush",
-   "model": "Fern",
-   "x": -508.5,
-   "z": 150.2,
-   "scale": 0.96,
-   "yawDeg": 90.8
-  },
-  {
-   "kind": "bush",
-   "model": "Arbusto",
-   "x": 374.4,
-   "z": 248.9,
-   "scale": 1.22,
-   "yawDeg": 202.2
-  },
-  {
-   "kind": "bush",
-   "model": "Bush",
-   "x": -504.4,
-   "z": 291.8,
-   "scale": 0.81,
-   "yawDeg": 333.7
-  },
-  {
-   "kind": "bush",
-   "model": "Bush",
-   "x": -521.0,
-   "z": 176.6,
-   "scale": 1.28,
-   "yawDeg": 42.7
-  },
-  {
-   "kind": "bush",
-   "model": "Bush",
-   "x": -73.7,
-   "z": 242.6,
-   "scale": 0.89,
-   "yawDeg": 46.4
-  },
-  {
-   "kind": "bush",
-   "model": "Arbusto",
-   "x": 423.4,
-   "z": -37.1,
-   "scale": 0.97,
-   "yawDeg": 75.4
-  },
-  {
-   "kind": "bush",
-   "model": "Bush",
-   "x": -307.4,
-   "z": -268.9,
-   "scale": 1.06,
-   "yawDeg": 37.6
-  },
-  {
-   "kind": "bush",
-   "model": "Arbusto",
-   "x": 406.7,
-   "z": 131.8,
-   "scale": 1.26,
-   "yawDeg": 174.3
-  },
-  {
-   "kind": "bush",
-   "model": "Bush",
-   "x": -580.9,
-   "z": 543.6,
-   "scale": 1.21,
-   "yawDeg": 335.6
-  },
-  {
-   "kind": "bush",
-   "model": "Fern",
-   "x": -20.6,
-   "z": 65.6,
-   "scale": 1.22,
-   "yawDeg": 49.3
-  },
-  {
-   "kind": "bush",
-   "model": "Arbusto",
-   "x": -112.6,
-   "z": 337.7,
-   "scale": 0.95,
-   "yawDeg": 271.9
-  },
-  {
-   "kind": "bush",
-   "model": "Arbusto",
-   "x": 196.7,
-   "z": -144.4,
-   "scale": 1.12,
-   "yawDeg": 155.6
-  },
-  {
-   "kind": "bush",
-   "model": "Arbusto",
-   "x": -621.0,
-   "z": -142.6,
-   "scale": 1.1,
-   "yawDeg": 92.2
-  },
-  {
-   "kind": "bush",
-   "model": "Arbusto",
-   "x": -594.7,
-   "z": 203.2,
-   "scale": 1.13,
-   "yawDeg": 326.2
-  },
-  {
-   "kind": "bush",
-   "model": "Fern",
-   "x": -498.7,
-   "z": 431.5,
-   "scale": 1.25,
-   "yawDeg": 19.6
-  },
-  {
-   "kind": "bush",
-   "model": "Arbusto",
-   "x": -485.2,
-   "z": -41.5,
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -463.7,
+   "z": 352.5,
    "scale": 1.04,
-   "yawDeg": 191.5
+   "yawDeg": 349.1
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -513.4,
+   "z": 139.3,
+   "scale": 1.35,
+   "yawDeg": 236.1
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 541.2,
+   "z": -379.9,
+   "scale": 0.84,
+   "yawDeg": 264.0
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -42.4,
+   "z": -519.8,
+   "scale": 0.79,
+   "yawDeg": 29.9
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": 273.1,
+   "z": -142.2,
+   "scale": 1.6,
+   "yawDeg": 92.1
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": 441.2,
+   "z": -603.7,
+   "scale": 1.06,
+   "yawDeg": 76.8
+  },
+  {
+   "kind": "rock",
+   "model": "Roca",
+   "x": -252.8,
+   "z": 373.7,
+   "scale": 1.45,
+   "yawDeg": 340.7
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 363.6,
+   "z": 510.2,
+   "scale": 0.89,
+   "yawDeg": 208.7
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 599.8,
+   "z": -346.6,
+   "scale": 1.39,
+   "yawDeg": 223.2
+  },
+  {
+   "kind": "rock",
+   "model": "RockFace",
+   "x": -74.3,
+   "z": -340.1,
+   "scale": 0.96,
+   "yawDeg": 114.8
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -532.7,
+   "z": 519.7,
+   "scale": 0.78,
+   "yawDeg": 32.0
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -616.7,
+   "z": -8.2,
+   "scale": 1.47,
+   "yawDeg": 105.4
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": 483.8,
+   "z": -574.1,
+   "scale": 1.03,
+   "yawDeg": 3.9
+  },
+  {
+   "kind": "rock",
+   "model": "Boulder",
+   "x": -346.5,
+   "z": -195.3,
+   "scale": 0.9,
+   "yawDeg": 268.0
   },
   {
    "kind": "bush",
-   "model": "Bush",
-   "x": -375.0,
-   "z": 512.5,
+   "model": "SorrelShrub",
+   "x": 537.7,
+   "z": -93.6,
+   "scale": 0.83,
+   "yawDeg": 140.5
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -158.3,
+   "z": -630.3,
+   "scale": 1.11,
+   "yawDeg": 115.5
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": 103.3,
+   "z": 236.9,
+   "scale": 1.0,
+   "yawDeg": 116.0
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -299.4,
+   "z": -306.1,
+   "scale": 0.9,
+   "yawDeg": 3.8
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": -632.6,
+   "z": 214.2,
+   "scale": 0.96,
+   "yawDeg": 305.3
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": -208.4,
+   "z": -38.4,
+   "scale": 1.02,
+   "yawDeg": 183.9
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -572.9,
+   "z": -377.5,
+   "scale": 0.93,
+   "yawDeg": 356.6
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": 363.0,
+   "z": -602.0,
    "scale": 0.94,
-   "yawDeg": 264.7
+   "yawDeg": 113.9
   },
   {
    "kind": "bush",
-   "model": "Arbusto",
-   "x": -154.4,
-   "z": -196.5,
-   "scale": 1.28,
-   "yawDeg": 166.6
-  },
-  {
-   "kind": "bush",
-   "model": "Bush",
-   "x": 251.2,
-   "z": -248.4,
-   "scale": 0.88,
-   "yawDeg": 111.8
-  },
-  {
-   "kind": "bush",
-   "model": "Fern",
-   "x": -544.0,
-   "z": 239.9,
+   "model": "Weed",
+   "x": 28.3,
+   "z": -136.1,
    "scale": 0.97,
-   "yawDeg": 157.9
+   "yawDeg": 171.3
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": -277.6,
+   "z": -132.1,
+   "scale": 0.86,
+   "yawDeg": 314.6
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": 444.7,
+   "z": 404.0,
+   "scale": 0.9,
+   "yawDeg": 182.8
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -320.3,
+   "z": -22.6,
+   "scale": 0.86,
+   "yawDeg": 123.8
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": 96.3,
+   "z": -169.5,
+   "scale": 0.97,
+   "yawDeg": 98.6
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": 248.2,
+   "z": -367.7,
+   "scale": 0.9,
+   "yawDeg": 179.5
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -539.8,
+   "z": -362.9,
+   "scale": 1.23,
+   "yawDeg": 204.0
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": -360.1,
+   "z": -79.8,
+   "scale": 0.81,
+   "yawDeg": 341.7
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": -153.7,
+   "z": 461.2,
+   "scale": 0.96,
+   "yawDeg": 247.0
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -249.6,
+   "z": -93.8,
+   "scale": 1.01,
+   "yawDeg": 116.0
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": -371.7,
+   "z": 107.5,
+   "scale": 0.88,
+   "yawDeg": 327.3
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": 30.7,
+   "z": 27.9,
+   "scale": 0.81,
+   "yawDeg": 162.9
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": 592.8,
+   "z": 575.8,
+   "scale": 1.21,
+   "yawDeg": 88.2
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": -54.1,
+   "z": -546.7,
+   "scale": 1.07,
+   "yawDeg": 0.3
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -290.6,
+   "z": -239.5,
+   "scale": 0.81,
+   "yawDeg": 110.5
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": 482.8,
+   "z": 360.4,
+   "scale": 0.85,
+   "yawDeg": 233.8
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": -260.1,
+   "z": -354.1,
+   "scale": 0.86,
+   "yawDeg": 233.6
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -605.5,
+   "z": 320.3,
+   "scale": 1.22,
+   "yawDeg": 318.1
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": 611.8,
+   "z": 626.1,
+   "scale": 1.27,
+   "yawDeg": 23.0
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -140.3,
+   "z": -361.9,
+   "scale": 1.01,
+   "yawDeg": 164.4
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": 453.3,
+   "z": -107.8,
+   "scale": 1.28,
+   "yawDeg": 290.0
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -366.9,
+   "z": -126.4,
+   "scale": 1.28,
+   "yawDeg": 52.3
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": 327.2,
+   "z": -81.4,
+   "scale": 0.97,
+   "yawDeg": 43.7
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": -164.9,
+   "z": 464.9,
+   "scale": 0.92,
+   "yawDeg": 35.4
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": 71.3,
+   "z": 409.6,
+   "scale": 0.83,
+   "yawDeg": 172.9
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -223.0,
+   "z": 385.6,
+   "scale": 1.14,
+   "yawDeg": 342.2
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": -215.6,
+   "z": -163.9,
+   "scale": 0.96,
+   "yawDeg": 8.0
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": 392.8,
+   "z": 394.3,
+   "scale": 1.09,
+   "yawDeg": 272.0
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": 253.4,
+   "z": 305.6,
+   "scale": 1.22,
+   "yawDeg": 69.9
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": -294.8,
+   "z": 218.9,
+   "scale": 0.86,
+   "yawDeg": 331.4
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": -332.6,
+   "z": -567.6,
+   "scale": 0.87,
+   "yawDeg": 141.4
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": 97.3,
+   "z": -531.8,
+   "scale": 1.08,
+   "yawDeg": 109.3
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": 193.7,
+   "z": 351.0,
+   "scale": 1.26,
+   "yawDeg": 18.1
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": 11.1,
+   "z": -592.0,
+   "scale": 1.02,
+   "yawDeg": 31.5
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": 612.6,
+   "z": -231.2,
+   "scale": 1.13,
+   "yawDeg": 172.0
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": 74.1,
+   "z": -51.5,
+   "scale": 0.98,
+   "yawDeg": 345.1
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": 161.9,
+   "z": -626.9,
+   "scale": 0.96,
+   "yawDeg": 335.8
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": 125.4,
+   "z": 550.9,
+   "scale": 1.0,
+   "yawDeg": 338.4
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": -564.5,
+   "z": 387.6,
+   "scale": 0.99,
+   "yawDeg": 195.0
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": 119.6,
+   "z": 440.0,
+   "scale": 0.92,
+   "yawDeg": 141.0
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": 403.5,
+   "z": 602.1,
+   "scale": 0.95,
+   "yawDeg": 318.9
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -600.2,
+   "z": 396.1,
+   "scale": 0.99,
+   "yawDeg": 44.3
+  },
+  {
+   "kind": "bush",
+   "model": "Weed",
+   "x": -523.7,
+   "z": -582.0,
+   "scale": 1.23,
+   "yawDeg": 51.7
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": 81.3,
+   "z": -366.7,
+   "scale": 1.17,
+   "yawDeg": 48.3
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": 254.4,
+   "z": 195.8,
+   "scale": 0.98,
+   "yawDeg": 273.8
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -56.3,
+   "z": 430.7,
+   "scale": 0.85,
+   "yawDeg": 252.3
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": 400.0,
+   "z": -178.1,
+   "scale": 1.24,
+   "yawDeg": 184.1
+  },
+  {
+   "kind": "bush",
+   "model": "DryBranches",
+   "x": -162.7,
+   "z": -305.1,
+   "scale": 0.83,
+   "yawDeg": 230.9
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": -322.7,
+   "z": -533.6,
+   "scale": 1.17,
+   "yawDeg": 287.9
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": -530.4,
+   "z": -476.5,
+   "scale": 1.23,
+   "yawDeg": 163.1
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": -125.1,
+   "z": 582.9,
+   "scale": 1.02,
+   "yawDeg": 102.7
+  },
+  {
+   "kind": "bush",
+   "model": "SorrelShrub",
+   "x": -169.3,
+   "z": -141.3,
+   "scale": 1.15,
+   "yawDeg": 279.7
   }
  ],
  "road": [
   [
-   -425.0,
-   425.5
+   -395.6,
+   430.2
   ],
   [
-   -412.9,
-   408.9
+   -382.4,
+   414.7
   ],
   [
-   -400.8,
-   392.3
+   -369.3,
+   399.1
   ],
   [
-   -388.6,
-   375.7
+   -356.1,
+   383.6
   ],
   [
-   -376.5,
-   359.2
+   -342.9,
+   368.0
   ],
   [
-   -364.4,
-   342.6
+   -329.7,
+   352.5
   ],
   [
-   -352.3,
-   326.0
+   -316.6,
+   336.9
   ],
   [
-   -340.1,
-   309.5
+   -303.4,
+   321.4
   ],
   [
-   -328.0,
-   292.9
+   -290.2,
+   305.8
   ],
   [
-   -315.9,
-   276.3
+   -277.0,
+   290.3
   ],
   [
-   -303.7,
-   259.8
+   -263.9,
+   274.7
   ],
   [
-   -291.6,
-   243.2
+   -250.7,
+   259.2
   ],
   [
-   -279.5,
-   226.6
+   -237.5,
+   243.6
   ],
   [
-   -267.3,
-   210.0
+   -224.3,
+   228.1
   ],
   [
-   -250.1,
-   201.7
+   -211.2,
+   212.5
   ],
   [
-   -229.9,
-   198.4
+   -194.6,
+   201.3
   ],
   [
-   -209.6,
-   195.0
+   -176.1,
+   192.7
   ],
   [
-   -189.4,
-   191.7
+   -157.6,
+   184.1
   ],
   [
-   -169.2,
-   188.3
+   -139.1,
+   175.5
   ],
   [
-   -148.9,
-   185.0
+   -120.5,
+   166.9
   ],
   [
-   -128.7,
-   181.6
+   -102.0,
+   158.3
   ],
   [
-   -108.4,
-   178.3
+   -83.5,
+   149.7
   ],
   [
-   -88.2,
-   174.9
+   -65.0,
+   141.1
   ],
   [
-   -67.9,
-   171.6
+   -46.4,
+   132.5
   ],
   [
-   -47.7,
-   168.2
+   -27.9,
+   123.9
   ],
   [
-   -27.5,
-   164.9
+   -9.4,
+   115.3
   ],
   [
-   -7.2,
-   161.5
+   9.1,
+   106.7
   ],
   [
-   13.0,
-   158.2
+   27.7,
+   98.1
   ],
   [
-   32.9,
-   153.9
+   46.2,
+   89.5
   ],
   [
-   50.1,
-   142.7
+   64.7,
+   80.9
   ],
   [
-   67.2,
-   131.5
+   80.3,
+   69.6
   ],
   [
-   84.4,
-   120.3
+   86.9,
+   50.3
   ],
   [
-   101.6,
-   109.1
+   93.6,
+   31.0
   ],
   [
-   118.7,
-   97.9
+   100.3,
+   11.7
   ],
   [
-   135.9,
-   86.7
+   107.0,
+   -7.6
   ],
   [
-   153.1,
-   75.5
+   113.7,
+   -26.9
   ],
   [
-   170.3,
-   64.3
+   120.3,
+   -46.2
   ],
   [
-   187.4,
-   53.1
+   127.0,
+   -65.5
   ],
   [
-   204.6,
-   41.9
+   133.7,
+   -84.8
   ],
   [
-   221.8,
-   30.7
+   140.4,
+   -104.1
   ],
   [
-   238.9,
-   19.5
+   147.1,
+   -123.4
   ],
   [
-   254.8,
-   7.0
+   153.7,
+   -142.7
   ],
   [
-   266.8,
-   -9.4
+   160.4,
+   -162.0
   ],
   [
-   278.8,
-   -25.8
+   167.1,
+   -181.3
   ],
   [
-   290.8,
-   -42.3
+   173.8,
+   -200.6
   ],
   [
-   302.8,
-   -58.7
+   180.5,
+   -219.9
   ],
   [
-   314.8,
-   -75.2
+   191.8,
+   -236.1
   ],
   [
-   326.8,
-   -91.6
+   207.7,
+   -249.0
   ],
   [
-   338.8,
-   -108.1
+   223.6,
+   -261.9
   ],
   [
-   350.8,
-   -124.5
+   239.5,
+   -274.8
   ],
   [
-   362.8,
-   -140.9
+   255.4,
+   -287.7
   ],
   [
-   374.8,
-   -157.4
+   271.4,
+   -300.7
   ],
   [
-   386.8,
-   -173.8
+   287.3,
+   -313.6
+  ],
+  [
+   303.2,
+   -326.5
+  ],
+  [
+   319.1,
+   -339.4
+  ],
+  [
+   335.1,
+   -352.4
+  ],
+  [
+   351.0,
+   -365.3
+  ],
+  [
+   366.9,
+   -378.2
+  ],
+  [
+   382.8,
+   -391.1
   ],
   [
    398.8,
-   -190.3
+   -404.0
   ],
   [
-   410.8,
-   -206.7
-  ],
-  [
-   413.8,
-   -210.8
+   412.7,
+   -415.3
   ]
  ]
 }

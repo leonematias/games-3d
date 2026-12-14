@@ -1,3 +1,4 @@
+import {monsterSkins} from './chitin.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
@@ -24,6 +25,7 @@ export async function loadActors(environment,{defense=false}={}) {
     // Chitin needs broad reflections to remain legible inside the shaded canyon.
     for(const material of [n.material].flat()){material.envMap=environment;material.envMapIntensity=1.5;}
   });
+  const dress=monsterSkins(environment);
   function spawnEnemy(type,index,{healthScale=1,speedScale=1}={}) {
     const variant=ENEMY_PRESETS.findIndex(p=>p.type===type),preset=ENEMY_PRESETS[variant],creature=creatures[variant];
     const hp=Math.ceil(preset.hp*healthScale/12)*12;
@@ -32,6 +34,7 @@ export async function loadActors(environment,{defense=false}={}) {
     model.traverse(n=>{if(n.isSkinnedMesh)n.skeleton.update();});
     const box=new THREE.Box3().setFromObject(model,true),size=box.getSize(new THREE.Vector3());
     // Normalize leg span, not height: a low arthropod must still fit the canyon.
+    dress(model,type);
     const scale=preset.span/(type==='worm'?size.z:type==='boss'?size.y:size.x);model.scale.setScalar(scale);model.position.y=-box.min.y*scale;model.rotation.y=Math.PI;root.add(model);
     const baseY=model.position.y;
     const mixer=new THREE.AnimationMixer(model),actions={};
@@ -48,7 +51,13 @@ export async function loadActors(environment,{defense=false}={}) {
     play('idle');
     const feet=[];let thorax,head,tail;
     model.traverse(n=>{if(!n.isBone)return;if(/Leg[1-4](Left|Right)Toe$/.test(n.name)||(type==='boss'&&/(Front|Hind)(Left|Right)Toe$/.test(n.name)))feet.push(n);if(/Hips$/.test(n.name))thorax=n;if(/Head$/.test(n.name))head=n;if(/Tail5$/.test(n.name))tail=n;});
+    // Work down alternate sides. Keep the hip stubs and their animation.
+    const legs=feet.map(toe=>toe.parent.parent.parent).sort((a,b)=>a.name.localeCompare(b.name));
+    function setDamage(count){
+      for(let i=0;i<legs.length;i++)legs[i].scale.setScalar(i<count?.001:1);
+    }
     function aimPoint(){root.updateMatrixWorld(true);return thorax.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,.08,0));}
+    function mouthPoint(){return head.getWorldPosition(new THREE.Vector3());}
     function hitPoints(){root.updateMatrixWorld(true);return ['worm','boss'].includes(type)?[head,thorax,...(tail?[tail]:[])].map(b=>b.getWorldPosition(new THREE.Vector3())):[aimPoint()];}
     const footPoint=new THREE.Vector3();
     function ground(terrain){
@@ -71,8 +80,8 @@ export async function loadActors(environment,{defense=false}={}) {
       // Keep supporting toes on the sampled floor as the gait crosses slopes.
       model.position.y+=.09-clearance;
     }
-    return {root,model,mixer,play,ground,aimPoint,hitPoints,preset:preset.id,type,name:preset.name,span:preset.span,hitRadius:preset.hitRadius,damage:preset.damage,reach:preset.reach,feet,hp,maxHp:hp,index,active:false,aware:false,attack:0,cooldown:0,dead:0,s:0,lateral:0,speed:preset.speed*speedScale};
+    return {root,model,mixer,play,ground,aimPoint,mouthPoint,hitPoints,setDamage,preset:preset.id,type,name:preset.name,span:preset.span,hitRadius:preset.hitRadius,damage:preset.damage,reach:preset.reach,feet,hp,maxHp:hp,index,active:false,aware:false,attack:0,cooldown:0,dead:0,s:0,lateral:0,speed:preset.speed*speedScale};
   }
   const weapon=createMachineGun();
-  return {spawnEnemy,...weapon,flamer:createFlamethrower(),clips:creatures[0].animations.map(v=>v.name),presets:ENEMY_PRESETS};
+  return {spawnEnemy,...weapon,flamer:createFlamethrower(environment),clips:creatures[0].animations.map(v=>v.name),presets:ENEMY_PRESETS};
 }

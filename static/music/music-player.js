@@ -193,8 +193,8 @@ export function createMusic({ context = null, base = '/games-3d/sounds/music/', 
 //   music.setMuted(muted);                                       // from the game's own mute key
 //   music.win().then((played) => { if (!played) sounds.fanfare(); });   // the loop stops, the stinger plays
 //   music.lose();
-export function createGameMusic({ track, volume = 0.5, context = null, base = '/games-3d/sounds/music/', win = 'shared/victory', lose = 'shared/defeat' } = {}) {
-  const music = createMusic({ context, base, volume });
+export function createGameMusic({ track, volume = 0.5, context = null, destination = null, base = '/games-3d/sounds/music/', win = 'shared/victory', lose = 'shared/defeat' } = {}) {
+  const music = createMusic({ context, base, volume, destination });
   let selectedTrack = track;
   let started = false;
   let ended = false;

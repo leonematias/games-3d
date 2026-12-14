@@ -7,11 +7,11 @@ const {lerp,smoothstep,clamp}=T.MathUtils;
 const fraction=(t,a,b)=>clamp((t-a)/(b-a),0,1);
 
 // Meridian is aligned along X. The dock mouth is at the origin, facing +Z.
-export function approach(){
+export function approach({carrierOnly=false}={}){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(47,1,.075,23000);
   scene.background=new T.Color(0x020611);scene.add(camera);
   const sky=new T.Group();scene.add(sky);
-  const planet=orbit(sky);
+  const planet=carrierOnly?new T.Group():orbit(sky);
   planet.position.set(-174,20,-74);
   planet.rotation.set(.28,1.17,.32,'YXZ');
   planet.scale.setScalar(1.55);
@@ -162,6 +162,8 @@ export function approach(){
   const hangar=new T.PointLight(0xffa246,410,55);hangar.position.set(0,7,-7);scene.add(hangar);
   const dock=new T.PointLight(0x98dfff,470,38);dock.position.set(3,7,-55);scene.add(dock);
 
+  // Let another production fly its own vehicle through Meridian's dock.
+  if(carrierOnly)return {scene,camera,doors,clamps,sun,rim,hangar};
   const shuttle=buildShip(),ship=shuttle.group;ship.scale.setScalar(.47);scene.add(ship);
   const exhaust=flare(ship,0,0,18.2,11,0x60cfff);
   const running=flare(ship,0,3.55,-8,2,0xff5939);

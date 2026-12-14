@@ -1,0 +1,446 @@
+[
+  {
+    "id": "vo00",
+    "start": 5.0,
+    "end": 8.76,
+    "words": "It’s just after six in the morning, on Mars."
+  },
+  {
+    "id": "vo01",
+    "start": 12.0,
+    "end": 17.97,
+    "words": "On a plain in the northern hemisphere, a small building has just woken up."
+  },
+  {
+    "id": "vo02",
+    "start": 20.0,
+    "end": 24.34,
+    "words": "Inside, it’s a comfortable twenty-one degrees Celsius."
+  },
+  {
+    "id": "vo03",
+    "start": 27.0,
+    "end": 31.78,
+    "words": "There’s drinking water. A place to sit down for breakfast."
+  },
+  {
+    "id": "vo04",
+    "start": 34.0,
+    "end": 37.76,
+    "words": "And enough oxygen for four people to breathe."
+  },
+  {
+    "id": "vo05",
+    "start": 42.0,
+    "end": 48.07,
+    "words": "In fact, for the past thirty Martian days, something in here has been breathing."
+  },
+  {
+    "id": "vo06",
+    "start": 53.0,
+    "end": 54.86,
+    "words": "It’s a machine."
+  },
+  {
+    "id": "vo07",
+    "start": 58.0,
+    "end": 61.12,
+    "words": "Its job is to pretend to be us."
+  },
+  {
+    "id": "vo08",
+    "start": 65.0,
+    "end": 71.92,
+    "words": "With each cycle it takes oxygen out of the air, and puts carbon dioxide back in."
+  },
+  {
+    "id": "vo09",
+    "start": 73.0,
+    "end": 78.3,
+    "words": "It even gives off the warmth and moisture of four sleeping bodies."
+  },
+  {
+    "id": "vo10",
+    "start": 81.0,
+    "end": 85.03,
+    "words": "The four people who’ll sleep here are still on Earth."
+  },
+  {
+    "id": "vo11",
+    "start": 89.0,
+    "end": 93.08,
+    "words": "Before they could leave, we had to answer a question."
+  },
+  {
+    "id": "vo12",
+    "start": 96.0,
+    "end": 101.11,
+    "words": "Could we build a home on another planet, without being there to build it?"
+  },
+  {
+    "id": "vo13",
+    "start": 121.0,
+    "end": 126.3,
+    "words": "Think of all the things that had to go right for you to take your last breath."
+  },
+  {
+    "id": "vo14",
+    "start": 130.0,
+    "end": 136.58,
+    "words": "You needed an ocean, and billions of years of work by tiny organisms."
+  },
+  {
+    "id": "vo15",
+    "start": 138.0,
+    "end": 143.14,
+    "words": "You needed a planet massive enough to hold on to a blanket of air."
+  },
+  {
+    "id": "vo16",
+    "start": 147.0,
+    "end": 152.05,
+    "words": "And the funny thing is, you probably didn’t even notice taking it."
+  },
+  {
+    "id": "vo17",
+    "start": 157.0,
+    "end": 160.61,
+    "words": "Next door, most of that blanket is gone."
+  },
+  {
+    "id": "vo18",
+    "start": 165.0,
+    "end": 171.02,
+    "words": "At the surface of Mars, the air pressure is less than one percent of ours."
+  },
+  {
+    "id": "vo19",
+    "start": 174.0,
+    "end": 177.12,
+    "words": "But look closely at the shape of the land."
+  },
+  {
+    "id": "vo20",
+    "start": 181.0,
+    "end": 187.13,
+    "words": "More than three billion years ago, water flowed across parts of this world."
+  },
+  {
+    "id": "vo21",
+    "start": 190.0,
+    "end": 196.39,
+    "words": "Rivers carried sand and gravel down from the highlands, and emptied into lakes."
+  },
+  {
+    "id": "vo22",
+    "start": 199.0,
+    "end": 205.0,
+    "words": "As Mars lost much of its atmosphere, the surface grew cold and dry."
+  },
+  {
+    "id": "vo23",
+    "start": 208.0,
+    "end": 211.94,
+    "words": "The rivers are gone. Their beds are still here."
+  },
+  {
+    "id": "vo24",
+    "start": 216.0,
+    "end": 219.1,
+    "words": "And some of the water is still here, too."
+  },
+  {
+    "id": "vo25",
+    "start": 224.0,
+    "end": 229.91,
+    "words": "In the northern plains, fresh impacts have exposed ice beneath the dust."
+  },
+  {
+    "id": "vo26",
+    "start": 231.0,
+    "end": 234.2,
+    "words": "From orbit, we could narrow the search."
+  },
+  {
+    "id": "vo27",
+    "start": 237.0,
+    "end": 242.44,
+    "words": "The trick was finding a place where we could land, close enough to dig for it."
+  },
+  {
+    "id": "vo28",
+    "start": 245.0,
+    "end": 250.16,
+    "words": "Here, the ground was level. But it was a long drive to the ice."
+  },
+  {
+    "id": "vo29",
+    "start": 252.0,
+    "end": 256.59,
+    "words": "Here, there was probably ice. And far too many rocks."
+  },
+  {
+    "id": "vo30",
+    "start": 258.0,
+    "end": 264.22,
+    "words": "On a plain called Arcadia Planitia, we decided to take a closer look."
+  },
+  {
+    "id": "vo31",
+    "start": 265.5,
+    "end": 267.96,
+    "words": "Eight kilometers, by eight."
+  },
+  {
+    "id": "vo32",
+    "start": 271.0,
+    "end": 276.91,
+    "words": "Six years before the first crew was due to arrive, three ships left Earth."
+  },
+  {
+    "id": "vo33",
+    "start": 280.0,
+    "end": 284.33,
+    "words": "Between them, they carried a small construction company."
+  },
+  {
+    "id": "vo34",
+    "start": 287.0,
+    "end": 291.79,
+    "words": "Including an excavator named EX-03."
+  },
+  {
+    "id": "vo35",
+    "start": 293.0,
+    "end": 296.92,
+    "words": "In seven months, it would have a planet to itself."
+  },
+  {
+    "id": "vo36",
+    "start": 302.0,
+    "end": 306.78,
+    "words": "For seven months, the three ships had been falling around the Sun."
+  },
+  {
+    "id": "vo37",
+    "start": 310.0,
+    "end": 314.0,
+    "words": "Now, one by one, they fell towards Mars."
+  },
+  {
+    "id": "vo38",
+    "start": 317.0,
+    "end": 322.83,
+    "words": "The air ahead of the first ship was squeezed so hard, it began to glow."
+  },
+  {
+    "id": "vo39",
+    "start": 324.0,
+    "end": 329.37,
+    "words": "That thin atmosphere could slow the ship down. But it couldn’t stop it."
+  },
+  {
+    "id": "vo40",
+    "start": 332.0,
+    "end": 339.0,
+    "words": "From here on, the entire landing would take less time than a radio signal took to reach Earth."
+  },
+  {
+    "id": "vo41",
+    "start": 340.0,
+    "end": 343.7,
+    "words": "Anyone who could have helped was watching the past."
+  },
+  {
+    "id": "vo42",
+    "start": 351.0,
+    "end": 355.6,
+    "words": "The first thing to arrive from Mars was a single tone."
+  },
+  {
+    "id": "vo43",
+    "start": 359.0,
+    "end": 361.58,
+    "words": "It meant the ship was standing up."
+  },
+  {
+    "id": "vo44",
+    "start": 366.0,
+    "end": 369.93,
+    "words": "Its first passenger took a good long look around."
+  },
+  {
+    "id": "vo45",
+    "start": 375.0,
+    "end": 382.0,
+    "words": "To find out how far away a rock is, this little surveyor does much the same thing you do."
+  },
+  {
+    "id": "vo46",
+    "start": 383.0,
+    "end": 385.42,
+    "words": "It looks at it with two eyes."
+  },
+  {
+    "id": "vo47",
+    "start": 390.0,
+    "end": 397.0,
+    "words": "By the time the other ships were down, the surveyor had chosen a site for the sleeping quarters."
+  },
+  {
+    "id": "vo48",
+    "start": 398.0,
+    "end": 401.58,
+    "words": "And here comes the machine that would dig them out."
+  },
+  {
+    "id": "vo49",
+    "start": 405.0,
+    "end": 409.4,
+    "words": "EX-03. No windshield. No seat."
+  },
+  {
+    "id": "vo50",
+    "start": 412.0,
+    "end": 416.02,
+    "words": "And one small disadvantage to working on Mars."
+  },
+  {
+    "id": "vo51",
+    "start": 419.0,
+    "end": 423.64,
+    "words": "The excavator weighs barely a third of what it weighed on Earth."
+  },
+  {
+    "id": "vo52",
+    "start": 427.0,
+    "end": 431.94,
+    "words": "Pull too hard against the ground, and you start to move yourself."
+  },
+  {
+    "id": "vo53",
+    "start": 434.0,
+    "end": 436.94,
+    "words": "So it takes a little less with each bite."
+  },
+  {
+    "id": "vo54",
+    "start": 442.0,
+    "end": 445.27,
+    "words": "And makes a great many more trips to the truck."
+  },
+  {
+    "id": "vo55",
+    "start": 450.0,
+    "end": 454.19,
+    "words": "Twenty-five meters long. Ten across. Two deep."
+  },
+  {
+    "id": "vo56",
+    "start": 457.0,
+    "end": 464.12,
+    "words": "By the time it finished, the little machine had moved some seven hundred and fifty metric tons."
+  },
+  {
+    "id": "vo57",
+    "start": 466.0,
+    "end": 469.5,
+    "words": "And what had we built, after all that trouble?"
+  },
+  {
+    "id": "vo58",
+    "start": 474.0,
+    "end": 476.55,
+    "words": "A rather expensive hole."
+  },
+  {
+    "id": "vo59",
+    "start": 481.0,
+    "end": 487.17,
+    "words": "Several kilometers away, the surveyor was about to dig a much smaller one."
+  },
+  {
+    "id": "vo60",
+    "start": 489.0,
+    "end": 496.0,
+    "words": "We’d seen the signs of buried ice from orbit. We still didn’t know how much was within reach."
+  },
+  {
+    "id": "vo61",
+    "start": 499.0,
+    "end": 502.34,
+    "words": "The first sample came back almost dry."
+  },
+  {
+    "id": "vo62",
+    "start": 508.0,
+    "end": 513.44,
+    "words": "At the second hole, the drill met something hard enough to stall the motor."
+  },
+  {
+    "id": "vo63",
+    "start": 517.0,
+    "end": 520.0,
+    "words": "Ice, perhaps. Or just a rock."
+  },
+  {
+    "id": "vo64",
+    "start": 524.0,
+    "end": 527.84,
+    "words": "At the third site, the drill went a little deeper."
+  },
+  {
+    "id": "vo65",
+    "start": 532.0,
+    "end": 537.13,
+    "words": "Beneath a layer of dry dust, it cut into frozen ground."
+  },
+  {
+    "id": "vo66",
+    "start": 540.0,
+    "end": 544.62,
+    "words": "And now, the trick was to keep the evidence from disappearing."
+  },
+  {
+    "id": "vo67",
+    "start": 547.0,
+    "end": 553.33,
+    "words": "In the thin air of Mars, exposed ice can turn straight into water vapor."
+  },
+  {
+    "id": "vo68",
+    "start": 556.0,
+    "end": 561.32,
+    "words": "So the machine sealed a small sample inside an oven, and warmed it."
+  },
+  {
+    "id": "vo69",
+    "start": 564.0,
+    "end": 570.01,
+    "words": "The vapor had only one way out. Along a short tube, to a cold plate."
+  },
+  {
+    "id": "vo70",
+    "start": 572.0,
+    "end": 574.1,
+    "words": "There it froze again."
+  },
+  {
+    "id": "vo71",
+    "start": 579.0,
+    "end": 583.82,
+    "words": "Inside the pressurized collector, a little heat did the rest."
+  },
+  {
+    "id": "vo72",
+    "start": 587.0,
+    "end": 591.88,
+    "words": "A single drop. Far too little for a thirsty astronaut."
+  },
+  {
+    "id": "vo73",
+    "start": 593.0,
+    "end": 596.6,
+    "words": "But enough to tell us where to dig the next hole."
+  }
+]

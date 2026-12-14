@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mars Shooter · Ares Rift</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/games-3d/static/mars-shooter/mars-shooter.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "/games-3d/static/nuclear-tank-mobile/vendor/three.module.js",
+    "https://unpkg.com/three@0.158.0/build/three.module.js": "/games-3d/static/nuclear-tank-mobile/vendor/three.module.js",
+    "three/addons/loaders/GLTFLoader.js": "/games-3d/static/castle-siege/vendor/GLTFLoader.js",
+    "three/addons/utils/SkeletonUtils.js": "/games-3d/static/castle-siege/vendor/SkeletonUtils.js",
+    "three/addons/utils/BufferGeometryUtils.js": "/games-3d/static/destructable-meshes/vendor/BufferGeometryUtils.js",
+    "three/addons/geometries/RoundedBoxGeometry.js": "/games-3d/static/destructable-meshes/vendor/RoundedBoxGeometry.js",
+    "three/addons/environments/RoomEnvironment.js": "/games-3d/static/canyon-patrol/vendor/RoomEnvironment.js"
+  }
+}
+</script>
+</head><body>
+<canvas id="game" tabindex="-1" aria-label="Mars Shooter first person view"></canvas>
+<div id="visor"></div><div id="blastFlash"></div><div id="damage"></div><div id="slime"></div><div id="sunGlare"></div>
+<header><a href="/games-3d/" data-arcade class="menuLink">Menu</a><div class="sector"><strong id="sectorNumber">01</strong> <span>VALLES MARINERIS<br><b id="sectorName">ARES RIFT</b></span></div><button id="pause" aria-label="Pause game">Ⅱ</button></header>
+<div id="mission"><span class="eyebrow" id="missionNumber">MISSION / 001</span><h2 id="missionTitle">Reach the outpost relay pole</h2><p id="objective">Follow the canyon. Watch the ridgeline.</p><div class="progress"><i id="progress"></i></div><div id="colonyStatus" hidden><span>REACTOR INTEGRITY <b id="coreHp">2000 / 2000</b></span><div><i id="coreBar"></i></div></div><small id="distance">559 M TO EXTRACTION</small></div>
+<aside id="crewHud" hidden><b id="vaultState">INTEL · SECURE</b><label>N · HMG<small id="crewDuty0"></small><progress id="gunner0" max="100" value="100"></progress></label><label>E · FLAME<small id="crewDuty1"></small><progress id="gunner1" max="100" value="100"></progress></label><label>S · HMG<small id="crewDuty2"></small><progress id="gunner2" max="100" value="100"></progress></label><label>W · FLAME<small id="crewDuty3"></small><progress id="gunner3" max="100" value="100"></progress></label><label id="shipStatus" hidden>HULL <strong id="hullPercent">100%</strong> <small id="plasmaCount"></small><progress id="shipHP" max="100" value="100"></progress></label></aside>
+<canvas id="defenseRadar" width="180" height="180" hidden aria-label="Colony radar and four assault corners"></canvas><div id="bossHud" hidden><span id="bossName">SIEGE BEHEMOTH</span><div><i id="bossBar"></i></div></div><div id="compass"><span>W</span><span>NW</span><b id="heading">N · 000°</b><span>NE</span><span>E</span></div>
+<div id="crosshair"><i></i><i></i><i></i><i></i><b></b></div><div id="damageBearing" aria-hidden="true" hidden><i></i></div><div id="hitmarker">×</div>
+<div id="aimFeedback">
+  <div id="target" hidden><span id="targetName">HOSTILE</span><div><i id="targetHp"></i></div></div>
+  <div id="reloadNotice"></div>
+</div>
+<div id="dryFireStatus" role="status" aria-atomic="true"></div><div id="toast" role="status"></div>
+<div id="salvageHud" hidden><span class="eyebrow">RECOVERED SALVAGE</span><b id="salvageCount">180</b><small id="buildHint"></small><p id="wavePreview"></p></div>
+<div id="radio"><span id="radioSpeaker">COMMS / ARES–7</span><p id="radioText">The signal is ahead. Stay in the canyon.</p></div>
+<footer><div class="vitals"><div class="eyebrow">VITAL SIGNS <span id="status">STABLE</span></div><div class="healthRow"><div class="healthNumber"><b id="health">100</b><span> / 100</span></div><div role="status" aria-atomic="true"><div id="medicalCue" hidden>MED KIT<strong id="medicalRamp"></strong></div></div></div><div class="healthTrack"><i id="healthBar"></i></div></div><div class="footerCenter"><span id="kills">0 / 21 HOSTILES</span><small>↑ ↓ MOVE &nbsp; ← → TURN &nbsp; SPACE FIRE &nbsp; G GRENADE &nbsp; R RELOAD<br>1 MG · 2 FLAME · 3 SHOTGUN &nbsp; SHIFT SPRINT &nbsp; A / D STRAFE &nbsp; ESC PAUSE &nbsp; M AUDIO</small></div><div class="ammo"><div class="eyebrow" id="weaponLabel">M–41 / MACHINE GUN</div><b id="mag">60</b><span> / <strong id="reserve">360</strong></span><small id="weaponStatus">11 ROUNDS / SEC · AUTO</small><div class="fuelAmmo">F · FLAMETHROWER <b id="fuel">200</b> FUEL</div><div class="grenadeAmmo"><b id="grenades">06</b><span id="grenadeReady">G · IMPACT GRENADE</span></div></div></footer>
+<section id="overlay" role="dialog" aria-modal="true" aria-labelledby="panelTitle"><div class="panel"><div class="eyebrow" id="panelKicker">MARS SHOOTER / FIRST CONTACT</div><h1 id="panelTitle">ARES<br><em>RIFT</em></h1><p id="panelText">A distress signal. A canyon full of movement.<br>Fight your way to the outpost relay pole.</p><div id="pauseProgress"></div>
+<p id="pauseTip"></p>
+<div id="brief"><span><b>↑ ↓</b> Walk</span><span><b>← →</b> Turn</span><span><b>A / D</b> Strafe</span><span><b>SHIFT</b> Sprint</span><span><b>ESC</b> Pause</span><span><b>M</b> <span id="audioSetting">Audio</span></span><span><b>SPACE</b> Hold to fire</span><span><b>R</b> Reload</span><span id="grenadeControl"><b>G</b> Grenade launcher</span><span><b>1 / 2 / 3</b> MG / flame / shotgun</span><span id="stationControl" hidden><b>E</b> Mount / leave vacant turret</span><p id="briefTips">Small spiders rush. Large spiders hit harder.<br>Amber: bullets · Violet: grenades · Cyan: health · Orange: flame fuel.<br>Grenades explode on impact. Keep clear of your blast.</p></div><nav id="sectors" aria-label="Choose sector"><a data-level="ares-rift" href="/games-3d/mars-shooter">01 · ARES RIFT</a><a data-level="the-nest" href="/games-3d/mars-shooter?level=the-nest">02 · THE NEST</a><a data-level="hive-heart" href="/games-3d/mars-shooter?level=hive-heart">03 · HIVE HEART</a><a data-level="last-bastion" href="/games-3d/mars-shooter?level=last-bastion">04 · LAST BASTION</a></nav><button id="primary" disabled>PREPARING DROP…</button><a href="/games-3d/" data-arcade>RETURN TO ARCADE ↗</a><small id="loadStatus">Loading terrain and equipment</small></div><div class="introMeta">MARS / 04° S · 67° W<br>SOL 218 &nbsp; / &nbsp; 17:42 LMST</div></section>
+<script type="module" src="/games-3d/static/mars-shooter/game.js"></script></body></html>

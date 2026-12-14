@@ -1057,8 +1057,141 @@
    "score": "scores/last-orbit-film/wet-leaves.json",
    "rendered": "2026-12-12T17:28:47"
   },
+  "mars-shooter/crossfire": {
+   "title": "Crossfire",
+   "game": "mars-shooter",
+   "about": "First contact at Range. A watchful cello answers the Rift Signal pulse before the squad opens fire.",
+   "tags": [
+    "space",
+    "techno",
+    "combat"
+   ],
+   "files": {
+    "base": "mars-shooter/crossfire.mp3"
+   },
+   "loop": [
+    1.99,
+    61.99
+   ],
+   "body": [
+    0.0,
+    60.0
+   ],
+   "duration": 60.0,
+   "bpm": 128.0,
+   "key": "D minor",
+   "barSeconds": 1.875,
+   "lufs": -17.98,
+   "bytes": 1162512,
+   "sections": [
+    [
+     "approach",
+     0.0
+    ],
+    [
+     "contact",
+     15.0
+    ],
+    [
+     "orbit",
+     30.0
+    ],
+    [
+     "extraction",
+     37.5
+    ],
+    [
+     "aftershock",
+     52.5
+    ]
+   ],
+   "score": "scores/mars-shooter/crossfire.json",
+   "rendered": "2026-12-14T07:39:19"
+  },
+  "mars-shooter/empty-post": {
+   "title": "Nobody at the Gate",
+   "game": "mars-shooter",
+   "about": "Crossing the walls and finding the bodies. The ground is breathing. Muted cello, asymmetric impacts and a high sustained string scrape.",
+   "tags": [
+    "suspense",
+    "sci-fi",
+    "cinematic"
+   ],
+   "files": {
+    "base": "mars-shooter/empty-post.mp3"
+   },
+   "loop": null,
+   "body": null,
+   "duration": 54.569,
+   "bpm": 72.0,
+   "key": "D phrygian",
+   "barSeconds": 3.333333,
+   "lufs": -18.0,
+   "bytes": 855966,
+   "sections": [
+    [
+     "Pass over Range",
+     0.0
+    ],
+    [
+     "Ramp",
+     13.333
+    ],
+    [
+     "No answer",
+     26.667
+    ],
+    [
+     "Husk",
+     40.0
+    ]
+   ],
+   "score": "scores/mars-shooter/empty-post.json",
+   "rendered": "2026-12-14T09:53:52"
+  },
+  "mars-shooter/hold-this-wall": {
+   "title": "Hold This Wall",
+   "game": "mars-shooter",
+   "about": "The commander gets a frightened recruit back on his feet. A lament becomes a battle cry. Distant horn, full bows, bowed bass and marching taiko.",
+   "tags": [
+    "suspense",
+    "sci-fi",
+    "cinematic"
+   ],
+   "files": {
+    "base": "mars-shooter/hold-this-wall.mp3"
+   },
+   "loop": null,
+   "body": null,
+   "duration": 39.063,
+   "bpm": 90.0,
+   "key": "D phrygian",
+   "barSeconds": 2.666667,
+   "lufs": -18.0,
+   "bytes": 658201,
+   "sections": [
+    [
+     "Look at me",
+     0.0
+    ],
+    [
+     "Who will answer",
+     10.667
+    ],
+    [
+     "Eleven seats",
+     21.333
+    ],
+    [
+     "We hear you",
+     32.0
+    ]
+   ],
+   "score": "scores/mars-shooter/hold-this-wall.json",
+   "rendered": "2026-12-14T09:59:48"
+  },
   "mars-shooter/last-bastion": {
-   "title": "Recording 2026-11-22 10-56-29",
+   "title": "Last Bastion",
    "game": "mars-shooter",
    "about": "Last Bastion spaceport siege. Rendered from the saved Music Decomposer MIDI arrangement.",
    "tags": [
@@ -1069,25 +1202,117 @@
     "base": "mars-shooter/last-bastion.mp3"
    },
    "loop": [
-    0,
-    80.12
+    1,
+    79.52
    ],
    "body": [
     0,
-    80.12
+    78.52
    ],
-   "duration": 80.12,
+   "duration": 78.52,
    "bpm": 120,
    "key": "Unspecified key",
    "barSeconds": 2,
    "lufs": -18.3,
-   "bytes": 1698943,
+   "bytes": 2146861,
    "sections": [
     [
      "Siege",
      0
     ]
    ]
+  },
+  "mars-shooter/moving-ridge": {
+   "title": "The Ridge Moves",
+   "game": "mars-shooter",
+   "about": "Finn clears the parapet. A broken march swallows the horizon. Low strings, brass calls, scraping violins and uneven taiko.",
+   "tags": [
+    "suspense",
+    "sci-fi",
+    "cinematic"
+   ],
+   "files": {
+    "base": "mars-shooter/moving-ridge.mp3"
+   },
+   "loop": null,
+   "body": null,
+   "duration": 30.662,
+   "bpm": 136.0,
+   "key": "D phrygian",
+   "barSeconds": 1.764706,
+   "lufs": -18.0,
+   "bytes": 524430,
+   "sections": [
+    [
+     "Over the rail",
+     0.0
+    ],
+    [
+     "Every direction",
+     7.059
+    ],
+    [
+     "Mayday",
+     14.118
+    ],
+    [
+     "Turn back",
+     21.176
+    ]
+   ],
+   "score": "scores/mars-shooter/moving-ridge.json",
+   "rendered": "2026-12-14T09:59:44"
+  },
+  "mars-shooter/one-seat": {
+   "title": "One Seat",
+   "game": "mars-shooter",
+   "about": "Last stand at the relay. A solitary horn gives way to a string lament over a racing synth bass.",
+   "tags": [
+    "space",
+    "techno",
+    "combat"
+   ],
+   "files": {
+    "base": "mars-shooter/one-seat.mp3"
+   },
+   "loop": [
+    1.99,
+    50.597596
+   ],
+   "body": [
+    0.0,
+    48.607596
+   ],
+   "duration": 48.608,
+   "bpm": 158.0,
+   "key": "D minor",
+   "barSeconds": 1.518987,
+   "lufs": -17.94,
+   "bytes": 950182,
+   "sections": [
+    [
+     "approach",
+     0.0
+    ],
+    [
+     "contact",
+     12.152
+    ],
+    [
+     "orbit",
+     24.304
+    ],
+    [
+     "extraction",
+     30.38
+    ],
+    [
+     "aftershock",
+     42.532
+    ]
+   ],
+   "score": "scores/mars-shooter/one-seat.json",
+   "rendered": "2026-12-14T07:39:33"
   },
   "mars-shooter/rift-signal": {
    "title": "Rift Signal",
@@ -1135,6 +1360,143 @@
    ],
    "score": "scores/mars-shooter/rift-signal.json",
    "rendered": "2026-11-15T20:22:50"
+  },
+  "mars-shooter/shellshock": {
+   "title": "Shellshock",
+   "game": "mars-shooter",
+   "about": "The south barricade fails. Low horns, staggered toms and strings push the squad toward the pad.",
+   "tags": [
+    "space",
+    "techno",
+    "combat"
+   ],
+   "files": {
+    "base": "mars-shooter/shellshock.mp3"
+   },
+   "loop": [
+    1.99,
+    54.592744
+   ],
+   "body": [
+    0.0,
+    52.602744
+   ],
+   "duration": 52.603,
+   "bpm": 146.0,
+   "key": "D minor",
+   "barSeconds": 1.643836,
+   "lufs": -17.97,
+   "bytes": 1023140,
+   "sections": [
+    [
+     "approach",
+     0.0
+    ],
+    [
+     "contact",
+     13.151
+    ],
+    [
+     "orbit",
+     26.301
+    ],
+    [
+     "extraction",
+     32.877
+    ],
+    [
+     "aftershock",
+     46.027
+    ]
+   ],
+   "score": "scores/mars-shooter/shellshock.json",
+   "rendered": "2026-12-14T07:41:04"
+  },
+  "mars-shooter/silent-orbit": {
+   "title": "Silent Orbit",
+   "game": "mars-shooter",
+   "about": "Meridian answers an abandoned outpost. The transmitter carries an uneasy semitone into the cabin. Detuned hull drone, bowed tremolo and distant low brass.",
+   "tags": [
+    "suspense",
+    "sci-fi",
+    "cinematic"
+   ],
+   "files": {
+    "base": "mars-shooter/silent-orbit.mp3"
+   },
+   "loop": null,
+   "body": null,
+   "duration": 48.772,
+   "bpm": 80.0,
+   "key": "D phrygian",
+   "barSeconds": 3.0,
+   "lufs": -17.99,
+   "bytes": 828824,
+   "sections": [
+    [
+     "Wrong frequency",
+     0.0
+    ],
+    [
+     "Bay seven",
+     12.0
+    ],
+    [
+     "Ten passengers",
+     18.0
+    ],
+    [
+     "Same breath",
+     30.0
+    ],
+    [
+     "Descent",
+     42.0
+    ]
+   ],
+   "score": "scores/mars-shooter/silent-orbit.json",
+   "rendered": "2026-12-14T09:59:41"
+  },
+  "mars-shooter/ten-harnesses": {
+   "title": "Ten Harnesses",
+   "game": "mars-shooter",
+   "about": "The last flight from Vesper. The rally returns as a fragment, then a lone cello answers the pilot. Low brass, tremolo, hollow strings and a single impact.",
+   "tags": [
+    "suspense",
+    "sci-fi",
+    "cinematic"
+   ],
+   "files": {
+    "base": "mars-shooter/ten-harnesses.mp3"
+   },
+   "loop": null,
+   "body": null,
+   "duration": 54.418,
+   "bpm": 72.0,
+   "key": "D phrygian",
+   "barSeconds": 3.333333,
+   "lufs": -18.0,
+   "bytes": 915776,
+   "sections": [
+    [
+     "Just yours",
+     0.0
+    ],
+    [
+     "Front of fire",
+     13.333
+    ],
+    [
+     "Names",
+     26.667
+    ],
+    [
+     "Afterimage",
+     40.0
+    ]
+   ],
+   "score": "scores/mars-shooter/ten-harnesses.json",
+   "rendered": "2026-12-14T10:00:29"
   },
   "shared/defeat": {
    "title": "Defeat",

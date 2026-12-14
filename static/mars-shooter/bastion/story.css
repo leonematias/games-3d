@@ -1,0 +1,86 @@
+.story #overlay{z-index:5}
+.story.cover #overlay,.story.memorial #overlay{
+  background:linear-gradient(90deg,#060c12e8,transparent 82%),url(cover.jpg) center/cover;
+  backdrop-filter:none;align-items:center
+}
+.story .panel h1{font-size:clamp(56px,min(14vw,16vh),150px);line-height:.87;letter-spacing:-.025em}
+.story .panel{width:min(85vw,480px)}
+.story #panelText{max-width:365px;font:16px/1.55 system-ui;color:#eee7df}
+.story #primary{background:#ffad68;color:#241912}
+.story #restart{background:transparent;color:#fff;border:1px solid #fff7;margin:-8px 0 19px;padding:10px 24px}
+.story #overlay :focus-visible{outline:2px solid white;outline-offset:4px}
+.story #mission p{color:white;font-size:12px;line-height:1.35}
+.story #mission,.story #radio{padding:9px 12px}
+.story #mission{top:90px;width:246px}
+.story #crewHud{width:210px;top:264px}
+.story #crewHud small{font-size:10px;color:#ffc586}
+.story #radioSpeaker{font-size:11px;letter-spacing:.06em}
+.story #radio p{font-size:11px;line-height:1.25}
+.story #film{display:none;position:fixed;inset:0;pointer-events:none;border-block:9vh solid #020305;
+  background:linear-gradient(transparent 68%,#05090d99);text-shadow:0 2px 6px #000}
+body.story.cinematic #film:not(#game):not(#overlay){display:block}
+#film small,#slate{position:absolute;font:11px monospace;letter-spacing:.15em}
+#film small{right:3vw;bottom:-5vh;color:#b1acaa}
+#slate{left:4vw;top:4vh;color:#ffc388}
+#sub{position:absolute;bottom:3.5vh;left:50%;transform:translateX(-50%);text-align:center;
+  width:max-content;max-width:82vw;padding:9px 19px 12px;background:#070c11be;border-radius:3px}
+#who{display:block;color:#ffbf88;font:600 12px monospace;letter-spacing:.16em;text-transform:uppercase;margin-bottom:5px}
+#words{font:500 clamp(16px,1.55vw,26px)/1.35 system-ui;color:#fff}
+.story.memorial #overlay{background:linear-gradient(90deg,#05090ff5 0%,#060b12c4 38%,#060a100f 100%),url(crew.jpg) center/cover}
+@media(max-height:720px){
+  .story #mission p,.story #mission h2,.story #mission .progress{margin:4px 0}
+  .story .panel button{margin:12px 0}
+}
+@media(max-height:550px){.story #overlay{align-items:flex-start}}
+.story #game{outline:none}
+.story header{top:14px}
+.story #defenseRadar{width:146px;height:146px;right:24px;top:88px}
+.story #radio{top:244px;right:24px;width:146px;box-sizing:border-box;bottom:auto;left:auto}
+.story #mission,.story #crewHud{left:24px}
+.story .footerCenter small{color:#f4e9d8;letter-spacing:0;text-shadow:0 1px 3px black}
+.story footer{background:linear-gradient(transparent,#080d15da);left:0;right:0;bottom:0;padding:25px 24px 16px;pointer-events:none}
+@media(max-height:720px){.story #mission{top:71px}.story #crewHud{top:210px}.story #defenseRadar{top:70px}.story #radio{top:224px}}
+.story #radio,.story #crewHud,.story #mission{background:linear-gradient(100deg,#090e14ed,#1017218a);border-radius:2px}
+.story #toast{color:#fff3de;text-shadow:0 1px 3px #000,0 1px 8px #000}
+.story .grenadeAmmo[hidden]{display:none}
+.story #crewHud,.story .footerCenter small,.story .sector,.story #radio[hidden]{display:none}
+.story #squadLine,.story #grip{position:fixed;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;max-width:64vw;
+  padding:9px 16px;background:linear-gradient(90deg,transparent,#07111bea 10%,#07111bea 90%,transparent);color:white;text-shadow:0 1px 3px #000;width:max-content}
+.story #squadLine{bottom:18%;font:500 clamp(14px,1.26vw,22px)/1.4 system-ui;padding-inline:5vw}
+.story #squadLine b{font:700 11px monospace;text-transform:uppercase;color:#ffa96b;letter-spacing:.12em;display:block}
+.story #grip{bottom:32%;font:bold clamp(18px,2vw,32px) monospace;color:#ffd190;padding-inline:6vw}
+.story #distance{color:#98eee7}
+.story #radio{border-left:2px solid #ff6355}
+.story #toast{top:26%;max-width:46vw;white-space:normal;text-align:center}
+.story #mission{width:min(242px,26vw)}
+.story #objective{min-height:2.6em}
+.story #kills{font-size:12px;letter-spacing:.07em}
+.story #squadLine[hidden],.story #grip[hidden]{display:none}
+.story.grapple #crosshair,.story.grapple #defenseRadar,.story.grapple footer,.story.grapple #aimFeedback,.story.grapple #compass,.story.grapple #mission{display:none}
+.story #targetName{color:#fff;text-shadow:0 1px 2px black,0 0 5px #000,0 0 9px black}
+.story .ammo .eyebrow,.story #weaponStatus{text-shadow:0 1px 3px black,0 0 7px black}
+.story #resupply{display:block;color:#ffc05b;font:700 12px monospace;white-space:pre;margin:8px 0 1px}
+.story #resupply[hidden]{display:none}
+.story #resupply.urgent{color:#191106;background:#ffbd55;padding:4px 6px}
+#film:has(#fieldPrep:not([hidden]))>:not(#fieldPrep){display:none}
+#fieldPrep{position:absolute;inset:-9vh 0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+  padding-left:9vw;background:linear-gradient(90deg,#060d14fa,#101923dc 42%,#09121a22 90%);font:clamp(11px,1.95vh,17px)/1.3 system-ui;color:#e0dfda}
+#fieldPrep[hidden]{display:none}
+#fieldPrep h2{font-size:3em;letter-spacing:-.04em;margin:.12em 0;color:#ffbe87}
+#fieldPrep small,#fieldPrep p{position:static;color:#f6dcc3;font:bold .92em monospace;letter-spacing:.13em;margin:.6em 0;text-transform:uppercase}
+#fieldPrep time{color:#ffc056}
+#fieldPrep ol{padding:0;list-style:none;margin:.5em 0;width:min(80vw,33em)}
+#fieldPrep li{display:flex;align-items:center;padding:.68em 1em;border-bottom:1px solid #b1bcca40;background:#060c1485}
+#fieldPrep strong{color:white;font-size:1.12em}
+#fieldPrep li b{padding:.31em .61em;margin-right:1em;border:1px solid #b6d2df88;font:700 1.12em monospace}
+#fieldPrep .chosen{box-shadow:inset 4px 0 #ffb665;background:#824225ca}
+#fieldPrep .chosen b{background:#ffbd80;color:#0c1926}
+#fieldOrders{color:#c1d4df;font:600 11px/1.56 monospace;margin-top:6px}
+#fieldOrders b{color:#f1ae79}
+.story #mission{width:min(260px,28vw)}
+#slate.planet{color:#ffcf9c;top:45%;left:6vw;
+  font:500 clamp(9px,min(1vw,1.8vh),16px)/1.7 monospace;max-width:85vw;letter-spacing:.17em;
+  background:linear-gradient(90deg,#05081288,transparent);padding:.5em 3em .5em .8em;border-left:2px solid #ffac67}
+
+#slate.planet strong{display:block;font:700 clamp(24px,min(4.4vw,7.5vh),74px)/1.18 system-ui;
+  letter-spacing:.16em;color:#fff6e5;margin:.04em 0 .12em}

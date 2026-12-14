@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 // Build the shell around the existing walk-in cargo volume. Local -Z is forward.
-export function dressDropship(ship,{mesh,box,label,armor,dark,white,cyan,environment}){
+export function dressDropship(ship,{mesh,box,label,armor,dark,white,cyan,amber,environment}){
   const enamel=new THREE.MeshStandardMaterial({color:0xbc4827,roughness:.46,metalness:.38,envMap:environment});
   const glass=new THREE.MeshPhysicalMaterial({color:0x17384d,metalness:.56,roughness:.16,clearcoat:1,envMap:environment,emissive:0x092336});
   const skins=new Map();
@@ -65,5 +65,75 @@ export function dressDropship(ship,{mesh,box,label,armor,dark,white,cyan,environ
   box(ship,dark,0,.15,0,4.52,.3,7);
   for(const x of [-1.9,1.9])box(ship,cyan,x,.308,.75,.075,.016,5.1);
   box(ship,dark,0,1.58,-3.42,4.3,2.66,.18);label(ship,'MED / EVAC',0,1.68,-3.31,2.3,.56);
-  box(ship,armor,0,2.99,3.53,4.15,.44,.23);label(ship,'ARES  07',0,2.99,3.66,1.7,.36);
+  // Join the last octagonal hull section to a continuous pressure frame.
+  // Both loops wind from the bottom left. The inner loop follows the door seal.
+  const rim=(z,w,base,top)=>[[-.72*w,base,z],[.72*w,base,z],[w,base+.22*(top-base),z],
+    [w,base+.66*(top-base),z],[.68*w,top,z],[-.68*w,top,z],[-w,base+.66*(top-base),z],[-w,base+.22*(top-base),z]];
+  const opening=[[-1.51,.3],[1.51,.3],[1.74,.54],[1.74,2.44],[1.5,2.74],[-1.5,2.74],[-1.74,2.44],[-1.74,.54]];
+  function band(a,b,mat){
+    const faces=[];
+    for(let i=0;i<8;i++){const j=(i+1)%8;faces.push(i,j,j+8,i,j+8,i+8);}
+    skin([...a,...b],faces,mat);
+  }
+  const edge=rim(3.52,2.5,.18,3.28),lip=rim(3.69,2.44,.2,3.24);
+  const seal=z=>opening.map(([x,y])=>[x,y,z]);
+  band(edge,lip,armor);band(lip,seal(3.69),dark);band(seal(3.69),seal(3.11),armor);
+  box(ship,armor,0,2.99,3.7,3.32,.44,.16);
+  label(ship,'ARES  /  07',0,2.99,3.79,1.65,.31);
+  for(const side of [-1,1]){
+    box(ship,white,side*2.07,1.56,3.69,.58,1.72,.25);
+    box(ship,dark,side*2.08,1.56,3.83,.33,1.47,.06);
+    box(ship,amber,side*2.08,2.07,3.87,.18,.25,.03);
+    box(ship,cyan,side*2.08,1.65,3.87,.065,.38,.03);
+    for(let i=0;i<5;i++)box(ship,armor,side*2.08,.99+i*.085,3.88,.26,.038,.055);
+    box(ship,enamel,side*1.87,2.59,3.71,.35,.58,.18).rotation.z=side*.62;
+    // Recessed cabin liners, frames and emergency strips.
+    box(ship,dark,side*2,1.51,.05,.22,2.44,6.68);
+    for(let i=0;i<6;i++){
+      const z=2.98-i*1.08;
+      box(ship,armor,side*1.85,1.4,z,.14,2.17,.12);
+      box(ship,armor,side*1.61,2.57,z,.13,.8,.12).rotation.z=side*.76;
+      box(ship,cyan,side*1.73,2.26,z-.41,.07,.042,.72);
+      box(ship,enamel,side*1.86,.78,z-.47,.12,.29,.78);
+    }
+    // Nested exhaust shrouds and radial heat shields.
+    const x=side*4.46;
+    tube(x,1.52,2.64,.56,.67,.11,dark);
+    tube(x,1.52,2.71,.4,.47,.065,cyan);
+    tube(x,1.52,2.756,.235,.26,.08,armor);
+    tube(x,1.52,2.801,.15,.17,.036,dark);
+    for(let i=0;i<16;i++){
+      const a=i*Math.PI/8;
+      box(ship,armor,x+Math.cos(a)*.608,1.52+Math.sin(a)*.608,2.59,.104,.175,.31).rotation.z=a;
+    }
+  }
+  box(ship,dark,0,2.94,.04,3.32,.22,6.65);
+  for(const x of [-.93,.93])box(ship,white,x,2.805,.16,.17,.06,5.87);
+
+  // The ramp extends as it lowers. Keep the solid outer face over the seal.
+  const hatch=new THREE.Group();hatch.name='CargoRamp';hatch.position.set(0,.3,3.7);ship.add(hatch);
+  box(hatch,dark,0,-.085,1.7,3.62,.17,3.4);
+  for(const sign of [-1,1]){
+    box(hatch,armor,sign*1.64,.018,1.7,.27,.06,3.38);
+    box(hatch,cyan,sign*1.64,.052,1.7,.067,.014,3.18);
+    box(hatch,white,sign*.864,-.19,1.72,1.67,.08,3.21);
+    box(hatch,enamel,sign*1.27,-.24,1.72,.3,.04,3.18);
+    box(hatch,armor,sign*1.616,-.263,1.72,.115,.085,3.16);
+    for(const z of [.41,2.98]){
+      box(hatch,dark,sign*.841,-.236,z,1.52,.054,.16);
+      box(hatch,armor,sign*.75,-.277,z,.79,.067,.07);
+    }
+    for(const z of [.79,2.59])box(hatch,dark,sign*1.27,-.272,z,.18,.059,.25);
+  }
+  for(let i=0;i<11;i++)box(hatch,armor,0,.01,.18+i*.3,2.98,.021,.12);
+  box(hatch,armor,0,-.244,1.72,1.93,.088,1.4);
+  label(hatch,'RESCUE   07',0,-.294,1.52,1.64,.45).rotation.x=Math.PI/2;
+  for(const x of [-.48,0,.48])box(hatch,amber,x,-.295,2.07,.31,.02,.06);
+  setRamp(hatch,0);
+  return hatch;
+}
+
+export function setRamp(hatch,open){
+  hatch.rotation.x=THREE.MathUtils.lerp(-Math.PI/2,.085,open);
+  hatch.scale.z=.74+.26*open;
 }

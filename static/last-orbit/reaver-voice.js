@@ -20,8 +20,8 @@ function cavity(rate,width){
     prev=y;y=out;return out;
   };
 }
-export function renderCry(ctx,name){
-  const {duration,pitch,throat,grit,level}=calls[name];
+export function renderCry(ctx,name,recipe=calls[name]){
+  const {duration,pitch,throat,grit,level,pulse,attack}=recipe;
   const rate=ctx.sampleRate,n=Math.round(duration*rate);
   const buffer=ctx.createBuffer(2,n+Math.round(rate*.62),rate);
   const low=cavity(rate,95),mid=cavity(rate,180),high=cavity(rate,480);
@@ -38,9 +38,12 @@ export function renderCry(ctx,name){
     const breath=source-prev*.94;prev=source;
     const vowel=contour(throat,u)*(1+.043*tremor);
     const body=low(breath,vowel)+1.7*mid(breath,760+vowel*1.19)+2*high(breath,2450+vowel*.75);
-    const env=Math.min(1,t/(name==='growl'?.21:.019))*(1-u**2.3)*(.8+.13*tremor);
-    dry[i]=env*Math.tanh(body*2.9+.28*Math.sin(sub)*source);
+    const env=Math.min(1,t/(attack??(name==='growl'?.21:.019)))*(1-u**2.3)*(.8+.13*tremor);
+    // An optional flutter for mandibles, gill valves and rattling plates.
+    const gate=pulse?.16+.84*(.5+.5*Math.cos(tau*t*contour(pulse,u)+.3*tremor))**2:1;
+    dry[i]=env*gate*Math.tanh(body*2.9+.28*Math.sin(sub)*source);
   }
+  recipe.texture?.(dry,rate,name);
   for(let side=0;side<2;side++){
     const data=buffer.getChannelData(side);
     data.set(dry);
@@ -63,25 +66,26 @@ export function renderCry(ctx,name){
   return buffer;
 }
 
-export function creatureVoice(ctx){
+export function creatureVoice(ctx,library=calls,limit=4,destination=ctx.destination,texture=null){
   const bus=ctx.createGain(),limiter=ctx.createDynamicsCompressor();
   limiter.threshold.value=-9;limiter.ratio.value=6;limiter.attack.value=.003;
-  bus.connect(limiter).connect(ctx.destination);
+  bus.connect(limiter).connect(destination);
   const bank=new Map(),live=new Set();
   let muted=false;
   function warm(){
     if(bank.size)return;
-    for(const name of Object.keys(calls))bank.set(name,renderCry(ctx,name));
+    for(const [name,recipe] of Object.entries(library))bank.set(name,renderCry(ctx,name,texture?{...recipe,texture}:recipe));
   }
-  function play(name,pan){
+  function play(name,pan,level=1){
     if(muted)return;
     warm();
     const source=ctx.createBufferSource(),stereo=ctx.createStereoPanner();
     source.buffer=bank.get(name);source.playbackRate.value=.87+Math.random()*.2;
     stereo.pan.value=Math.max(-.85,Math.min(.85,pan));
-    source.connect(stereo).connect(bus);
-    source.onended=()=>{live.delete(source);source.disconnect();stereo.disconnect();};
-    if(live.size>=4){const oldest=live.values().next().value;oldest.stop();live.delete(oldest);}
+    const gain=ctx.createGain();gain.gain.value=level;
+    source.connect(stereo).connect(gain).connect(bus);
+    source.onended=()=>{live.delete(source);source.disconnect();stereo.disconnect();gain.disconnect();};
+    if(live.size>=limit){const oldest=live.values().next().value;oldest.stop();live.delete(oldest);}
     live.add(source);source.start();
   }
   function stop(){for(const src of live)src.stop();live.clear();}

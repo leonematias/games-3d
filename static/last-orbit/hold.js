@@ -43,16 +43,19 @@ export function plate(){
     for(let i=0;i<14;i++){c.fillStyle='#22313c';c.fillRect(189+i*10,471,6,22);}
   });
 }
-export function orbit(scene,interior=false){
+export function orbit(scene,interior=false,random=Math.random){
   const stars=[];
-  for(let i=0;i<13000;i++)stars.push(...V().randomDirection().multiplyScalar(280));
+  for(let i=0;i<13000;i++){
+    const y=random()*2-1, theta=random()*Math.PI*2, radius=Math.sqrt(1-y*y);
+    stars.push(280*radius*Math.cos(theta),280*y,280*radius*Math.sin(theta));
+  }
   const geo=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(stars,3));
   scene.add(new T.Points(geo,new T.PointsMaterial({size:.38,color:0xb6cdde,fog:false})));
   const system=new T.Group();scene.add(system);system.position.set(132,12,-40);
   system.rotation.set(.31,-1.17,.23,'YXZ');
   const map=texture(64,1024,(c,w,h)=>{
     for(let y=0;y<h;y++){
-      const a=74+Math.sin(y*.067)*3+Math.sin(y*.014)*6+Math.random()*4;
+      const a=74+Math.sin(y*.067)*3+Math.sin(y*.014)*6+random()*4;
       c.fillStyle='hsl('+(33+Math.cos(y*.12)*4)+',53%,'+a+'%)';c.fillRect(0,y,w,1);
     }
   });
@@ -77,7 +80,7 @@ export function orbit(scene,interior=false){
     for(let j=0;j<1024;j++){
       if(j>=685&&j<=736)continue;
       c.fillStyle='#ffdfac';
-      c.globalAlpha=(.46+Math.random()*.46+Math.cos(j*.04)*.08)*(j<140?.43:j>736?.67:1);
+      c.globalAlpha=(.46+random()*.46+Math.cos(j*.04)*.08)*(j<140?.43:j>736?.67:1);
       c.fillRect(j,0,1,4);
     }
   });

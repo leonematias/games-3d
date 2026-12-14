@@ -40,6 +40,10 @@ export async function createWorld(scene, level, environment) {
   const values = new Float32Array(await response.arrayBuffer());
   if (values.length !== level.resolution ** 2) throw new Error('Invalid canyon heightmap');
   const heights = Float32Array.from(values, v => v / level.maxHeight);
+  if(level.story){
+    const {carveBasin}=await import('./bastion/basin.js');
+    carveBasin(level,heights);
+  }
   const terrain = createTerrain({ heightmap: {width:level.resolution,height:level.resolution,heights}, size:level.size,maxHeight:level.maxHeight,colorTexture:`/games-3d/mars-shooter/assets/${level.assets}/albedo.jpg`,rockColor:'#77412d',apronColor:'#ae6040' });
   terrain.mesh.castShadow = true;
   terrain.mesh.material.bumpScale = .22;
@@ -69,10 +73,22 @@ export async function createWorld(scene, level, environment) {
   const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({map:glow,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));
   sunSprite.scale.set(80,80,1); scene.add(sunSprite);
   // Small rocks: one instanced draw, concentrated around the canyon floor.
-  const route = createRoute(level.path), rock = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),new THREE.MeshStandardMaterial({color:0x88503a,roughness:1,flatShading:true}),1600);
-  let seed=70; const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}; const dummy=new THREE.Object3D();
-  for(let i=0;i<1600;i++) {const p=route.at(random()*route.length,(random()-.5)*35),scale=.05+random()**3*.8;dummy.position.set(p.x,terrain.heightAt(p.x,p.z)-scale*.22,p.z);dummy.rotation.set(random()*3,random()*6,random()*3);dummy.scale.set(scale*(1+random()),scale*.7,scale);if(level.mode==='defense'&&(Math.hypot(p.x,p.z)<19||[[-10,-17],[10,-17],[-10,17],[10,17]].some(([x,z])=>Math.hypot(p.x-x,p.z-z)<5.5)))dummy.scale.multiplyScalar(.12);dummy.updateMatrix();rock.setMatrixAt(i,dummy.matrix);}
-  rock.receiveShadow=true;rock.castShadow=true;scene.add(rock);
+  const route=createRoute(level.path);
+  let seed=70;
+  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  if(!level.story){
+    const rock=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),new THREE.MeshStandardMaterial({color:0x88503a,roughness:1,flatShading:true}),1600);
+    const dummy=new THREE.Object3D();
+    for(let i=0;i<rock.count;i++){
+      const p=route.at(random()*route.length,(random()-.5)*35),scale=.05+random()**3*.8;
+      dummy.position.set(p.x,terrain.heightAt(p.x,p.z)-scale*.22,p.z);
+      dummy.rotation.set(random()*3,random()*6,random()*3);
+      dummy.scale.set(scale*(1+random()),scale*.7,scale);
+      if(level.mode==='defense'&&(Math.hypot(p.x,p.z)<19||[[-10,-17],[10,-17],[-10,17],[10,17]].some(([x,z])=>Math.hypot(p.x-x,p.z-z)<5.5)))dummy.scale.multiplyScalar(.12);
+      dummy.updateMatrix();rock.setMatrixAt(i,dummy.matrix);
+    }
+    rock.receiveShadow=true;rock.castShadow=true;scene.add(rock);
+  }
   const dustPositions=new Float32Array(700*3);
   for(let i=0;i<700;i++){dustPositions[i*3]=(random()-.5)*90;dustPositions[i*3+1]=random()*28;dustPositions[i*3+2]=(random()-.5)*90;}
   const dustGeometry=new THREE.BufferGeometry();dustGeometry.setAttribute('position',new THREE.BufferAttribute(dustPositions,3));
@@ -87,7 +103,7 @@ export async function createWorld(scene, level, environment) {
     }
     eggs.castShadow=true;eggs.receiveShadow=true;scene.add(eggs);
   }
-  const colony=level.mode==='defense'?await buildSpaceport(scene,terrain,environment):null;
+  const colony=level.mode==='defense'?await buildSpaceport(scene,terrain,environment,level.story):null;
   function isSolid(p,r=0){return p.y<=terrain.heightAt(p.x,p.z)+r||!!colony?.solidAt(p,r);}
   function walkable(x,z,r=.4) {
     if(colony)return colony.walkable(x,z,r);

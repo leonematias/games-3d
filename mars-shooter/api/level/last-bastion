@@ -1,0 +1,130 @@
+{
+  "id": "last-bastion",
+  "name": "Last Bastion",
+  "order": 4,
+  "mode": "defense",
+  "briefing": "Defend the cyan intel vault. One bug touching it ends the mission. Keep your four gunners alive: stand beside a wounded soldier and hold Space to heal. E takes or leaves a fallen gunner\u2019s turret. Press 3 for the shotgun. Protect the shuttle from green plasma, then board via the south ramp.",
+  "size": 180,
+  "resolution": 257,
+  "maxHeight": 60,
+  "assets": "last-bastion",
+  "path": [
+    [
+      0,
+      48
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      -48
+    ]
+  ],
+  "length": 96,
+  "walkWidth": 60,
+  "healthScale": 1,
+  "speedScale": 1,
+  "fog": "#aa7759",
+  "sun": [
+    -0.6,
+    0.48,
+    -0.6
+  ],
+  "waves": [
+    {
+      "name": "First contact",
+      "start": 0,
+      "end": 40,
+      "count": 90,
+      "sides": [
+        0
+      ]
+    },
+    {
+      "name": "Split front",
+      "start": 55,
+      "end": 95,
+      "count": 135,
+      "sides": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Off the wall",
+      "start": 110,
+      "end": 150,
+      "count": 180,
+      "sides": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "Inside the wire",
+      "start": 165,
+      "end": 205,
+      "count": 240,
+      "sides": [
+        2,
+        3,
+        0
+      ]
+    },
+    {
+      "name": "Overrun",
+      "start": 220,
+      "end": 300,
+      "count": 348,
+      "sides": [
+        0,
+        1,
+        2,
+        3
+      ]
+    }
+  ],
+  "rescueTime": 300,
+  "pickups": [
+    {
+      "x": -5,
+      "z": -10,
+      "at": 0,
+      "kind": "ammo"
+    },
+    {
+      "x": -7,
+      "z": -10,
+      "at": 0,
+      "kind": "health"
+    },
+    {
+      "x": 5,
+      "z": 10,
+      "at": 0,
+      "kind": "ammo"
+    },
+    {
+      "x": 7,
+      "z": 10,
+      "at": 0,
+      "kind": "health"
+    },
+    {
+      "x": -10,
+      "z": 5,
+      "at": 0,
+      "kind": "grenade"
+    },
+    {
+      "x": 10,
+      "z": -5,
+      "at": 0,
+      "kind": "fuel"
+    }
+  ],
+  "nextLevel": null
+}
