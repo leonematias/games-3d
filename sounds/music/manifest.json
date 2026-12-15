@@ -1916,6 +1916,261 @@
    ],
    "score": "scores/steel-horizon/beyond-the-wire.json",
    "rendered": "2026-12-12T15:54:31"
+  },
+  "vesper/briar-graves": {
+   "title": "Under the Yew",
+   "game": "vesper",
+   "about": "Briar Graves. A halting procession that stirs into a hunt beneath the trees. English horn and bowed cello trade the bell figure above pizzicato steps, tremolo strings and a muffled drum.",
+   "tags": [],
+   "files": {
+    "base": "vesper/briar-graves.mp3"
+   },
+   "loop": [
+    14.67449,
+    102.95034
+   ],
+   "body": [
+    11.03449,
+    99.31034
+   ],
+   "duration": 99.31,
+   "bpm": 87.0,
+   "key": "D minor",
+   "barSeconds": 2.758621,
+   "lufs": -17.13,
+   "bytes": 1816888,
+   "sections": [
+    [
+     "Stile",
+     0.0
+    ],
+    [
+     "Earth",
+     11.034
+    ],
+    [
+     "Vigil",
+     33.103
+    ],
+    [
+     "Names",
+     55.172
+    ],
+    [
+     "Rising",
+     77.241
+    ]
+   ],
+   "score": "scores/vesper/briar-graves.json",
+   "rendered": "2026-12-04T18:28:02"
+  },
+  "vesper/cinder-gaol": {
+   "title": "The Iron Peal",
+   "game": "vesper",
+   "about": "Cinder Gaol. A relentless march with a broken chain rhythm and a half-step pull home. Taiko, hammered metal, short strings and horn give way to a prisoners\u2019 choir before the last charge.",
+   "tags": [],
+   "files": {
+    "base": "vesper/cinder-gaol.mp3"
+   },
+   "loop": [
+    11.508844,
+    90.19737
+   ],
+   "body": [
+    7.868844,
+    86.55737
+   ],
+   "duration": 86.557,
+   "bpm": 122.0,
+   "key": "C phrygian",
+   "barSeconds": 1.967213,
+   "lufs": -17.12,
+   "bytes": 1600271,
+   "sections": [
+    [
+     "Grate",
+     0.0
+    ],
+    [
+     "Watch",
+     7.869
+    ],
+    [
+     "Forge",
+     23.607
+    ],
+    [
+     "Captive",
+     39.344
+    ],
+    [
+     "Rope",
+     55.082
+    ],
+    [
+     "Breach",
+     70.82
+    ]
+   ],
+   "score": "scores/vesper/cinder-gaol.json",
+   "rendered": "2026-12-04T18:28:23"
+  },
+  "vesper/glass-cloister": {
+   "title": "The Silver Stair",
+   "game": "vesper",
+   "about": "Glass Cloister. An uneasy waltz that rises out of the snow and falls back in echoes. Celesta and glass bells pass the tune to violins above rocking harp, choir and pizzicato bass.",
+   "tags": [],
+   "files": {
+    "base": "vesper/glass-cloister.mp3"
+   },
+   "loop": [
+    12.946667,
+    92.946667
+   ],
+   "body": [
+    6.666667,
+    86.666667
+   ],
+   "duration": 86.667,
+   "bpm": 108.0,
+   "key": "E minor",
+   "barSeconds": 1.666667,
+   "lufs": -17.1,
+   "bytes": 1722965,
+   "sections": [
+    [
+     "Threshold",
+     0.0
+    ],
+    [
+     "Nave",
+     6.667
+    ],
+    [
+     "Shadow",
+     20.0
+    ],
+    [
+     "Frost",
+     33.333
+    ],
+    [
+     "Stair",
+     46.667
+    ],
+    [
+     "Afterimage",
+     60.0
+    ],
+    [
+     "Crown",
+     73.333
+    ]
+   ],
+   "score": "scores/vesper/glass-cloister.json",
+   "rendered": "2026-12-04T18:28:34"
+  },
+  "vesper/tideglass-abbey": {
+   "title": "The Ninth Tide",
+   "game": "vesper",
+   "about": "A processional for Tideglass Abbey. A six-eight rocking pulse tightens as the player walks along the flooded nave. Low strings and horn trade a falling three-note call with harp and distant bronze bells.",
+   "tags": [],
+   "files": {
+    "base": "vesper/tideglass-abbey.mp3"
+   },
+   "loop": [
+    14.106077,
+    92.366961
+   ],
+   "body": [
+    7.826077,
+    86.086961
+   ],
+   "duration": 86.087,
+   "bpm": 92.0,
+   "key": "D dorian",
+   "barSeconds": 1.956522,
+   "lufs": -17.17,
+   "bytes": 1689297,
+   "sections": [
+    [
+     "Mist",
+     0.0
+    ],
+    [
+     "Shoals",
+     7.826
+    ],
+    [
+     "Crossing",
+     23.478
+    ],
+    [
+     "Ebb",
+     39.13
+    ],
+    [
+     "Flood",
+     54.783
+    ],
+    [
+     "Home Water",
+     70.435
+    ]
+   ],
+   "score": "scores/vesper/tideglass-abbey.json",
+   "rendered": "2026-12-09T20:39:09"
+  },
+  "vesper/vesper": {
+   "title": "Bells at Market Cross",
+   "game": "vesper",
+   "about": "Vesper market, before the bell comes home. A lilting tune in pairs, with a wistful turn into the relative minor. Plucked gut strings, flute, bowed strings and distant chimes leave space for conversation.",
+   "tags": [],
+   "files": {
+    "base": "vesper/vesper.mp3"
+   },
+   "loop": [
+    11.14,
+    86.14
+   ],
+   "body": [
+    7.5,
+    82.5
+   ],
+   "duration": 82.5,
+   "bpm": 96.0,
+   "key": "G major",
+   "barSeconds": 1.875,
+   "lufs": -17.13,
+   "bytes": 1472883,
+   "sections": [
+    [
+     "Dawn",
+     0.0
+    ],
+    [
+     "Cross",
+     7.5
+    ],
+    [
+     "Traders",
+     22.5
+    ],
+    [
+     "Shutters",
+     37.5
+    ],
+    [
+     "Peal",
+     52.5
+    ],
+    [
+     "Home",
+     67.5
+    ]
+   ],
+   "score": "scores/vesper/vesper.json",
+   "rendered": "2026-12-04T18:27:51"
   }
  }
 }

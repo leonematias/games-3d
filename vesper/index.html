@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Vesper Oath</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/games-3d/static/vesper/style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/games-3d/static/nuclear-tank-mobile/vendor/three.module.js",
+          "three/addons/utils/BufferGeometryUtils.js": "/games-3d/static/destructable-meshes/vendor/BufferGeometryUtils.js",
+          "three/addons/loaders/GLTFLoader.js": "/games-3d/static/castle-siege/vendor/GLTFLoader.js",
+          "three/addons/utils/SkeletonUtils.js": "/games-3d/static/castle-siege/vendor/SkeletonUtils.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Vesper Oath game world"></canvas>
+    <section id="title">
+      <a class="menuLink" href="/games-3d/#games" title="Return to the arcade menu"><span aria-hidden="true">‹</span> Menu</a>
+      <div>
+        <span class="sun">✴</span>
+        <h1>VESPER<br /><em>OATH</em></h1>
+        <div class="line">◆</div>
+        <p>When the bell falls silent, the dead rise.</p>
+        <button class="primary" id="begin">Take the oath</button><button id="new" hidden>New campaign</button>
+      </div>
+      <small>Single player &nbsp; ◆ &nbsp; Saved in this browser</small>
+    </section>
+    <div id="hud" hidden>
+      <div id="shade"></div>
+      <div id="wound"></div>
+      <div id="boss" hidden>
+        <span></span>
+        <div><i></i></div>
+      </div>
+      <div id="links" aria-hidden="true"></div>
+      <div id="steer" aria-hidden="true" hidden></div>
+      <div id="numbers"></div>
+      <div id="labels"></div>
+      <div id="topLeft">
+        <div id="tools">
+          <a class="menuLink" href="/games-3d/#games" title="Return to the arcade menu"><span aria-hidden="true">‹</span> Menu</a>
+          <button data-key="i">Pack <kbd>I</kbd></button>
+          <button data-key="escape" aria-label="Pause">☰</button>
+        </div>
+        <button id="tracker" data-key="j">
+          <small id="chapter"></small><strong id="quest"></strong><span id="task"></span>
+        </button>
+      </div>
+      <div id="mapbox"><canvas id="map" width="300" height="300"></canvas><strong id="area"></strong></div>
+      <button id="prompt" data-key="e" hidden></button>
+      <div id="caption" role="status" hidden><strong></strong><span></span></div>
+      <div id="belt">
+        <div id="hp" class="orb">
+          <div></div>
+          <b></b><small>Life</small>
+        </div>
+        <div id="bar">
+          <div class="beltHeading">
+            <div id="stats"></div>
+            <div id="meleeCue"></div>
+          </div>
+          <div id="actions"></div>
+          <div id="xp"><div></div></div>
+        </div>
+        <div id="mp" class="orb">
+          <div></div>
+          <b></b><small>Mana</small>
+        </div>
+      </div>
+    </div>
+    <div id="modal" hidden><article id="paper" role="dialog" aria-modal="true"></article></div>
+    <div id="toast" role="status"></div>
+    <script type="module" src="/games-3d/static/vesper/game.js"></script>
+  </body>
+</html>
