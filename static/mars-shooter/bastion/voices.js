@@ -48,13 +48,13 @@ export function bugVoices({mix,music,player,camera,state}){
   const voice=creatureVoice(music.music.context,calls,7,mix.creatures);
   voice.warm();
   const last=new Map();
-  function update(e){
-    const p=e.root.position,dx=p.x-player.x,dz=p.z-player.z;
-    const distance=Math.hypot(dx,dz,p.y-player.y);
+  function update(e,listener=player,now=state.time){
+    const p=e.root.position,dx=p.x-listener.x,dz=p.z-listener.z;
+    const distance=Math.hypot(dx,dz,p.y-listener.y);
     let action;
     if(e.hp<=0)action='death';
-    else if(e.hp<e.voiceHp&&state.time>=e.nextCry){
-      e.nextCry=state.time+(e.type==='boss'?1.05:.48);
+    else if(e.hp<e.voiceHp&&now>=e.nextCry){
+      e.nextCry=now+(e.type==='boss'?1.05:.48);
       action='hurt';
     }else if(!e.called&&!e.rise&&distance<(e.type==='boss'?29:e.type==='large'?22:16)){
       e.called=true;action='near';
@@ -64,11 +64,11 @@ export function bugVoices({mix,music,player,camera,state}){
     const key=calls[e.role+'-'+action]?e.role+'-'+action:e.type+'-'+action;
     // Group simultaneous kills of one species. A burst or a flame tick
     // should never bury a different creature's warning or the squad radio.
-    if(state.time-(last.get(key)??-1)<(action==='near'?.24:.09))return;
-    last.set(key,state.time);
+    if(now-(last.get(key)??-1)<(action==='near'?.24:.09))return;
+    last.set(key,now);
     const yaw=camera.rotation.y;
     const pan=(dx*Math.cos(yaw)-dz*Math.sin(yaw))/Math.max(1,distance);
     voice.play(key,pan,Math.min(1,12/Math.max(1,distance)));
   }
-  return {update,mute:voice.mute,clear(){voice.stop();last.clear();}};
+  return {update,skitter:()=>voice.play('small-near',0,1.28),mute:voice.mute,clear(){voice.stop();last.clear();}};
 }

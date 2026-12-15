@@ -43,7 +43,7 @@ export function plate(){
     for(let i=0;i<14;i++){c.fillStyle='#22313c';c.fillRect(189+i*10,471,6,22);}
   });
 }
-export function orbit(scene,interior=false,random=Math.random){
+export function orbit(scene,interior=false,random=Math.random,sunlight=V(.51,.83,-.015)){
   const stars=[];
   for(let i=0;i<13000;i++){
     const y=random()*2-1, theta=random()*Math.PI*2, radius=Math.sqrt(1-y*y);
@@ -63,9 +63,10 @@ export function orbit(scene,interior=false,random=Math.random){
   if(interior){
     // Distant sunlight, independent of the suit lamp and moving work lights.
     gas.onBeforeCompile=shader=>{
-      shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+      shader.uniforms.orbitSun={value:sunlight};
+      shader.fragmentShader='uniform vec3 orbitSun;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
         vec3 n=inverseTransformDirection(normal,viewMatrix);
-        vec3 sun=normalize(vec3(.51,.83,-.015));
+        vec3 sun=normalize(orbitSun);
         float noon=dot(n,sun);
         float haze=pow(1.-max(0.,dot(normal,normalize(vViewPosition))),3.);
         vec3 blue=vec3(.028,.051,.094);

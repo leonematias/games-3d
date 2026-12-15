@@ -1810,6 +1810,46 @@
    ],
    "score": "scores/voyager/island-morning.json",
    "rendered": "2026-11-06T14:30:08"
+  },
+  "mars-shooter/klendathu-drop": {
+   "title": "Klendathu Drop",
+   "game": "mars-shooter",
+   "about": "Last Bastion, final assault. Basil Poledouris, Starship Troopers. Music Decomposer MIDI arrangement.",
+   "tags": [
+    "orchestral",
+    "march"
+   ],
+   "files": {
+    "base": "mars-shooter/klendathu-drop.mp3"
+   },
+   "loop": [
+    7.29,
+    174.9
+   ],
+   "body": [
+    6.29,
+    173.9
+   ],
+   "duration": 173.9,
+   "lufs": -17.9,
+   "bytes": 3876294,
+   "bpm": 124,
+   "key": "Unspecified key",
+   "barSeconds": 1.9355,
+   "sections": [
+    [
+     "Pickup",
+     0
+    ],
+    [
+     "Drop",
+     6.29
+    ],
+    [
+     "Drum roll",
+     173.13
+    ]
+   ]
   }
  }
 }

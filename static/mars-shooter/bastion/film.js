@@ -1,3 +1,4 @@
+import {lastSight} from './last-sight.js';
 import {suitSounds} from './armor-audio.js';
 import {orbitalApproach} from './vesper.js';
 import {passengers} from './passengers.js';
@@ -24,14 +25,27 @@ export async function createFilm(g,team,reaver){
   suitUp(team,g.environment,sky,foley);ageMetal(fort);
   rubble(world,soil);
   const night={value:0},tracks=createTracks(scene,world,night);
-  const wall=dressWall(scene,world,deck),air=atmosphere(scene,world,sky,soil,night);
+  // Once the shuttle has left the ground its landing light can illuminate
+  // the plume. A light under the hidden blast group would invalidate every
+  // lit material in the fort on the exact frame the group becomes visible.
+  const landingLight=new THREE.PointLight(0xb2e6ff,0,19,1.6);
+  const wall=dressWall(scene,world,deck),air=atmosphere(scene,world,sky,soil,night,landingLight);
   const grade=lens(renderer,scene,y,night);
-  function battlefield(){grade(scene,camera,0,g.state.time,0,1,true);}
+  function battlefield(effect){
+    // Reuse the film light so a cast never changes the shader light count.
+    if(effect?.field.visible){
+      key.color.setHex(0xaa67ff);key.distance=17;key.intensity=effect.watts;
+      key.position.copy(effect.field.position);
+    }
+    grade(scene,camera,0,g.state.time,0,1,true,effect);
+    if(effect?.field.visible){key.color.setHex(0x8accff);key.distance=6;key.intensity=0;}
+  }
   const weather=(t,stage)=>{
     air(t,stage);tracks.reset();tracks.group(enemies,t);wall(t,stage);
   };
   const departure=createEvacuation(fort,camera,sounds,scene,world,enemies);
-  const fire=firestorm(departure.surfaceBlast,departure.orbit,y);
+  const eyes=lastSight(camera,world.terrain);
+  const fire=firestorm(departure.surfaceBlast,departure.orbit,y,landingLight);
   const blasts=createBlastEffects(scene,world.terrain,world.glow);
   const extras=new THREE.Group();scene.add(extras);
   const wave=createSwarm(extras,320);
@@ -246,22 +260,21 @@ export async function createFilm(g,team,reaver){
         if(Math.floor(t*2)!==Math.floor(last*2))sounds.engine(.74,0);
       }else{
         const age=elapsed-7.45;
-        fire(age);flash=1.7*Math.exp(-age*5.5);
-        if(age<1.6)frame([12+age*3,y+2.24+age*1.8,38+age*3],[0,y+2+age*1.55,3],52,-.045);
-        else if(age<3.15)frame([8+age*2,y+1.05,36+age],[0,y+1.3,13],50,.04*Math.sin(age*9.));
-        else if(age<5.56){
-          // Chase the front back along the same road the squad crossed.
-          const u=(age-3.15)/2.41,r=age*12.5+(age-2.4)*7;
-          scene.fog.density=.006;
-          key.position.set(-4,y+5,-r-5);key.intensity=320;key.distance=24;key.color.setHex(0xff7435);
-          frame([14+u*4,y+10+4*u,-r-34],[0,y+3,-r-2],61,-.046+.075*u);
+        fire(age);eyes(age,frame);
+        flash=1.8*Math.exp(-age*5.5);
+        if(age<1.42){
+          const u=smooth(age,0,1.42);
+          frame([26+u*6,y+32+u*5,52+u*5],[0,y+6+u*4,0],49,-.04+.025*u);
+        }else if(age<3.35){
+          focus=9;
+          flash+=1.7*smooth(age,3.12,3.34);
         }else{
-          const rise=smooth(age,5.56,6.4);
+          const u=(age-3.35)/3.05;
+          flash=.77*Math.exp(-(age-3.35)*17.);
           scene.fog.density=.004;
-          frame([72+rise*5,y+76+rise*8,-134-rise*6],[0,y+10,-38],62,.012);
+          // Pull away along the evacuation road, holding the crown in frame.
+          frame([31+u*28,y+17+u*39,-71-u*56],[0,y+18+u*5,-7-u*9],48+u*5,-.03+.045*u);
         }
-        if(hit(14.6))sounds.floodSurge();
-        if(hit(16.3))sounds.explosion();
       }
       if(t>=3.5&&t<5.9){
         const craft=departure.craft;
@@ -280,8 +293,8 @@ export async function createFilm(g,team,reaver){
       if(reaver.actor.root.visible)tracks.group([reaver.actor],t);
     }
   }
-  // Draw the two most expensive changes of lighting behind the loading
-  // screen so compilation cannot swallow the start of Holt or Park's line.
+  // Draw through the same HDR target as the films. The normal scene warmup
+  // targets the canvas and does not cover these shader variants.
   function prime(){
     const position=camera.position.clone(),rotation=camera.quaternion.clone(),fov=camera.fov;
     const fog=scene.fog.density;
@@ -292,11 +305,21 @@ export async function createFilm(g,team,reaver){
     grade(scene,camera,focus,83,0,0);
     arrival.clear();key.intensity=0;
     scene.fog.density=fog;
+    const draw=(stage,view)=>grade(stage,view,12,0,0,0);
+    const approach=orbit(1,camera.aspect);
+    draw(approach.scene,approach.camera);
+    frame([.4,.4,3.4],[0,0,0],43);draw(photo,camera);
+    fort.arrival(305);weather(0,6);
+    frame([11,y+5.4,3.4],[0,y+1,0],49);draw(scene,camera);
+    fort.arrival(0);
+    eyes(2,frame);draw(scene,camera);eyes(0,frame);
+    departure.prime(draw);
+    weather(0,0);scene.fog.density=fog;
     camera.position.copy(position);camera.quaternion.copy(rotation);
     camera.fov=fov;camera.updateProjectionMatrix();
   }
   function render(){grade(set,cam,focus,time,flash,fade);}
-  return {begin,prime,shoot,render,reset,weather,battlefield,blasts,frame,deck,
+  return {begin,prime,shoot,render,reset,weather,battlefield,blasts,frame,deck,soil,grade,
     direct:(t,flash)=>grade(scene,camera,focus,t,flash,1)};
 
 }

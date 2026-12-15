@@ -17,7 +17,7 @@ export function mission(g,team,status,combat,comms,casualty){
     const part=new T.Mesh(new T.BoxGeometry(w,h,.45),new T.MeshStandardMaterial({color,emissive:y>1.3?color:0}));
     part.position.y=y;station.add(part);
   }
-  let lastStrike=-10,wave,t=0,charge=0,repair=0,nextAlert=0,shieldAt=0;
+  let lastStrike=-10,wave,t=0,radioGap=0,charge=0,repair=0,nextAlert=0,shieldAt=0;
   const near=p=>p&&player.distanceToSquared(p)<13;
   function start(w){
     lastStrike=-10;wave=w;t=charge=repair=nextAlert=shieldAt=0;
@@ -53,7 +53,13 @@ export function mission(g,team,status,combat,comms,casualty){
     const at=n=>prev<n&&t>=n,i=status.wave;
     const left=status.seconds=Math.max(0,wave.duration-t);
     field.damage(i,t);
-    const cue=(time,key,rank=1)=>{if(at(time))say(key,rank);};
+    // Reserve room for the next scripted transmission before offering
+    // optional radio calls the gap. Use the same clock as the cue itself.
+    radioGap=left;
+    const cue=(time,key,rank=1)=>{
+      if(at(time))say(key,rank);
+      else if(time>t)radioGap=Math.min(radioGap,time-t);
+    };
     if(i===1){
       cue(2,'herd');cue(6,'rodeo');cue(10.7,'bet');
       cue(14.9,'quiet');cue(19,'window');cue(47,'climb');
@@ -91,8 +97,7 @@ export function mission(g,team,status,combat,comms,casualty){
         toast('SECOND SWARM · NORTH WALL COLLAPSING');
       }
       if(status.north)fort.breach(0,T.MathUtils.smoothstep(t,status.north,status.north+1.4));
-      if(at(wave.duration-60)){say('minute',4);g.music.selectTrack('last-orbit-film/ore-lock',{fade:1.6});}
-      if(at(wave.duration-8))say('lock',5);
+      cue(wave.duration-60,'minute',4);cue(wave.duration-8,'lock',5);
       if(left<60)fort.arrival(270+(60-left)*.15);
       const flicker=left<12||status.signal<45;
       fort.beacon.color.setHex(flicker&&Math.sin(t*13)<-.3?0x143241:0x66faff);
@@ -118,7 +123,7 @@ export function mission(g,team,status,combat,comms,casualty){
     }else if(status.wave===5){
       if(t>=shieldAt&&(state.hp<80||status.signal<70)){
         shieldAt=t+18;
-        state.blastShake=.32;status.grace=state.time+1.6;
+        state.blastShake=.32;status.grace=Math.max(status.grace,state.time+1.6);
         toast('BEACON PULSE  /  AREA CLEAR');
         sounds.pickup();
         for(const e of g.enemies){
@@ -139,5 +144,6 @@ export function mission(g,team,status,combat,comms,casualty){
   }
   function clear(){field.clear();marker.visible=station.visible=false;comms.clear();}
   return {field,start,update,drain,openNorth,interact,hint,clear,
+    get radioGap(){return radioGap;},
     get complete(){return !!wave&&t>=wave.duration&&(status.wave!==3||!!status.sealed)&&(status.wave!==4||status.pad);}};
 }

@@ -44,37 +44,22 @@ body.story.cinematic #film:not(#game):not(#overlay){display:block}
 .story #toast{color:#fff3de;text-shadow:0 1px 3px #000,0 1px 8px #000}
 .story .grenadeAmmo[hidden]{display:none}
 .story #crewHud,.story .footerCenter small,.story .sector,.story #radio[hidden]{display:none}
-.story #squadLine,.story #grip{position:fixed;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;max-width:64vw;
+.story #squadLine{position:fixed;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;max-width:64vw;
   padding:9px 16px;background:linear-gradient(90deg,transparent,#07111bea 10%,#07111bea 90%,transparent);color:white;text-shadow:0 1px 3px #000;width:max-content}
 .story #squadLine{bottom:18%;font:500 clamp(14px,1.26vw,22px)/1.4 system-ui;padding-inline:5vw}
 .story #squadLine b{font:700 11px monospace;text-transform:uppercase;color:#ffa96b;letter-spacing:.12em;display:block}
-.story #grip{bottom:32%;font:bold clamp(18px,2vw,32px) monospace;color:#ffd190;padding-inline:6vw}
 .story #distance{color:#98eee7}
 .story #radio{border-left:2px solid #ff6355}
 .story #toast{top:26%;max-width:46vw;white-space:normal;text-align:center}
 .story #mission{width:min(242px,26vw)}
 .story #objective{min-height:2.6em}
 .story #kills{font-size:12px;letter-spacing:.07em}
-.story #squadLine[hidden],.story #grip[hidden]{display:none}
-.story.grapple #crosshair,.story.grapple #defenseRadar,.story.grapple footer,.story.grapple #aimFeedback,.story.grapple #compass,.story.grapple #mission{display:none}
+.story #squadLine[hidden]{display:none}
 .story #targetName{color:#fff;text-shadow:0 1px 2px black,0 0 5px #000,0 0 9px black}
 .story .ammo .eyebrow,.story #weaponStatus{text-shadow:0 1px 3px black,0 0 7px black}
 .story #resupply{display:block;color:#ffc05b;font:700 12px monospace;white-space:pre;margin:8px 0 1px}
 .story #resupply[hidden]{display:none}
 .story #resupply.urgent{color:#191106;background:#ffbd55;padding:4px 6px}
-#film:has(#fieldPrep:not([hidden]))>:not(#fieldPrep){display:none}
-#fieldPrep{position:absolute;inset:-9vh 0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
-  padding-left:9vw;background:linear-gradient(90deg,#060d14fa,#101923dc 42%,#09121a22 90%);font:clamp(11px,1.95vh,17px)/1.3 system-ui;color:#e0dfda}
-#fieldPrep[hidden]{display:none}
-#fieldPrep h2{font-size:3em;letter-spacing:-.04em;margin:.12em 0;color:#ffbe87}
-#fieldPrep small,#fieldPrep p{position:static;color:#f6dcc3;font:bold .92em monospace;letter-spacing:.13em;margin:.6em 0;text-transform:uppercase}
-#fieldPrep time{color:#ffc056}
-#fieldPrep ol{padding:0;list-style:none;margin:.5em 0;width:min(80vw,33em)}
-#fieldPrep li{display:flex;align-items:center;padding:.68em 1em;border-bottom:1px solid #b1bcca40;background:#060c1485}
-#fieldPrep strong{color:white;font-size:1.12em}
-#fieldPrep li b{padding:.31em .61em;margin-right:1em;border:1px solid #b6d2df88;font:700 1.12em monospace}
-#fieldPrep .chosen{box-shadow:inset 4px 0 #ffb665;background:#824225ca}
-#fieldPrep .chosen b{background:#ffbd80;color:#0c1926}
 #fieldOrders{color:#c1d4df;font:600 11px/1.56 monospace;margin-top:6px}
 #fieldOrders b{color:#f1ae79}
 .story #mission{width:min(260px,28vw)}
@@ -84,3 +69,119 @@ body.story.cinematic #film:not(#game):not(#overlay){display:block}
 
 #slate.planet strong{display:block;font:700 clamp(24px,min(4.4vw,7.5vh),74px)/1.18 system-ui;
   letter-spacing:.16em;color:#fff6e5;margin:.04em 0 .12em}
+
+/* Keep the emergency control with health even on small screens. */
+#hades{--energy:#be95ff;color:#e3d6fc;background:linear-gradient(105deg,#100d1dee,#160f21ab);
+  margin-bottom:12px;padding:8px 9px 7px;border-left:2px solid var(--energy);font:700 12px monospace}
+#hades[hidden]{display:none}
+#hades>div:first-child{display:flex;align-items:center;gap:8px;letter-spacing:.12em}
+#hades kbd{padding:1px 5px;border:1px solid var(--energy);border-radius:3px;font:inherit}
+#hades span{margin-left:auto;letter-spacing:0;white-space:nowrap;color:var(--energy)}
+#hades [role=progressbar]{height:5px;margin-top:6px;background:#d2c0ff30}
+#hades i{display:block;height:100%;transform-origin:left;background:linear-gradient(90deg,#8250e4,#eccaff);
+  box-shadow:0 0 7px #ad6effaa}
+#hades.armed kbd{background:var(--energy);color:#150a2a;text-shadow:none}
+#hades.danger{--energy:#f5ddff;background:linear-gradient(95deg,#51279bf5,#251141e6);box-shadow:0 0 17px #aa67ff66}
+@media(max-width:840px),(max-height:540px){
+  #hades{font-size:11px;padding:5px 6px;margin-bottom:6px}
+  #hades>div:first-child{gap:5px}
+}
+
+.story.piloting #film{border:0;background:linear-gradient(#0208107a,transparent 22%,transparent 76%,#040911ce)}
+.piloting #film>small{display:none}
+.piloting #sub{bottom:18vh}
+#atlasHud{position:absolute;inset:0;color:white;font:600 clamp(10px,1.17vw,16px)/1.5 monospace}
+#atlasHud canvas{position:absolute;right:2vw;top:3vh;width:min(16vw,22vh);border-radius:50%;background:#071721c9;border:1px solid #8fddfa94}
+.atlasOrders,.atlasMachines{position:absolute;left:2vw;padding:10px 16px;border-left:3px solid #9feeff;background:linear-gradient(100deg,#06141eeb,#09172060)}
+.atlasOrders{top:3vh}
+.atlasOrders b{color:#ffbe75;font-size:.85em;letter-spacing:.17em}
+.atlasOrders div{font:bold 1.46em/1.4 system-ui}
+.atlasOrders p{margin:0;color:#bce7ee}
+.atlasMachines{width:min(24vw,275px);bottom:3vh;min-width:180px}
+.atlasMachines div{color:var(--c);text-align:right}
+.atlasMachines span{float:left}
+.atlasMachines em{display:block;background:var(--c);height:3px;margin-bottom:5px}
+.atlasKeys{display:flex;position:absolute;bottom:3vh;right:2vw;justify-content:flex-end;flex-wrap:wrap;gap:.46em;max-width:67vw}
+.atlasKeys span{padding:.53em .7em;background:#07111dd6;border-bottom:2px solid #b1efff;text-transform:uppercase}
+.atlasKeys b{color:#ffc38a}
+.atlasKeys .off{color:#afaea9;border-color:#ff6b31}
+#atlasHud i{position:absolute;bottom:12vh;left:50%;transform:translateX(-50%);font-style:normal;letter-spacing:.14em;color:#fff4cc}
+.atlasAim{position:absolute;transform:translate(-50%,-50%);width:1.85em;height:1.85em;border:2px solid;border-radius:50%;outline:1px solid #2228}
+.atlasBeacon{position:absolute;width:.94em;height:.94em;transform:translate(-50%,-100%) rotate(45deg);border:solid #fff5a3;border-width:0 3px 3px 0;filter:drop-shadow(1px 1px 2px #3e1809)}
+.atlasAim:after{content:"";position:absolute;inset:40%;background:currentColor}
+
+/* Infantry loadout. Keep the keys in place through switches and unlocks. */
+.story .fuelAmmo{display:none}
+.story footer{display:grid;grid-template-columns:minmax(0,1fr) min(48vw,580px) minmax(0,1fr);gap:12px}
+.story .vitals{max-width:100%}
+.story .footerCenter{display:block}
+.story #squadLine{bottom:max(18%,116px)}
+#weaponStrip{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0 0;padding:0;list-style:none;
+  font:600 clamp(11px,.93vw,13px)/1.2 monospace;letter-spacing:.03em;text-transform:uppercase;text-shadow:none}
+#weaponStrip li{position:relative;padding:4px 7px 5px;color:#dcf7f7;background:linear-gradient(#0b1b26dc,#06121bfa);
+  border:1px solid #a6d7e44d;border-bottom:2px solid #8bb3bc}
+#weaponStrip kbd{position:absolute;left:5px;top:5px;font:bold 1.16em/1.35 monospace;min-width:1.35em;background:#b0e0e82b;border-radius:2px}
+#weaponStrip svg{display:block;width:calc(100% - 18px);height:clamp(25px,2.5vw,34px);margin:0 0 3px auto;fill:currentColor}
+#weaponStrip div{display:flex;align-items:baseline;justify-content:space-between}
+#weaponStrip b{font-size:1.12em;color:#98eee7}
+#weaponStrip .locked,#weaponStrip .offline{color:#929da7;background:#10161ee8;border-color:#747e8866}
+#weaponStrip .locked b,#weaponStrip .offline b{color:#bac1c7;font-size:1em}
+#weaponStrip .locked::before,#weaponStrip .locked::after{content:"";position:absolute;left:calc(5px + .78em);transform:translateX(-50%)}
+#weaponStrip .locked::before{bottom:calc(1.4em + 9px);background:currentColor;width:9px;height:6px;border-radius:1px}
+#weaponStrip .locked::after{bottom:calc(1.4em + 14px);width:4px;height:4px;border:1.5px solid;border-bottom:0;border-radius:6px 6px 0 0}
+#weaponStrip .locked kbd,#weaponStrip .offline kbd{background:#adb4be20}
+#weaponStrip .special{color:#e4d0ff;border-color:#b19ada88;border-bottom-color:#be95ff;background:#1b1129eb}
+#weaponStrip .special b{color:#ddbaff}
+#weaponStrip [aria-current=true]{color:#ffe1b0;background:linear-gradient(#633519ec,#2b190ffa);border-color:#ffb567;
+  box-shadow:inset 0 1px #ffcb81,0 0 12px #ff7c2436}
+#weaponStrip [aria-current=true] kbd{color:#2b1607;background:#ffb361}
+#weaponStrip [aria-current=true] b{color:#ffc278}
+#weaponStrip .empty,#weaponStrip .empty b{color:#ff9079}
+#weaponStrip .empty{border-bottom-color:#ff7758}
+@media(max-width:980px),(max-height:560px){
+  .story footer{padding:12px 14px 10px;gap:8px}
+  .story .healthNumber b,.story .ammo>b{font-size:46px}
+  .story .ammo .eyebrow,.story .ammo small{letter-spacing:.04em}
+  .story #squadLine{bottom:max(18%,96px)}
+  .story #kills{font-size:10px}
+  #weaponStrip{margin-top:5px;gap:3px;letter-spacing:0;font-size:10px}
+  #weaponStrip .locked::before,#weaponStrip .locked::after{display:none}
+  #weaponStrip li{padding:3px 4px}
+  #weaponStrip kbd{left:3px;top:3px}
+}
+@media(max-width:760px){
+  .story footer{grid-template-columns:1fr 1fr;gap:6px}
+  .story .footerCenter{grid-row:2;grid-column:1/-1}
+  .story .ammo{grid-column:2}
+  .story #squadLine{bottom:168px}
+  .story #toast{font-size:10px;max-width:30vw;letter-spacing:.08em}
+  .story #mission{left:14px;padding:6px 9px;width:min(32vw,220px)}
+  .story #mission h2{font-size:19px}
+  .story #mission p,.story #fieldOrders,.story #resupply{font-size:10px}
+  #weaponStrip{max-width:490px;margin-inline:auto}
+}
+
+@media(max-width:420px){
+  #weaponStrip li{padding-inline:2px}
+  #weaponStrip{font-size:9px;gap:2px}
+  .story footer{padding-inline:6px}
+}
+
+/* A single edge glow on a real refill. Keep the reticle and sight line clear. */
+#refillPulse{position:fixed;inset:0;pointer-events:none;color:#adffcf}
+#refillPulse::before{content:"";position:absolute;inset:0;opacity:var(--glow);
+  background:radial-gradient(ellipse,transparent 48%,#11f59b4a 80%,#33ffa891);
+  box-shadow:inset 0 -4px 4px #93ffd0,inset 0 0 7vw #36ff9e}
+#refillPulse div{position:absolute;top:37%;left:50%;transform:translate(-50%,-50%);
+  display:flex;align-items:center;gap:1em;white-space:nowrap;padding:.55em 1em;
+  font:700 clamp(11px,1.1vw,17px)/1.2 monospace;letter-spacing:.07em;
+  background:linear-gradient(90deg,#062019eb,#103f32fa,#062019eb);
+  border-inline:3px solid #7effba;box-shadow:0 0 18px #32f99647}
+#refillPulse b,#refillPulse span{display:flex;align-items:center;gap:.65em}
+#refillPulse b::before{content:"";width:1.1em;height:1.1em;background:#78ffad;
+  clip-path:polygon(34% 0,66% 0,66% 34%,100% 34%,100% 66%,66% 66%,66% 100%,34% 100%,34% 66%,0 66%,0 34%,34% 34%)}
+#refillPulse span{border-left:1px solid #adffcf75;padding-left:1.45em}
+#refillPulse span::before{content:"";width:.22em;height:.86em;background:#78ffad;
+  border-radius:.16em .16em 0 0;box-shadow:-.35em 0 #78ffad,.35em 0 #78ffad;margin-right:.33em}
+@media(max-width:760px){#refillPulse div{flex-direction:column;gap:.32em}#refillPulse span{border:0;padding-left:0}}
+@media(prefers-reduced-motion:reduce){#refillPulse::before{display:none}}

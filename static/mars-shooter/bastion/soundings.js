@@ -96,6 +96,38 @@ export function soundings({mix,music}){
       voice(113,47,3.5,.14,.26,.32);
     }
   }
-  return {start,update,close,resume};
+  function finale(last,t,bugs){
+    const hit=at=>last<at&&at<=t;
+    if(hit(5.94)){
+      clang(.57,.42);
+      voice(330,74,1.96,.35,.26,-.4,true,.12);
+    }
+    if(hit(13.44)){
+      voice(84,31,3.3,.22,.08);
+      for(const side of [-1,1])voice(155,74,4.6,.65,.19,side*.75,true);
+    }
+    if(hit(15.1)){
+      bugs.skitter();
+      // Bring the paired footfalls right up to the listener, then let
+      // the approaching front drown them out before the white frame.
+      for(let i=0;i<11;i++){
+        const pan=i%2?.59:-.59,delay=.12+i*.146;
+        voice(1860,490,.13,.17,.004,pan,true,delay);
+        voice(286,92,.16,.072,.006,pan,false,delay+.011);
+      }
+      for(const side of [-1,1]){
+        voice(142,720,3.7,.84,2.15,side*.72,true);
+        voice(560,2760,2.84,.31,2.03,side*.9,true);
+      }
+    }
+    if(hit(17.31)){
+      voice(121,29,2.3,.49,.028);
+      for(const side of [-1,1]){
+        voice(320,62,5.5,1.1,.15,side*.7,true);
+        voice(168,45,4.4,.87,.58,side*.82,true,.23);
+      }
+    }
+  }
+  return {start,update,finale,close,resume};
 }
 const {sin}=Math;

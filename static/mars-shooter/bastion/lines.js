@@ -257,6 +257,7 @@ export function buildLines(g,team,status,combat,comms,texture){
   function start(i,choice){
     Object.assign(status,{tower:100,gate:choice===2?165:85,grid:choice===4?160:80,
       gun:choice===1?150:65,choice,order:'',commandAt:0,suppress:0,locked:false});
+    if(i===2&&status.saved.substation){status.grid=160;status.gun=150;}
     repair=0;place(i);
     gun=fort.turrets[i===2?1:i===3?2:0];
     if(i===4){status.grid=choice===4?135:0;status.gun=choice===1||choice===4?100:0;}

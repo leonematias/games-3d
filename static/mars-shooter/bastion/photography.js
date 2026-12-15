@@ -1,3 +1,5 @@
+import {frontRadius} from '../blast-swarm.js';
+import {gravityShader} from './gravity.js';
 import * as THREE from 'three';
 
 // A small, tileable wind field. Lighting, perspective and occlusion are
@@ -15,7 +17,8 @@ function windField(){
 export function lens(renderer,field,floor,night){
   const frame=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,depthTexture:new THREE.DepthTexture(1,1)});
   const screen=new THREE.Scene(),ortho=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
-  const u={plate:{value:frame.texture},zMap:{value:frame.depthTexture},pixel:{value:new THREE.Vector2()},
+  const projected=new THREE.Vector3();
+  const u={hole:{value:new THREE.Vector4(0,0,0,0)},gravityTime:{value:0},plate:{value:frame.texture},zMap:{value:frame.depthTexture},pixel:{value:new THREE.Vector2()},
     focus:{value:6},clock:{value:0},near:{value:.1},far:{value:1100},flash:{value:0},fade:{value:1},
     rays:{value:new THREE.Matrix4()},previous:{value:new THREE.Matrix4()},eye:{value:new THREE.Vector3()},
     field:{value:false},combat:{value:false},wind:{value:windField()},floorY:{value:floor},night};
@@ -31,6 +34,7 @@ export function lens(renderer,field,floor,night){
     uniform mat4 previous;
     uniform bool combat,field;
     uniform float focus,clock,near,far,flash,fade,floorY,night;
+    ${gravityShader}
     // Integrate sunlit dust along the view ray, stopping at opaque surfaces.
     // The low layer stays below the parapet. A second, finer drift crosses it.
     vec3 dust(vec3 color,float depth){
@@ -71,6 +75,7 @@ export function lens(renderer,field,floor,night){
           glow+=clamp(tap-1.,0.,3.);
         }
         c+=glow*.049;
+        if(hole.z>0.)c=gravity(c,depth);
       }else{
         float coc=min(1.,abs(1.-focus/depth))*min(1.,4./focus);
         vec4 old=previous*vec4(eye+ray*depth,1.);
@@ -98,12 +103,26 @@ export function lens(renderer,field,floor,night){
       gl_FragColor.rgb=(gl_FragColor.rgb+(grain-.5)*(combat?.021:.037))*fade;
     }`});
   screen.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat));
-  return (scene,camera,focus,time,flash,fade,combat=false)=>{
+  return (scene,camera,focus,time,flash,fade,combat=false,effect=null)=>{
     const w=Math.min(renderer.domElement.width,1920),h=Math.round(w/camera.aspect);
     frame.setSize(w,h);u.pixel.value.set(1/w,1/h);
     u.focus.value=focus;u.clock.value=time;u.flash.value=flash;u.fade.value=fade;
     u.near.value=camera.near;u.far.value=camera.far;u.field.value=scene===field;u.combat.value=combat;
+    // The first-person camera lives in the fort. Three will not update a
+    // parented camera when rendering a different scene (cabin, photo, Atlas).
+    if(camera.parent&&camera.parent!==scene)camera.updateWorldMatrix(true,false);
     renderer.autoClear=true;renderer.setRenderTarget(frame);renderer.render(scene,camera);
+    const hole=u.hole.value;
+    hole.z=0;
+    if(effect?.field.visible){
+      projected.copy(effect.field.position).applyMatrix4(camera.matrixWorldInverse);
+      const distance=-projected.z;
+      if(distance>.25){
+        projected.applyMatrix4(camera.projectionMatrix);
+        hole.set(.5+.5*projected.x,.5+.5*projected.y,.52*camera.projectionMatrix.elements[5]/distance,distance);
+        u.gravityTime.value=effect.age;
+      }
+    }
     u.eye.value.setFromMatrixPosition(camera.matrixWorld);
     u.rays.value.copy(camera.matrixWorld).setPosition(0,0,0).multiply(camera.projectionMatrixInverse);
     renderer.setRenderTarget(null);renderer.render(screen,ortho);
@@ -120,7 +139,7 @@ float noise(vec2 p){
 float fbm(vec2 p){return .52*noise(p)+.27*noise(p*2.14)+.14*noise(p*4.33)+.07*noise(p*9.12);}
 `;
 
-export function atmosphere(scene,world,panorama,soil,night){
+export function atmosphere(scene,world,panorama,soil,night,landing){
   const sun=scene.children.find(n=>n.isDirectionalLight),sky=world.sky.material;
   const hemi=scene.children.find(n=>n.isHemisphereLight);
   hemi.color.setHex(0x9cc2e9);hemi.groundColor.setHex(0x66392d);hemi.intensity=1.45;
@@ -260,7 +279,7 @@ export function atmosphere(scene,world,panorama,soil,night){
       gl_PointSize=clamp(80./(-v.z),1.,6.);gl_Position=projectionMatrix*v;}`,
     fragmentShader:`varying float heat;void main(){gl_FragColor=vec4(1.,.36,.062,heat*(1.-smoothstep(.1,.5,length(gl_PointCoord-.5))));}`}));
   sparks.position.y=base;fire.add(sparks);
-  const dusk=new THREE.Color(0x534053),landing=new THREE.PointLight(0xb2e6ff,0,19,1.6);
+  const dusk=new THREE.Color(0x534053);
   const flare=new THREE.PointLight(0xff4413,0,19,1.6);
   scene.add(landing,flare);
   return (t,stage)=>{
@@ -288,18 +307,18 @@ export function atmosphere(scene,world,panorama,soil,night){
 
 // A rolling sheet of fire around the advancing dust ring. Keep the front in
 // world space so the camera can drop to bug height and watch it pass overhead.
-export function firestorm(surface,orbit,floor){
-  const age={value:0};
+export function firestorm(surface,orbit,floor,column){
+  const age={value:0},radius={value:0};
   const front=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,128,20,true),
-    new THREE.ShaderMaterial({uniforms:{age},transparent:true,side:THREE.DoubleSide,depthWrite:false,
+    new THREE.ShaderMaterial({uniforms:{age,radius},transparent:true,side:THREE.DoubleSide,depthWrite:false,
       vertexShader:`
-        uniform float age;varying vec3 p;
+        uniform float age,radius;varying vec3 p;
         void main(){
           float a=atan(position.x,position.z);
           float f=uv.y;
-          float r=age*12.5+max(0.,age-2.4)*7.-1.7+2.*sin(f*3.14)+.44*sin(a*31.+age*3.);
-          float h=4.+sin(17.*a+age)*1.3+sin(7.*a)*1.6;
-          p=vec3(position.x*r,h*f,position.z*r);
+          float r=radius-2.9+2.7*sin(f*3.14)+.92*sin(a*31.+age*3.)+1.4*sin(13.*a);
+          float h=12.+sin(17.*a+age)*2.3+sin(7.*a)*2.6;
+          p=vec3(position.x*r,(h+5.)*f-5.,position.z*r);
           gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
         }`,
       fragmentShader:noise+`
@@ -307,16 +326,15 @@ export function firestorm(surface,orbit,floor){
         void main(){
           vec2 st=vec2(atan(p.x,p.z)*15.,p.y*.65-age*3.);
           float n=fbm(st+fbm(st*2.));
-          float heat=smoothstep(.21,.86,n+.32-p.y*.106);
-          vec3 c=mix(vec3(.19,.021,.005),vec3(4.,.31,.005),heat);
+          float heat=smoothstep(.26,.92,n+.36-abs(p.y)*.102);
+          vec3 c=mix(vec3(.075,.038,.026),vec3(3.,.27,.005),heat);
           c+=pow(heat,4.)*vec3(5.,2.8,.6);
-          float a=smoothstep(.1,.66,n+.36-p.y*.19)*(1.-smoothstep(6.,6.65,age));
+          float a=smoothstep(.05,.46,n+.52-abs(p.y)*.11)*(1.-smoothstep(6.,6.65,age));
           gl_FragColor=vec4(c,a);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`}));
   front.frustumCulled=false;front.position.y=floor-.2;front.renderOrder=3;surface.add(front);
-  const column=new THREE.PointLight(0xff620c,0,90,1.45);surface.add(column);
   const planet=orbit.children.find(n=>n.geometry?.type==='SphereGeometry');
   const air=new THREE.Mesh(new THREE.SphereGeometry(34.65,96,64),new THREE.ShaderMaterial({
     side:THREE.BackSide,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,
@@ -325,8 +343,9 @@ export function firestorm(surface,orbit,floor){
     fragmentShader:`varying float edge;void main(){gl_FragColor=vec4(1.,.37,.12,pow(edge,5.));}`}));
   air.position.copy(planet.position);orbit.add(air);
   return value=>{
-    age.value=value;
-    column.position.y=floor+Math.min(26,value*5.5);
+    age.value=value;radius.value=frontRadius(value);
+    column.color.setHex(0xff620c);column.distance=90;column.decay=1.45;
+    column.position.set(0,floor+Math.min(26,value*5.5),0);
     column.intensity=4800*Math.max(0,1-value/7)*(1+.13*Math.cos(value*13.));
   };
 }

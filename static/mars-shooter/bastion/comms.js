@@ -19,13 +19,14 @@ export async function squadRadio(g,bus){
     send.gain.setTargetAtTime(0,ctx.currentTime,.006);current.stop(ctx.currentTime+.032);
     current=null;
   }
-  function say(key,rank=1){
-    if(state.time<until&&rank<=priority)return;
+  function say(key,rank=1,gap=Infinity){
+    if(state.time<until&&rank<=priority)return false;
     if(key.startsWith('ack')){
       if(repeat.delete(key))key=key.replace('ack','again');
       else repeat.add(key);
     }
     const [name,words,start,duration]=takes[key];
+    if(duration+.55>gap)return false;
     release();g.mix.speech(true,rank>=3);
     current=ctx.createBufferSource();current.buffer=bank;send=ctx.createGain();
     current.connect(send).connect(bus);
@@ -35,7 +36,8 @@ export async function squadRadio(g,bus){
       if(current===source){current=null;g.mix.speech(false);}
     };
     current.start(ctx.currentTime+.038,start,duration);
-    priority=rank;until=state.time+duration+.55;caption={name,words};
+    priority=rank;until=state.time+duration+.55;caption={key,name,words};
+    return true;
   }
   function update(danger,losses,quiet=false){
     if(state.time>=until)caption=null;
@@ -47,9 +49,13 @@ export async function squadRadio(g,bus){
       lastBreath=pressure;
     }
   }
+  function cancel(key){
+    if(key!==undefined&&caption?.key!==key)return;
+    release();g.mix.speech(false);until=0;caption=null;
+  }
   function clear(){
-    release();g.mix.speech(false);until=0;caption=null;lastLevel=lastBreath=-1;
+    cancel();lastLevel=lastBreath=-1;
     gain.gain.setTargetAtTime(0,ctx.currentTime,.045);
   }
-  return {say,update,clear,resume(){lastLevel=-1;},get caption(){return caption;}};
+  return {say,update,cancel,clear,resume(){lastLevel=-1;},get caption(){return caption;}};
 }

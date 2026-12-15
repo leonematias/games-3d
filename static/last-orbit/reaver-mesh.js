@@ -281,9 +281,22 @@ function contactShadows(root){
   return {group,patch};
 }
 
-export function buildReaver(){
+export function buildReaver(exterior=false){
   const m=chitin(),root=new T.Group(),body=pivot(root),head=pivot(body,0,.26,-1.02);
-  root.name='Reaver';
+  root.name=exterior?'Hull Reaver':'Reaver';
+  if(exterior){
+    m.shell.color.setHex(0x1e303e);m.shell.roughness=.13;
+    m.edge.color.setHex(0xd7f7ff);m.skin.color.setHex(0x415060);
+    const film=new T.MeshPhysicalMaterial({color:0x9ed3e4,emissive:0x194655,
+      roughness:.21,transparent:true,opacity:.64,side:T.DoubleSide});
+    for(const s of [-1,1])for(let j=0;j<5;j++){
+      const z=j*.36-.86,h=.73+.23*cos(j*.84);
+      sculpt(body,film,[[s*.43,.04,z,.085],[s*.83,h*.64,z+.13,.14,.062],
+        [s*.96,h,z+.45,.008]],{axis:V(0,0,1)});
+      sculpt(body,m.edge,[[s*.61,.12,z,.052],[s*.89,h*.78,z+.15,.033],
+        [s*.96,h,z+.45,.006]],{ridge:.6});
+    }
+  }
   const shadows=contactShadows(root);
   const plates=torso(body,m),jaws=face(head,m),legs=[];
   for(const s of [-1,1])for(let i=0;i<3;i++){
@@ -321,13 +334,14 @@ export function buildReaver(){
       hip.set(s*(i===2?.56:.69),.24+body.position.y,z);
       toe.set(s*([2.43,2.98,2.14][i]+.22*coil-.67*pounce-.82*dead),
         -.94+lift+(.9-i*.17)*pounce+.33*dead,z+dir*2.49+stroke+pounce*(i-1)*1.08);
+      if(exterior){toe.x*=1.23;toe.z+=dir*.42;}
       shadow.position.set(toe.x,0,toe.z);
       shadow.material.opacity=clamp(1-3*lift,0,1);
       ankle.set(toe.x-s*(.46+.12*dead),toe.y+.79+coil*.03-pounce*.38,
         toe.z-dir*.58+.11*stroke);
       // Solve the two links in a vertical plane, bending the knee up.
       const reach=hip.distanceTo(ankle);
-      const span=clamp(reach*.5/1.39,0,1);
+      const span=clamp(reach*.5/(exterior?1.83:1.39),0,1);
       side.subVectors(ankle,hip).normalize();
       knee.set(0,1,0).projectOnPlane(side).normalize().multiplyScalar(
         1.29*Math.sqrt(1-span*span)*(1-.47*coil-.68*dead));

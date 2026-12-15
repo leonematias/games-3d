@@ -461,5 +461,35 @@ export const takes = {
     "I’ve got your signal. Hold on!",
     234.67867,
     2.12117
+  ],
+  "hades": [
+    "Vale",
+    "Hades is ready, skipper! Use it!",
+    236.99983,
+    2.44767
+  ],
+  "hadesFinn": [
+    "Finn",
+    "Boss! Hades is charged! Let ’em have it!",
+    239.6475,
+    3.11767
+  ],
+  "hadesAgain": [
+    "Vale",
+    "Hades is back! Hit ’em now!",
+    242.96517,
+    2.35346
+  ],
+  "healVale": [
+    "Vale",
+    "You’re hurt, skipper! Get to the gold cross!",
+    245.51862,
+    2.83867
+  ],
+  "healFinn": [
+    "Finn",
+    "Boss! Gold cross! Get patched up!",
+    248.55729,
+    2.90271
   ]
 };

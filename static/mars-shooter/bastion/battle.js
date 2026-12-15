@@ -1,3 +1,4 @@
+import {createHades} from './hades.js';
 import {specialize} from './broods.js';
 import {acidSpit} from '../acid.js';
 import {ichor} from './ichor.js';
@@ -20,7 +21,7 @@ export const waves=[
   ['Split front',360,182,140,[0],'rift-signal'],
   ['The breach',720,165,155,[1,1,2],'last-bastion'],
   ['Falling back',1080,162,170,[2,2,3,0],'shellshock'],
-  ['Last stand',1440,222,210,[0,0,0,1,3],'one-seat']
+  ['Last stand',1440,222,210,[0,0,0,1,3],'klendathu-drop']
 ].map(([name,start,count,duration,sides,track])=>({name,start,count,duration,sides,track}));
 
 export function animate(s,name,instant=false){
@@ -61,7 +62,7 @@ export function platoon(scene,fort){
   return team;
 }
 
-export function createBattle(g,team,combat,status,reaver,comms,casualty,lines){
+export function createBattle(g,team,combat,status,reaver,comms,casualty,lines,depot){
   const voices=bugVoices(g),blood=ichor(g);
   const crew=squad(g,team,status,combat,comms,animate);
   const objective=mission(g,team,status,combat,comms,casualty);
@@ -69,6 +70,12 @@ export function createBattle(g,team,combat,status,reaver,comms,casualty,lines){
   const fort=world.colony,swarm=createSwarm(scene,160,true),close=createCloseSwarm(scene,actors);
   const acid=acidSpit(scene,world,g.camera);
   const reserve=new Map(),impact=impacts(g,status);
+  function recycle(e){
+    e.active=e.root.visible=false;
+    if(!reserve.has(e.type))reserve.set(e.type,[]);
+    reserve.get(e.type).push(e);
+  }
+  const hades=createHades(g,status,recycle);
   let holdingFire,wave,age,spawned,focus,orderUntil,readyAt,healing,progress;
   const laneAt=(side,x,r)=>status.front?[x,status.front+20-r]:lanePoint(side,x,r);
   function spawn(side,type,n,radius=51,role=null){
@@ -109,6 +116,7 @@ export function createBattle(g,team,combat,status,reaver,comms,casualty,lines){
     enemies.push(e);spawned++;return e;
   }
   function start(index){
+    hades.reset();
     holdingFire=index===0;wave=waves[index];age=spawned=progress=orderUntil=readyAt=0;focus=healing=null;
     crew.start();objective.start(wave);
     for(const s of team){
@@ -305,7 +313,12 @@ export function createBattle(g,team,combat,status,reaver,comms,casualty,lines){
       e.root.rotation.x=Math.max(0,e.root.rotation.x-dt*4);
       if(lane(e.offset,20,fort.deck)){e.stage='wall';e.root.rotation.x=0;}
     }else{
-      const relay=status.wave===5&&(boss||e.index%3===1);
+      const relay=wave&&status.wave===5&&(boss||e.index%3===1);
+      // During evacuation, steer the pursuit around the hull to the open stern.
+      if(status.phase==='boarding'&&e.stage==='yard'&&p.z<5&&Math.abs(p.x)<4){
+        walk(p.x<0?-4:4,fort.floor,5.5);
+        return;
+      }
       const nearby=team.find(s=>s.hp>20&&s!==combat.mounted&&p.distanceToSquared(s.soldier.position)<4);
       if(nearby&&e.cooldown<=0){
         crew.wound(nearby,heavy||boss?45:24,false,e.root.position);
@@ -415,6 +428,7 @@ export function createBattle(g,team,combat,status,reaver,comms,casualty,lines){
   function update(dt){
     age+=dt;
     if(wave){
+      hades.update(dt);
       objective.update(dt);lines.update();
       if(status.wave===3&&status.age>=36&&status.gate&&!status.sealed)lines.hit('gate',200);
       if(status.wave===1&&status.tower&&age>5&&Math.floor(age)!==Math.floor(age-dt)){
@@ -424,7 +438,7 @@ export function createBattle(g,team,combat,status,reaver,comms,casualty,lines){
       if(state.mode!=='playing')return false;
       const batch=[0,6,9,7,7,5][status.wave];
       const due=Math.min(wave.count,Math.ceil(age*wave.count/wave.duration/batch)*batch);
-      if(status.wave===4&&age>=35&&age-dt<35&&!enemies.includes(reaver.actor))spawn(2,'reaver',spawned,43);
+      if(status.wave===4&&age>=35&&age-dt<35&&!enemies.includes(reaver.actor)&&!hades.trapped.includes(reaver.actor))spawn(2,'reaver',spawned,43);
       while(spawned<due){
         const n=spawned,side=wave.sides[(n+Math.floor(n/batch))%wave.sides.length];
         // The first scout leads the northern rush. Later Reavers break
@@ -471,9 +485,7 @@ export function createBattle(g,team,combat,status,reaver,comms,casualty,lines){
             child.stage=e.stage;child.offset=e.offset+k;child.rise=0;
           }
         }
-        enemies.splice(i,1);e.active=e.root.visible=false;
-        if(!reserve.has(e.type))reserve.set(e.type,[]);
-        reserve.get(e.type).push(e);
+        enemies.splice(i,1);recycle(e);
       }
     }
     // Sample once, after the squad has moved and the turrets have turned.
@@ -484,31 +496,31 @@ export function createBattle(g,team,combat,status,reaver,comms,casualty,lines){
     }
     acid.update(dt,acidContact);
     impact.update(dt);blood.update(dt);
-    close(enemies,player,state.time,dt);swarm.draw(enemies,state.time);
+    close(enemies,player,state.time,dt);
+    swarm.draw(hades.trapped.length?enemies.concat(hades.trapped):enemies,state.time);
     for(const s of team){
       s.bar.visible=s.hp>0&&s.hp<100&&s!==combat.mounted&&(status.phase!=='retreat'||s.hp===20);
       if(!s.bar.visible)continue;
       s.bar.position.copy(s.soldier.position);s.bar.position.y+=2.15;
       s.bar.material.color.setHex(s.hp<=20?0xff6455:0xffbc50);s.bar.scale.x=.4+s.hp*.009;
     }
+    if(wave)depot.announce(team,objective.radioGap);
+    if(wave)hades.announce(comms,team,objective.radioGap);
     if(wave)comms.update(enemies.length>9||state.damage>.1||status.lossUntil>state.time?1:0,
       team.filter(s=>!s.hp).length,status.wave===5&&status.seconds<8);
     return wave&&objective.complete;
   }
   function clear(){
     objective.clear();impact.clear();blood.clear();voices.clear();
-    for(const e of enemies.splice(0)){
-      e.active=e.root.visible=false;
-      if(!reserve.has(e.type))reserve.set(e.type,[]);
-      reserve.get(e.type).push(e);
-    }
+    hades.reset();
+    for(const e of enemies.splice(0))recycle(e);
     close([],player,state.time,0);swarm.draw([],state.time);
     acid.clear();
     for(const p of g.grenadeSystem.projectiles.splice(0)){scene.remove(p.mesh);p.glow.material.dispose();}
     for(const s of team)s.bar.visible=false;
     if(combat.mounted)combat.toggle();
   }
-  return {start,update,clear,pursue,draw:t=>{close(enemies,player,t,0);swarm.draw(enemies,t);},command:crew.command,warmup:acid.warmup,voices,blood,breakLeg:impact.breakLeg,order,treat,wound:crew.wound,rescue:crew.rescue,shatter:objective.field.shatter,get age(){return age;},
+  return {start,update,clear,hades,pursue,draw:t=>{close(enemies,player,t,0);swarm.draw(enemies,t);},command:crew.command,warmup:acid.warmup,voices,blood,breakLeg:impact.breakLeg,order,treat,wound:crew.wound,rescue:crew.rescue,shatter:objective.field.shatter,get age(){return age;},
     get remaining(){return (wave?.count??0)-spawned+enemies.length;},
     get orders(){return age<orderUntil?sides[focus]+' · '+Math.ceil(orderUntil-age)+'s':age<readyAt?'REGROUP · '+Math.ceil(readyAt-age)+'s':'Q · FOCUS FIRE';},
     hint(){const s=wounded();return (wave&&objective.hint())||(s?'HOLD H · HELP '+s.name.toUpperCase()+' '+Math.floor(progress*80)+'%':lines.hint());}};

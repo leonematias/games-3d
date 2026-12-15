@@ -18,6 +18,9 @@ const $=id=>document.getElementById(id),keys=new Set(),params=new URLSearchParam
 const narrative=params.get('story')==='1'&&params.get('level')==='last-bastion';
 let story;
 if(narrative){
+  document.title='Last Bastion';
+  $('game').setAttribute('aria-label','Last Bastion');
+  $('panelKicker').textContent='VESPER   /   2407';
   document.body.classList.add('story','cover');
   document.querySelectorAll('[data-arcade]').forEach(link=>link.hash='narratives');
   $('sectors').hidden=true;
@@ -97,7 +100,7 @@ $('primary').addEventListener('click',start);$('pause').addEventListener('click'
 window.addEventListener('keydown',e=>{
   if(e.target.closest?.('button, a') && ['Enter','Space'].includes(e.code))return;
   if(state.mode==='playing' && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
-  if(e.repeat && ['Escape','KeyM','KeyR','KeyF','Digit1','Digit2','Digit3','Digit4','KeyE','Enter'].includes(e.code))return;
+  if(e.repeat && ['Escape','KeyM','KeyR','KeyF','Digit1','Digit2','Digit3','Digit4','Digit5','KeyE','Enter'].includes(e.code))return;
   if(e.code==='Enter' && state.mode!=='playing'){start();return;}
   if(e.code==='Escape'){setPause(state.mode!=='paused');return;}
   if(e.code==='KeyM'){state.muted=!state.muted;try {localStorage.setItem('mars-shooter-muted',String(state.muted));} catch {} sounds.setMuted(state.muted||state.mode==='paused');music.setMuted(state.muted);radio?.mute(state.muted);story?.mute();showAudioSetting();toast(state.muted?'AUDIO OFF':'AUDIO ON');return;}
@@ -367,7 +370,6 @@ function updatePlayer(dt){
     const s=story.status;
     walk=s.stepZ;strafe=s.stepX;speed=16*Math.min(1,s.dash/dt);s.dash-=dt;
   }
-  if(story?.status.grab)speed=0;
   const norm=Math.hypot(walk,strafe)||1,dx=(-Math.sin(yaw)*walk+Math.cos(yaw)*strafe)/norm*speed*dt,dz=(-Math.cos(yaw)*walk-Math.sin(yaw)*strafe)/norm*speed*dt;
   let moving=false;
   for(const [x,z] of [[player.x+dx,player.z+dz],[player.x+dx,player.z],[player.x,player.z+dz]]){
@@ -489,7 +491,10 @@ function updatePickups(dt){for(const p of pickups){if(p.taken)continue;p.mesh.ro
   p.taken=true;p.mesh.visible=false;p.light.intensity=0;sounds.pickup();}}
 function updateHud(){
   $('grenades').textContent=String(state.grenades).padStart(2,'0');$('grenadeReady').textContent=defense?.combat.mounted?'E · LEAVE STATION':state.grenades===0?emptyLauncherHint():state.weapon!=='machinegun'?'1 · EQUIP LAUNCHER':state.reload>0?'WAIT FOR RELOAD':state.grenadeCooldown>0?'CYCLING…':tendingGunner?'RELEASE SPACE TO USE LAUNCHER':'G · IMPACT GRENADE';$('blastFlash').style.opacity=state.blastShake*.25;
-  $('fuel').textContent=Math.ceil(state.fuel);$('weaponLabel').textContent=state.weapon==='flame'?'F–9 / FLAMETHROWER':'M–41 / MACHINE GUN';$('weaponStatus').textContent=state.weapon==='flame'?'13 M FLAME · F TO SWITCH':'11 ROUNDS / SEC · F TO SWITCH';$('slime').style.opacity=state.slime;
+  $('fuel').textContent=Math.ceil(state.fuel);$('weaponLabel').textContent=state.weapon==='flame'?'F–9 / FLAMETHROWER':'M–41 / MACHINE GUN';
+  $('weaponStatus').textContent=state.weapon==='flame'?'13 M FLAME · F TO SWITCH':
+    story&&!story.kit.fuel?'11 ROUNDS / SEC · AUTO':'11 ROUNDS / SEC · F TO SWITCH';
+  $('slime').style.opacity=state.slime;
   if(state.slime>0)$('slime').style.setProperty('--drip',((.6-state.slime)*6)+'%');
   $('health').textContent=Math.ceil(state.hp);$('healthBar').style.width=state.hp+'%';$('healthBar').style.background=state.hp<30?'#ff6155':'#91ddd6';$('status').textContent=state.hp<30?'CRITICAL':state.hp<60?'WOUNDED':'STABLE';$('mag').textContent=state.weapon==='flame'?Math.ceil(state.fuel):String(state.mag).padStart(2,'0');$('reserve').textContent=state.weapon==='flame'?(state.fuelCapacity??200):state.reserve;$('kills').textContent=`${state.kills} / ${totalEnemies} HOSTILES`;
   $('progress').style.width=(state.progress/world.route.length*100)+'%';$('distance').textContent=`${Math.max(0,Math.ceil(world.route.length-state.progress))} M TO EXTRACTION`;
@@ -497,7 +502,7 @@ function updateHud(){
   const bearingMark=$('damageBearing');
   bearingMark.hidden=damageAngle===null||state.damage<=0;
   if(!bearingMark.hidden){bearingMark.style.transform='rotate('+((damageAngle+yaw)*180/Math.PI)+'deg)';bearingMark.style.opacity=state.damage;}
-  const critical=story?.status.grab?.62:state.hp>=30?0:story?.23+.1*Math.sin(clock*7.85):.14;
+  const critical=state.hp>=30?0:story?.23+.1*Math.sin(clock*7.85):.14;
   $('damage').style.opacity=Math.max(state.damage*.8,critical);$('hitmarker').classList.toggle('lethal',state.lethalHit>0);$('hitmarker').style.opacity=state.hit>0||state.lethalHit>0?1:0;
   const orb=plasmaTarget&&defense.combat.orbs.includes(plasmaTarget)?plasmaTarget:null;
   $('target').hidden=!(orb||target?.hp>0);
@@ -657,7 +662,6 @@ function render(){if(story?.cutting){story.render();return;}if(defense?.status.p
     renderer.autoClear=true;const c=defense.cinematic;if(c.inOrbit)renderer.render(c.orbit,c.orbitalCamera);else renderer.render(scene,camera);return;
   }flashLight.position.copy(muzzle.getWorldPosition(new THREE.Vector3()));flashLight.intensity=state.weapon==='machinegun'&&flash.visible?4:0;camera.updateMatrixWorld(true);updateSun();renderer.autoClear=true;
   if(story)story.battlefield();else renderer.render(scene,camera);
-  if(story?.status.grab)return;
   renderer.autoClear=false;renderer.clearDepth();renderer.render(weaponScene,weaponCamera);renderer.autoClear=true;}
 function frame(time){requestAnimationFrame(frame);const dt=Math.min(.05,Math.max(0,(time-lastTime)/1000));lastTime=time;if(!world||!actors||state.mode==='paused')return;step(dt);render();}
 
@@ -705,7 +709,8 @@ async function main(){
   pickups=level.pickups.map(p=>{const pos=p.x!==undefined?p:world.route.at(p.at,p.kind==='ammo'?-2.2:p.kind==='health'?2.2:p.kind==='fuel'?-3.8:0),mesh=makePickup(p.kind);mesh.position.set(pos.x,world.terrain.heightAt(pos.x,pos.z),pos.z);scene.add(mesh);const light=mesh.children.find(n=>n.isPointLight);scene.attach(light);if(defense){mesh.visible=false;light.intensity=0;}return {...p,mesh,light,taken:!!defense};});
   if(!defense){const ep=world.route.at(world.route.length-1);exit=makeExit(level);exit.position.set(ep.x,world.terrain.heightAt(ep.x,ep.z),ep.z);exit.rotation.y=ep.yaw;scene.add(exit);exit.userData.ground(world.terrain);}
   const spawn=defense?{x:0,z:0}:world.route.at(2);player.set(spawn.x,world.terrain.heightAt(spawn.x,spawn.z)+1.72,spawn.z);yaw=defense?0:world.route.at(6).yaw;camera.position.copy(player);camera.rotation.y=yaw;gun.position.set(.24,-.31,-.76);
-  document.title=`Mars Shooter · ${level.name}`;$('sectorNumber').textContent=String(level.order).padStart(2,'0');$('sectorName').textContent=level.name.toUpperCase();$('missionNumber').textContent=`MISSION / 00${level.order}`;$('panelTitle').textContent=level.name.toUpperCase();$('panelText').textContent=level.briefing;$('panelKicker').textContent=`MARS SHOOTER / SECTOR 0${level.order}`;
+  if(!story)document.title=`Mars Shooter · ${level.name}`;
+  $('sectorNumber').textContent=String(level.order).padStart(2,'0');$('sectorName').textContent=level.name.toUpperCase();$('missionNumber').textContent=`MISSION / 00${level.order}`;$('panelTitle').textContent=level.name.toUpperCase();$('panelText').textContent=level.briefing;$('panelKicker').textContent=`MARS SHOOTER / SECTOR 0${level.order}`;
   if(story)story.menu();
   let records;
   try {records=JSON.parse(localStorage.getItem('mars-shooter-campaign-v2'));} catch {}
@@ -732,7 +737,9 @@ async function main(){
   scene.add(warmupObjects);
   // Keep the hidden samples alive so transient effect shaders remain cached.
   const warmup=await warmupRenderer(renderer,[{scene,camera},{scene:weaponScene,camera:weaponCamera}]);
-  story?.prime();
+  if(story)story.prime();
+  else defense?.cinematic?.prime((stage,view)=>renderer.render(stage,view));
+  if(defense)renderer.getContext().finish();
   render();$('overlay').style.background='';
   state.mode='ready';$('loadStatus').textContent='HEADPHONES RECOMMENDED · KEYBOARD ONLY';$('primary').textContent=defense?'HOLD THE SPACEPORT':'ENTER THE CANYON';$('primary').disabled=false;
   if(story)story.ready();
