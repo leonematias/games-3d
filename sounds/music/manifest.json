@@ -1850,6 +1850,72 @@
      173.13
     ]
    ]
+  },
+  "steel-horizon/beyond-the-wire": {
+   "title": "Beyond the Wire",
+   "game": "steel-horizon",
+   "about": "Steel Horizon \u2022 Leon slips out of the cell block and returns for the six.\nA signal over the fence becomes a running march. The pulse carries on through a moment of doubt before the last climb.\nMuted guitar, low strings and a muted trumpet under rolling field drums, horns and an answering string section.",
+   "tags": [
+    "military",
+    "escape",
+    "cinematic",
+    "orchestral",
+    "layers"
+   ],
+   "files": {
+    "base": "steel-horizon/beyond-the-wire.base.mp3",
+    "combat": "steel-horizon/beyond-the-wire.combat.mp3"
+   },
+   "loop": [
+    10.912721,
+    105.458186
+   ],
+   "body": [
+    7.272721,
+    101.818186
+   ],
+   "duration": 101.818,
+   "bpm": 132.0,
+   "key": "D minor",
+   "barSeconds": 1.818182,
+   "lufs": -16.06,
+   "bytes": 3808099,
+   "sections": [
+    [
+     "Flare",
+     0.0
+    ],
+    [
+     "Wire fence",
+     7.273
+    ],
+    [
+     "Searchlights",
+     21.818
+    ],
+    [
+     "Dead ground",
+     36.364
+    ],
+    [
+     "The breach",
+     43.636
+    ],
+    [
+     "Over the pass",
+     58.182
+    ],
+    [
+     "Six seats",
+     72.727
+    ],
+    [
+     "Last run",
+     87.273
+    ]
+   ],
+   "score": "scores/steel-horizon/beyond-the-wire.json",
+   "rendered": "2026-12-12T15:54:31"
   }
  }
 }

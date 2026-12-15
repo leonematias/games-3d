@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steel Horizon · Prisoner 17</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="/games-3d/static/steel-horizon/style.css">
+<script type="importmap">{"imports":{"three":"/games-3d/static/nuclear-tank-mobile/vendor/three.module.js","three/addons/utils/BufferGeometryUtils.js":"/games-3d/static/destructable-meshes/vendor/BufferGeometryUtils.js"}}</script>
+</head>
+<body>
+<canvas id="world"></canvas>
+<section id="hud" hidden>
+  <canvas id="overlay"></canvas>
+  <div id="task"><small id="sector"></small><strong id="goal"></strong><div id="notice" role="status"></div></div>
+  <div id="meter"><small id="unit"></small><strong id="stats"></strong><div id="bar"><i></i></div><div id="warden" hidden><small>Warden · Heavy guard</small><span id="warden-hull" role="img"></span></div></div>
+  <div id="hint"></div><footer id="keys"></footer>
+</section>
+<section id="film" hidden>
+  <small id="location">COPPER PASS &nbsp; / &nbsp; 06:14</small>
+  <span id="audio">M &nbsp;·&nbsp; Sound on</span><button id="skip">Space &nbsp; Skip intro ›</button>
+</section>
+<main id="menu">
+  <a href="/games-3d/#games">‹ &nbsp; ARCADE</a>
+  <article>
+    <small id="chapter">01 &nbsp; / &nbsp; PRISONER 17</small>
+    <h1>STEEL<br><em>HORIZON</em></h1>
+    <p id="brief">Captured behind enemy lines. Slip out during the shift change. Pick a tank, fly through Copper Pass and take the bridge or cross the lake by air. Your crew will meet you at Signal Fort.</p>
+    <button id="start" disabled>Preparing valley…</button>
+    <button id="retry" hidden>Retry checkpoint</button>
+    <button id="reset" hidden>Restart mission</button>
+    <a id="mission" href="?level=2">02  /  Camp Ember  ·  Rescue six soldiers  →</a>
+    <a id="third" href="?level=3">03  /  Iron Divide  ·  Cross the frontier  →</a>
+    <a id="fourth" href="?level=4">04  /  Skybreak  ·  Choose your drop  →</a>
+    <div id="record"></div>
+  </article>
+  <footer>KEYBOARD &nbsp; / &nbsp; ESC &nbsp; Pause &nbsp; · &nbsp; M &nbsp; Sound</footer>
+</main>
+<div id="caption" aria-live="polite" hidden><small></small><span></span></div>
+<script type="module" src="/games-3d/static/steel-horizon/game.js"></script>
+</body></html>
