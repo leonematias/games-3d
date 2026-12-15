@@ -1,10 +1,18 @@
 import {fireStream} from './fire-stream.js';
 import * as THREE from 'three';
 
+// Player-operated stations on the walls and on Roadhog share one burst profile.
+export const heavyMG={
+  damage:68,interval:1/18,belt:144,shake:.146,
+  sound(sounds,muzzle){sounds.turretGun(1.06,Math.sign(muzzle.position.x)*.31*.46);}
+};
+
 // Camera-facing billows in world space keep their path when the turret turns.
-export function turretEffects(scene,surface){
-  const jet=fireStream(scene,true);
-  const lamps=[new THREE.PointLight(0xffd08a,0,8),new THREE.PointLight(0xff7827,0,12)];scene.add(...lamps);
+export function turretEffects(scene,surface,gunLight=null){
+  // The carrier already has a light in the Atlas scene and no flame stations.
+  const jet=gunLight?null:fireStream(scene,true);
+  const lamps=gunLight?[gunLight]:[new THREE.PointLight(0xffd08a,0,8),new THREE.PointLight(0xff7827,0,12)];
+  if(!gunLight)scene.add(...lamps);
   const count=400,geometry=new THREE.InstancedBufferGeometry();
   geometry.copy(new THREE.PlaneGeometry(1,1));
   const positions=new Float32Array(count*3),params=new Float32Array(count*4);
@@ -53,7 +61,7 @@ export function turretEffects(scene,surface){
     mesh.setMatrixAt(index%capacity,pose.matrix);mesh.count=Math.min(capacity,index+1);mesh.instanceMatrix.needsUpdate=true;
   }
   function shot(s,end){
-    if(!s.flame)s.muzzle.position.x=s.muzzle.position.x>0?-.31:.31;
+    if(!s.flame)s.muzzle.position.x=(s.muzzle.position.x>0?-1:1)*(s.spacing??.31);
     const start=s.muzzle.getWorldPosition(new THREE.Vector3());axis.copy(end).sub(start);const distance=axis.length();axis.normalize();
     const lamp=lamps[s.flame?1:0];lamp.position.copy(start).addScaledVector(axis,.45);lamp.intensity=s.flame?9:6;
     right.crossVectors(axis,yAxis).normalize();up.crossVectors(right,axis);
@@ -74,7 +82,7 @@ export function turretEffects(scene,surface){
       puff(start,axis.clone().multiplyScalar(.45),.085,1.14,.2,3);
       tracers.push({p:start.clone(),dir:axis.clone(),distance,at:0});
       const velocity=right.clone().multiplyScalar(2.3).addScaledVector(yAxis,2);
-      casings.push({p:s.pivot.position.clone().addScaledVector(right,.62),v:velocity,t:0});
+      casings.push({p:s.pivot.getWorldPosition(new THREE.Vector3()).addScaledVector(right,.62),v:velocity,t:0});
       for(let j=0;j<6;j++)puff(start.clone().addScaledVector(axis,j*.16),axis.clone().multiplyScalar(2),.07,.2+Math.sin(j*.63)*.58,.15,1);
       puff(start,axis.clone().multiplyScalar(1.2),.56,.24,.8,2);
     }
@@ -89,7 +97,7 @@ export function turretEffects(scene,surface){
     lamps[1].intensity=37+8*Math.sin(s.flowTime*64);
   }
   function update(dt){
-    lamps[0].intensity*=Math.exp(-dt*27);lamps[1].intensity*=Math.exp(-dt*7);
+    lamps[0].intensity*=Math.exp(-dt*27);if(jet)lamps[1].intensity*=Math.exp(-dt*7);
     let n=0;
     for(const b of pool){if(b.age>=b.life)continue;b.age+=dt;const t=b.age/b.life;if(t>=1)continue;
       b.p.addScaledVector(b.v,dt);b.v.y+=(b.kind===2?2.4:1.8)*dt;b.p.toArray(positions,n*3);
@@ -111,5 +119,12 @@ export function turretEffects(scene,surface){
     }
     brass.count=i;brass.instanceMatrix.needsUpdate=true;
   }
-  return {shot,nozzle,update,finish:jet.update,clear:jet.clear};
+  function reset(){
+    for(const b of pool)b.age=b.life;
+    for(const light of lamps)light.intensity=0;
+    tracers.length=casings.length=spent=marks=next=0;
+    geometry.instanceCount=lines.count=brass.count=settled.count=soot.count=0;
+    jet?.clear();
+  }
+  return {shot,nozzle,update,finish:jet?.update,clear:jet?.clear,reset};
 }

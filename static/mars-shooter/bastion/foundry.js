@@ -260,9 +260,9 @@ export function foundry(g,film){
       else ring(s.p,s.size*(1-(1-s.age/.62)**2),tint.copy(cyan).multiplyScalar(1-s.age/.62));
     }
   }
-  function finishFrame(dt,t,bugs,frames,runners){
+  function finishFrame(dt,t,bugs,frames,runners,listener=frames[0].root.position){
     sky.position.copy(g.camera.position);sky.material.uniforms.clock.value=t;
-    close(bugs,frames[0].root.position,t,dt);swarm.draw(bugs,t);
+    close(bugs,listener,t,dt);swarm.draw(bugs,t);
     for(const m of frames){
       if(!m.root.visible)continue;
       for(const stack of m.stacks)smoke(stack.getWorldPosition(new V()),t+m.root.position.x,.65,0x191416);

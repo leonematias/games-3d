@@ -670,7 +670,7 @@ async function main(){
   const response=await fetch(`/games-3d/mars-shooter/api/level/${encodeURIComponent(levelId)}`);if(!response.ok)throw new Error('Level could not load');level=await response.json();
   const storyModule=narrative?await import('./bastion/story.js'):null;
   if(narrative)storyModule.configure(level);
-  [world,actors]=await Promise.all([createWorld(scene,level,weaponScene.environment),loadActors(weaponScene.environment,{defense:level.mode==='defense'})]);
+  [world,actors]=await Promise.all([createWorld(scene,level,weaponScene.environment),loadActors(weaponScene.environment,{defense:level.mode==='defense',narrative})]);
   actors.ares8=createShotgun(weaponScene.environment);
   actors.shotgun=actors.ares8.gun;weaponScene.add(actors.shotgun,actors.ares8.light);
   if(narrative){

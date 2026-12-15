@@ -1,3 +1,4 @@
+import {chapterAtLoad,saveSlot,loadCheckpoint,missionMenu} from './missions.js';
 import {atlasChapter} from './atlas.js';
 import {controls} from './atlas-battle.js';
 import {soundings} from './soundings.js';
@@ -17,11 +18,6 @@ import {createReaver} from './reaver.js';
 import {edit} from './edit.js';
 
 const $=id=>document.getElementById(id);
-// Chapter rehearsal has its own progress. Following a preview link must never
-// overwrite a player's normal campaign or story checkpoint.
-const chapter=new URLSearchParams(location.search).get('chapter');
-const second=chapter==='atlas2',rehearsal=second||chapter==='atlas';
-const saveKey=second?'bastion-atlas2-v1':rehearsal?'bastion-atlas-v1':'bastion-eleven-v1';
 const underscores=['silent-orbit','hold-this-wall','moving-ridge','empty-post','silent-orbit',null,'ten-harnesses'];
 const tip='W/S or ↑ ↓ move. ← → turn. A/D strafe. Space fires. 3 shotgun on wave 2. 2 flame on wave 3. 4 Comet on wave 4. 5 pulls in bugs within 16 m on waves 4–5. C dodges. Q focuses fire. Z calls reinforcements, X falls back, V suppresses. T turns around during a retreat. Hold H for aid, repairs or the relay. Walk onto the gold cross to refill health and ammo. E uses a turret.';
 const titles=['Eleven seats','The photograph','Under the tanks','Roll call','The beacon','Touchdown','One signal'];
@@ -52,13 +48,12 @@ export async function createStory(g){
   const battle=createBattle(g,team,combat,status,reaver,comms,casualty,lines,depot);
   const inventory=weaponStrip(state,combat,battle.hades,issueWave);
   const retreat=withdrawal(g,team,status,lines,battle,film,comms,save,i=>begin(i,true));
-  const atlas=await atlasChapter(g,team,film,casualty,status,end,battle.voices,leg=>save(2,false,leg));
+  const atlas=await atlasChapter(g,team,film,casualty,status,end,battle.voices,leg=>save(2,false,leg),comms.bank);
   const directed=()=>status.phase==='collapse'||status.phase==='demolition';
   $('mission').insertAdjacentHTML('beforeend','<div id="fieldOrders"></div>');
   const escape=extraction(g,comms,()=>begin(6));
   document.body.insertAdjacentHTML('beforeend','<div id="squadLine" hidden><b></b><span></span></div>');
-  let checkpoint=null;
-  try{checkpoint=JSON.parse(localStorage.getItem(saveKey));}catch{}
+  let chapter=chapterAtLoad,checkpoint=loadCheckpoint(chapter),menuControls;
   let cut=-1,t=0,source,origin,lastYaw=0;
   const review=new URLSearchParams(location.search).has('review');
   const living=()=>team.filter(s=>s.hp>0).length;
@@ -156,7 +151,7 @@ export async function createStory(g){
   }
   function save(i,crossing=false,mech=false){
     checkpoint={i,crossing,mech,choice:status.choice,kills:state.kills,hp:team.map(s=>s.hp),saved:{...status.saved}};
-    try{localStorage.setItem(saveKey,JSON.stringify(checkpoint));}catch{}
+    try{localStorage.setItem(saveSlot(chapter),JSON.stringify(checkpoint));}catch{}
   }
   function end(){
     if(cut===0||cut===6)foley.close();
@@ -318,34 +313,47 @@ export async function createStory(g){
     $('grenadeControl').remove();
     document.querySelector('.grenadeAmmo').hidden=true;
     $('panelTitle').innerHTML='LAST<br><em>BASTION</em>';
-    $('panelKicker').textContent=second?'ATLAS II   /   INTO THE SWARM':'VESPER   /   ELEVEN SEATS';
-    $('briefTips').textContent=(rehearsal?controls:tip)+' Enter skips a cinematic.';
+    $('panelKicker').textContent=chapter?chapter.type.toUpperCase()+'   /   '+chapter.name.toUpperCase():'VESPER   /   ELEVEN SEATS';
+    if(chapter)$('panelText').textContent=chapter.goal;
+    $('briefTips').textContent=(chapter?.mech?controls:tip)+' Enter skips a cinematic.';
     $('stationControl').insertAdjacentHTML('beforebegin','<span><b>4</b> Comet · wave 4</span><span><b>5</b> Hades · waves 4–5</span>');
     $('stationControl').innerHTML='<b>E</b> Take / leave turret';
     $('objective').textContent='Answer the distress signal.';
-    if(checkpoint){
-      const reset=document.createElement('button');reset.id='restart';reset.textContent=second?'REPLAY ATLAS II':rehearsal?'REPLAY ATLAS':'NEW STORY';
-      reset.onclick=()=>{checkpoint=null;$('primary').click();};
-      $('primary').after(reset);
-    }
   }
   function button(){
-    if(!checkpoint)return second?'PLAY ATLAS II':rehearsal?'BOARD STORMBREAKER':'ANSWER DISTRESS CALL';
+    if(!checkpoint)return chapter?'PLAY MISSION':'START STORY';
+    if(checkpoint.mech==='loom'||checkpoint.mech==='leviathan')return 'RESUME LEVIATHAN';
+    if(checkpoint.mech==='rout')return 'RESUME DUST RUN';
+    if(checkpoint.mech==='storm')return 'RESUME · DOWNWIND';
+    if(checkpoint.mech==='convoy')return 'RESUME · REAR GUARD';
     if(checkpoint.mech==='return')return 'RESUME ATLAS II · RETREAT';
     if(checkpoint.mech==='outbound')return 'RESUME ATLAS II · SEVEN';
-    if(checkpoint.mech)return second?'PLAY ATLAS II':'RESUME ATLAS';
+    if(checkpoint.mech)return checkpoint.mech==='blackout'?'RESUME ATLAS II':'RESUME ATLAS';
     if(checkpoint.crossing)return 'RESUME RETREAT';
     return checkpoint.i===5?'RESUME EXTRACTION':'RESUME WAVE 0'+(checkpoint.i+1);
   }
   function ready(){
     $('primary').textContent=button();
+    menuControls=missionMenu(chapter,checkpoint,(selection,saved=null)=>{
+      chapter=selection;checkpoint=saved;
+      $('primary').click();
+    });
     $('loadStatus').textContent='↑ ↓ MOVE   ← → AIM  ·  SPACE FIRE  ·  ESC CONTROLS';
     $('primary').focus();
   }
   function start(){
     mute();
-    document.body.classList.remove('cover');$('restart')?.remove();
-    if(!checkpoint){if(rehearsal)begin(2,true,second?'blackout':true);else begin(0);return;}
+    document.body.classList.remove('cover');menuControls?.remove();
+    if(!checkpoint){
+      if(!chapter){begin(0);return;}
+      const {wave,mech,crossing}=chapter;
+      // Later starts include the restored power line. Optional aid rewards are earned in play.
+      if(wave>=2||['return','rout','convoy','loom','leviathan'].includes(mech))status.saved.substation=true;
+      if(mech){begin(2,true,mech);return;}
+      deploy(wave,!!crossing);
+      if(crossing){depot.start(false);retreat.start(true);}
+      return;
+    }
     status.saved={...checkpoint.saved};state.kills=checkpoint.kills;team.forEach((s,i)=>s.hp=checkpoint.hp[i]);
     const {i,crossing,choice}=checkpoint;
     if(checkpoint.mech){begin(2,true,checkpoint.mech);return;}
@@ -353,11 +361,11 @@ export async function createStory(g){
     if(crossing){depot.start(false);retreat.start(true);}
   }
   function finish(){
-    try{localStorage.removeItem(saveKey);}catch{}
+    try{localStorage.removeItem(saveSlot(chapter));}catch{}
     document.body.classList.remove('cinematic');document.body.classList.add('memorial');
     cut=-1;music.music.duck(.6);$('panelText').style.whiteSpace='normal';
   }
-  return {team,status,combat,comet,hades:battle.hades,get kit(){return loadout;},prime(){film.prime();atlas.prime();},warmup:battle.warmup,blood:battle.blood,update,pause,mute,hud,input,names,get tip(){return atlas.active?controls:tip;},menu,ready,start,advance,finish,assist:.19,
+  return {team,status,combat,comet,hades:battle.hades,get kit(){return loadout;},prime(){film.prime();atlas.prime();},warmup:battle.warmup,blood:battle.blood,update,pause,mute,hud,input,names,get tip(){return atlas.active?atlas.tip||controls:tip;},menu,ready,start,advance,finish,assist:.19,
     get cutting(){return cut>=0||directed();},get cut(){return cut;},get time(){return t;},get remaining(){return battle.remaining;},
     stop(){battle.hades.reset();comms.clear();battle.voices.clear();reaver.reset();sounds.stopFire();},rescue:battle.rescue,breakLeg:battle.breakLeg,shatter:battle.shatter,hint:()=>status.phase==='retreat'&&status.wave===2&&player.z>=status.front+34.5?
       (status.clear?'HOLD H · DROP BRIDGE '+Math.floor(status.release*100)+'%':'COVER THE CROSSING'):depot.hint()||battle.hint(),treat:dt=>battle.treat(dt),equipped,render:()=>atlas.active?atlas.render():directed()?retreat.render():film.render(),battlefield:()=>film.battlefield(battle.hades.effect),

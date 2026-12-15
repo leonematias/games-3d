@@ -1,3 +1,4 @@
+import {convoy} from './convoy.js';
 import * as T from 'three';
 import {foundry,colossus} from './foundry.js';
 import {marine,pivot,walker} from './walkers.js';
@@ -6,6 +7,7 @@ import {atlasBattle} from './atlas-battle.js';
 import {atlasAudio} from './atlas-audio.js';
 import {assembly,finish} from '../finish.js';
 import {bend} from './passengers.js';
+import {fitSuit} from './powered-suit.js';
 
 const V=T.Vector3,{PI,sin,cos}=Math,smooth=T.MathUtils.smoothstep;
 const $=id=>document.getElementById(id);
@@ -22,7 +24,7 @@ function chute(seat,g){
   return rig;
 }
 
-export async function atlasChapter(g,team,film,casualty,status,complete,voices,checkpoint){
+export async function atlasChapter(g,team,film,casualty,status,complete,voices,checkpoint,bank){
   const audio=await atlasAudio(g);
   const {camera,keys}=g;
   const field=foundry(g,film),{scene,blasts,hot}=field;
@@ -30,12 +32,17 @@ export async function atlasChapter(g,team,film,casualty,status,complete,voices,c
   const [me,reed]=frames,p=me.root.position,r=reed.root.position;
   const runners=team.filter(s=>s.index!==1).map(s=>({...marine(scene,s,'run'),span:2}));
   const vale=marine(scene,team[4],'idle'),canopy=chute(me.seat,g);
+  // Vale stands on foot in both the motor pool and the rescue close-up.
+  // Give the film double the squad's stance and joint lengths as well.
+  vale.soldier=vale.root;vale.index=team[4].index;vale.pose='idle';
+  fitSuit(vale,vale.mixer.getRoot());
   const giants=Array.from({length:3},()=>colossus(scene,g.environment));
   const mic=new T.PointLight(0xff8533,0,2);
   scene.add(mic);
   const bugs=[],wave=Array.from({length:212},(_,i)=>({...field.swarm.make(i%5?'small':'medium',i),active:true}));
   const site=substation(g,film,field);
   const battle=atlasBattle(g,field,audio,frames,runners,giants,bugs,fail,transition,voices,site);
+  const rescue=convoy(g,field,site,audio,bank,team,bugs,voices,shot,recover,fail);
   const {fx,score}=audio;
   let phase='',time=0,clock=0,flash=0,fade=1,focus=9;
   function shot(eye,look,fov=44,roll=0){
@@ -45,6 +52,7 @@ export async function atlasChapter(g,team,film,casualty,status,complete,voices,c
   // A separate sunset scene has its own light and shadow setup. Exercise the
   // real batches once here without touching the input, score or checkpoint.
   function prime(){
+    g.music.music.preload(['mars-shooter/leviathan']).catch(()=>{});
     const view=camera.clone(false);
     view.position.set(3,6,19);view.lookAt(0,2,0);
     p.set(-3,0,8);r.set(4,0,4);
@@ -61,7 +69,9 @@ export async function atlasChapter(g,team,film,casualty,status,complete,voices,c
     site.show(true);site.beast.root.visible=true;
     view.position.set(-10,9,-117);view.lookAt(-12,5,-139);
     film.grade(scene,view,20,0,0,0,true);
-    site.show(false);site.beast.root.visible=false;
+    site.beast.root.visible=false;
+    rescue.prime(view,()=>film.grade(scene,view,12,0,0,0,true));
+    site.show(false);
     canopy.visible=giants[0].root.visible=false;
     field.clear();field.begin(0);field.finishFrame(0,0,[],frames,[]);
   }
@@ -73,14 +83,19 @@ export async function atlasChapter(g,team,film,casualty,status,complete,voices,c
     for(const a of runners)a.root.visible=false;
     p.set(-3,0,12);r.set(3,0,12);
     for(const m of frames){m.hp=100;m.span=9;}
-    if(leg==='blackout'){vale.root.visible=false;interlude(false);}
+    if(leg==='rout'){
+      site.show(true);vale.root.visible=false;$('slate').style.opacity=0;
+      for(const n of site.nodes)n.broken=true;
+      rout();
+    }else if(['storm','convoy','loom','leviathan'].includes(leg))recover(leg);
+    else if(leg==='blackout'){vale.root.visible=false;interlude(false);}
     else if(leg==='outbound'||leg==='return')fight(leg);
     else bay(0,0);
   }
   function bay(t,dt){
     const rise=smooth(t,10.45,14.84),seal=smooth(t,15.36,16.63),wake=smooth(t,16,18);
     $('slate').style.opacity=Math.min(1,t,4-t);
-    fade=smooth(t,0,.71);vale.mixer.update(dt);
+    fade=smooth(t,0,.71);vale.suit.restore();vale.mixer.update(dt);vale.ready(dt);
     vale.bone('Head').rotation.y=.57*sin(t*.96);
     for(const [i,m] of frames.entries()){
       m.root.rotation.y=(i?.153:-.153)*(1-rise);
@@ -138,7 +153,8 @@ export async function atlasChapter(g,team,film,casualty,status,complete,voices,c
       const leg=phase==='blackout'?'outbound':'return';
       checkpoint(leg);fight(leg);return;
     }
-    if(phase==='rout'){finish();return;}
+    if(phase==='rout'){recover('storm');return;}
+    if(phase==='returning'){finish();return;}
     const leg=battle.report.leg;
     if(leg==='return')rout();else interlude(leg==='outbound');
   }
@@ -279,13 +295,13 @@ export async function atlasChapter(g,team,film,casualty,status,complete,voices,c
     }
     if(t>=19.78){
       const v=me.seat.position;
-      // Ballistic rise into the webbing, then a much slower drift onto the inner parapet.
-      const h=air<3?3+21.6*air-3.6*air*air:35.4-(air-3)*2.92;
-      v.set(-2+sin(air*.42)*2.29*(1-smooth(air,10,13.8)),Math.max(4.14,h),8+Math.min(31,air*2.28));
+      // The gust catches the canopy and carries it out past the fallen pylons.
+      const h=air<3?3+21.6*air-3.6*air*air:35.4-(air-3)*3.16;
+      v.set(-2+sin(air*.42)*2.29*(1-smooth(air,10,13.8)),Math.max(.42,h),8+Math.min(7,air*2.28)-209*smooth(t,23.6,34.08));
       me.seat.rotation.set(-.19+.17*sin(air*2),sin(air*.71)*.76,.46*(1-launch)+sin(air*1.86)*.19);
       v.lerp(launchPoint,1-launch);
       me.seat.quaternion.slerp(launchRotation,1-launch);
-      canopy.visible=deploy>0&&air<13.81;canopy.scale.setScalar(deploy);
+      canopy.visible=deploy>0&&air<14.04;canopy.scale.setScalar(deploy);
       if(air<1.29)field.rod(v,new V(-2,1,8),.29*(1-launch)+.088,hot);
     }
     if(cross(20.09)){fx('blast');flash=.59;blasts.burst(new V(-2,2,8),1.61);}
@@ -309,34 +325,72 @@ export async function atlasChapter(g,team,film,casualty,status,complete,voices,c
     }else if(t<22.72)shot([6,4.6+v.y*.54,12],[v.x,v.y+.4,v.z],57,-.24);
     else if(t<24.7)shot([v.x-11,v.y+3,v.z+12],[v.x,v.y+4,v.z],54,.14);
     else if(t<29.14)shot([14+air,35,28+air],[-1,2,6+smooth(t,26.5,29)*14],54,-.13);
-    else if(t<33.84)shot([v.x+3.08,v.y+1.73,v.z-3.51],[v.x,v.y+1.31,v.z],29,-.09);
     else{
-      if(cross(33.84)){fx('step');flash=.296;me.seat.visible=false;}
-      const up=smooth(t,38.31,40.78),reach=smooth(t,36.28,38.34);
-      vale.root.visible=true;vale.root.position.set(-2,4,38.53);vale.root.rotation.y=.02;
-      vale.mixer.setTime(t);vale.bone('Spine').rotateX(.36*reach*(1-up));
-      bend(vale.bone('RightArm'),vale.bone('RightForeArm'),new V(-.08,-1,.24+reach*1.36));
-      bend(vale.bone('RightForeArm'),vale.bone('RightHand'),new V(.13,-.55*reach,.73));
-      shot([-2.24,4.39+1.32*up,40.11+.21*up],[-2,5.32+.31*up,38.56],58,.42*(1-up));
+      const settle=smooth(t,32.5,34.22);
+      shot([v.x+4.62,v.y+1.71+1.35*settle,v.z-5.31],[v.x,v.y+1.48,v.z],44,-.12+.11*settle);
+      rescue.flight(t,v);
+      if(cross(34.08)){fx('step');flash=.48;}
+      fade=1-smooth(t,34.15,34.58);
     }
   }
+  function recover(next){
+    keys.clear();audio.quiet();audio.underwater(false);battle.hide();
+    phase=next;time=0;fade=1;flash=mic.intensity=0;
+    if(next==='returning'){
+      rescue.hide();site.show(true);score('one-seat',.61);arrival(0,0);return;
+    }
+    if(['storm','convoy','loom','leviathan'].includes(next)){
+      casualty(1,true);casualty(5,true);checkpoint(next);
+    }
+    for(const actor of [...frames,...giants,...runners,vale])actor.root.visible=false;
+    me.seat.visible=canopy.visible=false;
+    rescue.enter(next);rescue.update(0,0);
+  }
+  function arrival(age,dt){
+    // Keep the original edit timings relative to Vale's first word.
+    const t=age+33.6;
+    if(age===0)audio.say('tanks',0);
+    if(age>=3.7&&age-dt<3.7)audio.say('hand',age);
+    fade=1-smooth(t,40.61,41.68);
+    site.draw(t,new V(-2,4,38.53),1,true);
+    const up=smooth(t,38.31,40.78),reach=smooth(t,36.28,38.34);
+    vale.root.visible=true;vale.root.position.set(-2,4,38.53);vale.root.rotation.y=.02;
+    const lean=reach*(1-up);
+    vale.suit.restore();vale.mixer.setTime(t);vale.ready(dt,{brace:lean,look:0});
+    vale.bone('Spine').rotateX(.23*lean);
+    vale.bone('Spine2').rotateY(-.18*lean);
+    vale.bone('Head').rotateX(.38*(1-up));
+    bend(vale.bone('RightArm'),vale.bone('RightForeArm'),new V(-.43,-1,.22+reach*.91));
+    bend(vale.bone('RightForeArm'),vale.bone('RightHand'),new V(.32,-.36-.37*reach,.76));
+    bend(vale.bone('LeftArm'),vale.bone('LeftForeArm'),new V(.38+.18*lean,-1,-.19));
+    bend(vale.bone('LeftForeArm'),vale.bone('LeftHand'),new V(-.09,-1,.32));
+    vale.suit.armor(lean);
+    shot([-2.24,4.39+1.32*up,40.11+.21*up],[-2,5.32+.31*up,38.56],58,.42*(1-up));
+  }
   function close(){
-    battle.hide();keys.clear();audio.quiet();audio.underwater(false);
+    rescue.hide();battle.hide();keys.clear();audio.quiet();audio.underwater(false);
     phase='';field.clear();$('slate').style.opacity=0;
   }
   function finish(){
     close();casualty(1,true);casualty(5,true);complete();
   }
   function fail(message){
+    const retry=rescue.active?'RETRY ESCAPE':'RETRY ATLAS';
     close();phase='lost';status.failure=message;
     document.body.classList.remove('cinematic');g.hurt(200);
-    $('primary').textContent='RETRY ATLAS';
+    $('primary').textContent=retry;
   }
   function update(dt){
     if(dt<=0)return;
     const prev=time;clock+=dt;time+=dt;field.begin(dt);
     flash=Math.max(0,flash-dt*2.73);audio.update(time);
-    if(phase==='play'){
+    if(rescue.active){
+      rescue.update(time,dt);
+      if(phase==='lost')return;
+    }else if(phase==='returning'){
+      if(time>=8.1){finish();return;}
+      arrival(time,dt);
+    }else if(phase==='play'){
       battle.update(dt);
       if(phase==='lost')return;
       if(phase==='play')battle.hud();
@@ -348,12 +402,13 @@ export async function atlasChapter(g,team,film,casualty,status,complete,voices,c
         if(time>=21)transition();else blackout(time,dt);
       }else if(phase==='ridge'){
         if(time>=17)transition();else ridge(time,dt);
-      }else if(time>=41.7){finish();return;}else exit(time,dt);
+      }else if(time>=34.6)recover('storm');else exit(time,dt);
     }
-    field.finishFrame(dt,clock,bugs,frames,runners);
+    field.finishFrame(dt,clock,bugs,frames,runners,rescue.active?camera.position:undefined);
   }
   function input(code){
-    if(phase==='play'){
+    if(rescue.active)rescue.input(code);
+    else if(phase==='play'){
       if(code==='Digit5')battle.thunderclap();
       else if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(code))keys.add(code);
     }else if(code==='Enter'){
@@ -362,6 +417,7 @@ export async function atlasChapter(g,team,film,casualty,status,complete,voices,c
     return true;
   }
   return {start,prime,update,input,resume:audio.resume,get active(){return !!phase;},get phase(){return phase;},
-    get report(){return battle.report;},get time(){return time;},
-    render(){film.grade(scene,camera,focus,clock,flash,fade,phase==='play');}};
+    get tip(){return rescue.active?rescue.tip:null;},
+    get report(){return rescue.active?rescue.report:battle.report;},get time(){return time;},
+    render(){film.grade(scene,camera,focus,clock,flash,fade,phase==='play'||rescue.live);}};
 }

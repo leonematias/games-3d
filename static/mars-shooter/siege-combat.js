@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-import {turretEffects} from './turret-fx.js';
+import {turretEffects,heavyMG} from './turret-fx.js';
 import {sides} from './spaceport.js';
 import {startRun,advanceRun} from './crew-resupply.js';
 
@@ -107,13 +107,13 @@ export function siegeCombat({radio,scene,world,enemies,player,state,sounds,fx,da
     }
     const end=origin.clone().addScaledVector(dir,nearest);
     if(orb&&(s.flame||orb.mesh.position.distanceTo(origin)<nearest)){end.copy(orb.mesh.position);pop(orb);}
-    else if(victim)damageEnemy(victim,heavy?68:42,victim.aimPoint(),'rifle',origin,manual);
+    else if(victim)damageEnemy(victim,heavy?heavyMG.damage:42,victim.aimPoint(),'rifle',origin,manual);
     const muzzle=s.muzzle.getWorldPosition(new THREE.Vector3());
     // Clip the stream at physical cover before emitting the moving flame.
     if(s.flame){for(let d=.3;d<nearest;d+=.7){const sample=muzzle.clone().addScaledVector(dir,d);if(world.isSolid(sample)){end.copy(sample);break;}}}
     effects.shot(s,end);
     const offset=s.pivot.position.clone().sub(player),distance=offset.length();
-    if(heavy)sounds.turretGun(1.06,s.muzzle.position.x*.46);
+    if(heavy)heavyMG.sound(sounds,s.muzzle);
     else if(s.audioTimer<=0){
       const gain=.73/(1+distance*.068),pan=THREE.MathUtils.clamp(offset.dot(earRight)/(distance||1),-.85,.85);
       if(s.flame)sounds.turretFlame(gain,pan,s.index);else sounds.turretGun(gain,pan);
@@ -123,8 +123,8 @@ export function siegeCombat({radio,scene,world,enemies,player,state,sounds,fx,da
     if(heavy){
       // Carry fractional frames through a sustained burst, never accumulate
       // time while idle or inherit the crew's pause between salvos.
-      s.cooldown+=1/18;
-      state.blastShake=Math.max(state.blastShake,.146);
+      s.cooldown+=heavyMG.interval;
+      state.blastShake=Math.max(state.blastShake,heavyMG.shake);
     }else{
       s.salvo=((s.salvo||0)+1)%3;s.cooldown=s.flame?.20:s.salvo?.09:.34;
     }

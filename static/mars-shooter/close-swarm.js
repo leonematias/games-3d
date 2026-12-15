@@ -1,10 +1,10 @@
-// Render the nearest bugs with the canyon character rigs. The swarm actors still
+// Render the nearest bugs with animated rigs. The swarm actors still
 // own navigation, damage and hit volumes, including when a rig changes hands.
-export function createCloseSwarm(scene,actors){
+export function createCloseSwarm(scene,actors,limits={small:2,medium:2}){
   const pools=new Map();
   for(const type of ['small','medium']){
     const slots=[];
-    for(let i=0;i<2;i++){
+    for(let i=0;i<limits[type];i++){
       const rig=actors.spawnEnemy(type,i);
       rig.root.name='CloseSwarm_'+rig.preset;
       rig.root.visible=false;
@@ -20,10 +20,13 @@ export function createCloseSwarm(scene,actors){
         if(enemy.type!==type||enemy.hp<=0||!enemy.active||!enemy.instanced)continue;
         const distance=enemy.root.position.distanceToSquared(player);
         // Give an existing assignment a small margin at the visibility boundary.
-        if(distance<(enemy.detailed?16:14)**2)candidates.push({enemy,distance:distance*(enemy.detailed?.82:1)});
+        if(distance<(enemy.detailed?16:14)**2)candidates.push({
+          enemy,distance:distance*(enemy.detailed?.82:1),near:distance<(enemy.detailed?10:8)**2
+        });
       }
       candidates.sort((a,b)=>a.distance-b.distance);
-      const selected=candidates.slice(0,slots.length).map(candidate=>candidate.enemy);
+      // Reserve extra infantry slots for bugs immediately around the player.
+      const selected=candidates.filter((c,i)=>i<2||c.near).slice(0,slots.length).map(c=>c.enemy);
       for(const slot of slots){
         if(slot.enemy&&!selected.includes(slot.enemy)){
           slot.enemy.detailed=false;slot.enemy=null;slot.rig.root.visible=false;

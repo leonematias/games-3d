@@ -15,7 +15,7 @@ const ENEMY_PRESETS = [
   {type:'worm',id:'mars-rift-worm',name:'Rift Worm',span:6.5,hitRadius:.75,hp:240,speed:7,damage:22,reach:3.6},
 ];
 
-export async function loadActors(environment,{defense=false}={}) {
+export async function loadActors(environment,{defense=false,narrative=false}={}) {
   const loader=new GLTFLoader();
   const creatures=await Promise.all(ENEMY_PRESETS.map(p=>(!defense&&['spitter','boss'].includes(p.type))?Promise.resolve(null):loader.loadAsync(`/games-3d/character/api/characters/${p.id}/glb`)));
   for(const creature of creatures.filter(Boolean))creature.scene.traverse(n=>{
@@ -25,7 +25,7 @@ export async function loadActors(environment,{defense=false}={}) {
     // Chitin needs broad reflections to remain legible inside the shaded canyon.
     for(const material of [n.material].flat()){material.envMap=environment;material.envMapIntensity=1.5;}
   });
-  const dress=monsterSkins(environment);
+  const dress=monsterSkins(environment,narrative);
   function spawnEnemy(type,index,{healthScale=1,speedScale=1}={}) {
     const variant=ENEMY_PRESETS.findIndex(p=>p.type===type),preset=ENEMY_PRESETS[variant],creature=creatures[variant];
     const hp=Math.ceil(preset.hp*healthScale/12)*12;
@@ -57,7 +57,11 @@ export async function loadActors(environment,{defense=false}={}) {
       for(let i=0;i<legs.length;i++)legs[i].scale.setScalar(i<count?.001:1);
     }
     function aimPoint(){root.updateMatrixWorld(true);return thorax.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,.08,0));}
-    function mouthPoint(){return head.getWorldPosition(new THREE.Vector3());}
+    // Follow the new throat opening in the head's local frame. The projectile
+    // still uses the original thorax position for its simulated path.
+    const throat=narrative&&type==='spitter'
+      ?head.worldToLocal(model.localToWorld(new THREE.Vector3(0,.78,1.13))):null;
+    function mouthPoint(){return throat?head.localToWorld(throat.clone()):head.getWorldPosition(new THREE.Vector3());}
     function hitPoints(){root.updateMatrixWorld(true);return ['worm','boss'].includes(type)?[head,thorax,...(tail?[tail]:[])].map(b=>b.getWorldPosition(new THREE.Vector3())):[aimPoint()];}
     const footPoint=new THREE.Vector3();
     function ground(terrain){

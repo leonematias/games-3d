@@ -1,3 +1,4 @@
+import {bridgeRelease} from './fixtures.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -171,12 +172,8 @@ export function buildLines(g,team,status,combat,comms,texture){
       box(rust,x+a*1.6,.33,b*1.55,.26,.98,.84);
     }
   });
-  const release=fit(group(2,d,-21.3),box=>{
-    box(steel,0,.65,0,.53,1.3,.57);
-    box(rust,0,1.12,0,.89,.38,.69);
-    box(blue,0,1.38,0,.76,.17,.52);
-  });
-  stencil(release,'H   /   DROP',0,1.93,-.29,2.64,Math.PI);
+  const release=group(2,d,-21.3);
+  const press=bridgeRelease(release,g.environment);
   const reactor=fit(group(0,d,0),box=>{
     box(steel,0,.78,0,2,1.56,1.2);
     for(let j=-3;j<=3;j++)box(blue,j*.21,.88,0,.097,.59,1.27);
@@ -320,6 +317,6 @@ export function buildLines(g,team,status,combat,comms,texture){
     if(repair>=2){status[key]=90;repair=0;sounds.pickup();sync();toast(key.toUpperCase()+' RESTORED');}
     return true;
   }
-  return {start,place,collapse,drop,release,hit,point,update,tick,interact,works,
+  return {start,place,collapse,drop,release,press,hit,point,update,tick,interact,works,
     hint:()=>fix()?'HOLD H · REPAIR '+fix().toUpperCase()+' '+Math.floor(repair*50)+'%':''};
 }

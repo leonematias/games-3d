@@ -1,3 +1,4 @@
+import {padRelay} from './fixtures.js';
 import * as T from 'three';
 import {hazards} from './hazards.js';
 
@@ -7,6 +8,7 @@ export function mission(g,team,status,combat,comms,casualty){
   const {player,world,state,keys,toast,sounds,scene}=g,fort=world.colony;
   const {say}=comms,field=hazards(g);
   const switchAt=new T.Vector3(7,fort.floor,0),pad=new T.Vector3(0,fort.floor,0);
+  const strength=padRelay(fort,g.environment);
   const marker=new T.Group();scene.add(marker);marker.visible=false;
   const glow=new T.MeshBasicMaterial({color:0x6dfbff,transparent:true,depthWrite:false});
   const circle=new T.Mesh(new T.RingGeometry(1.65,1.8,48),glow);circle.rotation.x=-Math.PI/2;
@@ -26,6 +28,7 @@ export function mission(g,team,status,combat,comms,casualty){
       pad:false,goal:null,interacting:false,fallback:false,north:false});
     field.damage(i,0);fort.breach(1,0);fort.breach(0,w?0:1);
     station.visible=i===3;
+    strength(w?100:0);
     if(i>=5)fort.beacon.color.setHex(w?0x69fcff:0x332223);
   }
   function fall(n){
@@ -99,11 +102,13 @@ export function mission(g,team,status,combat,comms,casualty){
       if(status.north)fort.breach(0,T.MathUtils.smoothstep(t,status.north,status.north+1.4));
       cue(wave.duration-60,'minute',4);cue(wave.duration-8,'lock',5);
       if(left<60)fort.arrival(270+(60-left)*.15);
+      strength(status.signal);
       const flicker=left<12||status.signal<45;
       fort.beacon.color.setHex(flicker&&Math.sin(t*13)<-.3?0x143241:0x66faff);
     }
     status.goal=i===3&&status.breach&&!status.sealed?switchAt:
       i===4&&status.fallback&&!status.pad?pad:i===5?fort.intel:null;
+    beam.visible=i!==5;
     marker.visible=!!status.goal;
     if(marker.visible){
       marker.position.copy(status.goal);marker.position.y+=.21;

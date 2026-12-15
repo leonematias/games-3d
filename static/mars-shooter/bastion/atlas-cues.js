@@ -223,5 +223,33 @@ export const cues = {
     "Come on, skipper. We still need you.",
     88.37063,
     2.83742
+  ],
+  "scatter": [
+    -1,
+    "Park",
+    "Why are they running away?",
+    91.40804,
+    1.71796
+  ],
+  "monster": [
+    -1,
+    "Park",
+    "Oh, hell no! Shoot that thing!",
+    93.326,
+    2.48033
+  ],
+  "caught": [
+    -1,
+    "Park",
+    "I can't shake it!",
+    96.00633,
+    1.62662
+  ],
+  "driving": [
+    -1,
+    "Park",
+    "I'm never driving again.",
+    97.83296,
+    2.64092
   ]
 };

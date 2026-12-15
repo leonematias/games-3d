@@ -1,5 +1,5 @@
 import {createHades} from './hades.js';
-import {specialize} from './broods.js';
+import {specialize,poseBrood} from './broods.js';
 import {acidSpit} from '../acid.js';
 import {ichor} from './ichor.js';
 import {bugVoices} from './voices.js';
@@ -38,6 +38,12 @@ export function animate(s,name,instant=false){
   s.mixer.update(0);
 }
 
+// The interact clip normally releases the switch after each tap. Stay in
+// its contact frames while Vale holds the relay through the two cutaways.
+export function holdContact(vale,time){
+  if(vale.pose==='interact')vale.action.time=Math.min(vale.action.time,.56+.074*Math.sin(3*time));
+}
+
 export function platoon(scene,fort){
   const team=[...fort.turrets],source=team[0];
   for(let i=4;i<10;i++){
@@ -67,7 +73,7 @@ export function createBattle(g,team,combat,status,reaver,comms,casualty,lines,de
   const crew=squad(g,team,status,combat,comms,animate);
   const objective=mission(g,team,status,combat,comms,casualty);
   const {scene,world,actors,state,enemies,player,damageEnemy,fx,sounds,hurt,toast,keys}=g;
-  const fort=world.colony,swarm=createSwarm(scene,160,true),close=createCloseSwarm(scene,actors);
+  const fort=world.colony,swarm=createSwarm(scene,160,true),close=createCloseSwarm(scene,actors,{small:6,medium:3});
   const acid=acidSpit(scene,world,g.camera);
   const reserve=new Map(),impact=impacts(g,status);
   function recycle(e){
@@ -209,7 +215,6 @@ export function createBattle(g,team,combat,status,reaver,comms,casualty,lines,de
     }
   }
   function advanceBug(e,dt){
-    if(e.growth?.visible)e.growth.position.y=.085*Math.sin(11*age+e.index);
     const retreat=status.phase==='retreat';
     const p=e.root.position,boss=e.type==='boss',heavy=e.type==='large';
     e.flinch=Math.max(0,e.flinch-dt);
@@ -228,7 +233,7 @@ export function createBattle(g,team,combat,status,reaver,comms,casualty,lines,de
     if(e.stage==='dig'){
       if(e.dig>.94&&e.dig-dt<=.94)impact.erupt(p.clone().setY(fort.floor),1.55);
       e.dig-=dt;p.y=fort.floor-3.4*THREE.MathUtils.smoothstep(e.dig,0,.89);
-      if(e.dig<=0){e.stage='yard';e.play('attack');state.blastShake=.46;}
+      if(e.dig<=0){e.stage='yard';e.strikeUntil=state.time+.72;e.play('attack');state.blastShake=.46;}
       return;
     }
     const speed=(status.suppress>age?.54:1)*(e.flinch>.09?1:boss?3.2:heavy?4:4.5+e.index%4*.38)/(1+e.lostLegs*.31);
@@ -269,7 +274,7 @@ export function createBattle(g,team,combat,status,reaver,comms,casualty,lines,de
     }
     if(e.type==='spitter'&&e.cooldown<=0&&p.distanceTo(player)>5&&p.distanceTo(player)<42&&world.clearLine(e.aimPoint(),player)){
       acid.launch(e,player,14);
-      e.cooldown=4;sounds.spit();
+      e.cooldown=4;e.strikeUntil=state.time+.48;sounds.spit();
     }
     if(e.stage==='approach'){
       const gate=e.side===1&&status.breach||e.side===0&&status.north;
@@ -475,6 +480,7 @@ export function createBattle(g,team,combat,status,reaver,comms,casualty,lines,de
     }
     for(let i=enemies.length-1;i>=0;i--){
       const e=enemies[i];if(e.hp>0)advanceBug(e,dt);
+      if(e.flexing)poseBrood(e,state.time);
       if(e===reaver.actor)reaver.update(dt);else voices.update(e);
       if(e.burn>0)impact.burn(e,dt);
       if(e.hp<=0){
@@ -488,6 +494,7 @@ export function createBattle(g,team,combat,status,reaver,comms,casualty,lines,de
         enemies.splice(i,1);recycle(e);
       }
     }
+    if(status.wave===5)holdContact(team[4],state.time);
     // Sample once, after the squad has moved and the turrets have turned.
     for(const s of team){
       if(!s.soldier.visible)continue;

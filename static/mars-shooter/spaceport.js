@@ -94,12 +94,14 @@ export async function buildSpaceport(scene,terrain,environment,story=false){
   await outfitCrew(turrets,environment);
   if(!story)dressCrew(turrets,environment);
   const intel=new THREE.Vector3(-10,floor,-5);
-  mesh(root,new THREE.CylinderGeometry(1.3,1.55,.42,8),armor,intel.x,.21,intel.z);
-  mesh(root,new THREE.CylinderGeometry(.78,1.03,1.3,8),dark,intel.x,1,intel.z);
-  for(const y of [.65,1.04,1.44])mesh(root,new THREE.CylinderGeometry(.95,.95,.10,8),cyan,intel.x,y,intel.z);
   const beacon=cyan.clone();
-  const crystal=mesh(root,new THREE.OctahedronGeometry(.77),beacon,intel.x,2.22,intel.z);crystal.scale.y=1.38;
-  label(root,story?'PAD RELAY':'INTEL VAULT',intel.x,1.23,intel.z+1.02,2.3,.56);
+  if(!story){
+    mesh(root,new THREE.CylinderGeometry(1.3,1.55,.42,8),armor,intel.x,.21,intel.z);
+    mesh(root,new THREE.CylinderGeometry(.78,1.03,1.3,8),dark,intel.x,1,intel.z);
+    for(const y of [.65,1.04,1.44])mesh(root,new THREE.CylinderGeometry(.95,.95,.10,8),cyan,intel.x,y,intel.z);
+    const crystal=mesh(root,new THREE.OctahedronGeometry(.77),beacon,intel.x,2.22,intel.z);crystal.scale.y=1.38;
+    label(root,'INTEL VAULT',intel.x,1.23,intel.z+1.02,2.3,.56);
+  }
   mesh(root,new THREE.CylinderGeometry(7.8,8,.16,12),dark,0,0,0);
   for(let i=0;i<12;i++){const angle=i*Math.PI/6;const lamp=box(root,cyan,Math.sin(angle)*7.4,.12,Math.cos(angle)*7.4,1.7,.07,.15);lamp.rotation.y=angle;}
   label(root,'PAD  04',0,.11,0,6,1.5).rotation.x=-Math.PI/2;

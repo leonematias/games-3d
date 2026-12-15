@@ -18,7 +18,11 @@ export function storyMix(){
   sum.connect(filter('highpass',29,.68)).connect(ceiling).connect(output).connect(context.destination);
 
   const voice=gain(),effects=gain(),creatures=gain(),score=gain();
-  const focus=[effects,creatures,score].map(n=>{
+  // Keep scene balance independent of the temporary speech duck.
+  const effectsTrim=gain();
+  effects.connect(effectsTrim);
+  function trimEffects(level){effectsTrim.gain.setTargetAtTime(level,context.currentTime,.035);}
+  const focus=[effectsTrim,creatures,score].map(n=>{
     const notch=filter('peaking',2010,.75);
     n.connect(notch).connect(sum);return notch;
   });
@@ -37,5 +41,5 @@ export function storyMix(){
   }
   speech(false);
   function mute(flag){output.gain.setTargetAtTime(flag?0:1,context.currentTime,.009);}
-  return {context,effects,creatures,score,voice,mute,speech};
+  return {context,effects,creatures,score,voice,mute,speech,trimEffects};
 }

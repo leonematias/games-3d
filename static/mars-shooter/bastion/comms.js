@@ -57,5 +57,5 @@ export async function squadRadio(g,bus){
     cancel();lastLevel=lastBreath=-1;
     gain.gain.setTargetAtTime(0,ctx.currentTime,.045);
   }
-  return {say,update,cancel,clear,resume(){lastLevel=-1;},get caption(){return caption;}};
+  return {bank,say,update,cancel,clear,resume(){lastLevel=-1;},get caption(){return caption;}};
 }

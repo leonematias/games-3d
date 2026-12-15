@@ -9,7 +9,8 @@ import * as THREE from 'three';
 import {createEvacuation} from '../evacuation.js';
 import {createBlastEffects} from '../blast-effects.js';
 import {createSwarm} from '../swarm.js';
-import {animate,lost} from './battle.js';
+import {animate,holdContact,lost} from './battle.js';
+import {specialize,poseBrood} from './broods.js';
 import {lens,atmosphere,firestorm} from './photography.js';
 import {textures,dressWall} from './outpost.js';
 import {suitUp,ageMetal} from './wardrobe.js';
@@ -53,7 +54,9 @@ export async function createFilm(g,team,reaver){
     const e=wave.make(i%4?'small':'medium',i);e.active=true;return e;
   });
   const monsters=['small','boss','medium'].map((type,i)=>{
-    const e=actors.spawnEnemy(type,i);extras.add(e.root);e.play('run');return e;
+    const e=actors.spawnEnemy(type,i);extras.add(e.root);
+    if(type==='boss')specialize(e,null);
+    e.play(type==='boss'?'walk':'run');return e;
   });
   const seats=cabin();
   const photo=new THREE.Scene(),print=await new THREE.TextureLoader().loadAsync(new URL('./crew.jpg',import.meta.url).href);
@@ -91,11 +94,12 @@ export async function createFilm(g,team,reaver){
     set=photo;lamp.position.set(-1.7+2*u,1.2,2.3);lamp.intensity=final?6:13;
     frame([-.52+u*.45,.34-u*.29,final?1.7+1.7*u:3.6-u*.94],[0,0,0],43,.095-.075*u);
   }
+  const titanX=-9; // Clear the raised causeway down the center of the approach.
   function swarm(t,count,axis=0){
     for(let i=0;i<count;i++){
       const p=army[i].root,x=(i*37%81)-40,z=-27-((i*31+180-t*4)%42);
       // Leave the Behemoth room to move and keep the lens clear of extras.
-      const lane=!axis&&z>-47&&x>-10&&x<5?x+(x<0?-11:6):x;
+      const lane=!axis&&z>-47&&x>titanX-10&&x<titanX+5?x+(x<titanX?-11:6):x;
       p.position.set(axis?x:lane,0,axis?-58+z+20:z);p.position.y=world.terrain.heightAt(p.position.x,p.position.z);
       p.rotation.y=Math.PI;
     }
@@ -153,6 +157,7 @@ export async function createFilm(g,team,reaver){
     const stage=i===2&&t<4.9?1:i;
     air(t+i*23,stage);wall(t,stage);
     tracks.reset();world.update(g.player,dt,t);
+    if(i===4||i===5)holdContact(team[4],t);
     for(const s of team){
       s.suit.restore();s.mixer.update(dt);
       if(i!==0)s.ready(dt,{station:s.index<4&&s.pivot.visible&&!s.disabled});
@@ -223,15 +228,21 @@ export async function createFilm(g,team,reaver){
       for(const [n,k] of lost[4].entries())impact(.45+n*.65,k);
       if(t<4.7)frame([32-t*2,y+33-t*3,31],[0,d,0],54,-.11);
       else if(t<8.3)portrait(4,(t-4.7)/3.6);
-      else if(t<12.7)frame([-6,y+2.5,-7-t*.07],[-10,y+1.52,-5],33);
-      else if(t<16){
-        beacon();locator.scale.setScalar(2+Math.sin(t*6));frame([-7.2,y+1.7,-6],[-9.4,y+1.3,-4.4],38);
+      else if(t<12.7){
+        const u=smooth(t,8.3,12.7);
+        frame([-3.89-u*.74,y+4.02-u*1.13,-8.38+u*.86],[-10,y+2.65-u*.13,-5],46);
+      }else if(t<16){
+        beacon();locator.scale.setScalar(1.46+.35*Math.sin(t*6));
+        frame([-6.67,y+1.91,-5.82],[-9.4,y+1.34,-4.4],40);
       }else{
         swarm(t,260);const z=-42+2*(t-16);
-        creature(1,0,z,Math.PI,dt);
-        const h=world.terrain.heightAt(0,z),u=smooth(t,16,19);
-        key.position.set(-4,h+5,z+7);key.intensity=39;
-        frame([-6+u*2,h+1.58,z+12-u],[0,h+3.09,z+3.6],42,-.04);
+        creature(1,titanX,z,Math.PI,dt);
+        const titan=monsters[1];
+        titan.cooldown=16.65-t;titan.strikeUntil=t>=16.65?17.42:0;
+        poseBrood(titan,t);
+        const h=world.terrain.heightAt(titanX,z),u=smooth(t,16,19);
+        key.position.set(titanX-4,h+5,z+7);key.intensity=39;
+        frame([titanX-6+u*3,h+1.58,z+16.4-1.6*u],[titanX,h+3.64,z+3.6],42,-.04);
         focus=camera.position.distanceTo(monsters[1].hitPoints()[0])-1;
         if(hit(16.1))sounds.growl();
       }

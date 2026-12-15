@@ -2,7 +2,7 @@ import * as T from 'three';
 import {fronts} from './lines.js';
 import {animate} from './battle.js';
 import {createSwarm} from '../swarm.js';
-import {specialize} from './broods.js';
+import {specialize,poseBrood} from './broods.js';
 
 const V=T.Vector3,smooth=T.MathUtils.smoothstep;
 const $=id=>document.getElementById(id);
@@ -13,7 +13,7 @@ export function withdrawal(g,team,status,lines,battle,film,comms,save,arrive){
   const {world,state,scene,player,face,sounds,keys,music,camera,fx,toast,enemies}=g;
   const fort=world.colony,d=fort.deck,f=fort.floor;
   const digger=g.actors.spawnEnemy('worm',0),rammer=g.actors.spawnEnemy('large',0);
-  specialize(rammer,'ram');
+  specialize(digger,null);specialize(rammer,'ram');
   for(const [e,size] of [[digger,2.6],[rammer,1.84]]){
     scene.add(e.root);e.root.visible=false;e.root.scale.setScalar(size);e.play(e===digger?'attack':'run');
   }
@@ -50,7 +50,7 @@ export function withdrawal(g,team,status,lines,battle,film,comms,save,arrive){
   function run(){
     swarm.draw([],0);rim.intensity=0;comms.clear();digger.root.visible=rammer.root.visible=false;
     film.blasts.update(5);film.reset(i);
-    lines.collapse(i,1);lines.release.visible=!!i;
+    lines.collapse(i,1);lines.release.visible=!!i;lines.press(0);
     for(const s of team){
       s.soldier.position.set((s.index%5-2)*1.35,d,z+5+Math.floor(s.index/5)*3+s.index%3);
       s.soldier.rotation.set(0,0,0);s.hp=Math.max(s.hp,40);s.delay=0;
@@ -82,6 +82,7 @@ export function withdrawal(g,team,status,lines,battle,film,comms,save,arrive){
     if(!i&&near&&across){arrive(1);return;}
     if(!i)return;
     status.release=near&&across&&keys.has('KeyH')?status.release+dt:0;
+    lines.press(status.release);
     if(status.release<1)return;
     status.phase='demolition';drop=true;title('02   /   SPAN RELEASE');
     comms.clear();battle.blood.clear();sounds.impact();music.music.duck(.75,.13);
@@ -118,7 +119,7 @@ export function withdrawal(g,team,status,lines,battle,film,comms,save,arrive){
         p.copy(initial[j]);p.z+=Math.min(4,t*2.1);p.y-=7*fall;e.root.rotation.x=fall*1.25;
       });
       battle.draw(t);runners();
-      if(t<1.05)frame([2.94,d+1.89,-22.94],[2,d+1.45,-21.36],53-t*8);
+      if(t<1.05)frame([2.37-t*.18,d+2.14,-22.88+t*.14],[2,d+1.38,-21.52],49-t*4);
       else if(t<2.73)frame([5+t,d+4.26,-21-t],[0,d-.92,-35],55,-.084);
       else frame([15-t,d+6+t,-27],[0,f,-41],63,.045);
     }else{
@@ -127,6 +128,8 @@ export function withdrawal(g,team,status,lines,battle,film,comms,save,arrive){
       monster.root.position.set(i?0:-15,i?f:f-11+smooth(t,.12,1.8)*14,z+(i?-25+Math.min(21,t*9):-4));
       monster.root.rotation.set(i?-.23*smooth(t,2,2.48):.96-.17*Math.sin(t),Math.PI,i?0:.24*Math.sin(t*2));
       if(!i){
+        digger.strikeUntil=t>=1.4?2.54:0;
+        poseBrood(digger,t);
         // Rise jaw-first through the cut, with the segmented tail still rooted
         // below the trench even at the peak of the strike animation.
         const [head,,tail]=monster.hitPoints();

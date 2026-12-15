@@ -1,4 +1,5 @@
 import {fitSuit} from './powered-suit.js';
+import {removePersonalKit} from './field-gear.js';
 import {setRamp} from '../rescue-craft.js';
 import * as T from 'three';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
@@ -12,6 +13,7 @@ const north=fronts[0];
 
 function standIn(template,parent){
   const soldier=clone(template.soldier);
+  removePersonalKit(soldier);
   parent.add(soldier);
   const model=soldier.getObjectByName('mixamorigHead');
   const mixer=new T.AnimationMixer(soldier);
@@ -27,10 +29,6 @@ export function landing(g,team,soil,frame,key,foley){
   const mass=tide(gear,world,soil);
   const commander=standIn(team[6],gear);
   commander.index=10;fitSuit(commander,commander.soldier.children[0],foley);
-  // The commander has two brass bars instead of a duplicated crew number.
-  commander.soldier.traverse(n=>{
-    if(n.geometry?.type==='PlaneGeometry'&&n.material.opacity===.82)n.visible=false;
-  });
   const steel=new T.MeshStandardMaterial({color:0x56636b,metalness:.5,roughness:.54});
   const rubber=new T.MeshStandardMaterial({color:0x12181e});
   const amber=new T.MeshBasicMaterial({color:new T.Color(3.8,.63,.04)});

@@ -7,7 +7,6 @@
 .story .panel{width:min(85vw,480px)}
 .story #panelText{max-width:365px;font:16px/1.55 system-ui;color:#eee7df}
 .story #primary{background:#ffad68;color:#241912}
-.story #restart{background:transparent;color:#fff;border:1px solid #fff7;margin:-8px 0 19px;padding:10px 24px}
 .story #overlay :focus-visible{outline:2px solid white;outline-offset:4px}
 .story #mission p{color:white;font-size:12px;line-height:1.35}
 .story #mission,.story #radio{padding:9px 12px}
@@ -185,3 +184,131 @@ body.story.cinematic #film:not(#game):not(#overlay){display:block}
   border-radius:.16em .16em 0 0;box-shadow:-.35em 0 #78ffad,.35em 0 #78ffad;margin-right:.33em}
 @media(max-width:760px){#refillPulse div{flex-direction:column;gap:.32em}#refillPulse span{border:0;padding-left:0}}
 @media(prefers-reduced-motion:reduce){#refillPulse::before{display:none}}
+#dustHud{position:absolute;inset:0;color:white;font:600 clamp(10px,1.15vw,16px)/1.5 monospace}
+#dustHud .atlasOrders{border-color:#ffa04c}
+#dustHud .atlasMachines{left:2vw;text-align:left}
+#dustHud .atlasMachines div{text-align:left}
+#dustHud .atlasAim{left:50%;top:50%;width:1.32em;height:1.32em}
+#dustHud .trail{position:absolute;transform:translate(-50%,-100%) rotate(45deg);width:1em;height:1em;border:solid #ffe390;border-width:0 3px 3px 0;filter:drop-shadow(0 0 3px #3e1300)}
+#dustHud .inbound{position:absolute;left:50%;top:24%;transform:translateX(-50%);font-size:1.1em;color:#ffdf95;letter-spacing:.12em}
+
+/* Title actions and mission browser */
+.story.cover #overlay{overflow-y:auto;align-items:safe center;padding-block:4vh}
+.story.cover .introMeta{display:none}
+.story.cover #panelTitle{margin:clamp(12px,3vh,30px) 0}
+.story.cover #primary,#storyActions button{
+  width:min(100%,310px);min-width:0;margin:0;padding:14px 20px;
+  font:600 12px/1.25 'IBM Plex Mono',monospace;letter-spacing:1.6px
+}
+.story.cover #primary{margin:22px 0 9px}
+#storyActions{display:grid;gap:9px;margin-bottom:20px}
+.story.cover #storyActions button{
+  border:1px solid #f4e7d780;background:#0a1119bf;color:white;
+  margin:0;padding:12px 20px
+}
+#storyActions a{width:fit-content;margin-top:4px;color:#ffd3aa;letter-spacing:1px;font-size:11px}
+.story.cover #storyActions button:is(:hover,:focus-visible){border-color:#ffb775;background:#40271c}
+.story.cover #primary:hover,#missions .launch:hover{background:#ffc18b}
+@media(max-height:620px){
+  .story.cover #panelTitle{font-size:clamp(52px,13vh,78px);margin:12px 0}
+  .story.cover #panelText{font-size:14px;line-height:1.35}
+  .story.cover #primary,#storyActions button,.story.cover #storyActions button{padding-block:10px}
+  .story.cover #primary{margin-top:12px}
+  #storyActions{margin-bottom:10px}
+}
+#missions{
+  --copper:#ffb071;--edge:clamp(16px,2.3vw,32px);
+  padding:0;width:min(94vw,1120px);max-width:none;height:min(92dvh,740px);max-height:none;
+  color:#fffbf6;background:#0b121a;border:1px solid #94776299;
+  box-shadow:0 25px 80px #000a
+}
+#missions::backdrop{background:#03080dda;backdrop-filter:blur(7px)}
+#missions[open]{display:grid;grid-template-columns:40% 1fr}
+#missions .roster{display:flex;flex-direction:column;min-height:0;padding:0 0 12px}
+.chapterHeading{display:flex;align-items:center;justify-content:space-between;padding:14px var(--edge);gap:8px}
+.chapterHeading h2,.missionBrief h3{
+  margin:0;font:700 clamp(25px,3vw,38px)/1 'Barlow Condensed',sans-serif;
+  text-transform:uppercase
+}
+#missions .exit{border:0;background:none;color:#ddd0c3;font-size:11px;padding:9px 0 9px 5px;text-transform:uppercase}
+#missions .exit:hover{color:var(--copper)}
+#missions .chapters{
+  min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  scrollbar-color:#946649 transparent;display:flex;flex-direction:column;flex:1
+}
+#missions [role=option]{
+  cursor:pointer;display:flex;flex:1 0 38px;align-items:center;gap:14px;
+  padding:0 var(--edge);border-top:1px solid #d0e1f112;color:#ebeff1;
+  font:500 clamp(14px,1.4vw,17px)/1.2 system-ui,sans-serif
+}
+#missions [role=option] b{font-weight:550}
+#missions [role=option] :is(span,small){font:500 11px monospace;letter-spacing:.05em;color:#a3afbe;text-transform:uppercase}
+#missions [role=option] small{margin-left:auto}
+#missions [role=option]:hover{background:#23303a}
+#missions [aria-selected=true]{box-shadow:inset 4px 0 var(--copper);background:linear-gradient(90deg,#55301e,#2b201c)}
+#missions [aria-selected=true] :is(span,small){color:var(--copper)}
+.story #overlay #missions [role=option]:focus-visible{outline:1px solid var(--copper);outline-offset:-1px}
+.missionBrief{position:relative;isolation:isolate;min-height:0;background:#070b10}
+.missionBrief img{position:absolute;inset:0;width:100%;height:76%;object-fit:cover;z-index:-2}
+.missionBrief::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#070b10 26%,#070b10ed 36%,transparent 69%);z-index:-1}
+.missionBrief .details{position:absolute;inset:auto 0 0;padding:var(--edge) calc(var(--edge) * 1.25)}
+.missionType{letter-spacing:.16em;color:var(--copper);text-transform:uppercase;font-size:12px}
+.missionBrief h3{font-size:clamp(42px,5vw,72px);margin:8px 0}
+.missionBrief p{font:400 clamp(14px,1.32vw,17px)/1.5 system-ui;margin:0 0 22px;max-width:44ch;min-height:3em}
+#missions .launch,#missions .continue{
+  text-transform:uppercase;padding:14px 22px;background:var(--copper);border:0;
+  color:#20160c;letter-spacing:.1em;font-weight:700
+}
+#missions .launch span{margin-left:22px}
+#missions .continue{background:#141a20;color:white;box-shadow:inset 0 0 0 1px #fff8}
+#missions .continue:hover{background:#303c47}
+@media(min-height:500px) and (max-height:662px) and (min-width:641px){
+  #missions .chapterHeading{padding-block:8px}
+  #missions [role=option]{flex-basis:28px}
+}
+@media(max-width:760px){
+  #missions .launch,#missions .continue{padding:12px;font-size:11px}
+  #missions .launch span{margin-left:6px}
+}
+.missionBrief small{display:block;margin-top:12px;color:#c7c4c0;font:12px/1.4 system-ui}
+@media(max-width:840px){
+  #missions[open]{grid-template-columns:43% 1fr}
+  #missions [role=option] small{display:none}
+}
+@media(max-width:640px){
+  #missions[open]{grid-template-columns:1fr;grid-template-rows:1fr min(43dvh,320px);height:96dvh}
+  #missions .roster{padding-bottom:0}
+  #missions .chapterHeading{padding-block:9px}
+  #missions [role=option] small{display:block}
+  .missionBrief::before{background:linear-gradient(0deg,#070b10 25%,#070b10b0 77%,#080b1055)}
+  .missionBrief h3{font-size:34px;margin:4px 0}
+  .missionBrief p{min-height:0;margin-bottom:10px;line-height:1.3}
+  .missionBrief small{margin-top:6px;font-size:11px}
+  .missionBrief .details{padding:14px}
+}
+@media(max-height:470px){
+  #missions[open]{grid-template-columns:42% 1fr;grid-template-rows:100%}
+  #missions [role=option] small,.launch span{display:none}
+  #missions .details{padding:12px}
+  .missionBrief h3{font-size:30px}
+  .missionBrief p{min-height:0;margin-bottom:10px;font-size:13px}
+  .missionBrief::before{background:linear-gradient(0deg,#070b10 25%,#070b10b0 77%,#080b1055)}
+}
+
+/* The outside arc counts down. The small bar fills with confirmed hits. */
+#dustHud .weakPoint{
+  position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;
+  --ring:#5bfaff;color:var(--ring);border:2px solid;border-radius:50%;
+  box-shadow:0 0 9px #071823, inset 0 0 7px #071823;
+}
+.weakPoint:before{
+  content:"";position:absolute;inset:-9px;border-radius:50%;
+  background:conic-gradient(var(--ring) var(--left),#09142288 0);
+  mask:radial-gradient(closest-side,transparent calc(100% - 6px),black calc(100% - 5px));
+}
+.weakPoint i{position:absolute;inset:-13px;background:linear-gradient(#fff,#fff) center/3px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 3px no-repeat;mask:radial-gradient(closest-side,transparent 83%,black 84%)}
+.weakPoint em{position:absolute;top:calc(100% + 17px);width:80%;left:10%;height:5px;background:linear-gradient(90deg,currentColor var(--hits),#041319cd 0)}
+#dustHud .weakPoint.urgent{--ring:#ff7040}
+#dustHud .weakPoint.cleared{--ring:#7aff99;animation:shatter .36s ease-out forwards}
+@keyframes shatter{to{transform:translate(-50%,-50%) scale(1.55);opacity:0}}
+#dustHud .strike{position:absolute;top:4vh;left:50%;transform:translateX(-50%);font:bold clamp(13px,1.48vw,23px) monospace;letter-spacing:.055em;padding:9px 16px;background:#08131ccf;white-space:pre}

@@ -2,6 +2,10 @@
 // One set of vertex buffers per species, shared by the canyon, film and wall.
 import * as T from 'three';
 import {spider,behemoth,riftWorm} from './monster-shapes.js';
+import {vesperRunner} from './bastion/runner.js';
+import {sculptBrood} from './bastion/brood-shapes.js';
+import {siegeBehemoth} from './bastion/behemoth.js';
+import {riftBurrower} from './bastion/rift-worm.js';
 
 function cuticle(environment){
   // Striations follow each shell's growth direction, even over bent spines.
@@ -26,8 +30,14 @@ function cuticle(environment){
       float growth=texture2D(bumpMap,vBumpMapUv).r;
       float stria=texture2D(bumpMap,vBumpMapUv*vec2(.37,.46)).r;
       float scute=smoothstep(.57,.81,stria*.58+growth*.42);
+      #ifdef VESPER_CHITIN
+      // Keep a continuous highlight across the fine ridges of a small plate.
+      diffuseColor.rgb*=mix(vec3(.46,.43,.47),vec3(1.06,1.,.94),scute);
+      roughnessFactor+=.04*(1.-scute)+.36*(.64-growth);
+      #else
       diffuseColor.rgb*=mix(vec3(.17,.13,.16),vec3(1.22,1.12,.97),scute);
       roughnessFactor+=.09*(1.-scute)+.78*(.72-growth);
+      #endif
     `);
   };
   const glow=new T.MeshStandardMaterial({vertexColors:true,toneMapped:false});
@@ -42,16 +52,43 @@ function cuticle(environment){
 }
 
 const V=(...v)=>new T.Vector3(...v);
-function build(type,skeleton,materials){
+// One wrapped texture for the translucent wall of each acid sac. Branches
+// thin out towards the crown and leave clear windows onto the luminous core.
+function bladderSkin(environment){
+  const canvas=document.createElement('canvas');
+  canvas.width=512;canvas.height=256;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#fffffff0';ctx.fillRect(0,0,512,256);
+  ctx.lineCap='round';
+  for(let i=0;i<11;i++){
+    const x=512*(i+.5)/11,d=i%2?1:-1,h=53+36*Math.sin(i*2);
+    ctx.strokeStyle='#415832';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(x,256);
+    ctx.bezierCurveTo(x-17*d,206,x+21*d,153,x,116);
+    ctx.stroke();
+    for(const sign of [-1,1]){
+      ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,116);
+      ctx.bezierCurveTo(x+sign*4,91,x+sign*18,98,x+sign*17,h);
+      ctx.stroke();
+    }
+  }
+  const map=new T.CanvasTexture(canvas);
+  map.wrapS=T.RepeatWrapping;
+  return new T.MeshStandardMaterial({map,vertexColors:true,envMap:environment,roughness:.22,
+    transparent:true,opacity:.67,depthWrite:false,metalness:.09});
+}
+
+function build(type,skeleton,materials,sculptVesper){
   const joints=new Map();
   skeleton.bones.forEach((bone,i)=>{
     const unpose=new T.Matrix4().multiplyMatrices(bone.matrixWorld,skeleton.boneInverses[i]).invert();
     joints.set(bone.name.replace(/^mixamorig/,''),{i,unpose,point:bone.getWorldPosition(V())});
   });
   const bins=new Map();
-  function section(bone,tint,path,{ridge=.35,layer='shell',sides=10,axis=[1,0,0],tip=tint}={}){
+  function section(bone,tint,path,{ridge=.35,layer='shell',sides=10,axis=[1,0,0],tip=tint,flex,inward=false}={}){
     if(!bins.has(layer))bins.set(layer,{position:[],uv:[],color:[],skinIndex:[],skinWeight:[],indices:[]});
     const bin=bins.get(layer),joint=joints.get(bone);
+    if(flex&&!bin.flex)bin.flex=new Array(bin.position.length).fill(0);
     // Interpolate the profile as well as the spine. Keep exact joint and tip
     // positions, and leave tiny spurs on their cheaper linear profiles.
     if(path.length>=4&&layer!=='glow'){
@@ -73,11 +110,16 @@ function build(type,skeleton,materials){
       cross.normalize();
       const up=V().crossVectors(tangent,cross);
       for(let j=0;j<=sides;j++){
-        const a=j/sides*Math.PI*2,c=Math.cos(a),s=Math.sin(a);
+        const a=j/sides*Math.PI*2,c=Math.cos(a),s=Math.sin(a)*(inward?-1:1);
         const ridgeLine=Math.abs(s)**12;
         const flute=1+ridge*(.08*Math.cos(6*a)+.22*ridgeLine+.035*Math.sin(11*a+5*t));
         const p=centers[k].clone().addScaledVector(cross,w*c*flute).addScaledVector(up,h*s*flute);
+        // Store a relative deformation in bind space. Each actor controls its
+        // own influence while sharing the vertex buffers with the entire wave.
+        const moved=flex&&flex(p.clone(),t).applyMatrix4(joint.unpose);
         p.applyMatrix4(joint.unpose).toArray(bin.position,bin.position.length);
+        if(moved)moved.sub(p).toArray(bin.flex,bin.flex.length);
+        else if(bin.flex)bin.flex.push(0,0,0);
         bin.uv.push(j/sides,t);
         const ink=base.clone().lerp(end,t**4);
         if(layer!=='glow')ink.multiplyScalar((.29+.76*t)*(1+ridge*(.83*ridgeLine+.32*Math.cos(4*a))));
@@ -95,7 +137,8 @@ function build(type,skeleton,materials){
     }),{ridge:0,layer,sides:12});
   }
   const sculpt={section,bulb,at:name=>joints.get(name).point.clone()};
-  if(type==='boss')behemoth(sculpt);
+  if(sculptVesper)sculptVesper(sculpt,type);
+  else if(type==='boss')behemoth(sculpt);
   else if(type==='worm')riftWorm(sculpt);
   else spider(sculpt,type);
   return Array.from(bins,([layer,bin])=>{
@@ -105,28 +148,44 @@ function build(type,skeleton,materials){
       geo.setAttribute(name,new Attribute(bin[name],size));
     }
     geo.setIndex(bin.indices);geo.computeVertexNormals();
+    if(bin.flex){
+      geo.morphTargetsRelative=true;
+      geo.morphAttributes.position=[new T.Float32BufferAttribute(bin.flex,3)];
+    }
     return {geo,layer,material:materials[layer]};
   });
 }
 
-export function monsterSkins(environment){
+export function monsterSkins(environment,narrative){
   const templates=new Map(),materials=cuticle(environment);
+  let vesperMaterials;
+  if(narrative){
+    const shell=materials.shell.clone();
+    shell.onBeforeCompile=materials.shell.onBeforeCompile;
+    shell.defines.VESPER_CHITIN=1;
+    shell.bumpScale=.042;
+    const carrier=new T.MeshStandardMaterial({vertexColors:true,envMap:environment,roughness:.28,emissive:0x4a0e02});
+    vesperMaterials={shell,plates:shell,ram:shell,siege:shell,mantle:shell,flanks:shell,
+      coil0:shell,coil1:shell,coil2:shell,coil3:shell,
+      glow:materials.glow,carrier,membrane:bladderSkin(environment)};
+  }
   return (model,type)=>{
-    // Obsidian Reavers keep their library skin. The Last Orbit Reaver has a
-    // separate film rig and never passes through this loader.
-    if(type==='medium')return;
+    const sculpt=narrative&&({small:vesperRunner,medium:vesperRunner,large:sculptBrood,spitter:sculptBrood,
+      boss:siegeBehemoth,worm:riftBurrower})[type];
+    if(type==='medium'&&!sculpt)return;
     let skeleton;
     model.traverse(n=>{
       if(!n.isSkinnedMesh)return;
       skeleton??=n.skeleton;
-      if(/^(Eyes|arth_spines|arth_plate_shell|quad_spikes_ankylosaur)$/.test(n.name))n.visible=false;
+      if(sculpt||/^(Eyes|arth_spines|arth_plate_shell|quad_spikes_ankylosaur)$/.test(n.name))n.visible=false;
     });
-    if(!templates.has(type))templates.set(type,build(type,skeleton,materials));
+    if(!templates.has(type))templates.set(type,build(type,skeleton,sculpt?vesperMaterials:materials,sculpt));
     for(const {geo,material,layer} of templates.get(type)){
       const skin=new T.SkinnedMesh(geo,material);
       skin.name='Chitin_'+layer;
       skin.bind(skeleton,new T.Matrix4());
-      skin.castShadow=skin.receiveShadow=layer!=='glow';
+      skin.castShadow=skin.receiveShadow=material!==materials.glow&&!material.transparent;
+      skin.visible=!['ram','carrier','siege'].includes(layer);
       model.add(skin);
     }
   };

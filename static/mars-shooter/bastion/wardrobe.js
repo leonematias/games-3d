@@ -1,9 +1,14 @@
 import {fitSuit} from './powered-suit.js';
-import {dressCrew} from '../armor.js';
+import {dressCrew,unitStripes} from '../armor.js';
+import {personalize} from './field-gear.js';
 
 export function suitUp(team,environment,sky,foley){
-  dressCrew(team,environment,sky);
-  for(const s of team)fitSuit(s,s.mixer.getRoot(),foley);
+  const mats=dressCrew(team,environment,sky);
+  const mark=unitStripes(mats);
+  for(const s of team){
+    personalize(s,mats,mark);
+    fitSuit(s,s.mixer.getRoot(),foley);
+  }
 }
 
 // Repeat fine abrasions in world coordinates, including on merged meshes.

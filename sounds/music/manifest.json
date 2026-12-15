@@ -2171,6 +2171,67 @@
    ],
    "score": "scores/vesper/vesper.json",
    "rendered": "2026-12-04T18:27:51"
+  },
+  "mars-shooter/leviathan": {
+   "title": "Under the Wheels",
+   "game": "mars-shooter",
+   "about": "The Leviathan charges Roadhog. A three-strike chase figure tightens into a sprint for the heart. Double kicks and taiko drive clipped brass, bowed strings and a distorted bass pedal.",
+   "tags": [
+    "combat",
+    "chase",
+    "sci-fi"
+   ],
+   "files": {
+    "base": "mars-shooter/leviathan.mp3"
+   },
+   "loop": null,
+   "body": null,
+   "duration": 54.253,
+   "bpm": 190.0,
+   "key": "E phrygian",
+   "barSeconds": 1.263158,
+   "lufs": -15.0,
+   "bytes": 974972,
+   "sections": [
+    [
+     "Jaws",
+     0.0
+    ],
+    [
+     "Left hook",
+     5.053
+    ],
+    [
+     "Right hook",
+     12.632
+    ],
+    [
+     "Acid",
+     17.684
+    ],
+    [
+     "Two eyes",
+     22.737
+    ],
+    [
+     "Overtake",
+     29.053
+    ],
+    [
+     "Last charge",
+     39.158
+    ],
+    [
+     "On the deck",
+     45.474
+    ],
+    [
+     "Heart",
+     48.0
+    ]
+   ],
+   "score": "scores/mars-shooter/leviathan.json",
+   "rendered": "2026-12-15T16:20:54"
   }
  }
 }

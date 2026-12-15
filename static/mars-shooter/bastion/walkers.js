@@ -2,6 +2,7 @@ import * as T from 'three';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {assembly,finish,paint,stencil} from '../finish.js';
 import {bend} from './passengers.js';
+import {removePersonalKit} from './field-gear.js';
 
 const {coal,seal,iron,lip,plate,bone}=paint;
 const V=T.Vector3,{PI,sin,cos}=Math;
@@ -132,6 +133,7 @@ export function walker(stage,g,s,reed){
   });
   stencil(frame,reed?'DESTROYER':'STORMBREAKER',1.01,.115,0,2.237,1.01);
   const seat=pivot(body,0,.524,-.858),pilot=marine(seat,s);
+  if(!reed)removePersonalKit(pilot.root);
   pilot.root.rotation.y=PI;pilot.root.position.y=-.23;
   build(seat,a=>{
     a.box(iron,0,1,.279,.78,1.31,.21,.074);

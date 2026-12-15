@@ -107,10 +107,24 @@ export function fitSuit(s,model,foley){
     reach(arm,fore,hand,world(hand).lerp(target,amount),pole);
     hand.quaternion.slerp(new Q(),amount*.86);
   }
+  // Hang the elbows outside the ribs, then bring the wrists forward and
+  // slightly back in. Follow the chest when the actor leans or turns.
+  function relaxArms(t){
+    const {across,up,forward}=stance.frame();
+    for(const {sign,arm,fore,hand} of limbs){
+      const swing=.045*sin(t*1.6+sign);
+      turnLink(arm,fore,up.clone().negate().addScaledVector(across,sign*.33)
+        .addScaledVector(forward,-.14+sign*.05+swing));
+      turnLink(fore,hand,up.clone().negate().addScaledVector(across,-sign*.054)
+        .addScaledVector(forward,.32+sign*.04+swing));
+    }
+  }
   const prev=new V();
   let phase=(s.index*.371)%1,speed=0,load=0,yaw,lag=0,lastPose,fall=0;
   const {ready:carryPose,port,aim:raised}=stance.spec.poses;
-  stance.spec={...stance.spec,poses:{...stance.spec.poses,ready:structuredClone(carryPose)}};
+  const ready={...structuredClone(carryPose),elbowHint:[.86,-.6,-1]};
+  stance.spec={...stance.spec,poses:{...stance.spec.poses,ready},
+    support:{...stance.spec.support,elbow:[1.05,-.2,-1]}};
   let low=0,sight=0;
   function pose(dt=0,opt={}){
     prepare();
@@ -198,7 +212,8 @@ export function fitSuit(s,model,foley){
       }
       stance.settle();curl(.46);
     }else{
-      curl(.13+.08*breath);
+      if(s.pose==='idle'||s.pose==='look_around')relaxArms(t);
+      curl(.27+.08*breath);
       if(opt.station&&aim){
         for(const {sign,side} of limbs)gesture(side,root.localToWorld(new V(sign*.24,1.37,.49)),1);
         curl(.4);

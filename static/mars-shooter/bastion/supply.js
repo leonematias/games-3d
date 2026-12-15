@@ -1,3 +1,4 @@
+import {heavyMG} from '../turret-fx.js';
 import * as T from 'three';
 import {assembly,finish,paint,stencil} from '../finish.js';
 
@@ -97,7 +98,7 @@ export function supply(g,status,combat,comms){
     pulse.hidden=true;
     if(!active)return;
     loadout=kitForWave;status.refills=0;
-    for(const s of fort.turrets)s.manualStock=s.manualCapacity=s.flame?20:144;
+    for(const s of fort.turrets)s.manualStock=s.manualCapacity=s.flame?20:heavyMG.belt;
   }
   function lowAmmo(){
     return state.mag+state.reserve<=24||
