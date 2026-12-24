@@ -7,7 +7,9 @@ import {patio,grill,dinner} from './patio.js';
 import {house} from './house.js';
 import {children,meal} from './actor.js';
 import {flame,flight,fireworks,gifts,sky} from './night.js';
-import {path,height,ground} from './walk.js';
+import {path,height,ground,steer} from './walk.js';
+import {controls} from './controls.js';
+import {prompts} from './prompts.js';
 import {beginAudio,play,stopEffects} from './audio.js';
 
 const $=id=>document.getElementById(id),canvas=$('view');
@@ -60,6 +62,11 @@ async function init(){
   ring.rotation.x=-pi/2;
   let stage=-1,route=[],intent=false,action=false,elapsed=0,clock=0,night=0,open=0,fall=0,desired=pi;
   let activity=null,swim=0,gate=0,yaw=pi,drag=null;
+  let steering=false,walking=false;
+  const canMove=()=>!!goals[stage]&&(!action||activity==='pool')&&$('choices').hidden;
+  function interrupt(){route=[];intent=false;say('')}
+  const pad=controls(canMove,interrupt,()=>{drag=null;desired=yaw+pi});
+  const tags=prompts($('prompts'),activities,walk);
   let last=performance.now(),noteTime=0,slow=0,previous=0;
   function say(text,duration=2){
     $('note').textContent=text;$('note').hidden=!text;noteTime=duration;
@@ -72,7 +79,9 @@ async function init(){
     const [where,goal]=goals[n];
     $('place').textContent=where.toUpperCase();$('goal').textContent=goal;
     $('target').setAttribute('aria-label',goal);
-    if(n===0)say('Tocá el piso para caminar, arrastrá para girar y seguí la estrella.',6);
+    if(n===0)say(matchMedia('(pointer: coarse)').matches?
+      'Usá la palanca o tocá el piso. Arrastrá para girar.':
+      'Movete con WASD o las flechas. Arrastrá para girar.',6);
     if(n===6)say('¡Ya está doradito!');
     if(n===10){play('trineo',.55);say('¿Escuchaste esos cascabeles?')}
     if(n===11)say('¡Papá Noel dejó algo al lado de la casita!',3);
@@ -107,7 +116,7 @@ async function init(){
     $('choices').hidden=!show;$('toggle').setAttribute('aria-expanded',String(show));
     $('score').textContent=activities.done.size+'/'+Object.keys(places).length;
     if(!show)return;
-    say('');$('choices').replaceChildren();
+    interrupt();pad.reset();drag=null;$('choices').replaceChildren();
     for(const key of Object.keys(places)){
       const button=document.createElement('button'),tick=document.createElement('span');
       button.id='go-'+key;button.textContent=activities.label(key);
@@ -122,39 +131,43 @@ async function init(){
     $('throw').hidden=true;activity='fetch';elapsed=0;say('¡Buscala!',1.1);
   };
   $('leave').onclick=()=>{
+    pad.reset();drag=null;
     $('leave').hidden=true;route=[V(1.84,.064,-9.89)];activity='return';say('');
   };
   function walk(x,z,use){
     if(!goals[stage]||action)return;
+    pad.reset();drag=null;
     menu(false);elapsed=0;route=path(pos,x,z);intent=use;
     ring.position.copy(route.at(-1));ring.position.y+=.028;
     say(typeof use==='string'?activities.label(use):'',1.5);
   }
   function interact(){if(goals[stage])walk(...goals[stage][2],true)}
-  $('target').onclick=interact;
+  $('task').onclick=$('target').onclick=interact;
   const ray=new T.Raycaster();
   function screen(point){
     const p=V(...point).project(camera);
     return [(p.x+1)*innerWidth/2,(1-p.y)*innerHeight/2,p.z];
   }
   canvas.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary||!goals[stage]||action&&activity!=='pool')return;
+    if(drag||e.button!==0)return;
     if(!$('choices').hidden){menu(false);return}
+    if(!canMove())return;
     canvas.setPointerCapture(e.pointerId);
-    drag={x:e.clientX,angle:hero.rotation.y,moved:false};
+    drag={id:e.pointerId,x:e.clientX,angle:yaw,moved:false};
   });
-  canvas.addEventListener('pointercancel',()=>{drag=null});
+  canvas.addEventListener('lostpointercapture',e=>{if(drag?.id===e.pointerId)drag=null});
   canvas.addEventListener('pointermove',e=>{
-    if(!e.isPrimary||!drag||action&&activity!=='pool')return;
+    if(drag?.id!==e.pointerId||!canMove())return;
     const dx=e.clientX-drag.x;
     if(!drag.moved&&Math.abs(dx)<7)return;
     drag.moved=true;route=[];intent=false;
     desired=drag.angle+dx*pi*1.38/Math.min(innerWidth,540);
+    if(steering)yaw=desired;
   });
   canvas.addEventListener('pointerup',e=>{
-    if(!e.isPrimary||!drag)return;
+    if(drag?.id!==e.pointerId)return;
     const {moved}=drag;drag=null;
-    if(moved||!goals[stage]||action&&activity!=='pool')return;
+    if(moved||!canMove()||pad.read().held)return;
     ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);
     if(activity==='pool'){
       if(ray.ray.direction.y>=-.025)return;
@@ -167,8 +180,8 @@ async function init(){
       return z<1&&z>0&&Math.hypot(x-e.clientX,y-e.clientY)<r;
     };
     let nearest=null,best=Infinity;
-    for(const [key,{where,target}] of Object.entries(places)){
-      if(Math.hypot(pos.x-where[0],pos.z-where[1])>=3.2)continue;
+    for(const [key,{target}] of Object.entries(places)){
+      if($('use-'+key).hidden)continue;
       const [x,y,z]=screen(target),distance=Math.hypot(x-e.clientX,y-e.clientY);
       if(z<1&&z>0&&distance<Math.min(best,62,innerWidth*.13)){nearest=key;best=distance}
     }
@@ -198,12 +211,12 @@ async function init(){
     if(elapsed<places.swim.duration)return;
     if(!enter){finishActivity('swim');return}
     activity='pool';$('leave').hidden=false;
-    say('Tocá el agua para nadar. Arrastrá para girar.',5);
+    say('Tocá el agua o usá la palanca para nadar.',5);
   }
   function arrive(){
     if(!intent)return;
     const key=intent;
-    intent=false;action=true;elapsed=0;$('explore').hidden=true;menu(false);
+    intent=false;action=true;elapsed=0;drag=null;$('explore').hidden=true;menu(false);
     $('target').hidden=$('task').hidden=true;
     if(typeof key==='string'){
       activity=key;activities.begin(key);
@@ -226,9 +239,27 @@ async function init(){
   function advance(dt){
     previous=elapsed;elapsed+=dt;clock+=dt;noteTime-=dt;
     if(noteTime<=0)$('note').hidden=true;
+    const input=pad.read();
+    steering=input.held&&canMove();walking=false;
+    const speed=swim?1.19:pos.z< -1.89&&pos.z> -4.07?1.035:1.59;
+    if(steering&&(input.x||input.y)){
+      const sin=Math.sin(yaw),cos=Math.cos(yaw);
+      const dx=(input.y*sin-input.x*cos)*speed*dt,dz=(input.y*cos+input.x*sin)*speed*dt;
+      const {x,z}=pos;
+      if(activity==='pool'){
+        pos.x=clamp(x+dx,1.79,4.13);pos.z=clamp(z+dz,-11.91,-7.641);
+        walking=pos.x!==x||pos.z!==z;
+      }else walking=steer(pos,dx,dz);
+      desired=walking?Math.atan2(pos.x-x,pos.z-z):Math.atan2(dx,dz);
+    }
+    // Walking through a waypoint counts even without pressing the story button.
+    if(!action&&!intent&&(walking||route.length)){
+      if(stage===1&&pos.z<-.58||stage===2&&pos.z< -4.02||
+        (stage===3||stage===11)&&Math.hypot(pos.x-goals[stage][2][0],pos.z-goals[stage][2][1])<.45)
+        setStage(stage+1);
+    }
     if(route.length){
       const to=route[0],x=to.x-pos.x,z=to.z-pos.z,d=Math.hypot(x,z);
-      const speed=swim?1.19:pos.z< -1.89&&pos.z> -4.07?1.035:1.59;
       if(d>.016)desired=Math.atan2(x,z);
       const k=Math.min(1,dt*speed/Math.max(.0001,d));
       pos.x+=x*k;pos.z+=z*k;
@@ -262,7 +293,7 @@ async function init(){
     const eat=stage===8&&story,toast=stage===9&&story;
     const lift=eat||toast?smooth(t,.16,.98)*(1-smooth(t,toast?2.32:1.51,toast?3:2.18)):0;
     const hand=V(-.22,.879,.355).lerp(toast?V(-.257,1.26,.257):V(-.052,1.139,.147),lift);
-    const anim=swim?'idle':route.length||activity==='swim'||activity==='exit'?'walk':stage===12&&t>1.1?'cheer':stage===12&&story?'pickup':stage===5&&t>0&&t<1.1?'interact':'idle';
+    const anim=swim?'idle':walking||route.length||activity==='swim'||activity==='exit'?'walk':stage===12&&t>1.1?'cheer':stage===12&&story?'pickup':stage===5&&t>0&&t<1.1?'interact':'idle';
     kid.update(dt,anim,!activity&&(held||stage===0&&t>.12),sideHand||(eat||toast?hand.toArray():null),swim);
     if(stage===10&&story)kid.bones.Head.rotation.x=-.48*smooth(t,0,1)*(1-smooth(t,6,9));
     const {tray,juice,bite}=food;
@@ -299,7 +330,8 @@ async function init(){
   function shoot(dt,snap){
     const {z}=pos,story=action&&!activity,t=story?elapsed:0;
     const portrait=camera.aspect<.8;
-    yaw+=Math.atan2(Math.sin(hero.rotation.y-yaw),Math.cos(hero.rotation.y-yaw))*(snap?1:1-Math.exp(-dt*6.2));
+    // Hold a stable screen-relative basis while steering, then follow the new heading.
+    if(!steering)yaw+=Math.atan2(Math.sin(hero.rotation.y-yaw),Math.cos(hero.rotation.y-yaw))*(snap?1:1-Math.exp(-dt*6.2));
     let {eye,look,distance}=follow(pos,yaw,portrait,swim>.33);
     let closeup=false;
     const shot=(a,b,k=1)=>{eye.lerp(V(...a),k);look.lerp(V(...b),k);closeup=true};
@@ -344,15 +376,23 @@ async function init(){
     yard.strings.visible=!(stage===10&&story||stage===12&&story||stage===13);
     yard.roof.visible=!(camera.position.y>2.48&&camera.position.z> -2.88&&z< -2.29);
     drawSky(camera.position,night);
+    $('motion').hidden=!canMove();
+    $('prompts').hidden=!canMove()||action;
     if(goals[stage]&&!action){
       const [sx,sy,depth]=screen(goals[stage][3]);
       const marker=$('target');
-      const behind=depth>1||depth<0;
+      const dock=depth>1||depth<0||sx<0||sx>innerWidth||sy>innerHeight||
+        (stage!==10&&sy<0)||(stage===0&&pos.z<-.4);
+      $('task').classList.toggle('docked',dock);
+      marker.classList.toggle('docked',dock);
+      const header=$('task').getBoundingClientRect();
       const nearCenter=Math.abs(sx-innerWidth*.5)<innerWidth*.116&&sy>innerHeight*.436;
-      const left=behind?innerWidth-43:nearCenter?sx+innerWidth*.192:sx;
-      const top=behind?innerHeight*.688:stage===10?innerHeight*.23:sy-41;
-      marker.style.left=clamp(left,34,innerWidth-34)+'px';
-      marker.style.top=clamp(top,innerHeight<510?84:124,innerHeight-95)+'px';
+      const left=nearCenter?sx+innerWidth*.192:sx;
+      const top=stage===10?innerHeight*.23:sy-41;
+      const x=dock?header.left+24:clamp(left,34,innerWidth-34);
+      const y=dock?header.top+header.height/2:clamp(top,header.bottom+35,innerHeight-155);
+      marker.style.left=x+'px';marker.style.top=y+'px';
+      if(!$('prompts').hidden)tags(pos,screen,{x,y,half:33,gap:56},header.bottom);
     }
   }
   function frame(dt,snap=false){
@@ -369,7 +409,7 @@ async function init(){
   }
   choose();
   $('start').disabled=false;$('start').textContent='Jugar';
-  window.__nonos=()=>({stage,character,gift,action,activity,done:[...activities.done],elapsed,night,yaw,eye:camera.position.toArray(),position:pos.toArray(),moving:!!route.length,...renderer.info.render});
+  window.__nonos=()=>({stage,character,gift,action,activity,done:[...activities.done],elapsed,night,yaw,eye:camera.position.toArray(),position:pos.toArray(),moving:walking||!!route.length,...renderer.info.render});
   requestAnimationFrame(loop);
 }
 init().catch(error=>{

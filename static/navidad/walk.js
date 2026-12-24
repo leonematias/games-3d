@@ -103,3 +103,51 @@ export function ground(ray){
   }
   return ray.at((.55-ray.origin.y)/ray.direction.y,V());
 }
+
+// Manual movement uses the same clearance as tap-to-walk. Slide along the
+// nearest accessible edge instead of snapping across gaps between rooms.
+const flats=zones.filter(Boolean).concat([[-2.54,-1.24,-3.914,-3.31]]);
+export function steer(pos,dx,dz){
+  const was=pos.clone(),amount=Math.hypot(dx,dz);
+  // Substeps keep a slow frame from skipping a narrow doorway.
+  const count=Math.ceil(amount/.043);
+  for(let i=0;i<count;i++){
+    const {x,z}=pos;
+    const u=dx/count,v=dz/count;
+    // Coming down the stairs, guide a forward push past the door frame.
+    if(z<=-.438&&z+v>-.438&&x>.339&&x<.86){
+      pos.x=Math.max(.32,x-v);continue;
+    }
+    // Funnel the player onto the curved staircase from either landing.
+    // The tangent lets the same held direction follow all six treads.
+    const lower=z>=-1.95&&z< -1.69&&x>-.35&&x<.95&&v<0;
+    const upper=z<=-3.914&&z> -4.16&&x>=-1.23&&x<=-.45&&v>0;
+    const stairs=z< -1.95&&z> -3.914&&x> -1.24;
+    if(lower||upper||stairs){
+      if(lower&&Math.abs(x-.5)>.045&&z+v< -1.741){
+        pos.x+=clamp(.5-x,-Math.abs(v),Math.abs(v));continue;
+      }
+      if(upper&&Math.abs(x+.663)>.045&&z+v> -3.914){
+        pos.x+=clamp(-.663-x,-v,v);continue;
+      }
+      if(stairs||lower&&z+v< -1.95||upper&&z+v> -3.914){
+        const angle=clamp(Math.atan2(-z-1.95,x+1.7),0,1.08);
+        const delta=-u*Math.sin(angle)-v*Math.cos(angle);
+        const next=angle+delta/2.2;
+        if(next>=1.08)pos.set(-.663,1,-3.915);
+        else if(next<=0)pos.set(.5,0,-1.95);
+        else pos.set(...step(next/.18));
+        continue;
+      }
+    }
+    let best=Infinity;
+    for(const [l,r,n,s] of flats){
+      if(x<l-1e-5||x>r+1e-5||z<n-1e-5||z>s+1e-5)continue;
+      const a=clamp(x+u,l,r),b=clamp(z+v,n,s);
+      const error=(x+u-a)**2+(z+v-b)**2;
+      if(error<best){best=error;pos.x=a;pos.z=b}
+    }
+  }
+  pos.y=was.y;
+  return Math.hypot(pos.x-was.x,pos.z-was.z)>.00001;
+}

@@ -13,7 +13,7 @@
 <canvas id="view" aria-label="La casa de los Nonos"></canvas>
 <div id="veil"></div>
 <header><a href="/games-3d/#games" aria-label="Volver a los juegos">‹</a>
-<div id="task" hidden><small id="place"></small><strong id="goal"></strong></div>
+<button id="task" hidden><small id="place"></small><strong id="goal"></strong></button>
 <button id="sound" aria-label="Silenciar" aria-pressed="false">
 <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="M16 8q3 4 0 8m3-11q6 7 0 14"/></svg>
 </button></header>
@@ -30,6 +30,17 @@
 <button id="start" class="main" disabled>Preparando la casa…</button>
 </div>
 </section>
+<div id="prompts" hidden></div>
+<div id="motion" hidden>
+  <div id="stick" role="group" aria-label="Arrastrá para moverte">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M44 16l6-6 6 6 M44 84l6 6 6-6 M16 44l-6 6 6 6 M84 44l6 6-6 6"/></svg>
+    <span></span>
+  </div>
+  <button id="reverse" aria-label="Dar la vuelta" title="Dar la vuelta (R)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 8 9 M4 4v7h7"/></svg>
+    Dar la vuelta
+  </button>
+</div>
 <button id="target" hidden aria-label="Ir al objetivo"><span>★</span></button>
 <aside id="explore" hidden>
   <div id="choices" hidden></div>
