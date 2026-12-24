@@ -44,7 +44,7 @@ function steps(p){
     const z=-2.72-i*.87;
     bush(p,-3.232,1.46,z,.472,.437,.61,false,i===2);shadow(p,-3.21,1,z,1.414,1.37);
   }
-  for(const [x,z,s,pale] of [[-3.19,-5.26,.69,false],[.85,-5.5,.67,true],[4.83,-5.52,.82,false],[4.99,-3.47,.53,false]]){
+  for(const [x,z,s,pale] of [[-3.19,-5.26,.69,false],[.85,-5.72,.67,true],[4.83,-5.52,.82,false],[4.99,-3.47,.53,false]]){
     rod(p,0x503a2a,[x,1,z],[x+.07,2.56,z],.095,.036);
     bush(p,x,2.38,z,s,.91,s,pale,!pale);shadow(p,x,1.03,z,1.81,1.81);
     bush(p,x,1.29,z,.448,.432,.533);

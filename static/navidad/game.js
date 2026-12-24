@@ -5,7 +5,7 @@ import {follow} from './camera.js';
 import {kitchen} from './kitchen.js';
 import {patio,grill,dinner} from './patio.js';
 import {house} from './house.js';
-import {boy,meal} from './actor.js';
+import {children,meal} from './actor.js';
 import {flame,flight,fireworks,gifts,sky} from './night.js';
 import {path,height,ground} from './walk.js';
 import {beginAudio,play,stopEffects} from './audio.js';
@@ -49,10 +49,12 @@ async function init(){
   indoor.position.set(.34,2.17,.476);lamps.position.set(-1.34,3.72,-8.158);
   scene.add(ambient,sun,sun.target,indoor,lamps);
   scene.fog=new T.FogExp2(0xcfe5f2,.024);
-  const [kid,sled]=await Promise.all([boy(scene),flight(scene),loadMaps()]);
+  const [kid,sled]=await Promise.all([children(scene),flight(scene),loadMaps()]);
   const inside=kitchen(scene),yard=patio(scene);house(scene);
   const food=meal(scene),fire=flame(scene),drawSky=sky(scene),drop=gifts(scene),show=fireworks(scene);
   const activities=explore(scene,kid,inside);
+  const fill=new T.PointLight(0xffefd9,0,3.3);
+  fill.position.set(.38,1.79,5.14);scene.add(fill);
   const hero=kid.root,pos=hero.position,focus=V();
   const ring=mesh(scene,new T.RingGeometry(.114,.142,34),new T.MeshBasicMaterial({color:0xffdf87,side:T.DoubleSide}));
   ring.rotation.x=-pi/2;
@@ -75,16 +77,35 @@ async function init(){
     if(n===10){play('trineo',.55);say('¿Escuchaste esos cascabeles?')}
     if(n===11)say('¡Papá Noel dejó algo al lado de la casita!',3);
   }
+  let character='nene',gift=null;
+  function select(id){
+    character=id;kid.select(id,true);
+    for(const name of ['nene','nena'])$(name).setAttribute('aria-pressed',String(name===id));
+  }
+  $('nene').onclick=()=>select('nene');
+  $('nena').onclick=()=>select('nena');
+  $('cover').onclick=e=>{
+    if(e.target!==$('cover'))return;
+    const label=e.clientX<innerWidth/2?'nene':'nena';
+    select(label);
+  };
   function start(){
     beginAudio();stopEffects();$('cover').hidden=$('end').hidden=true;
     activities.reset();menu(false);activity=drag=null;yaw=pi;gate=swim=0;$('leave').hidden=true;
-    pos.set(0,0,3.93);hero.rotation.y=desired=pi;route=[];night=open=fall=0;
+    kid.select(character,false);pos.set(0,0,3.93);hero.rotation.y=desired=pi;route=[];night=open=fall=0;
     sled.rig.visible=sled.contact.visible=false;show(-1);setStage(0);frame(0,true);
   }
-  $('start').onclick=$('again').onclick=start;
+  $('start').onclick=start;
+  function choose(){
+    $('cover').hidden=$('picker').hidden=false;$('end').hidden=true;
+    stopEffects();say('');activities.reset();setStage(-1);
+    pos.set(0,0,3.93);hero.rotation.y=desired=yaw=0;night=open=fall=0;
+    sled.rig.visible=sled.contact.visible=false;show(-1);select(character);frame(.17,true);
+  }
+  $('again').onclick=choose;
   function menu(show){
     $('choices').hidden=!show;$('toggle').setAttribute('aria-expanded',String(show));
-    $('score').textContent=activities.done.size+'/5';
+    $('score').textContent=activities.done.size+'/'+Object.keys(places).length;
     if(!show)return;
     say('');$('choices').replaceChildren();
     for(const key of Object.keys(places)){
@@ -96,6 +117,10 @@ async function init(){
     }
   }
   $('toggle').onclick=()=>menu($('choices').hidden);
+  $('throw').onclick=()=>{
+    if(activity!=='aim')return;
+    $('throw').hidden=true;activity='fetch';elapsed=0;say('¡Buscala!',1.1);
+  };
   $('leave').onclick=()=>{
     $('leave').hidden=true;route=[V(1.84,.064,-9.89)];activity='return';say('');
   };
@@ -141,9 +166,13 @@ async function init(){
       const [x,y,z]=screen(point);
       return z<1&&z>0&&Math.hypot(x-e.clientX,y-e.clientY)<r;
     };
+    let nearest=null,best=Infinity;
     for(const [key,{where,target}] of Object.entries(places)){
-      if(Math.hypot(pos.x-where[0],pos.z-where[1])<3.2&&hit(target,Math.min(62,innerWidth*.13)))return walk(...where,key);
+      if(Math.hypot(pos.x-where[0],pos.z-where[1])>=3.2)continue;
+      const [x,y,z]=screen(target),distance=Math.hypot(x-e.clientX,y-e.clientY);
+      if(z<1&&z>0&&distance<Math.min(best,62,innerWidth*.13)){nearest=key;best=distance}
     }
+    if(nearest)return walk(...places[nearest].where,nearest);
     if(hit(goals[stage][3],Math.min(82,innerWidth*.147)))return interact();
     if(ray.ray.direction.y>=-.04)return;
     const p=ground(ray.ray);
@@ -152,9 +181,12 @@ async function init(){
   });
   function finishActivity(key){
     activities.done.add(key);menu(false);
+    // Leave the dog and bowl visible beside the player for another tap.
+    if(key==='feed')desired=pi;
+    if(key==='fetch')desired=pi+.57;
     action=false;activity=null;elapsed=0;
     $('explore').hidden=$('target').hidden=$('task').hidden=false;
-    const messages={juice:'¡Qué fresquito!',water:'¡Florecieron!',swim:'¡Qué linda estaba el agua!'};
+    const messages={feed:'¡No dejó ni una miguita!',fetch:'¡Te trajo la pelotita!',juice:'¡Qué fresquito!',water:'¡Florecieron!',swim:'¡Qué linda estaba el agua!'};
     say(messages[key]||'');
   }
   function poolMotion(){
@@ -175,6 +207,9 @@ async function init(){
     $('target').hidden=$('task').hidden=true;
     if(typeof key==='string'){
       activity=key;activities.begin(key);
+      if(key==='fetch'){
+        activity='aim';desired=pi/2;$('throw').hidden=false;say('');return;
+      }
       const [x,,z]=places[key].target;desired=Math.atan2(x-pos.x,z-pos.z);
       return;
     }
@@ -205,13 +240,13 @@ async function init(){
     ring.visible=route.length>0&&!intent;
     if(activity){
       if(['swim','pool','return','exit'].includes(activity))poolMotion();
-      else if(elapsed>=places[activity].duration)finishActivity(activity);
+      else if(activity!=='aim'&&elapsed>=places[activity].duration)finishActivity(activity);
       return;
     }
     if(action){
       if(stage===9&&previous<.94&&elapsed>=.94)play('brindis');
       if(stage===10&&previous<5.64&&elapsed>=5.64){play('trineo',.64);say('¡Llegó Papá Noel!',2)}
-      if(stage===12&&previous<1.38&&elapsed>=1.38)say('¡Una pelota!',1.7);
+      if(stage===12&&previous<1.38&&elapsed>=1.38)say(character==='nena'?'¡Una muñeca!':'¡Una pelota!',1.7);
       if(stage===12&&previous<3.4&&elapsed>=3.4)play('final');
       if(stage===12&&previous<10&&elapsed>=10)play('final',.55);
       if(elapsed>=durations[stage]){
@@ -248,7 +283,7 @@ async function init(){
     fire(clock,stage===5?smooth(t,0,.48)*(1-.65*smooth(t,3.21,4.59)):stage>=6?.31:0);
     if(stage===10&&story){sled.update(dt,t);fall=t}
     if(stage===12&&story)open=smooth(t,.52,1.41);
-    drop(fall,open);
+    gift=drop(fall,open,character);
     if(stage===12&&t>3.1)show(t-3.21);
     if(stage===13)show((elapsed+13.29)%14);
     night=stage<5?0:stage===5?.45*smooth(t,1,4.7):stage<8?.45:stage===8?.45+.27*smooth(t,0,2):stage===9?.72+.28*smooth(t,0,3):1;
@@ -268,7 +303,17 @@ async function init(){
     let {eye,look,distance}=follow(pos,yaw,portrait,swim>.33);
     let closeup=false;
     const shot=(a,b,k=1)=>{eye.lerp(V(...a),k);look.lerp(V(...b),k);closeup=true};
-    if(stage<0)shot([.347,1.722,portrait?6.394:6.932],[.065,.874,1.572]);
+    fill.intensity=stage<0?1.42:0;
+    if(stage<0){
+      const stacked=camera.aspect<1.3,compact=stacked&&innerHeight<720;
+      const span=Math.tan(camera.fov*pi/360);
+      const distance=stacked?Math.max(compact?1.71:1.572,.699/camera.aspect)/span:2.036;
+      shot([0,1.035,3.93+distance],[0,stacked?(compact?.626:.747):.675,3.93]);
+    }
+    if(activity==='feed'||activity==='aim'||activity==='fetch'){
+      const [eye,look]=activities.dogShot(activity!=='feed',activity==='aim'?0:elapsed,portrait);
+      shot(eye,look);
+    }
     if(activity==='juice')shot([1.433,1.503,1.713],[-.392,.977,2.244]);
     if(activity==='tv')shot([.982,1.568,4.543],[-1.023,1.201,5.546]);
     if(activity==='tree')shot([1.566,1.625,-1.836],[2.79,1.053,-.805]);
@@ -288,9 +333,11 @@ async function init(){
     }
     if(story&&stage>=11||stage===13){
       shot([-.049,2.655,-4.566],[-1.794,1.723,-3.112]);
+      if(character==='nena'&&stage===12&&t>0)
+        shot([-.317,2.164,-4.183],[-1.79,1.898,-3.036],smooth(t,.23,1.125));
       if(stage===12&&t>2.51||stage===13)shot([-.61,3.565,-9.23],[.45,16.6,6.29],stage===13?1:smooth(t,2.51,3.987));
     }
-    const amount=snap?1:1-Math.exp(-dt*(closeup?6.9:19));
+    const amount=snap?1:1-Math.exp(-dt*(activity==='fetch'?28:closeup?6.9:19));
     camera.position.lerp(eye,amount);focus.lerp(look,amount);
     camera.lookAt(focus);camera.updateMatrixWorld();
     hero.visible=closeup||distance>.59;
@@ -320,9 +367,9 @@ async function init(){
     }
     requestAnimationFrame(loop);
   }
-  hero.rotation.y=pi;frame(0,true);
+  choose();
   $('start').disabled=false;$('start').textContent='Jugar';
-  window.__nonos=()=>({stage,action,activity,done:[...activities.done],elapsed,night,yaw,eye:camera.position.toArray(),position:pos.toArray(),moving:!!route.length,...renderer.info.render});
+  window.__nonos=()=>({stage,character,gift,action,activity,done:[...activities.done],elapsed,night,yaw,eye:camera.position.toArray(),position:pos.toArray(),moving:!!route.length,...renderer.info.render});
   requestAnimationFrame(loop);
 }
 init().catch(error=>{

@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {V,group,mesh,tube,cyl,rod,oval,bake,pi,white,brass} from './mesh.js';
+import {dog,dogPlaces} from './dog.js';
 import {living} from './living.js';
 
 export const places={
@@ -7,6 +8,7 @@ export const places={
   tv:{name:'Prender la tele',where:[-.387,5.493],target:[-1.434,1.353,5.547],duration:2.63},
   tree:{name:'Armar el arbolito',where:[2.443,-1.28],target:[2.967,1.053,-.633],duration:3.44},
   water:{name:'Regar las plantas',where:[1.924,-1.141],target:[2.229,.787,-2.008],duration:3.65},
+  ...dogPlaces,
   swim:{name:'Nadar en la pileta',where:[-.194,-9.89],target:[1.65,1.073,-9.89],duration:2.4}
 };
 const smooth=T.MathUtils.smoothstep;
@@ -67,7 +69,7 @@ function garden(scene){
   };
 }
 export function explore(scene,kid,inside){
-  const tv=living(scene),tree=tabletop(scene),water=garden(scene);
+  const pet=dog(scene,kid),tv=living(scene),tree=tabletop(scene),water=garden(scene);
   const glass=group(scene);
   cyl(glass,0xffa31e,0,.056,0,.049,.119);
   for(const y of [.001,.121])cyl(glass,white,0,y,0,.051,.01);
@@ -90,6 +92,7 @@ export function explore(scene,kid,inside){
     if(key==='tree')decorated=!decorated;
   }
   function update(key,t,clock,swim){
+    const petHand=pet.update(key,t,clock);
     tv(clock,key==='tv'&&t<.63?!on:on);
     const build=smooth(t,.55,2.56);
     tree(key==='tree'?(decorated?build:1-build):Number(decorated));
@@ -112,7 +115,7 @@ export function explore(scene,kid,inside){
     if(key==='juice')return hand.toArray();
     if(key==='water')return [-.19,.967,.367];
     if(key==='tree'||key==='tv')return [-.17,1.02+.122*Math.cos(t*6),.4];
-    return null;
+    return petHand;
   }
-  return {update,done,reset,label,begin};
+  return {dogShot:pet.shot,update,done,reset,label,begin};
 }

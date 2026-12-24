@@ -19,13 +19,23 @@
 </button></header>
 <section id="cover">
 <div><small>✦ &nbsp; 24 DE DICIEMBRE &nbsp; ✦</small><h1>Navidad <i>de los Nonos</i></h1></div>
+<div id="selection">
+<div id="picker" hidden>
+<small>Elegí tu personaje</small>
+<div role="group" aria-label="Elegí tu personaje">
+<button id="nene" aria-pressed="true">Nene</button>
+<button id="nena" aria-pressed="false">Nena</button>
+</div>
+</div>
 <button id="start" class="main" disabled>Preparando la casa…</button>
+</div>
 </section>
 <button id="target" hidden aria-label="Ir al objetivo"><span>★</span></button>
 <aside id="explore" hidden>
   <div id="choices" hidden></div>
   <button id="toggle" aria-expanded="false" aria-controls="choices"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M16.5 7.5 13.6 13.6 7.5 16.5 10.4 10.4Z" fill="currentColor"/></svg>Explorar <small id="score"></small></button>
 </aside>
+<button id="throw" class="main" hidden>Tirá la pelotita</button>
 <button id="leave" hidden>Salir de la pileta</button>
 <div id="note" role="status" hidden></div>
 <section id="end" hidden><h2>¡Feliz Navidad!</h2><button id="again" class="main">Volvé a jugar</button></section>

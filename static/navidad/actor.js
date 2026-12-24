@@ -1,10 +1,25 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {V,group,mesh,oval,cyl,rod,paint,mat,bake,shadow,white,rand,maps} from './mesh.js';
+import {V,group,mesh,oval,cyl,rod,tube,paint,mat,bake,shadow,white,rand,maps} from './mesh.js';
 
 export const loadRig=name=>new GLTFLoader().loadAsync('/games-3d/character/api/characters/'+name+'/glb');
-function clothing(o,shirt){
+function summerShirt(c){
+  c.fillStyle='#c2bfc1';c.fillRect(0,0,512,512);
+  for(let i=0;i<25000;i++){
+    c.fillStyle=i%2?'#554b5522':'#ffffff44';
+    c.fillRect((i*277.313)%512,(i*i*.941)%512,3,1);
+  }
+  c.textAlign='center';c.lineJoin='round';
+  c.font='900 194px Arial';c.lineWidth=10;
+  c.strokeStyle='#ec5887';c.strokeText('10',256,303);
+  c.fillStyle='#221c2b';c.fillText('10',256,303);
+  c.font='900 41px Arial';c.lineWidth=5;
+  c.strokeStyle='#fff4ed';c.strokeText('G.O.A.T.',256,356);
+  c.fillStyle='#b6265b';c.fillText('G.O.A.T.',256,356);
+}
+function clothing(o,shirt,girl){
   const t=paint(512,c=>{
+    if(girl)return summerShirt(c);
     c.fillStyle=shirt?'#f3f4f3':'#14344a';c.fillRect(0,0,512,512);
     if(shirt){
       c.fillStyle='#73b7df';
@@ -31,20 +46,74 @@ function clothing(o,shirt){
   }
   o.material.map=t;
 }
-export async function boy(scene){
-  const gltf=await loadRig('navidad-nene'),root=group(scene,0,0,3.93),model=gltf.scene;
+// Transform the swept fringe and studs from the child's bind pose into head space.
+function hairDetails(model,head){
+  const g=group(model.getObjectByName("Character"));
+  for(const s of [-1,1]){
+    oval(g,0xf2c063,s*.079,1.241,.047,.004,.004,.004);
+    for(let i=0;i<12;i++){
+      const u=i/11;
+      tube(g,[0x32201c,0x3e2721,0x452d24][i%3],[
+        [.018,1.378+.013*u,.089-.036*u],
+        [s*.042,1.351+.031*u,.132-.044*u],
+        [s*(.077+.009*u),1.306+.032*u,.097-.041*u],
+        [s*.085,1.276+.02*u,.051-.034*u],
+        [s*.069,1.25,.004-.013*u]
+      ],.0044,14);
+    }
+  }
+  // A curved lip line follows the smile below the cheeks.
+  tube(g,0x733530,[[-.021,1.219,.14],[-.014,1.215,.145],[0,1.211,.148],[.014,1.215,.145],[.021,1.219,.14]],.00195);
+  for(let j=0;j<16;j++){
+    const a=j*2.4;
+    tube(g,j%3?0x311f1d:0x402823,[
+      [0,1.26,-.049],[.023*Math.cos(a),1.227,-.081+.012*Math.sin(a)],
+      [.028*Math.cos(a),1.144,-.095+.017*Math.sin(a)],
+      [.022*Math.cos(a+.46),1.053,-.102+.02*Math.sin(a)],
+      [.011*Math.cos(a+1),1.01+.012*Math.sin(a),-.11+.012*Math.sin(a)]
+    ],.006,16);
+  }
+  bake(g);head.attach(g);
+}
+
+// Flare the hems and leave the shirt loose over the waistband.
+function summerFit(o){
+  const v=o.geometry.attributes.position;
+  const shirt=o.material.name==='cloth_shirt_short';
+  for(let i=0;i<v.count;i++){
+    const x=v.getX(i),y=v.getY(i),z=v.getZ(i);
+    if(shirt){
+      const hem=1-T.MathUtils.smoothstep(y,.735,1.035);
+      v.setXYZ(i,x*(1+.123*hem),y-.042*hem,z+hem*(.142*(z-.022)+.004*Math.sin(143*x)));
+    }else{
+      const hem=1-T.MathUtils.smoothstep(y,.552,.721),waist=T.MathUtils.smoothstep(y,.668,.729);
+      const a=Math.atan2(z-.019,Math.abs(x)-.085);
+      const fold=Math.cos(a*11);
+      v.setXYZ(i,x*(1+.11*hem-.09*waist),y+.009*fold*hem,z-.17*waist*(z-.022)+hem*(.18*(z-.019)+.006*fold));
+    }
+  }
+  o.geometry.computeVertexNormals();
+}
+async function child(parent,girl){
+  const gltf=await loadRig(girl?'navidad-nena':'navidad-nene'),root=group(parent),model=gltf.scene;
   const bones={};root.add(model);
   model.traverse(o=>{
     if(o.isBone)bones[o.name.replace(/^mixamorig:?/,'')]=o;
     if(o.isMesh){
-      if(o.material.name==='cloth_shirt_short')clothing(o,true);
-      if(o.material.name==='cloth_pants_short')clothing(o,false);
+      if(girl&&o.material.name==='face_brows'){
+        const v=o.geometry.attributes.position;
+        for(let i=0;i<v.count;i++)v.setY(i,v.getY(i)+.005-.115*Math.abs(v.getX(i)));
+      }
+      if(girl&&['cloth_pants_short','cloth_shirt_short'].includes(o.material.name))summerFit(o);
+      if(o.material.name==='cloth_shirt_short')clothing(o,true,girl);
+      if(!girl&&o.material.name==='cloth_pants_short')clothing(o,false);
       o.frustumCulled=false;
     }
   });
   root.updateMatrixWorld(true);
   const h=new T.Box3().setFromObject(model).getSize(V()).y;
-  model.scale.multiplyScalar(1.36/h);
+  if(girl)hairDetails(model,bones.Head);
+  model.scale.multiplyScalar((girl?1.298:1.36)/h);
   const mixer=new T.AnimationMixer(model),actions=Object.fromEntries(gltf.animations.map(a=>[a.name,mixer.clipAction(a)]));
   const blob=shadow(root,0,.006,0,.974,.829);
   const feet=['LeftFoot','RightFoot'].map(name=>({bone:bones[name],shade:shadow(root,0,.008,0,.224,.349)}));
@@ -61,7 +130,7 @@ export async function boy(scene){
     const u=start.distanceTo(elbow.getWorldPosition(V())),l=hand.getWorldPosition(V()).distanceTo(elbow.getWorldPosition(V()));
     const axis=goal.clone().sub(start),d=Math.max(.05,Math.min(axis.length(),u+l-.001));axis.normalize();
     const line=(d*d+u*u-l*l)/(2*d);
-    const down=V(x*.81,-1,-.35).applyQuaternion(root.quaternion).projectOnPlane(axis).normalize();
+    const down=V(x*.81,-1,-.35).applyQuaternion(root.getWorldQuaternion(new T.Quaternion())).projectOnPlane(axis).normalize();
     aim(arm,elbow,start.addScaledVector(axis,line).addScaledVector(down,Math.sqrt(Math.max(0,u*u-line*line))));
     aim(elbow,hand,goal);
   }
@@ -90,6 +159,30 @@ export async function boy(scene){
     if(carry)for(const s of [-1,1])reach(s===1?'Left':'Right',s*.207,.852,.334);
     if(raise)reach('Right',...raise);
   }};
+}
+
+export async function children(scene){
+  const root=group(scene,0,0,3.93);
+  const [boy,girl]=await Promise.all([child(root,false),child(root,true)]);
+  const roster={nene:boy,nena:girl};
+  let active=boy,preview=true;
+  return {
+    root,
+    get bones(){return active.bones},
+    select(id,choosing){
+      active=roster[id];preview=choosing;
+      for(const kid of [boy,girl]){
+        kid.root.visible=preview||active===kid;
+        const sign=kid===boy?-1:1;
+        kid.root.position.set(preview?sign*.318:0,0,preview&&active===kid?.142:0);
+        kid.root.rotation.y=preview?-sign*.129:0;
+      }
+    },
+    update(...args){
+      active.update(...args);
+      if(preview)(active===boy?girl:boy).update(args[0],'idle');
+    }
+  };
 }
 
 export function meal(scene){

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {doll} from './doll.js';
 import {clone} from '/games-3d/static/castle-siege/vendor/SkeletonUtils.js';
 import {santa} from '../rooftop-run/models.js';
 import {sleigh} from '../rooftop-run/world.js';
@@ -124,15 +125,22 @@ export function gifts(scene){
     patch.quaternion.setFromUnitVectors(V(0,1,0),patch.position.clone().normalize());
   }
   bake(football);football.visible=false;
-  return (t,open)=>{
+  const toy=doll(scene);
+  return (t,open,character)=>{
+    const girl=character==='nena';
     presents.forEach(({root,lid},i)=>{
       const f=clamp((t-6.245-i*.236)/2.44,0,1);
       root.visible=f>0;
       root.position.set(-.83+f*([-1.013,-1.57,-.506][i]),10.16-9.16*f*f+.097*Math.sin(f*pi*8),.54-f*(3.241+i*.119));
       if(!i){lid.position.y=.348+.686*Math.sin(pi*open)-.297*open;lid.position.x=-.566*open;lid.position.z=.432*open;lid.rotation.z=open*pi}
     });
-    football.visible=open>.01;football.position.set(-1.843,1.17+.536*open+.235*Math.sin(pi*open),-2.701);
-    football.rotation.y=3*open;
+    toy.visible=girl&&open>.01;
+    football.visible=!girl&&open>.01;
+    const gift=girl?toy:football;
+    gift.position.set(-1.843,1.17+.536*open+.235*Math.sin(pi*open),-2.701);
+    gift.rotation.y=girl?2.43+(1-open)*2*pi:3*open;
+    toy.scale.setScalar(.51+.65*open);
+    return toy.visible?'doll':football.visible?'ball':null;
   };
 }
 // A single point buffer draws all launches, trails and gravity-driven bursts.
