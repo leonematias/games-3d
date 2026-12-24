@@ -1,0 +1,70 @@
+import {step} from './patio.js';
+import {V,clamp} from './mesh.js';
+
+// Overlapping walkable patches leave room for shoulders and the serving tray.
+// Each portal lies inside both neighbouring patches. The stair arc is a
+// separate strip so a tap can never take a shortcut through a retaining wall.
+const zones=[
+  [-.56,.52,1.96,4.46],[-.608,2.59,2.018,2.852],
+  [-.35,.339,-1.42,2.3],[-.34,1.681,-1.741,-.438],
+  [.156,.827,-2.083,-1.333],
+  null,
+  [-2.54,-.554,-5.21,-3.914],[-2.55,-.305,-7.189,-4.235],
+  [-1.022,.067,-10.82,-6.72],[-2.98,.042,-11.747,-10.286]
+];
+const gates=[[0,2.46],[0,2.16],[.049,-.812],[.46,-1.554],[.5,-1.95],[-.762,-4.031],[-1.014,-4.634],[-.648,-6.946],[-.684,-10.566]];
+export function height(x,z){
+  if(z< -6.305)return 1.17;
+  if(z< -3.9||x<-.95&&z< -2.04)return 1;
+  if(z>=-1.95)return 0;
+  return clamp(Math.ceil(Math.atan2(-z-1.95,x+1.7)/.18)/6,0,1);
+}
+const point=(x,z)=>V(x,height(x,z),z);
+function project(i,x,z){
+  if(i===5){
+    const n=clamp(Math.atan2(-z-1.95,x+1.7)/.18,0,6),[a,,b]=step(n);
+    return point(a,b);
+  }
+  const [l,r,n,s]=zones[i];
+  // The gift landing extends along the inner edge of the curved stairs.
+  if(i===6&&x< -1.24)return point(clamp(x,l,r),clamp(z,n,-3.31));
+  return point(clamp(x,l,r),clamp(z,n,s));
+}
+function nearest(x,z){
+  let best=Infinity,result;
+  for(let i=0;i<zones.length;i++){
+    const p=project(i,x,z),d=Math.hypot(p.x-x,p.z-z);
+    if(d<best){result={p,i};best=d}
+  }
+  return result;
+}
+export function path(start,x,z){
+  const a=nearest(start.x,start.z),b=nearest(x,z),out=[];
+  for(const zone of zones){
+    if(!zone)continue;
+    const [l,r,n,s]=zone;
+    if([start,b.p].every(p=>p.x>=l&&p.x<=r&&p.z>=n&&p.z<=s))return [b.p];
+  }
+  const dir=Math.sign(b.i-a.i);
+  function through(i,target){
+    if(i===5){
+      const angle=p=>Math.atan2(-p.z-1.95,p.x+1.7)/.18;
+      const first=angle(out.at(-1)||start),last=angle(target);
+      const count=Math.ceil(Math.abs(last-first)*2);
+      for(let j=1;j<count;j++){
+        const [x,,z]=step(first+(last-first)*j/count);out.push(point(x,z));
+      }
+    }
+    out.push(target);
+  }
+  for(let i=a.i;i!==b.i;i+=dir)through(i,point(...gates[Math.min(i,i+dir)]));
+  through(b.i,b.p);
+  return out;
+}
+export function ground(ray){
+  for(const y of [1.17,1,0]){
+    const p=ray.at((y-ray.origin.y)/ray.direction.y,V());
+    if(Math.abs(height(p.x,p.z)-y)<.02)return p;
+  }
+  return ray.at((.55-ray.origin.y)/ray.direction.y,V());
+}

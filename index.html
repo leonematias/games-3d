@@ -296,6 +296,21 @@
 
   <main>
     <div class="games" id="gamesPanel" role="tabpanel" aria-labelledby="tabGames">
+    <section class="game voyager" lang="es-AR" aria-labelledby="nonosTitle">
+      <div class="hero"><img src="/games-3d/static/images/navidad.jpg" alt="Camino a la parrilla junto a la pileta"><span class="tag">Nochebuena</span><h2 id="nonosTitle">Navidad de los Nonos</h2></div>
+      <div class="body"><p>Prepará el lechón, brindá junto a la pileta y mirá quién aterriza en el techo a medianoche.</p>
+        <div class="stats"><span id="nonosVisit">24 de diciembre</span></div>
+        <div class="controls">Tocá el piso para caminar y la estrella para seguir.</div>
+        <div class="actions"><a class="primary wide" href="/games-3d/navidad-de-los-nonos">Jugar</a></div>
+      </div>
+    </section>
+    <script>
+      window.addEventListener('pageshow', () => {
+        try {
+          if (localStorage.getItem('nonos-fin')) document.getElementById('nonosVisit').textContent = '¡Feliz Navidad!';
+        } catch {}
+      });
+    </script>
     <section class="game steel" aria-labelledby="steelTitle">
       <div class="hero"><img src="/games-3d/static/images/steel-horizon.jpg" alt="Flying through Copper Pass"><span class="tag">Stealth &amp; vehicle action</span><h2 id="steelTitle">Steel Horizon</h2></div>
       <div class="body"><p>Escape prison and fly through Copper Pass. Rescue six soldiers, cross Iron Divide and parachute into Skybreak.</p>
