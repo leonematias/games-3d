@@ -117,5 +117,5 @@ export function explore(scene,kid,inside){
     if(key==='tree'||key==='tv')return [-.17,1.02+.122*Math.cos(t*6),.4];
     return petHand;
   }
-  return {dogShot:pet.shot,update,done,reset,label,begin};
+  return {dog:pet.root,dogShot:pet.shot,update,done,reset,label,begin};
 }

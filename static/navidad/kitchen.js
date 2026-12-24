@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {mesh,group,box,oval,rod,cyl,tube,pi,panel,floor,bake,shadow,white,iron,brass} from './mesh.js';
+import {mesh,group,box,oval,rod,cyl,tube,pi,panel,floor,bake,shadow,white,iron,brass,resetScenery} from './mesh.js';
 import {pot,lights} from './garden.js';
 
 const walnut=0x582d1c,oak=0x95502c,steel=0xb5b8b8;
@@ -26,6 +26,7 @@ function cupboard(p,x,z,w,count,upper=false){
   if(!upper)box(p,'granito',x,.872,z,w+.04,.058,.7);
 }
 export function kitchen(scene){
+  resetScenery();
   const g=group(scene);
   floor(g,'marmol',.89,0,4.95,5.62,9.9,4,10);
   for(let i=0;i<36;i++)for(let side of [-1,1]){
@@ -64,6 +65,7 @@ export function kitchen(scene){
   tube(fridge,steel,[[-.437,1.19,.105],[-.437,1.22,.183],[-.437,1.45,.183],[-.437,1.54,.105]],.021);
   const pivot=group(scene,...fridge.position.toArray());pivot.rotation.y=fridge.rotation.y;
   const hinge=group(pivot,.51,0,.06);
+  hinge.userData.moving=true;
   box(hinge,0xefece3,-.51,.565,0,1.027,1.13,.09);
   for(const y of [.19,.62])box(hinge,0xdbe5dd,-.51,y,-.086,.89,.1,.084);
   tube(hinge,steel,[[-.95,.61,.045],[-.95,.67,.123],[-.95,1.03,.123],[-.95,1.08,.045]],.021);

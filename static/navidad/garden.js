@@ -108,11 +108,13 @@ export function lights(p,x1,z1,x2,z2,y,n,sag=.23){
   const a=group(p,x1,y,z1),length=Math.hypot(x2-x1,z2-z1);
   a.rotation.y=-Math.atan2(z2-z1,x2-x1);
   const wire=new T.MeshBasicMaterial({color:0xffe6a6});
+  const bulbs=p.userData.bulbs??=[];
   const arc=i=>[length*i/n,-sag*4*i/n*(1-i/n),0];
   for(let i=1;i<=n;i++){
     const [x,h]=arc(i);
     rod(a,iron,arc(i-1),arc(i),.006);
     cyl(a,iron,x,h-.035,0,.017,.07);oval(a,wire,x,h-.094,0,.032,.044,.032);
+    bulbs.push(x1+(x2-x1)*i/n,y+h-.094,z1+(z2-z1)*i/n);
   }
 }
 export function fence(p,x,z,length,angle){

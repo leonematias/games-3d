@@ -134,5 +134,5 @@ export function dog(scene,kid){
     return [[center+.39,1.87+.7*follow+zoom*.52,(portrait?-3.32:-3.13)+zoom],
       [center,1.55-.32*follow+.4*arc,-5.128]];
   }
-  return {update,shot};
+  return {update,shot,root:pup.root};
 }

@@ -122,7 +122,6 @@ export function living(scene){
   panel(tv,monitor,-.677,2.13,.201,.744,.413);
   for(let j=0;j<4;j++)cyl(tv,j%2?brass:white,.343+j*.23,1.029,.178,.061,.188);
   bake(g);
-  const lamp=new T.PointLight(0xfff0d8,6,5.8);lamp.position.set(2.13,2.442,5.83);scene.add(lamp);
   const display=paint(384,()=>{}),ctx=display.image.getContext('2d');
   const screen=new T.MeshBasicMaterial({map:display});
   panel(scene,screen,-1.434,1.353,5.547,1.253,.685,pi/2);

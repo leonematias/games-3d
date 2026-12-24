@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {group,mesh,box,oval,rod,tube,pi,panel,floor,quad,bake,shadow,white,iron,mat,maps,rand} from './mesh.js';
 import {pot,bush,palm,chair,table,lights,fence} from './garden.js';
+import {sunlight} from './lighting.js';
 
 export const step=(n,r=2.2,h=n/6)=>[-1.7+r*Math.cos(n*.18),h,-1.95-r*Math.sin(n*.18)];
 export const grill=[-2.53,2.038,-12.46],dinner=[-1.72,1.971,-8.88];
@@ -105,18 +106,20 @@ function masonry(p){
   box(g,0x17749c,2.049,2,-.344,.318,.422,.031).rotation.z=-.13;
   box(g,0xd8dee4,2.05,2,-.324,.292,.373,.023).rotation.z=-.13;
 }
-function pool(p,scene){
+function pool(p,scene,fields){
   fence(p,.46,-6.33,3.01,pi/2);
   fence(p,.46,-10.44,2.7,pi/2);
   const gate=bake(fence(scene,.46,-9.34,1.1,pi/2));fence(p,.46,-6.33,5,0);
+  gate.userData.moving=true;
   const sand=0xddd5bd;
   box(p,sand,.79,1.101,-9.764,.674,.134,6.924);
   box(p,sand,5.158,1.101,-9.764,.681,.134,6.924);
   for(const z of [-6.676,-12.877])box(p,sand,2.995,1.101,z,3.811,.134,.681);
   const water=new T.ShaderMaterial({
-    uniforms:{clock:{value:0},night:{value:0}},
-    vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:`varying vec2 v;uniform float clock,night;
+    uniforms:{clock:{value:0},night:{value:0},sunMap:fields.sunMap},
+    vertexShader:'varying vec2 v;varying vec3 site;void main(){v=uv;site=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`${sunlight}
+    varying vec2 v;varying vec3 site;uniform float clock,night;
     void main(){
       vec2 p=v*vec2(24.,42.); float t=clock*.8;
       vec2 q=p;
@@ -128,7 +131,7 @@ function pool(p,scene){
       c+=vec3(.053,.111,.108)*reflection;
       c+=vec3(.15,.14,.12)*pow(.5+.5*sin(q.y*4.4+q.x*1.65),19.)*reflection;
       c+=ripple*.044+pow(abs(ripple)*.5,16.)*.3;
-      c*=1.-.42*night;gl_FragColor=vec4(c,1.);
+      c*=mix(.69,1.,sunlight(site))*(1.-.53*night);gl_FragColor=vec4(c,1.);
     }`
   });
   floor(scene,water,2.96,1.073,-9.77,3.85,5.6);
@@ -136,9 +139,10 @@ function pool(p,scene){
   for(let i=0;i<6;i++)mesh(toys,new T.TorusGeometry(.329,.093,10,13,pi/3),i%2?0xf9b51c:0xf45136,0,0,0).rotation.set(pi/2,0,i*pi/3);
   for(let j=0;j<6;j++)oval(toys,0x57bffa,.365+j*.107,.009,.05,.066,.066,.805);
   bake(toys);
+  toys.userData.moving=true;
   return (t,night,opening)=>{gate.rotation.y=pi/2-opening*pi/2;water.uniforms.clock.value=t;water.uniforms.night.value=night;toys.position.y=1.112+.024*Math.sin(t*2);toys.rotation.y=.16*Math.sin(t)};
 }
-export function patio(scene){
+export function patio(scene,fields={}){
   const lower=group(scene);steps(lower);
   table(lower,3.56,0,-.543,false);
   chair(lower,3.54,0,-1.229,0);chair(lower,4.29,0,-1.24,-.25);chair(lower,4.84,0,-.514,-pi/2);
@@ -176,6 +180,8 @@ export function patio(scene){
   for(let j=0;j<4;j++)mesh(lower,new T.TorusGeometry(.289+j*.019,.014,6,35),0x174536,5.357,1.092,-1.426-j*.014).rotation.y=-pi/2;
   bake(lower);
   const roof=awning(scene),g=group(scene);
+  const glass=new T.MeshStandardMaterial({color:0xffedc3,emissive:0xffbb61});
+  const bulbs=g.userData.bulbs=[];
   floor(g,'piedra',-1.6,1.17,-9.78,4.12,6.962,2,3);
   for(const side of [-1,1]){
     const x=side<0?-3.692:5.521;
@@ -184,13 +190,15 @@ export function patio(scene){
       const z=-2-j*3.1;
       box(g,0xe5e4dc,x-side*.048,1.97,z,.111,4,.156);
       box(g,iron,x-side*.135,2.974,z,.126,.294,.168);
-      box(g,0xffedc3,x-side*.183,2.974,z,.081,.254,.139);
+      box(g,glass,x-side*.183,2.974,z,.081,.254,.139);
+      bulbs.push(x-side*.244,2.974,z);
     }
   }
   panel(g,'muro',.92,2.045,-13.181,9.3,3.13,0,0,4,1);
   for(let j=0;j<3;j++){
     const x=-.56+j*2.42;
-    box(g,iron,x,2.93,-13.125,.158,.298,.096);box(g,0xffedc3,x,2.93,-13.064,.121,.253,.052);
+    box(g,iron,x,2.93,-13.125,.158,.298,.096);box(g,glass,x,2.93,-13.064,.121,.253,.052);
+    bulbs.push(x,2.93,-13.021);
   }
   table(g,-2.09,1.17,-8.88,true);
   chair(g,-3.055,1.17,-8.557,1.87);chair(g,-2.834,1.17,-9.58,.83);chair(g,-2.29,1.17,-7.802,2.99);
@@ -201,7 +209,7 @@ export function patio(scene){
   masonry(g);
   shadow(g,-2.52,1.17,-12.425,3.74,1.42);
   for(let i=0;i<4;i++)shadow(g,-3.64,1.17,-7.17-i*1.76,.96,3.86);
-  const ripple=pool(g,scene);
+  const ripple=pool(g,scene,fields);
   const strings=group(scene);
   lights(strings,-3.61,-10.76,5.44,-10.69,4.173,28,.287);
   lights(strings,-3.61,-6.92,5.44,-7.28,4.158,27,.372);
@@ -213,5 +221,8 @@ export function patio(scene){
   const canopy=mat('hojas').clone();canopy.map=maps.hojas.clone();canopy.map.repeat.set(7,4);
   for(let i=0;i<27;i++)oval(city,canopy,i*.64-4,2.6,-17+rand(),1.23,1.22+rand()*1.18,1.325);
   bake(city);
-  return {roof,ripple,lower,strings};
+  return {roof,lower,strings,ripple(t,night,gate){
+    glass.emissiveIntensity=night*1.55;
+    ripple(t,night,gate);
+  }};
 }

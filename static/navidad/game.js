@@ -10,6 +10,8 @@ import {flame,flight,fireworks,gifts,sky} from './night.js';
 import {path,height,ground,steer} from './walk.js';
 import {controls} from './controls.js';
 import {prompts} from './prompts.js';
+import {loadLighting,lighting} from './lighting.js';
+import {shadows} from './shadows.js';
 import {beginAudio,play,stopEffects} from './audio.js';
 
 const $=id=>document.getElementById(id),canvas=$('view');
@@ -33,8 +35,6 @@ const smooth=(v,a=0,b=1)=>T.MathUtils.smoothstep(v,a,b);
 async function init(){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(65,1,.045,85);
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false});
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
-  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
   let ratio;
   function resize(){
     camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<.8?76:52;
@@ -43,18 +43,15 @@ async function init(){
     renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight,false);
   }
   resize();addEventListener('resize',resize);
-  const ambient=new T.HemisphereLight(0xfff9ed,0xe7d4c6,1.85);
-  const sun=new T.DirectionalLight(0xfff0d7,2.15);sun.position.set(6,14,-7);sun.target.position.set(0,0,-5);
-  sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-8,right:8,top:11,bottom:-11,near:.1,far:31});
-  sun.shadow.mapSize.set(1536,1536);sun.shadow.normalBias=.017;sun.shadow.bias=-.00028;
-  const indoor=new T.PointLight(0xffe6c9,4.7,5),lamps=new T.PointLight(0xffbf76,0,7);
-  indoor.position.set(.34,2.17,.476);lamps.position.set(-1.34,3.72,-8.158);
-  scene.add(ambient,sun,sun.target,indoor,lamps);
+  const lamps=new T.PointLight(0xffbf76,0,7);
+  scene.add(lamps);
   scene.fog=new T.FogExp2(0xcfe5f2,.024);
-  const [kid,sled]=await Promise.all([children(scene),flight(scene),loadMaps()]);
-  const inside=kitchen(scene),yard=patio(scene);house(scene);
+  const [kid,sled,fields]=await Promise.all([children(scene),flight(scene),loadLighting(),loadMaps()]);
+  const inside=kitchen(scene),yard=patio(scene,fields);house(scene);
   const food=meal(scene),fire=flame(scene),drawSky=sky(scene),drop=gifts(scene),show=fireworks(scene);
   const activities=explore(scene,kid,inside);
+  const daylight=lighting(scene,fields);
+  const projectShadows=shadows(scene,fields,kid,activities.dog);
   const fill=new T.PointLight(0xffefd9,0,3.3);
   fill.position.set(.38,1.79,5.14);scene.add(fill);
   const hero=kid.root,pos=hero.position,focus=V();
@@ -318,9 +315,7 @@ async function init(){
     if(stage===12&&t>3.1)show(t-3.21);
     if(stage===13)show((elapsed+13.29)%14);
     night=stage<5?0:stage===5?.45*smooth(t,1,4.7):stage<8?.45:stage===8?.45+.27*smooth(t,0,2):stage===9?.72+.28*smooth(t,0,3):1;
-    sun.intensity=2.31-1.92*night;ambient.intensity=1.647-.88*night;
-    ambient.color.set(0xfffbef).lerp(new T.Color(0x99baff),night);
-    sun.color.set(0xfff2da).lerp(new T.Color(0xffae67),Math.sin(pi*night)).lerp(new T.Color(0x7898ed),night**4);
+    daylight(night);
     const giftsVisible=stage>=11||stage===10&&t>6;
     lamps.position.set(giftsVisible?-.69:-1.34,giftsVisible?3.008:3.72,giftsVisible?-3.611:-8.158);
     lamps.intensity=night*(giftsVisible?5.3:10);
@@ -335,7 +330,7 @@ async function init(){
     let {eye,look,distance}=follow(pos,yaw,portrait,swim>.33);
     let closeup=false;
     const shot=(a,b,k=1)=>{eye.lerp(V(...a),k);look.lerp(V(...b),k);closeup=true};
-    fill.intensity=stage<0?1.42:0;
+    fill.intensity=stage<0?2.07:0;
     if(stage<0){
       const stacked=camera.aspect<1.3,compact=stacked&&innerHeight<720;
       const span=Math.tan(camera.fov*pi/360);
@@ -396,7 +391,7 @@ async function init(){
     }
   }
   function frame(dt,snap=false){
-    advance(dt);objects(dt);shoot(dt,snap);renderer.render(scene,camera);
+    advance(dt);objects(dt);shoot(dt,snap);projectShadows();renderer.render(scene,camera);
   }
   function loop(now){
     const delta=(now-last)*.001;last=now;

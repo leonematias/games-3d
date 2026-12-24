@@ -2,6 +2,11 @@ import * as T from 'three';
 
 export const V=(...args)=>new T.Vector3(...args),pi=Math.PI, clamp=T.MathUtils.clamp;
 let seed=2412;
+// Start the scenery's random stream independently of character loading.
+export function resetScenery(){
+  seed=2412;
+  for(let i=0;i<450;i++)rand(); // Preserve the original garden after the shorts print.
+}
 export function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
 export const maps={};
 export async function loadMaps(){
