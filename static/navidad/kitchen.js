@@ -27,11 +27,11 @@ function cupboard(p,x,z,w,count,upper=false){
 }
 export function kitchen(scene){
   const g=group(scene);
-  floor(g,'parquet',.89,0,3.45,5.62,7,6,5);
-  for(let i=0;i<26;i++)for(let side of [-1,1]){
+  floor(g,'marmol',.89,0,4.95,5.62,9.9,4,10);
+  for(let i=0;i<36;i++)for(let side of [-1,1]){
     for(let j=0;j<12;j++)box(g,0xe1d6c8,side<0?-1.928:3.68,.14+j*.28,i*.28,.034,.278,.278);
   }
-  box(g,0xf5e1cb,1,3.38,4.6,6,.1,5.4);
+  box(g,0xf5e1cb,1,3.38,5.91,6,.1,8.05);
   panel(g,'techo',.88,3,1.03,5.78,2.23,0,pi/2-.31,3,1);
   for(let i=0;i<17;i++)box(g,walnut,-1.88+i*.35,2.958,1.04,.045,.073,2.22).rotation.x=-.31;
   box(g,walnut,.85,2.57,0,5.65,.178,.17);
@@ -46,21 +46,37 @@ export function kitchen(scene){
   box(door,brass,1.13,1,.064,.06,.25,.035);box(door,brass,1.06,1.07,.133,.193,.024,.034);
   box(g,walnut,-1.716,1.28,1.98,.39,2.56,1.49);
   const fridge=group(g,-.962,0,2.15);fridge.rotation.y=1.166;
-  box(fridge,0xdfdfd6,0,.98,-.35,1.025,1.96,.754);
-  box(fridge,0xefece3,0,.565,.06,1.027,1.13,.09);
+  box(fridge,0xdfdfd6,0,1.54,-.35,1.025,.84,.754);
+  box(fridge,0xd1dde1,0,.56,-.687,1.025,1.12,.08);
+  for(const sign of [-1,1])box(fridge,0xeeeae1,sign*.486,.56,-.313,.054,1.12,.67);
+  for(const y of [.04,.37,.72]){
+    box(fridge,white,0,y,-.306,.94,.04,.646);
+    for(let j=0;j<5;j++){
+      const x=-.364+.18*j,z=-.164-.093*(j%2);
+      cyl(fridge,[0xfebe34,0xf2f1df,0x98b85c,0xc54432,0xf6d575][j],x,y+.127,z,.063,.214);
+      cyl(fridge,white,x,y+.13,z,.064,.085);
+      cyl(fridge,j%2?0xc93926:0x2e7137,x,y+.25,z,.04,.036);
+    }
+  }
   box(fridge,0xe4e2d7,0,1.555,.061,1.03,.82,.092);
   panel(fridge,'imanes',0,1.555,.109,1.027,.817);
   box(fridge,0x88867d,0,1.137,.082,1.025,.014,.025);
-  tube(fridge,steel,[[-.437,.61,.105],[-.437,.67,.183],[-.437,1.45,.183],[-.437,1.54,.105]],.021);
-  tube(fridge,0x648954,[[-.44,.805,.17],[-.44,1,.18],[-.44,1.21,.193]],.038);
-  oval(fridge,0x638744,-.44,1.02,.22,.066,.08,.05);
+  tube(fridge,steel,[[-.437,1.19,.105],[-.437,1.22,.183],[-.437,1.45,.183],[-.437,1.54,.105]],.021);
+  const pivot=group(scene,...fridge.position.toArray());pivot.rotation.y=fridge.rotation.y;
+  const hinge=group(pivot,.51,0,.06);
+  box(hinge,0xefece3,-.51,.565,0,1.027,1.13,.09);
+  for(const y of [.19,.62])box(hinge,0xdbe5dd,-.51,y,-.086,.89,.1,.084);
+  tube(hinge,steel,[[-.95,.61,.045],[-.95,.67,.123],[-.95,1.03,.123],[-.95,1.08,.045]],.021);
+  tube(hinge,0x648954,[[-.95,.805,.12],[-.95,.9,.123],[-.95,1,.133]],.038);
+  oval(hinge,0x638744,-.95,1,.16,.066,.08,.05);
+  bake(hinge);
+  const bulb=new T.PointLight(0xfff8dd,0,1.45);bulb.position.set(0,1,-.02);pivot.add(bulb);
   shadow(fridge,0,0,0,1.6,1.1);
   panel(fridge,'cuadro',-.197,2.246,-.24,.45,.54);
   cyl(fridge,0x46402b,-.416,2.088,.006,.063,.248);
   box(fridge,0xcac3b6,.17,2.026,-.079,.549,.14,.266);
   cupboard(g,2.076,.423,2.842,6);
-  cupboard(g,1.625,1.37,1.96,4);
-  shadow(g,1.625,0,1.6,3.28,1.12);
+  shadow(g,2.076,0,.659,3.42,.93);
   box(g,walnut,2.092,.955,.168,2.974,.075,.252);
   for(let i=0;i<9;i++)pot(g,.811+i*.296,.995,.17,.43+i%3*.08,[0xa04038,0xabb480,0xe7d4b0][i%3]);
   box(g,steel,2.24,.9,.58,.63,.032,.46);box(g,0x343d3d,2.24,.92,.58,.542,.016,.38);
@@ -130,7 +146,7 @@ export function kitchen(scene){
   for(let i=0;i<6;i++)cyl(wall,iron,-.308+i*.12,.806,.38,.033,.077).rotation.x=pi/2;
   box(wall,oak,0,1.548,.171,.91,.114,.562).rotation.x=.22;
   for(let i=0;i<4;i++)cyl(wall,0x4c4c4c,i%2?.187:-.187,.895,i<2?.169:-.152,.121,.032);
-  cyl(g,white,2.25,1.048,1.445,.076,.302);
+  cyl(g,white,1.809,1.048,.404,.076,.302);
   // Hanging metal lotus, crystal drops and a coloured glass hummingbird.
   for(let j=0;j<6;j++)tube(g,iron,Array.from({length:25},(_,i)=>[-.383+(.102+j*.008)*Math.cos(i*pi/12),2.331+(.102+j*.008)*Math.sin(i*pi/12),1.34]),.0035,24);
   for(let j=-1;j<2;j++){
@@ -145,5 +161,5 @@ export function kitchen(scene){
   rod(g,iron,[2.23,1.97,1.67],[2.128,1.977,1.67],.009,.001);
   lights(g,.6,.124,3.52,.124,2.45,14,.164);
   bake(g);
-  return g;
+  return {open(f){hinge.rotation.y=1.54*f;bulb.intensity=.64*f}};
 }

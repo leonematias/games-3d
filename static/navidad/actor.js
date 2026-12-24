@@ -20,9 +20,15 @@ function clothing(o,shirt){
       }
     }
   });
+  // Split vertices along the sides so the two numbers read independently.
+  if(shirt&&o.geometry.index)o.geometry=o.geometry.toNonIndexed();
   const g=o.geometry;g.computeBoundingBox();
   const {position:v,uv}=g.attributes,b=g.boundingBox;
-  for(let i=0;i<v.count;i++)uv.setXY(i,.5-v.getX(i)/(b.max.x-b.min.x), (v.getY(i)-b.min.y)/(b.max.y-b.min.y));
+  let sign=-1;
+  for(let i=0;i<v.count;i++){
+    if(shirt&&i%3===0)sign=v.getZ(i)+v.getZ(i+1)+v.getZ(i+2)>1.5*(b.min.z+b.max.z)?1:-1;
+    uv.setXY(i,.5+sign*v.getX(i)/(b.max.x-b.min.x),(v.getY(i)-b.min.y)/(b.max.y-b.min.y));
+  }
   o.material.map=t;
 }
 export async function boy(scene){
@@ -59,14 +65,27 @@ export async function boy(scene){
     aim(arm,elbow,start.addScaledVector(axis,line).addScaledVector(down,Math.sqrt(Math.max(0,u*u-line*line))));
     aim(elbow,hand,goal);
   }
-  return {root,bones,blob,update(dt,anim,carry,raise){
+  return {root,bones,blob,update(dt,anim,carry,raise,swim=0){
     const next=actions[anim];
     if(next!==active){active?.fadeOut(.15);next.reset().fadeIn(.15).play();active=next}
     mixer.update(dt);
+    const phase=mixer.time*5,angle=swim*1.17;
+    model.rotation.x=angle;
+    model.position.set(0,1-Math.cos(angle)+.035*swim*Math.sin(phase),-Math.sin(angle));
+    blob.visible=swim===0;
+    if(swim){
+      bones.Head.rotation.x=-angle*.81;
+      for(const s of [-1,1]){
+        const side=s>0?'Left':'Right';
+        bones[side+'UpLeg'].rotation.x+=s*.28*swim*Math.sin(phase*2);
+        bones[side+'Leg'].rotation.x+=swim*(.29+.25*s*Math.cos(phase*2));
+        reach(side,s*(.3+.23*Math.sin(phase)),.994+.075*Math.cos(phase),.31+.278*Math.cos(phase));
+      }
+    }
     for(const {bone,shade} of feet){
       const p=root.worldToLocal(bone.getWorldPosition(V()));
       shade.position.set(p.x,.012,p.z+.036);
-      shade.visible=p.y<.168;
+      shade.visible=!swim&&p.y<.168;
     }
     if(carry)for(const s of [-1,1])reach(s===1?'Left':'Right',s*.207,.852,.334);
     if(raise)reach('Right',...raise);

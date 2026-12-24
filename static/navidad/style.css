@@ -25,3 +25,14 @@ h1 i{display:block;font-size:.77em}
 #end{bottom:11vh;text-shadow:0 2px 18px #000}
 h2{font-size:min(11vw,66px);margin-bottom:.56em}
 @media(max-height:510px){#cover{padding:5vh 0 7vh}h1{font-size:12vh}#task{padding:6px 15px}#task small{display:none}#note{bottom:10px;font-size:12px;padding:7px 12px}}
+#explore,#leave{position:absolute;left:max(15px,env(safe-area-inset-left));bottom:max(15px,env(safe-area-inset-bottom))}
+#toggle,#choices,#leave{background:#10262bf5;border:1px solid #ffdf916b;box-shadow:0 5px 16px #140c0733;border-radius:22px}
+#toggle,#leave{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;font-size:14px;font-weight:650}
+#toggle svg,#choices span{color:#ffda91}
+#score{letter-spacing:.08em}
+#choices{padding:6px;margin-bottom:8px;min-width:224px;border-radius:18px}
+#choices button{display:flex;justify-content:space-between;gap:10px;background:none;width:100%;text-align:left;padding:11px 13px;font-size:15px;border-radius:12px}
+#choices button:hover,#choices button:active,#toggle[aria-expanded=true]{background:#255149}
+#choices span{width:20px;text-align:center}
+#note{bottom:max(84px,calc(env(safe-area-inset-bottom) + 64px))}
+@media(max-height:510px){#note{bottom:14px;max-width:50%;left:58%}#choices button{padding:8px 13px}#explore:has(#toggle[aria-expanded=true])~#note{display:none}}

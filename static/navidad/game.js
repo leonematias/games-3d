@@ -1,5 +1,7 @@
 import * as T from 'three';
 import {V,loadMaps,pi,clamp,mesh} from './mesh.js';
+import {explore,places} from './explore.js';
+import {follow} from './camera.js';
 import {kitchen} from './kitchen.js';
 import {patio,grill,dinner} from './patio.js';
 import {house} from './house.js';
@@ -9,9 +11,9 @@ import {path,height,ground} from './walk.js';
 import {beginAudio,play,stopEffects} from './audio.js';
 
 const $=id=>document.getElementById(id),canvas=$('view');
-const counter=[1.208,.903,1.372],present=[-1.843,1.41,-2.701];
+const counter=[1.208,.903,.49],present=[-1.843,1.41,-2.701];
 const goals=[
-  ['La cocina','Agarrá el lechón',[.916,2.163],counter],
+  ['La cocina','Agarrá el lechón',[1.163,1.228],counter],
   ['La cocina','Salí al patio',[.272,-1.29],[0,1.2,0]],
   ['El patio','Subí la escalera roja',[-1.017,-4.71],[.151,1.013,-3.116]],
   ['El patio','Andá hasta la parrilla',[-2.218,-11.622],grill],
@@ -48,12 +50,14 @@ async function init(){
   scene.add(ambient,sun,sun.target,indoor,lamps);
   scene.fog=new T.FogExp2(0xcfe5f2,.024);
   const [kid,sled]=await Promise.all([boy(scene),flight(scene),loadMaps()]);
-  const inside=kitchen(scene),yard=patio(scene),facade=house(scene);
+  const inside=kitchen(scene),yard=patio(scene);house(scene);
   const food=meal(scene),fire=flame(scene),drawSky=sky(scene),drop=gifts(scene),show=fireworks(scene);
+  const activities=explore(scene,kid,inside);
   const hero=kid.root,pos=hero.position,focus=V();
   const ring=mesh(scene,new T.RingGeometry(.114,.142,34),new T.MeshBasicMaterial({color:0xffdf87,side:T.DoubleSide}));
   ring.rotation.x=-pi/2;
   let stage=-1,route=[],intent=false,action=false,elapsed=0,clock=0,night=0,open=0,fall=0,desired=pi;
+  let activity=null,swim=0,gate=0,yaw=pi,drag=null;
   let last=performance.now(),noteTime=0,slow=0,previous=0;
   function say(text,duration=2){
     $('note').textContent=text;$('note').hidden=!text;noteTime=duration;
@@ -61,26 +65,45 @@ async function init(){
   function setStage(n){
     stage=n;action=false;elapsed=0;intent=false;
     $('task').hidden=$('target').hidden=!goals[n];
+    $('explore').hidden=!goals[n];
     if(!goals[n])return;
     const [where,goal]=goals[n];
     $('place').textContent=where.toUpperCase();$('goal').textContent=goal;
     $('target').setAttribute('aria-label',goal);
-    if(n===0)say('Tocá el piso para caminar o la estrella para interactuar.',6);
+    if(n===0)say('Tocá el piso para caminar, arrastrá para girar y seguí la estrella.',6);
     if(n===6)say('¡Ya está doradito!');
     if(n===10){play('trineo',.55);say('¿Escuchaste esos cascabeles?')}
     if(n===11)say('¡Papá Noel dejó algo al lado de la casita!',3);
   }
   function start(){
     beginAudio();stopEffects();$('cover').hidden=$('end').hidden=true;
+    activities.reset();menu(false);activity=drag=null;yaw=pi;gate=swim=0;$('leave').hidden=true;
     pos.set(0,0,3.93);hero.rotation.y=desired=pi;route=[];night=open=fall=0;
     sled.rig.visible=sled.contact.visible=false;show(-1);setStage(0);frame(0,true);
   }
   $('start').onclick=$('again').onclick=start;
+  function menu(show){
+    $('choices').hidden=!show;$('toggle').setAttribute('aria-expanded',String(show));
+    $('score').textContent=activities.done.size+'/5';
+    if(!show)return;
+    say('');$('choices').replaceChildren();
+    for(const key of Object.keys(places)){
+      const button=document.createElement('button'),tick=document.createElement('span');
+      button.id='go-'+key;button.textContent=activities.label(key);
+      tick.textContent=activities.done.has(key)?'✓':'›';button.append(tick);
+      button.onclick=()=>walk(...places[key].where,key);
+      $('choices').append(button);
+    }
+  }
+  $('toggle').onclick=()=>menu($('choices').hidden);
+  $('leave').onclick=()=>{
+    $('leave').hidden=true;route=[V(1.84,.064,-9.89)];activity='return';say('');
+  };
   function walk(x,z,use){
     if(!goals[stage]||action)return;
-    elapsed=0;route=path(pos,x,z);intent=use;
+    menu(false);elapsed=0;route=path(pos,x,z);intent=use;
     ring.position.copy(route.at(-1));ring.position.y+=.028;
-    say('');
+    say(typeof use==='string'?activities.label(use):'',1.5);
   }
   function interact(){if(goals[stage])walk(...goals[stage][2],true)}
   $('target').onclick=interact;
@@ -89,21 +112,72 @@ async function init(){
     const p=V(...point).project(camera);
     return [(p.x+1)*innerWidth/2,(1-p.y)*innerHeight/2,p.z];
   }
+  canvas.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||!goals[stage]||action&&activity!=='pool')return;
+    if(!$('choices').hidden){menu(false);return}
+    canvas.setPointerCapture(e.pointerId);
+    drag={x:e.clientX,angle:hero.rotation.y,moved:false};
+  });
+  canvas.addEventListener('pointercancel',()=>{drag=null});
+  canvas.addEventListener('pointermove',e=>{
+    if(!e.isPrimary||!drag||action&&activity!=='pool')return;
+    const dx=e.clientX-drag.x;
+    if(!drag.moved&&Math.abs(dx)<7)return;
+    drag.moved=true;route=[];intent=false;
+    desired=drag.angle+dx*pi*1.38/Math.min(innerWidth,540);
+  });
   canvas.addEventListener('pointerup',e=>{
-    if(action||!goals[stage])return;
-    const [x,y,z]=screen(goals[stage][3]);
-    if(z<1&&Math.hypot(x-e.clientX,y-e.clientY)<Math.min(92,innerWidth*.18))return interact();
+    if(!e.isPrimary||!drag)return;
+    const {moved}=drag;drag=null;
+    if(moved||!goals[stage]||action&&activity!=='pool')return;
     ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);
+    if(activity==='pool'){
+      if(ray.ray.direction.y>=-.025)return;
+      const p=ray.ray.at((1.073-camera.position.y)/ray.ray.direction.y,V());
+      route=[V(clamp(p.x,1.79,4.13),.064,clamp(p.z,-11.91,-7.641))];
+      ring.position.set(route[0].x,1.088,route[0].z);return;
+    }
+    const hit=(point,r)=>{
+      const [x,y,z]=screen(point);
+      return z<1&&z>0&&Math.hypot(x-e.clientX,y-e.clientY)<r;
+    };
+    for(const [key,{where,target}] of Object.entries(places)){
+      if(Math.hypot(pos.x-where[0],pos.z-where[1])<3.2&&hit(target,Math.min(62,innerWidth*.13)))return walk(...where,key);
+    }
+    if(hit(goals[stage][3],Math.min(82,innerWidth*.147)))return interact();
     if(ray.ray.direction.y>=-.04)return;
     const p=ground(ray.ray);
-    if(stage===1&&p.z<=-.44 || stage===2&&p.z< -1.86)return interact();
-    if(stage===11&&p.z> -3.45)return interact();
+    if(p.x>1.08&&p.x<4.85&&p.z< -7&&p.z> -12.54&&pos.z< -5)return walk(...places.swim.where,'swim');
     walk(p.x,p.z,false);
   });
+  function finishActivity(key){
+    activities.done.add(key);menu(false);
+    action=false;activity=null;elapsed=0;
+    $('explore').hidden=$('target').hidden=$('task').hidden=false;
+    const messages={juice:'¡Qué fresquito!',water:'¡Florecieron!',swim:'¡Qué linda estaba el agua!'};
+    say(messages[key]||'');
+  }
+  function poolMotion(){
+    if(activity==='pool'||activity==='return')return;
+    const enter=activity==='swim',u=enter?elapsed:places.swim.duration-elapsed;
+    gate=smooth(u,0,.53);swim=smooth(u,1.36,2.29);
+    pos.set(-.194+2.034*smooth(u,.32,2.36),1.17-1.106*swim+.142*Math.sin(pi*swim),-9.89);
+    desired=enter?pi/2:-pi/2;
+    if(elapsed<places.swim.duration)return;
+    if(!enter){finishActivity('swim');return}
+    activity='pool';$('leave').hidden=false;
+    say('Tocá el agua para nadar. Arrastrá para girar.',5);
+  }
   function arrive(){
     if(!intent)return;
-    intent=false;action=true;elapsed=0;
+    const key=intent;
+    intent=false;action=true;elapsed=0;$('explore').hidden=true;menu(false);
     $('target').hidden=$('task').hidden=true;
+    if(typeof key==='string'){
+      activity=key;activities.begin(key);
+      const [x,,z]=places[key].target;desired=Math.atan2(x-pos.x,z-pos.z);
+      return;
+    }
     const [x,,z]=goals[stage][3];desired=Math.atan2(x-pos.x,z-pos.z);
     if(stage===1)desired=pi;
     if(stage===2)desired=Math.atan2(-1.201,-6.912);
@@ -119,15 +193,21 @@ async function init(){
     if(noteTime<=0)$('note').hidden=true;
     if(route.length){
       const to=route[0],x=to.x-pos.x,z=to.z-pos.z,d=Math.hypot(x,z);
-      const speed=pos.z< -1.89&&pos.z> -4.07?1.035:1.59;
+      const speed=swim?1.19:pos.z< -1.89&&pos.z> -4.07?1.035:1.59;
       if(d>.016)desired=Math.atan2(x,z);
       const k=Math.min(1,dt*speed/Math.max(.0001,d));
       pos.x+=x*k;pos.z+=z*k;
-      pos.y=T.MathUtils.damp(pos.y,height(pos.x,pos.z),21,dt);
+      if(!swim)pos.y=T.MathUtils.damp(pos.y,height(pos.x,pos.z),21,dt);
       if(d<.014||k===1){route.shift();if(!route.length)arrive()}
-    }else pos.y=T.MathUtils.damp(pos.y,height(pos.x,pos.z),21,dt);
+    }else if(activity==='return'){activity='exit';elapsed=0}
+    else if(!activity)pos.y=T.MathUtils.damp(pos.y,height(pos.x,pos.z),21,dt);
     hero.rotation.y+=Math.atan2(Math.sin(desired-hero.rotation.y),Math.cos(desired-hero.rotation.y))*(1-Math.exp(-dt*13));
     ring.visible=route.length>0&&!intent;
+    if(activity){
+      if(['swim','pool','return','exit'].includes(activity))poolMotion();
+      else if(elapsed>=places[activity].duration)finishActivity(activity);
+      return;
+    }
     if(action){
       if(stage===9&&previous<.94&&elapsed>=.94)play('brindis');
       if(stage===10&&previous<5.64&&elapsed>=5.64){play('trineo',.64);say('¡Llegó Papá Noel!',2)}
@@ -141,19 +221,22 @@ async function init(){
     }
   }
   function objects(dt){
-    const t=action?elapsed:0;
+    const story=action&&!activity,t=story?elapsed:0;
+    const sideHand=activities.update(activity,elapsed,clock,swim);
     const f=smooth(t,.16,.77),held=stage>0&&stage<4||stage===4&&t<.77||stage===6&&t>.13||stage===7&&t<.77;
-    const eat=stage===8&&action,toast=stage===9&&action;
+    const eat=stage===8&&story,toast=stage===9&&story;
     const lift=eat||toast?smooth(t,.16,.98)*(1-smooth(t,toast?2.32:1.51,toast?3:2.18)):0;
     const hand=V(-.22,.879,.355).lerp(toast?V(-.257,1.26,.257):V(-.052,1.139,.147),lift);
-    const anim=route.length?'walk':stage===12&&t>1.1?'cheer':stage===12&&action?'pickup':stage===5&&t>0&&t<1.1?'interact':'idle';
-    kid.update(dt,anim,held||stage===0&&t>.12,eat||toast?hand.toArray():null);
-    if(stage===10&&action)kid.bones.Head.rotation.x=-.48*smooth(t,0,1)*(1-smooth(t,6,9));
+    const anim=swim?'idle':route.length||activity==='swim'||activity==='exit'?'walk':stage===12&&t>1.1?'cheer':stage===12&&story?'pickup':stage===5&&t>0&&t<1.1?'interact':'idle';
+    kid.update(dt,anim,!activity&&(held||stage===0&&t>.12),sideHand||(eat||toast?hand.toArray():null),swim);
+    if(stage===10&&story)kid.bones.Head.rotation.x=-.48*smooth(t,0,1)*(1-smooth(t,6,9));
     const {tray,juice,bite}=food;
     const carry=hero.localToWorld(V(0,.869,.407));
     const A=V(...counter),B=V(...grill),C=V(...dinner);
     tray.position.copy(stage<0?A:stage===0?A.lerp(carry,f):stage<4?carry:stage===4?carry.lerp(B,f):stage===5?B:stage===6?B.lerp(carry,f):stage===7?carry.lerp(C,f):C);
-    tray.rotation.y=held||stage===0&&t>.1?hero.rotation.y:stage>=8?pi/2:0;
+    // While using both hands, park the serving tray at its last safe surface.
+    if(activity&&held)tray.position.copy(stage<=4?A:B);
+    tray.rotation.y=activity&&held?0:held||stage===0&&t>.1?hero.rotation.y:stage>=8?pi/2:0;
     food.plate.visible=!(stage===5||stage===6&&t<.12||stage===4&&t>.76);
     tray.scale.setScalar(held?.87:1);
     food.cook(stage<5?0:stage===5?smooth(t,.53,4.43):1);
@@ -163,8 +246,8 @@ async function init(){
     bite.visible=eat&&t<1.194&&t>.28;
     if(bite.visible)bite.position.copy(hero.localToWorld(hand.add(V(.024,.066,.043))));
     fire(clock,stage===5?smooth(t,0,.48)*(1-.65*smooth(t,3.21,4.59)):stage>=6?.31:0);
-    if(stage===10&&action){sled.update(dt,t);fall=t}
-    if(stage===12&&action)open=smooth(t,.52,1.41);
+    if(stage===10&&story){sled.update(dt,t);fall=t}
+    if(stage===12&&story)open=smooth(t,.52,1.41);
     drop(fall,open);
     if(stage===12&&t>3.1)show(t-3.21);
     if(stage===13)show((elapsed+13.29)%14);
@@ -176,63 +259,53 @@ async function init(){
     lamps.position.set(giftsVisible?-.69:-1.34,giftsVisible?3.008:3.72,giftsVisible?-3.611:-8.158);
     lamps.intensity=night*(giftsVisible?5.3:10);
     scene.fog.color.set(0xcfe5f2).lerp(new T.Color(0x1b2647),night);
-    yard.ripple(clock,night);
+    yard.ripple(clock,night,gate);
   }
   function shoot(dt,snap){
-    const {x,y,z}=pos,t=action?elapsed:0;
+    const {z}=pos,story=action&&!activity,t=story?elapsed:0;
     const portrait=camera.aspect<.8;
-    let eye=V(x+.317,y+1.87,z+2.212),look=V(x,y+.814,z-.628);
-    const shot=(a,b,k=1)=>{eye.lerp(V(...a),k);look.lerp(V(...b),k)};
-    if(z>-.81){
-      const k=smooth(z,-.81,1.3);
-      shot([.198,1.812,z+2.129],[x*.48+.187,.844,z-.562],k);
-      if(stage<=0)shot([.347,1.722,portrait?6.394:6.932],[.065,.874,1.572],stage<0?1:smooth(z,2,3.925));
+    yaw+=Math.atan2(Math.sin(hero.rotation.y-yaw),Math.cos(hero.rotation.y-yaw))*(snap?1:1-Math.exp(-dt*6.2));
+    let {eye,look,distance}=follow(pos,yaw,portrait,swim>.33);
+    let closeup=false;
+    const shot=(a,b,k=1)=>{eye.lerp(V(...a),k);look.lerp(V(...b),k);closeup=true};
+    if(stage<0)shot([.347,1.722,portrait?6.394:6.932],[.065,.874,1.572]);
+    if(activity==='juice')shot([1.433,1.503,1.713],[-.392,.977,2.244]);
+    if(activity==='tv')shot([.982,1.568,4.543],[-1.023,1.201,5.546]);
+    if(activity==='tree')shot([1.566,1.625,-1.836],[2.79,1.053,-.805]);
+    if(activity==='water')shot([2.689,1.634,-.346],[2.116,.89,-1.651]);
+    if(activity==='swim'||activity==='exit')shot([.284,3.193,-11.84],[.832,1.64,-9.887]);
+    if(story&&stage>=3&&stage<=6){
+      shot([-.854,3.119,-10.166],[-2.316,2.106,-12.114]);
+      if(stage===5)shot([-2.832,2.537,-11.208],[-2.548,2.041,-12.472],smooth(t,0,.946)*(1-smooth(t,3.992,4.76)));
     }
-    if(z<.43&&z> -5.87){
-      const k=smooth(-z,-.43,1.416)*(1-smooth(-z,3.688,5.87));
-      shot([.354,1.897+y*.338,z+2.131],[x*.68-.2,y+1.022,z-1.112],k);
-    }
-    if(z< -4.41){
-      shot([x-.455,y+2.517,z+2.617],[x+.566,y+.58,z-1.02],smooth(-z,4.41,5.55));
-      const k=smooth(-z,9.82,11.588);
-      shot([-.854,3.119,-10.166],[-2.316,2.106,-12.114],k);
-      if(stage===5&&action)shot([-2.832,2.537,-11.208],[-2.548,2.041,-12.472],smooth(t,0,.946)*(1-smooth(t,3.992,4.76)));
-    }
-    if(stage===7&&z< -7.64){
-      shot([portrait?3.057:1.613,3.962,-10.416],[-1.618,1.974,-10.259]);
-    }
-    if(stage>=8&&stage<=10){
-      const k=1-smooth(Math.abs(z+8.88),.12,2.21);
-      shot([-.128,3.149,-7.258],[-1.536,2.019,-8.844],k);
-    }
-    if(stage===10&&action){
+    if(story&&stage>=7&&stage<=10)shot([-.128,3.149,-7.258],[-1.536,2.019,-8.844]);
+    if(stage===9&&story)shot([-2.712,2.554,-8.182],[-1.31,2.086,-8.744]);
+    if(stage===10&&story){
       const k=smooth(t,.03,1.53),follow=clamp(sled.rig.position.x+1.57,-13.3,1.131);
       shot([-1.056,3.555,-9.093],[follow,10.29,1.08],k);
       shot([follow+1.56,10.25,portrait?-8.582:-5.32],[follow,9.917,1.12],smooth(t,1.115,3.42));
       shot([-.457,4.084,-7.772],[-1.59,Math.max(1.54,10.17-9.16*clamp((t-6.247)/2.44,0,1)**2),-2.46],smooth(t,6.114,8.709));
     }
-    if(stage>=11&&z< -2.23){
-      shot([x+.372,y+2.242,z-2.482],[x-.195,y+.71,z+1.341]);
-      if(z> -5.27)shot([-.049,2.655,-4.566],[-1.794,1.723,-3.112],smooth(z,-5.27,-3.94));
+    if(story&&stage>=11||stage===13){
+      shot([-.049,2.655,-4.566],[-1.794,1.723,-3.112]);
       if(stage===12&&t>2.51||stage===13)shot([-.61,3.565,-9.23],[.45,16.6,6.29],stage===13?1:smooth(t,2.51,3.987));
     }
-    if(!portrait&&stage>0&&stage<10&&stage!==7)eye.lerp(look,-.165);
-    // Keep the player in frame on detours between the table and the kitchen.
-    if(!action&&stage<11&&z>1.72&&x>1.315)
-      shot([.431,2.128,z+1.836],[x,.741,z],smooth(x,1.315,2.018));
-    const amount=snap?1:1-Math.exp(-dt*6.9);
+    const amount=snap?1:1-Math.exp(-dt*(closeup?6.9:19));
     camera.position.lerp(eye,amount);focus.lerp(look,amount);
     camera.lookAt(focus);camera.updateMatrixWorld();
-    const back=stage===7&&z< -7.64||stage>=11&&z< -2.23||stage===10&&action;
-    yard.lower.visible=z> -8.18||back;
-    yard.strings.visible=!(stage===10&&action||stage>=12||stage===7);
-    inside.visible=z>-.68||back;yard.roof.visible=z> -2.39||back;facade.visible=back;
+    hero.visible=closeup||distance>.59;
+    yard.strings.visible=!(stage===10&&story||stage===12&&story||stage===13);
+    yard.roof.visible=!(camera.position.y>2.48&&camera.position.z> -2.88&&z< -2.29);
     drawSky(camera.position,night);
     if(goals[stage]&&!action){
       const [sx,sy,depth]=screen(goals[stage][3]);
       const marker=$('target');
-      marker.style.left=clamp(depth>1?innerWidth/2:sx,34,innerWidth-34)+'px';
-      marker.style.top=clamp(stage===10?innerHeight*.23:depth>1?innerHeight-98:sy-41,innerHeight<510?84:124,innerHeight-49)+'px';
+      const behind=depth>1||depth<0;
+      const nearCenter=Math.abs(sx-innerWidth*.5)<innerWidth*.116&&sy>innerHeight*.436;
+      const left=behind?innerWidth-43:nearCenter?sx+innerWidth*.192:sx;
+      const top=behind?innerHeight*.688:stage===10?innerHeight*.23:sy-41;
+      marker.style.left=clamp(left,34,innerWidth-34)+'px';
+      marker.style.top=clamp(top,innerHeight<510?84:124,innerHeight-95)+'px';
     }
   }
   function frame(dt,snap=false){
@@ -249,7 +322,7 @@ async function init(){
   }
   hero.rotation.y=pi;frame(0,true);
   $('start').disabled=false;$('start').textContent='Jugar';
-  window.__nonos=()=>({stage,action,elapsed,night,position:pos.toArray(),moving:!!route.length,...renderer.info.render});
+  window.__nonos=()=>({stage,action,activity,done:[...activities.done],elapsed,night,yaw,eye:camera.position.toArray(),position:pos.toArray(),moving:!!route.length,...renderer.info.render});
   requestAnimationFrame(loop);
 }
 init().catch(error=>{

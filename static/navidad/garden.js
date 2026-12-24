@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {pi,rand,group,mesh,box,rod,tube,cyl,oval,shadow,white,iron,panel,paint} from './mesh.js';
+import {pi,rand,group,mesh,box,rod,tube,cyl,oval,shadow,white,iron,panel,paint,quad,maps} from './mesh.js';
 
 const petal=new T.BufferGeometry();
 petal.setAttribute('position',new T.Float32BufferAttribute([0,0,0,-.34,.38,0,0,.54,.14,.34,.38,0,-.24,.76,.04,.24,.76,.04,0,1,0],3));
@@ -82,13 +82,21 @@ export function table(p,x,y,z,upper){
   cyl(g,white,0,.28,0,.26,.064);
   if(!upper){pot(g,.35,.79,.08,1.35);pot(g,.72,.79,.05);return}
   cyl(g,iron,0,1.24,0,.024,2.48);
-  const geo=new T.CylinderGeometry(.072,.225,1.36,64,12,true),v=geo.attributes.position;
-  for(let i=0;i<v.count;i++){
-    const a=Math.atan2(v.getX(i),v.getZ(i)),k=1+.16*Math.sin(12*a+v.getY(i)*1.8);
-    v.setXYZ(i,v.getX(i)*k,v.getY(i)+.047*Math.sin(6*a),v.getZ(i)*k);
+  // Each fabric gore sags gently between the radial ribs.
+  const canvas=new T.MeshStandardMaterial({map:maps.lona,color:0x78bc99,roughness:.94,side:T.DoubleSide});
+  for(let i=0;i<8;i++){
+    const rib=group(g);rib.rotation.y=i*pi/4;
+    const surface=(r,u)=>[r*(1-.293*u)*1.412,2.507-.31*r-.166*r*r-.255*r*u*(1-u),r*u*.999];
+    for(let j=0;j<8;j++){
+      const u=j/8,v=(j+1)/8;
+      for(let k=0;k<6;k++)quad(rib,canvas,[surface(k/6,u),surface(k/6,v),surface((k+1)/6,v),surface((k+1)/6,u)]);
+      rod(rib,0xe8e1cb,surface(1,u),surface(1,v),.009);
+    }
+    tube(rib,0xb5b4a8,Array.from({length:7},(_,i)=>surface(i/6,0)),.012);
+    rod(rib,iron,[0,1.878,0],surface(.53,0),.011);
   }
-  geo.computeVertexNormals();mesh(g,geo,0x303937,0,1.805,0);
-  rod(g,0x373f42,[0,2.23,0],[0,2.53,0],.166,.06);
+  oval(g,iron,0,2.524,0,.061,.047,.061);
+  shadow(g,0,.792,0,1.93,1.92);
   for(let j=0;j<3;j++){
     const k=group(g);k.rotation.y=pi*(.24+j*.65);
     cyl(k,0x7392ac,0,.791,.533,.132,.011);cyl(k,white,0,.8,.533,.123,.01);
@@ -109,9 +117,11 @@ export function lights(p,x1,z1,x2,z2,y,n,sag=.23){
 }
 export function fence(p,x,z,length,angle){
   const g=group(p,x,1.17,z);g.rotation.y=angle;
-  for(let i=0;i<=5;i++)box(g,white,length*i/5,.49,0,.042,.98,.042);
+  const count=Math.max(1,Math.round(length/1.35));
+  for(let i=0;i<=count;i++)box(g,white,length*i/count,.49,0,.042,.98,.042);
   for(const h of [.045,.98])box(g,white,length/2,h,0,length,.04,.038);
   const map=paint(64,c=>{c.strokeStyle='#bdb9ac';c.lineWidth=2.2;c.strokeRect(0,0,64,64);c.fillStyle='#8e8e83';c.fillRect(0,0,4,4)});
   map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(Math.round(length*12),12);
   panel(g,new T.MeshBasicMaterial({map,transparent:true,side:T.DoubleSide,depthWrite:false}),length/2,.51,0,length,.92);
+  return g;
 }

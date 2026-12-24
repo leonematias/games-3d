@@ -22,6 +22,11 @@
 <button id="start" class="main" disabled>Preparando la casa…</button>
 </section>
 <button id="target" hidden aria-label="Ir al objetivo"><span>★</span></button>
+<aside id="explore" hidden>
+  <div id="choices" hidden></div>
+  <button id="toggle" aria-expanded="false" aria-controls="choices"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M16.5 7.5 13.6 13.6 7.5 16.5 10.4 10.4Z" fill="currentColor"/></svg>Explorar <small id="score"></small></button>
+</aside>
+<button id="leave" hidden>Salir de la pileta</button>
 <div id="note" role="status" hidden></div>
 <section id="end" hidden><h2>¡Feliz Navidad!</h2><button id="again" class="main">Volvé a jugar</button></section>
 <script type="module" src="/games-3d/static/navidad/game.js"></script>

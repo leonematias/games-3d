@@ -106,7 +106,9 @@ function masonry(p){
   box(g,0xd8dee4,2.05,2,-.324,.292,.373,.023).rotation.z=-.13;
 }
 function pool(p,scene){
-  fence(p,.46,-6.33,6.81,pi/2);fence(p,.46,-6.33,5,0);
+  fence(p,.46,-6.33,3.01,pi/2);
+  fence(p,.46,-10.44,2.7,pi/2);
+  const gate=bake(fence(scene,.46,-9.34,1.1,pi/2));fence(p,.46,-6.33,5,0);
   const sand=0xddd5bd;
   box(p,sand,.79,1.101,-9.764,.674,.134,6.924);
   box(p,sand,5.158,1.101,-9.764,.681,.134,6.924);
@@ -134,12 +136,43 @@ function pool(p,scene){
   for(let i=0;i<6;i++)mesh(toys,new T.TorusGeometry(.329,.093,10,13,pi/3),i%2?0xf9b51c:0xf45136,0,0,0).rotation.set(pi/2,0,i*pi/3);
   for(let j=0;j<6;j++)oval(toys,0x57bffa,.365+j*.107,.009,.05,.066,.066,.805);
   bake(toys);
-  return (t,night)=>{water.uniforms.clock.value=t;water.uniforms.night.value=night;toys.position.y=1.112+.024*Math.sin(t*2);toys.rotation.y=.16*Math.sin(t)};
+  return (t,night,opening)=>{gate.rotation.y=pi/2-opening*pi/2;water.uniforms.clock.value=t;water.uniforms.night.value=night;toys.position.y=1.112+.024*Math.sin(t*2);toys.rotation.y=.16*Math.sin(t)};
 }
 export function patio(scene){
   const lower=group(scene);steps(lower);
   table(lower,3.56,0,-.543,false);
-  chair(lower,2.303,0,-.511,pi/2);chair(lower,3.22,0,-1.293,0);chair(lower,4.29,0,-1.32,-.25);
+  chair(lower,3.54,0,-1.229,0);chair(lower,4.29,0,-1.24,-.25);chair(lower,4.84,0,-.514,-pi/2);
+  box(lower,'muro',4.56,1.54,.054,1.91,3.1,.11);
+  box(lower,0x91352c,4.56,.15,-.013,1.91,.3,.045);
+  box(lower,white,5.473,1.5,-.98,.08,3,1.96);
+  // Dark grille and the star lights outside the kitchen windows.
+  for(let i=0;i<15;i++)box(lower,0x57352b,.68+i*.203,1.309,-.109,.014,2.429,.016);
+  for(let i=0;i<7;i++){
+    const x=.813+i*.452,y=1.743+.246*Math.sin(4*i);
+    rod(lower,0xb69869,[x,2.478,-.131],[x,y,-.131],.003);
+    const star=Array.from({length:11},(_,j)=>{
+      const r=j%2?.038:.078;
+      return [x+r*Math.sin(j*pi/5),y+r*Math.cos(j*pi/5),-.139];
+    });
+    for(let j=1;j<star.length;j++)rod(lower,0xffde98,star[j-1],star[j],.007);
+  }
+  // Fern fronds on the oval table.
+  for(let j=0;j<21;j++){
+    const a=j*2.4,r=.241+.112*Math.sin(j*7);
+    const frond=group(lower,3.91,1.043,-.463);frond.rotation.y=a;
+    const points=[];
+    for(let i=0;i<=10;i++){
+      const u=i/10,y=.163*Math.sin(u*2.61)+(.277-r)*u;
+      points.push([r*u,y,0]);
+      if(i>1)for(const sign of [-1,1]){
+        oval(frond,j%3?0x567828:0x88a338,r*u,y,.023*sign,.013,.006,.052-.022*u).rotation.y=sign*.5;
+      }
+    }
+    tube(frond,0x486122,points,.003);
+  }
+  for(let j=0;j<6;j++)pot(lower,1.79+j*.237,.488,-2.008,.77,0x824632);
+  rod(lower,iron,[1.58,.514,-1.968],[1.58,1.017,-1.968],.028);
+  rod(lower,iron,[1.58,1.017,-1.968],[1.58,1.017,-1.718],.028);
   for(let j=0;j<4;j++)mesh(lower,new T.TorusGeometry(.289+j*.019,.014,6,35),0x174536,5.357,1.092,-1.426-j*.014).rotation.y=-pi/2;
   bake(lower);
   const roof=awning(scene),g=group(scene);

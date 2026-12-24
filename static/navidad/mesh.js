@@ -6,7 +6,7 @@ export function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed
 export const maps={};
 export async function loadMaps(){
   const loader=new T.TextureLoader();
-  await Promise.all('aire persiana blanca casita baldosa lata parquet arbusto brasero cesped chapa cuadro edificio felpudo granito hojas horno imanes ladrillo lajas lechon lona micro muro piedra estante roble rojo techo'.split(' ').map(async name=>{
+  await Promise.all('aire persiana blanca casita baldosa lata parquet arbusto brasero cesped chapa cuadro edificio felpudo granito hojas horno imanes ladrillo lajas lechon lona micro muro piedra estante roble rojo techo afiches marmol cristal mueble vajilla reloj'.split(' ').map(async name=>{
     const t=await loader.loadAsync('/games-3d/static/navidad/maps/'+name+'.jpg');
     t.wrapS=t.wrapT=T.MirroredRepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
     maps[name]=t;

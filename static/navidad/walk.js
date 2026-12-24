@@ -5,14 +5,26 @@ import {V,clamp} from './mesh.js';
 // Each portal lies inside both neighbouring patches. The stair arc is a
 // separate strip so a tap can never take a shortcut through a retaining wall.
 const zones=[
-  [-.56,.52,1.96,4.46],[-.608,2.59,2.018,2.852],
+  [-.47,.58,1.19,6.32],[-.394,2.59,1.108,2.78],
   [-.35,.339,-1.42,2.3],[-.34,1.681,-1.741,-.438],
   [.156,.827,-2.083,-1.333],
   null,
   [-2.54,-.554,-5.21,-3.914],[-2.55,-.305,-7.189,-4.235],
-  [-1.022,.067,-10.82,-6.72],[-2.98,.042,-11.747,-10.286]
+  [-1.022,.067,-10.82,-6.72],[-2.98,.042,-11.747,-10.286],
+  [-.94,.573,3.951,6.32],[.32,3.232,4.198,4.508],
+  [-.066,.566,6.18,7.362],[-.26,2.46,7.04,7.089],
+  [1.337,2.865,-1.566,-1.131]
 ];
-const gates=[[0,2.46],[0,2.16],[.049,-.812],[.46,-1.554],[.5,-1.95],[-.762,-4.031],[-1.014,-4.634],[-.648,-6.946],[-.684,-10.566]];
+const gates=[[0,1.48],[0,1.34],[.049,-.812],[.46,-1.554],[.5,-1.95],[-.762,-4.031],[-1.014,-4.634],[-.648,-6.946],[-.684,-10.566],
+  [0,4.25],[.47,4.38],[.25,6.223],[.252,7.057],[1.52,-1.342]];
+// Parent of each patch, indexed from 1. Side rooms are dead ends, not
+// intermediate waypoints on the route from the kitchen to the grill.
+const parents=[-1,0,1,2,3,4,5,6,7,8,0,0,0,12,3];
+function ancestors(i){
+  const result=[];
+  for(;i!==-1;i=parents[i])result.push(i);
+  return result;
+}
 export function height(x,z){
   if(z< -6.305)return 1.17;
   if(z< -3.9||x<-.95&&z< -2.04)return 1;
@@ -45,7 +57,9 @@ export function path(start,x,z){
     const [l,r,n,s]=zone;
     if([start,b.p].every(p=>p.x>=l&&p.x<=r&&p.z>=n&&p.z<=s))return [b.p];
   }
-  const dir=Math.sign(b.i-a.i);
+  const left=ancestors(a.i),right=ancestors(b.i);
+  const common=left.find(i=>right.includes(i));
+  const chain=[...left.slice(0,left.indexOf(common)+1),...right.slice(0,right.indexOf(common)).reverse()];
   function through(i,target){
     if(i===5){
       const angle=p=>Math.atan2(-p.z-1.95,p.x+1.7)/.18;
@@ -57,12 +71,32 @@ export function path(start,x,z){
     }
     out.push(target);
   }
-  for(let i=a.i;i!==b.i;i+=dir)through(i,point(...gates[Math.min(i,i+dir)]));
+  for(let i=1;i<chain.length;i++){
+    const child=Math.max(chain[i-1],chain[i]);
+    through(chain[i-1],point(...gates[child-1]));
+  }
   through(b.i,b.p);
-  return out;
+  // Skip superfluous turns on flat ground, keeping all curved stair treads.
+  const result=[];
+  let prev=start;
+  for(let i=0;i<out.length;i++){
+    const next=out[i+1];
+    if(next&&prev.y===next.y&&prev.y===out[i].y){
+      const count=Math.ceil(prev.distanceTo(next)/.07);
+      let clear=true;
+      for(let j=1;j<count&&clear;j++){
+        const {x,z}=prev.clone().lerp(next,j/count);
+        clear=zones.some(r=>r&&x>=r[0]&&x<=r[1]&&z>=r[2]&&z<=r[3]);
+      }
+      if(clear)continue;
+    }
+    result.push(out[i]);prev=out[i];
+  }
+  return result;
 }
 export function ground(ray){
   for(const y of [1.17,1,0]){
+    if(ray.origin.y<y)continue;
     const p=ray.at((y-ray.origin.y)/ray.direction.y,V());
     if(Math.abs(height(p.x,p.z)-y)<.02)return p;
   }
