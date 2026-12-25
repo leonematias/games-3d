@@ -6,7 +6,7 @@ import {kitchen} from './kitchen.js';
 import {patio,grill,dinner} from './patio.js';
 import {house} from './house.js';
 import {children,meal} from './actor.js';
-import {flame,flight,fireworks,gifts,sky} from './night.js';
+import {flame,flight,fireworks,gifts,giftFor,sky} from './night.js';
 import {path,height,ground,steer} from './walk.js';
 import {controls} from './controls.js';
 import {prompts} from './prompts.js';
@@ -276,7 +276,7 @@ async function init(){
     if(action){
       if(stage===9&&previous<.94&&elapsed>=.94)play('brindis');
       if(stage===10&&previous<5.64&&elapsed>=5.64){play('trineo',.64);say('¡Llegó Papá Noel!',2)}
-      if(stage===12&&previous<1.38&&elapsed>=1.38)say(character==='nena'?'¡Una muñeca!':'¡Una pelota!',1.7);
+      if(stage===12&&previous<1.38&&elapsed>=1.38)say(giftFor[character].message,1.7);
       if(stage===12&&previous<3.4&&elapsed>=3.4)play('final');
       if(stage===12&&previous<10&&elapsed>=10)play('final',.55);
       if(elapsed>=durations[stage]){
@@ -369,7 +369,7 @@ async function init(){
     }
     if(story&&stage>=11||stage===13){
       shot([-.049,2.655,-4.566],[-1.794,1.723,-3.112]);
-      if(character==='nena'&&stage===12&&t>0)
+      if(giftFor[character].yaw!==undefined&&stage===12&&t>0)
         shot([-.317,2.164,-4.183],[-1.79,1.898,-3.036],smooth(t,.23,1.125));
       if(stage===12&&t>2.51||stage===13)shot([-.61,3.565,-9.23],[.45,16.6,6.29],stage===13?1:smooth(t,2.51,3.987));
     }

@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {doll} from './doll.js';
+import {sailboat,raceCar} from './toys.js';
 import {clone} from '/games-3d/static/castle-siege/vendor/SkeletonUtils.js';
 import {santa} from '../rooftop-run/models.js';
 import {sleigh} from '../rooftop-run/world.js';
@@ -99,6 +100,12 @@ export async function flight(scene){
   }};
 }
 const colors=[0xcf2031,0x128065,0x3160a2];
+export const giftFor={
+  nene:{id:'ball',message:'¡Una pelota!'},
+  nene2:{id:'sailboat',message:'¡Un velero!',yaw:2.25},
+  nene3:{id:'raceCar',message:'¡Un autito de carreras!',yaw:1.84},
+  nena:{id:'doll',message:'¡Una muñeca!',yaw:2.43}
+};
 export function gifts(scene){
   const presents=colors.map((c,i)=>{
     const root=group(scene),base=group(root),lid=group(root,0,.348,0);
@@ -124,23 +131,28 @@ export function gifts(scene){
     const patch=mesh(football,new T.CylinderGeometry(.054,.055,.01,5),iron,.169*k*Math.sin(a),.169*y,.169*k*Math.cos(a));
     patch.quaternion.setFromUnitVectors(V(0,1,0),patch.position.clone().normalize());
   }
-  bake(football);football.visible=false;
-  const toy=doll(scene);
+  const toys={ball:bake(football),doll:doll(scene),sailboat:sailboat(scene),raceCar:raceCar(scene)};
+  for(const toy of Object.values(toys))toy.visible=false;
+  let visible;
   return (t,open,character)=>{
-    const girl=character==='nena';
     presents.forEach(({root,lid},i)=>{
       const f=clamp((t-6.245-i*.236)/2.44,0,1);
       root.visible=f>0;
       root.position.set(-.83+f*([-1.013,-1.57,-.506][i]),10.16-9.16*f*f+.097*Math.sin(f*pi*8),.54-f*(3.241+i*.119));
       if(!i){lid.position.y=.348+.686*Math.sin(pi*open)-.297*open;lid.position.x=-.566*open;lid.position.z=.432*open;lid.rotation.z=open*pi}
     });
-    toy.visible=girl&&open>.01;
-    football.visible=!girl&&open>.01;
-    const gift=girl?toy:football;
+    const {id,yaw}=giftFor[character];
+    const gift=open>.01?toys[id]:null;
+    if(visible!==gift){
+      if(visible)visible.visible=false;
+      visible=gift;
+      if(gift)gift.visible=true;
+    }
+    if(!gift)return null;
     gift.position.set(-1.843,1.17+.536*open+.235*Math.sin(pi*open),-2.701);
-    gift.rotation.y=girl?2.43+(1-open)*2*pi:3*open;
-    toy.scale.setScalar(.51+.65*open);
-    return toy.visible?'doll':football.visible?'ball':null;
+    gift.rotation.y=yaw===undefined?3*open:yaw+(1-open)*2*pi;
+    if(yaw!==undefined)gift.scale.setScalar(.51+.65*open);
+    return id;
   };
 }
 // A single point buffer draws all launches, trails and gravity-driven bursts.
