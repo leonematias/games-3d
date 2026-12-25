@@ -44,16 +44,22 @@ h2{font-size:min(11vw,66px);margin-bottom:.56em}
 
 #selection{display:grid;justify-items:center;gap:13px}
 #picker small{text-transform:uppercase;text-shadow:0 2px 5px #000;background:#10262bdb;padding:6px 15px;border-radius:12px 12px 0 0;width:max-content;margin:auto}
-#picker [role=group]{display:flex;gap:4px;background:#10262bf7;padding:4px;border:1px solid #ffebc25c;border-radius:26px}
-#picker button{position:relative;min-width:116px;min-height:44px;border-radius:23px;background:transparent;font-size:16px;font-weight:650}
+#picker [role=group]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(94vw,450px);gap:3px;background:#10262bf7;padding:4px;border:1px solid #ffebc25c;border-radius:26px}
+#picker button{position:relative;display:grid;justify-items:center;align-content:center;gap:5px;min-height:62px;border-radius:20px;background:transparent;font-size:clamp(13px,3.7vw,16px);font-weight:650}
 #picker button[aria-pressed=true]{background:#ffdf9f;color:#36241c;box-shadow:inset 0 1px 2px #fff8}
-#picker button[aria-pressed=true]::before{content:'✓';margin-right:7px}
+#picker button::before{content:'';width:28px;height:23px;clip-path:polygon(33% 0,42% 10%,58% 10%,67% 0,100% 23%,88% 49%,76% 41%,76% 100%,24% 100%,24% 41%,12% 49%,0 23%);background:var(--kit)}
+#nene{--kit:repeating-linear-gradient(90deg,#71b9ed 0 5px,#fff 5px 10px)}
+#nene2{--kit:repeating-linear-gradient(#c02836 0 3px,#fff 3px 7px)}
+#nene3{--kit:linear-gradient(135deg,#fff,#ece9dc)}
+#nena{--kit:linear-gradient(#c6c1c7 40%,#de658a 40% 65%,#c6c1c7 65%)}
 @media(orientation:landscape) and (min-aspect-ratio: 13/10){
   #cover{flex-direction:row;padding:0 3vw;background:linear-gradient(90deg,#101719d6,transparent 39%,transparent 61%,#101719cd)}
   #cover h1{font-size:min(6vw,12vh)}
   #cover small{font-size:clamp(8px,1.23vw,12px)}
   #selection{width:29vw}
-  #picker button{min-width:min(12vw,110px);font-size:clamp(13px,2vw,16px)}
+  #picker [role=group]{grid-template-columns:repeat(2,1fr);width:min(29vw,242px)}
+  #picker button{font-size:clamp(13px,2vw,16px);min-height:clamp(45px,16vh,66px)}
+  #picker button::before{width:24px;height:19px}
   #start{min-width:min(24vw,190px);padding:11px 12px}
 }
 @media(max-height:680px) and (max-aspect-ratio: 13/10){

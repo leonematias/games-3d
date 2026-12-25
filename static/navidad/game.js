@@ -35,8 +35,9 @@ const smooth=(v,a=0,b=1)=>T.MathUtils.smoothstep(v,a,b);
 async function init(){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(65,1,.045,85);
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false});
-  let ratio;
+  let ratio,previewShot;
   function resize(){
+    previewShot=null;
     camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<.8?76:52;
     camera.updateProjectionMatrix();
     ratio=Math.min(devicePixelRatio,1.8,Math.sqrt(1100000/(innerWidth*innerHeight)));
@@ -46,7 +47,8 @@ async function init(){
   const lamps=new T.PointLight(0xffbf76,0,7);
   scene.add(lamps);
   scene.fog=new T.FogExp2(0xcfe5f2,.024);
-  const [kid,sled,fields]=await Promise.all([children(scene),flight(scene),loadLighting(),loadMaps()]);
+  const ids=Array.from(document.querySelectorAll('#picker button'),b=>b.id);
+  const [kid,sled,fields]=await Promise.all([children(scene,ids),flight(scene),loadLighting(),loadMaps()]);
   const inside=kitchen(scene),yard=patio(scene,fields);house(scene);
   const food=meal(scene),fire=flame(scene),drawSky=sky(scene),drop=gifts(scene),show=fireworks(scene);
   const activities=explore(scene,kid,inside);
@@ -85,24 +87,24 @@ async function init(){
   }
   let character='nene',gift=null;
   function select(id){
-    character=id;kid.select(id,true);
-    for(const name of ['nene','nena'])$(name).setAttribute('aria-pressed',String(name===id));
+    character=id;kid.select(id);
+    for(const name of ids)$(name).setAttribute('aria-pressed',String(name===id));
   }
-  $('nene').onclick=()=>select('nene');
-  $('nena').onclick=()=>select('nena');
+  for(const id of ids)$(id).onclick=()=>select(id);
   $('cover').onclick=e=>{
     if(e.target!==$('cover'))return;
-    const label=e.clientX<innerWidth/2?'nene':'nena';
-    select(label);
+    const step=e.clientX<innerWidth/2?-1:1;
+    select(ids[(ids.indexOf(character)+step+ids.length)%ids.length]);
   };
   function start(){
     beginAudio();stopEffects();$('cover').hidden=$('end').hidden=true;
     activities.reset();menu(false);activity=drag=null;yaw=pi;gate=swim=0;$('leave').hidden=true;
-    kid.select(character,false);pos.set(0,0,3.93);hero.rotation.y=desired=pi;route=[];night=open=fall=0;
+    pos.set(0,0,3.93);hero.rotation.y=desired=pi;route=[];night=open=fall=0;
     sled.rig.visible=sled.contact.visible=false;show(-1);setStage(0);frame(0,true);
   }
   $('start').onclick=start;
   function choose(){
+    previewShot=null;
     $('cover').hidden=$('picker').hidden=false;$('end').hidden=true;
     stopEffects();say('');activities.reset();setStage(-1);
     pos.set(0,0,3.93);hero.rotation.y=desired=yaw=0;night=open=fall=0;
@@ -332,10 +334,17 @@ async function init(){
     const shot=(a,b,k=1)=>{eye.lerp(V(...a),k);look.lerp(V(...b),k);closeup=true};
     fill.intensity=stage<0?2.07:0;
     if(stage<0){
-      const stacked=camera.aspect<1.3,compact=stacked&&innerHeight<720;
-      const span=Math.tan(camera.fov*pi/360);
-      const distance=stacked?Math.max(compact?1.71:1.572,.699/camera.aspect)/span:2.036;
-      shot([0,1.035,3.93+distance],[0,stacked?(compact?.626:.747):.675,3.93]);
+      if(!previewShot){
+        // Fit the full figure between the title and controls, including safe areas.
+        const stacked=camera.aspect<1.3;
+        const top=stacked?$('cover').querySelector('h1').getBoundingClientRect().bottom:0;
+        const bottom=stacked?$('selection').getBoundingClientRect().top:innerHeight;
+        const span=Math.tan(camera.fov*pi/360);
+        const depth=stacked?clamp(.756*innerHeight/(span*(bottom-top)),1.55,3.8):1.855;
+        const center=.68+depth*span*((top+bottom)/innerHeight-1);
+        previewShot=[[0,1.035,3.93+depth],[0,center,3.93]];
+      }
+      shot(...previewShot);
     }
     if(activity==='feed'||activity==='aim'||activity==='fetch'){
       const [eye,look]=activities.dogShot(activity!=='feed',activity==='aim'?0:elapsed,portrait);

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {outfit,details} from './outfits.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {V,group,mesh,oval,cyl,rod,tube,paint,mat,bake,shadow,white,rand,maps} from './mesh.js';
 
@@ -94,26 +95,36 @@ function summerFit(o){
   }
   o.geometry.computeVertexNormals();
 }
-async function child(parent,girl){
-  const gltf=await loadRig(girl?'navidad-nena':'navidad-nene'),root=group(parent),model=gltf.scene;
+async function child(parent,id){
+  const girl=id==='nena',polo=id==='nene3',custom=polo||id==='nene2';
+  const gltf=await loadRig('navidad-'+id),root=group(parent),model=gltf.scene;
   const bones={};root.add(model);
   model.traverse(o=>{
     if(o.isBone)bones[o.name.replace(/^mixamorig:?/,'')]=o;
     if(o.isMesh){
-      if(girl&&o.material.name==='face_brows'){
+      if((girl||custom)&&o.material.name==='face_brows'){
         const v=o.geometry.attributes.position;
-        for(let i=0;i<v.count;i++)v.setY(i,v.getY(i)+.005-.115*Math.abs(v.getX(i)));
+        for(let i=0;i<v.count;i++){
+          const y=v.getY(i);
+          v.setY(i,(custom?1.294+(y-1.294)*.72:y)+.005-.115*Math.abs(v.getX(i)));
+        }
       }
-      if(girl&&['cloth_pants_short','cloth_shirt_short'].includes(o.material.name))summerFit(o);
-      if(o.material.name==='cloth_shirt_short')clothing(o,true,girl);
-      if(!girl&&o.material.name==='cloth_pants_short')clothing(o,false);
+      const shirt=o.material.name==='cloth_shirt_short';
+      if(shirt||o.material.name==='cloth_pants_short'){
+        if(custom)outfit(o,shirt,polo);
+        else{
+          if(girl)summerFit(o);
+          if(shirt||!girl)clothing(o,shirt,girl);
+        }
+      }
       o.frustumCulled=false;
     }
   });
   root.updateMatrixWorld(true);
   const h=new T.Box3().setFromObject(model).getSize(V()).y;
   if(girl)hairDetails(model,bones.Head);
-  model.scale.multiplyScalar((girl?1.298:1.36)/h);
+  if(custom)details(model,bones,polo);
+  model.scale.multiplyScalar(({nena:1.298,nene:1.36,nene2:1.332,nene3:1.352})[id]/h);
   const mixer=new T.AnimationMixer(model),actions=Object.fromEntries(gltf.animations.map(a=>[a.name,mixer.clipAction(a)]));
   const blob=shadow(root,0,.006,0,.974,.829);
   const feet=['LeftFoot','RightFoot'].map(name=>({bone:bones[name],shade:shadow(root,0,.008,0,.224,.349)}));
@@ -161,27 +172,18 @@ async function child(parent,girl){
   }};
 }
 
-export async function children(scene){
+export async function children(scene,ids){
   const root=group(scene,0,0,3.93);
-  const [boy,girl]=await Promise.all([child(root,false),child(root,true)]);
-  const roster={nene:boy,nena:girl};
-  let active=boy,preview=true;
+  const roster=new Map(await Promise.all(ids.map(async id=>[id,await child(root,id)])));
+  let active;
   return {
     root,
     get bones(){return active.bones},
-    select(id,choosing){
-      active=roster[id];preview=choosing;
-      for(const kid of [boy,girl]){
-        kid.root.visible=preview||active===kid;
-        const sign=kid===boy?-1:1;
-        kid.root.position.set(preview?sign*.318:0,0,preview&&active===kid?.142:0);
-        kid.root.rotation.y=preview?-sign*.129:0;
-      }
+    select(id){
+      active=roster.get(id);
+      for(const kid of roster.values())kid.root.visible=kid===active;
     },
-    update(...args){
-      active.update(...args);
-      if(preview)(active===boy?girl:boy).update(args[0],'idle');
-    }
+    update(...args){active.update(...args)}
   };
 }
 
