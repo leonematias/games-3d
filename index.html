@@ -104,6 +104,8 @@
     @media (max-width: 400px) {
       .menu-tabs { display: grid; grid-template-columns: repeat(2, 1fr); width: 100%; }
     }
+    #experimentsPanel { max-width: 420px; }
+    @media (max-width: 400px) { .menu-tab:last-child { grid-column: 1 / -1; } }
     .games[hidden] { display: none; }
     .game {
       position: relative;
@@ -292,6 +294,7 @@
   <nav class="menu-tabs" role="tablist" aria-label="Arcade">
     <button type="button" class="menu-tab" role="tab" id="tabGames" aria-selected="true" aria-controls="gamesPanel">Games</button>
     <button type="button" class="menu-tab" role="tab" id="tabNarratives" aria-selected="false" aria-controls="narrativesPanel" tabindex="-1">Narratives</button>
+    <button type="button" class="menu-tab" role="tab" id="tabExperiments" aria-selected="false" aria-controls="experimentsPanel" tabindex="-1">Experiments</button>
   </nav>
 
   <main>
@@ -573,6 +576,15 @@
       <div class="body"><p>Chase a low-flying Kestrel from the canyon to the open flats. Trace a lost distress call and tow a battery trailer home to light the evacuation pad.</p>
         <div class="controls"><kbd>↑ ↓</kbd> walk · <kbd>← →</kbd> turn · <kbd>Space</kbd> fire · <kbd>E</kbd> interact</div>
         <div class="actions"><button class="primary wide" onclick="location.href='/games-3d/canyon-patrol'">Join the patrol</button></div>
+      </div>
+    </section>
+    </div>
+    <div class="games" id="experimentsPanel" role="tabpanel" aria-labelledby="tabExperiments" hidden>
+    <section class="game mars" aria-labelledby="meshRangeTitle">
+      <div class="hero"><img src="/games-3d/static/images/destructable-meshes.jpg" alt="Fractured concrete at the Mars test range"><span class="tag">FPS sandbox</span><h2 id="meshRangeTitle">Destructable-meshes</h2></div>
+      <div class="body"><p>Chip away concrete with the Ares M–41 or blast a passage with the rocket launcher. Cut the supports and watch the slabs fall.</p>
+        <div class="controls"><kbd>WASD</kbd> move · Mouse aim and fire · <kbd>1</kbd>/<kbd>2</kbd> weapon · <kbd>T</kbd> rebuild</div>
+        <div class="actions"><a class="primary wide" href="/games-3d/destructable-meshes/">Enter the test range</a></div>
       </div>
     </section>
     </div>
