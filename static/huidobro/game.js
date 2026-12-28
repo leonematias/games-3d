@@ -16,7 +16,16 @@ import {loadStreet,street} from './street.js';
 
 const $=id=>document.getElementById(id);
 const turn=(from,to,f)=>from+f*Math.atan2(Math.sin(to-from),Math.cos(to-from));
-const music=$('music');
+const music=$('music'),fiesta=$('fiesta');
+fiesta.volume=.47;
+let partyStart=null,hiddenAt=null;
+function partyTime(){
+  return ((hiddenAt??performance.now())-partyStart)/1000;
+}
+function score(active){
+  partyStart=active?performance.now():null;
+  sound();
+}
 const chime=new Audio();
 chime.preload='none';
 chime.src='/games-3d/static/navidad/audio/brindis.mp3';
@@ -26,8 +35,17 @@ try{muted=localStorage.getItem('huidobro-mute')==='1'}catch{}
 function sound(){
   $('sound').setAttribute('aria-pressed',!muted);
   $('waves').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M16 8q3 4 0 8m3-11q6 7 0 14');
-  if(!playing||muted||document.hidden){music.pause();chime.pause();return}
+  if(!playing||muted||document.hidden){music.pause();fiesta.pause();chime.pause();return}
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+  // Start the pickup inside the tap/key gesture. Seek to the current
+  // dance beat if sound is enabled halfway through a muted celebration.
+  if(partyStart!==null){
+    music.pause();chime.pause();
+    fiesta.currentTime=partyTime();
+    fiesta.play().catch(()=>{});
+    return;
+  }
+  fiesta.pause();
   music.volume=.32;
   music.play().catch(()=>{});
 }
@@ -37,7 +55,14 @@ $('sound').onclick=()=>{
   sound();
 };
 sound();
-document.addEventListener('visibilitychange',sound);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)hiddenAt=performance.now();
+  else{
+    if(partyStart!==null&&hiddenAt!==null)partyStart+=performance.now()-hiddenAt;
+    hiddenAt=null;
+  }
+  sound();
+});
 
 // Render both portraits once from the same costumed rigs used in play.
 const characters=['nene','nena'];
@@ -107,7 +132,7 @@ async function init(){
       chime.currentTime=0;chime.play().catch(()=>{});
     }
   }
-  const mission=birthday(scene,rooms,hero,visit,ring,candlelight);
+  const mission=birthday(scene,rooms,hero,visit,{score,partyTime},candlelight);
   const activities=interactions(scene,rooms,yard,kid,(x,z)=>{
     pad.reset();cancel();walkTo(x,z,pos.y===level);
   },cancel,ring);

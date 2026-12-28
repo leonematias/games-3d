@@ -5,8 +5,8 @@ import {randomStream} from '../relay/sculpt.js';
 import {bake,group,mesh,oval,paint,halo,panel,pi,shadow,tube,V} from '../navidad/mesh.js';
 
 const {sin,cos}=Math, smooth=T.MathUtils.smoothstep;
-const skin=0xe6a27f, dark=0x20161d;
-export const breath=.74, toss=1.86, encore=4.19, finish=7.25;
+const skin=0xe8a282, dark=0x20161d;
+export const breath=.76, toss=1.74, encore=3.96, finish=8.17;
 
 // Elliptical cross sections from hem to shoulders, with the UV seam down the back.
 function form(parent,material,rows,folds=false){
@@ -78,18 +78,27 @@ function costume(torso){
     [.413,.145,.064],[.429,.085,.058],[.446,.061,.055],[.479,.052,.051],[.545,.048,.046]]);
   for(const s of [-1,1]){
     tube(g,dark,[[s*.112,.287,.089],[s*.118,.363,.071],[s*.121,.414,.034],[s*.12,.422,-.019],[s*.114,.372,-.07],[s*.109,.276,-.082]],.009);
-    oval(g,skin,s*.165,.363,0,.055,.05,.059);
+    // The little black rosettes where the straps meet the binding.
+    for(let i=0;i<6;i++)oval(g,dark,s*.113+.01*cos(i*pi/3),.325+.01*sin(i*pi/3),.099,.007,.007,.005);
   }
   bake(g);
+  // Warm contact shadows under the chin and along the neck.
+  for(const o of g.children){
+    const {position:p,color:c}=o.geometry.attributes;
+    for(let i=0;i<p.count;i++){
+      const weight=smooth(p.getY(i),.395,.51);
+      c.setXYZ(i,c.getX(i)*(1-.37*weight),c.getY(i)*(1-.49*weight),c.getZ(i)*(1-.49*weight));
+    }
+  }
   const dress=group(torso);
   form(dress,sunset(),[[-.55,.235,.176],[-.37,.218,.17],[-.12,.19,.145],[-.036,.18,.142],[.08,.161,.129,.008],
-    [.173,.149,.118,.009],[.224,.165,.132,.013],[.269,.173,.134,.014],[.304,.17,.119,.012],
+    [.173,.149,.118,.009],[.224,.165,.132,.013],[.269,.173,.134,.014],[.287,.172,.127,.013],
     [.331,.16,.115,.009]],true);
   // Scoop the front neckline and finish it with a narrow black binding.
   const p=dress.children[0].geometry.attributes.position;
   const rim=[];
   for(let i=p.count-49;i<p.count;i++){
-    const x=p.getX(i),z=p.getZ(i),y=.326-.03*(Math.abs(x)/.17)**2-.024*Math.max(0,z/.13)**5;
+    const x=p.getX(i),z=p.getZ(i),y=.34-.047*(Math.abs(x)/.16)**6-.038*Math.max(0,z/.124)**5;
     p.setY(i,y);rim.push([x,y,z]);
   }
   dress.children[0].geometry.computeVertexNormals();
@@ -100,68 +109,137 @@ function costume(torso){
 function portrait(torso){
   const pivot=group(torso,0,.535,0),sculpt=group(pivot,0,.035,.098);
   sculpt.scale.set(.00114,.00122,.00114);
-  const identity={...blend('june','freya',.35),style:'crop',skin:0xffb38d,brows:0x643928,
-    iris:0x512e20,hair:0x3f2821,volume:2,arch:1.6,smileWidth:4,cornerLift:1.8,
-    cheek:3,aperture:.98,fullness:.57,weather:.72,thickness:.78,freckles:.25};
-  const face=buildFace(sculpt,new T.Group(),identity,1);
+  const identity={...blend('june','freya',.35),style:'shaved',skin:0xffbb9c,brows:0x754735,
+    iris:0x512e20,hair:0x3f2821,volume:2,arch:1.6,smileWidth:5,cornerLift:2.1,
+    cheek:4,aperture:1.04,fullness:.65,weather:.55,thickness:.68,freckles:.35,laxity:.38};
+  const face=buildFace(sculpt,new T.Group(),identity,0);
   const enamel=sculpt.getObjectByName('Enamel').material;
   enamel.color.setHex(0xfff6dc);enamel.emissive.setHex(0xaa9a86);
-  // Layer long tapered locks underneath the swept crown.
-  const hair=group(pivot);
-  const random=randomStream(28);
-  for(let i=0;i<55;i++){
-    const a=1.06+i*4.16/54,x=sin(a),z=cos(a),length=.245+.069*random();
-    const color=[0x33201b,0x472b1d,0x38211b,0x563526][i%4];
-    const path=[[.066*x,.115,.073*z],[.095*x,.029,.093*z],[.105*x,-.051,.106*z],
-      [.117*x,-.132,.122*z-.004],[.157*x,-length,.156*z-.021+.012*sin(i)]];
-    tube(hair,color,path,.013,14);
-    tube(hair,0x704630,path.map(([u,v,w])=>[u+x*.013,v,w+.013*z]),.001,14);
+  const hair=group(pivot),random=randomStream(28);
+  // Sweep tapered locks from an off-centre part. Offset the ends of
+  // neighbouring layers so the silhouette breaks up over the shoulders.
+  function lock(path,r,color){
+    const strand=tube(hair,color,path,r,26).geometry;
+    const p=strand.attributes.position,v=V();
+    for(let i=0;i<=26;i++){
+      const center=strand.parameters.path.getPointAt(i/26);
+      const width=(.42+.58*smooth(i,0,4))*(1-.99*smooth(i,16,26));
+      for(let j=7*i;j<7*i+7;j++){
+        v.fromBufferAttribute(p,j).lerp(center,1-width);
+        p.setXYZ(j,v.x,v.y,v.z);
+      }
+    }
   }
-  for(const s of [-1,1])for(let i=0;i<21;i++){
-    const u=i/20;
-    tube(hair,[0x3e2720,0x34201a,0x492e22][i%3],[
-      [s*.002,.105+.052*u,.091-.072*u],[s*.058,.092+.051*u,.084-.06*u],
-      [s*(.085+.014*u),.052+.031*u,.046-.072*u],[s*.099,.007,.032-.086*u],
-      [s*.106,-.081,.025-.108*u],[s*.13,-.172,.055-.166*u],
-      [s*(.136+.024*sin(u*6)),-.248-.043*cos(u*5),.084-.176*u]
-    ],.0065,20);
+  const colors=[0x36221b,0x47291e,0x39211a,0x503124,0x40271d];
+  for(const s of [-1,1]){
+    for(let i=0;i<26;i++){
+      const a=1.28+i*.075,x=s*sin(a),z=cos(a),l=.29+.087*random();
+      lock([[x*.052,.128,.078*z],[x*.091,.061,.116*z-.007],
+        [x*.102,-.035,.119*z-.012],[x*.112,-.134,.128*z-.023],
+        [x*.144,-.223,.152*z-.046],[x*(.166+.02*sin(i)),-l,.164*z-.005]],.017,colors[i%5]);
+    }
+    for(let i=0;i<37;i++){
+      const u=i/36,a=sin(pi*u),lift=.003*random(),edge=cos(pi*u);
+      const front=smooth(edge,.24,.95),end=.224+.086*random()+.035*front;
+      const path=[[-.009-s*.009,.11+.064*a+lift,.091-.156*u],
+        [s*.043-.007,.105+.05*a+lift,.091-.177*u],
+        [s*.076,.079+.046*a,.071-.179*u],
+        [s*(.091+.012*a),.021+.044*a,.047-.16*u],
+        [s*(.097+.013*a),-.06,.041-.158*u],
+        [s*(.116+.012*a),-.14,.058-.195*u],
+        [s*(.131+.016*sin(6*u)),-.21,.088-.24*u+.019*front],
+        [s*(.14+.041*sin(8*u+s)),-end,.126-.29*u+.011*sin(i)]];
+      lock(path,.011+random()*.002,colors[i%5]);
+      if(i%3===0)lock(path.map(([x,y,z])=>[x+.012*s,y+.006,z+.004]),.0011,0x805036);
+    }
+    // Bring the fine front sections up and back from the hairline.
+    for(let i=0;i<26;i++){
+      const u=i/25,x=s*u*.074,z=.092-.035*u*u,y=.105-.041*u*u;
+      const arc=.024+.008*random(),w=s*.019;
+      lock([[x,y,z],[x+w*.33,y+arc,z+.003],
+        [x+w*.72,y+.052-.01*u,z-.023],[x+w,y+.069-.025*u,.009],
+        [x+w*.76,y+.04,-.066],[x+w*.5,.062,-.096]],.005+random()*.002,colors[i%5]);
+    }
+    oval(pivot,0xffdda1,s*.086,-.024,.043,.006,.009,.006);
   }
-  oval(hair,0x36211c,0,.115,.072,.067,.014,.019);
-  for(const s of [-1,1])oval(hair,0xffe1a2,s*.082,-.016,.034,.005,.007,.005);
+  // Fill the crown beneath the visible strands.
+  oval(hair,0x36211c,0,.103,-.009,.093,.071,.103);
   bake(hair);
-  return {pivot,face,hair};
+  const locks=hair.children[0];
+  const rest=locks.geometry.attributes.position;
+  const sway=rest.clone(),fall=rest.clone();
+  for(let i=0;i<rest.count;i++){
+    const w=smooth(-rest.getY(i),.046,.339);
+    sway.setX(i,rest.getX(i)+w*(.053+.01*sin(40*rest.getZ(i))));
+    fall.setZ(i,rest.getZ(i)+w*.085);
+  }
+  locks.geometry.morphAttributes.position=[sway,fall];locks.updateMorphTargets();
+  return {pivot,face,hair:locks.morphTargetInfluences};
 }
 
-const up=V(0,1,0);
+// Skin one continuous surface over the two arm bones. Blend the cross
+// sections around the bend to keep the elbow round as the hand lifts.
+function armSurface(root){
+  const rings=[[-.047,.004],[-.039,.029],[-.022,.047],[0,.055],[.032,.056],
+    [.075,.053],[.134,.05],[.186,.045],[.226,.039],[.254,.037],[.278,.036],
+    [.298,.036],[.328,.039],[.364,.038],[.415,.031],[.476,.025],[.52,.022]];
+  const geo=new T.BufferGeometry(),n=20,idx=[];
+  const p=new T.BufferAttribute(new Float32Array(rings.length*n*3),3);
+  for(let i=1;i<rings.length;i++)for(let j=0;j<n;j++){
+    const k=i*n+j,m=i*n+(j+1)%n;
+    idx.push(k-n,m-n,k,k,m-n,m);
+  }
+  geo.setAttribute('position',p);geo.setIndex(idx);
+  const arm=mesh(root,geo,skin);arm.frustumCulled=false;
+  const a=V(),b=V(),center=V(),normal=V(),cross=V(),tangent=V(),v=V();
+  return (shoulder,elbow,wrist)=>{
+    a.subVectors(elbow,shoulder).normalize();b.subVectors(wrist,elbow).normalize();
+    normal.crossVectors(a,b).normalize();
+    rings.forEach(([d,r],i)=>{
+      tangent.copy(a).lerp(b,smooth(d,.221,.335)).normalize();
+      cross.crossVectors(tangent,normal);
+      const k=d-.278,soft=Math.sqrt(k*k+.0017);
+      center.copy(elbow).addScaledVector(a,(k-soft)/2).addScaledVector(b,(k+soft)/2);
+      for(let j=0;j<n;j++){
+        const u=2*pi*j/n;
+        v.copy(center).addScaledVector(normal,r*cos(u)).addScaledVector(cross,r*sin(u));
+        p.setXYZ(i*n+j,v.x,v.y,v.z);
+      }
+    });
+    p.needsUpdate=true;geo.computeVertexNormals();
+  };
+}
+
 function arm(root,s){
-  const upper=form(root,skin,[[0,.05,.05],[.041,.053,.052],[.143,.048,.047],[.239,.035,.033],[.278,.035,.035]]);
-  const lower=form(root,skin,[[0,.035,.035],[.067,.039,.037],[.173,.028,.027],[.235,.024,.019]]);
-  const elbow=oval(root,skin,0,0,0,.036,.036,.036);
-  const hand=group(root);
-  oval(hand,skin,0,.034,0,.041,.057,.022);
+  const skinArm=armSurface(root),elbow=V(),hand=group(root),palm=group(hand);
+  oval(palm,skin,0,.035,0,.04,.055,.021);
+  tube(palm,skin,[[-s*.022,.019,0],[-s*.044,.042,.007],[-s*.055,.072,.024]],.012,8);
+  oval(palm,skin,-s*.055,.072,.024,.012,.012,.012);
+  if(s<0)mesh(palm,new T.TorusGeometry(.025,.0025,6,28),0xe4ae5d,0,0,0).rotation.x=pi/2;
+  bake(palm);
+  const fingers=[];
   for(let j=0;j<4;j++){
-    const x=(j-1.5)*.018,h=[.128,.149,.155,.144][j];
-    tube(hand,skin,[[x,.06,0],[x*1.16,.096,.003],[x*1.28,h,.018]],.009,8);
-    oval(hand,skin,x*1.28,h,.018,.009,.009,.009);
+    const x=s*(j-1.5)*.0175,h=[.079,.086,.081,.062][j];
+    const finger=group(hand,x,.062,0);
+    tube(finger,skin,[[0,0,0],[0,h*.47,0],[0,h*.78,.004],[0,h,.012]],.0085,8);
+    oval(finger,skin,0,h,.012,.0085,.0088,.0085);
+    oval(finger,0xf4b5a7,0,h-.005,.0028,.0055,.007,.002).rotation.x=.36;
+    bake(finger);fingers.push(finger);
   }
-  tube(hand,skin,[[-s*.023,.017,0],[-s*.053,.046,.007],[-s*.062,.072,.023]],.013,8);
-  oval(hand,skin,-s*.062,.072,.023,.013,.013,.013);
-  bake(hand);
-  function span(o,start,end,len){
-    const v=end.clone().sub(start);
-    o.position.copy(start);o.scale.y=v.length()/len;
-    o.quaternion.setFromUnitVectors(up,v.normalize());
-  }
-  function reach(shoulder,wrist,lift,lean){
-    // Solve the two links with the elbow pointing out and below the wrist.
+  function reach(shoulder,wrist,lift,lean,open,turn){
     const axis=wrist.clone().sub(shoulder),d=Math.min(.512,axis.length());
     axis.normalize();wrist.copy(shoulder).addScaledVector(axis,d);
-    const bend=V(s*(.52+.68*lean),-1+.86*lean,-.52-.95*lean);
+    const bend=V(s*.63,-1+.57*lean,-.52-1.2*lean);
     bend.addScaledVector(axis,-bend.dot(axis)).normalize();
     const along=(d*d+.278**2-.235**2)/(2*d);
-    elbow.position.copy(shoulder).addScaledVector(axis,along).addScaledVector(bend,Math.sqrt(Math.max(0,.278**2-along**2)));
-    span(upper,shoulder,elbow.position,.278);span(lower,elbow.position,wrist,.235);
-    hand.position.copy(wrist);hand.rotation.set(2.05-1.95*lift,s*.22,-s*.24*lift,'YXZ');
+    elbow.copy(shoulder).addScaledVector(axis,along).addScaledVector(bend,Math.sqrt(Math.max(0,.278**2-along**2)));
+    skinArm(shoulder,elbow,wrist);
+    hand.position.copy(wrist);
+    hand.rotation.set(1.99-1.91*Math.sqrt(lift)+turn*.25,s*(.19+.57*lift),-s*(.16*lift+.33*turn),'YXZ');
+    fingers.forEach((f,j)=>{
+      f.rotation.x=.34+.045*j+.42*lift-.79*open;
+      f.rotation.z=-s*(j-1.5)*(.089+.14*open);
+    });
   }
   return {hand,reach};
 }
@@ -186,18 +264,26 @@ export function abuela(room,z){
     root.visible=stage>=2;
     if(!root.visible){pose=null;return}
     if(!room.visible)return;
-    const lean=smooth(t,0,breath)*(1-smooth(t,.99,1.59));
-    const blow=smooth(t,.32,.7)*(1-smooth(t,1.04,1.32));
-    const dance=smooth(t,1.28,1.83)*(1-smooth(t,finish-.61,finish));
-    pose=dance>0?'dance':lean>0?'blow':'smile';
-    const beat=(t-toss)*2*pi/(encore-toss),sway=sin(beat*2)*dance;
-    const bounce=sin(beat*4)*dance;
-    const wave=u=>smooth(t,u-.33,u+.08)*(1-smooth(t,u+.17,u+.73));
-    const fling=wave(toss)+wave(encore);
+    const pulse=(start,peak,hold,end)=>smooth(t,start,peak)*(1-smooth(t,hold,end));
+    const inhale=pulse(0,.23,.25,.52),lean=pulse(.18,breath,1.05,1.59);
+    const blow=pulse(.38,.7,1.09,1.37),dance=pulse(1.26,toss,6.84,finish);
+    pose=dance>0?'dance':t>=0&&t<1.4?'blow':'smile';
+    // The accordion pickup leads into two four-beat phrases, then the last chord.
+    const beat=(Math.min(t,6.73)-toss)*2*pi/(encore-toss);
+    const groove=dance*(1-smooth(t,5.92,6.81));
+    const sway=sin(beat*2)*groove,bounce=cos(beat*4-.4)*groove;
+    const throwAt=u=>pulse(u-.37,u+.044,u+.12,u+.66);
+    const fling=throwAt(toss)+throwAt(encore),finale=pulse(5.8,6.22,6.84,7.94);
+    const spreadAt=u=>pulse(u-.14,u+.06,u+.32,u+.7);
+    const release=spreadAt(toss)+spreadAt(encore);
+    const second=smooth(t,encore-.16,encore+.16);
+    const wave=sin((t-6.22)*13)*pulse(6,6.24,6.97,7.53);
+    const laugh=pulse(1.16,1.64,2.08,2.59)+finale;
     shade.position.x=.11*sway;
     fill.intensity=.46+.36*Number(stage===3||stage===4&&t<1.07);
-    torso.position.set(.076*sway,.93-.044*lean+.022*bounce+.003*sin(3*time),.042*lean);
-    torso.rotation.set(.016+.92*lean+.037*bounce,.17*sway,-.104*sway,'YXZ');
+    torso.position.set(.069*sway,.93-.044*lean+.017*bounce+.014*inhale+.003*sin(3*time),.042*lean);
+    torso.rotation.set(.016+.83*lean-.063*inhale+.038*bounce-.05*finale,
+      .21*sin(beat*2+.55)*groove,-.098*sway+.043*finale,'YXZ');
     // Keep the lower skirt hanging from the hips as she leans forward.
     const geo=dress.children[0].geometry,p=geo.attributes.position;
     const inv=torso.quaternion.clone().invert(),v=V(),local=V();
@@ -210,20 +296,29 @@ export function abuela(room,z){
       }
     }
     p.needsUpdate=true;geo.computeVertexNormals();
-    pivot.rotation.set(.065-.62*lean-.13*dance+.039*bounce,.055*sin(time*2)-.26*sway,.14*sway);
-    hair.rotation.z=-.12*sway;
-    face.pose({smile:(1.2+.095*dance)*(1-blow),jaw:.56+.22*dance-.32*blow,
-      spread:.6*(1-blow),round:1.36*blow,teeth:1-blow,brow:.25+.18*fling,
-      lift:-.42-.48*lean+.48*dance,blink:.23+.43*blow+.73*Math.max(0,cos(time*2.4))**80});
+    const glance=.5+.5*sin(time*1.62),idle=1-Math.max(dance,lean);
+    pivot.rotation.set(.035+.101*glance*idle-.54*lean-.104*dance+.047*bounce-.078*laugh,
+      .043*sin(time*2)*idle-.32*sin(beat*2+.83)*groove,.106*sway+.047*idle*sin(time*1.8)-.135*finale);
+    hair[0]=-.94*sin(beat*2-.61)*groove-.19*idle*sin(time*1.8);
+    hair[1]=lean+.23*bounce;
+    const blink=Math.max(0,cos(time*1.77+.42*sin(time)))**146;
+    face.pose({smile:(1.15+.09*dance+.08*laugh+.05*sin(3*time))*(1-blow),
+      jaw:.49+.17*dance+.19*laugh-.29*blow+.06*bounce+.1*inhale,
+      spread:.67*(1-blow),round:1.43*blow,teeth:1-blow,brow:.16+.34*fling+.31*inhale,
+      tilt:.32+1.06*blow,raiseRight:.19*finale,eyes:.22*sin(beat*2+1)*groove,lift:-.61*glance*idle-.63*lean+.08*dance,
+      blink:Math.min(1,.14+.56*blow+.25*laugh+.92*blink)});
     torso.updateMatrix();
     arms.forEach(({reach},i)=>{
-      const s=i?1:-1,shoulder=V(s*.165,.363,0).applyMatrix4(torso.matrix);
-      const raise=dance*(.55+s*.31*sin(beat*3+.2));
-      const wrist=V(s*.41,1.002,.119);
-      wrist.lerp(V(s*.402,1.014,.174),lean);
-      wrist.lerp(V(s*(.41+.08*cos(beat*2))+.065*sway,1.18+.49*raise,.235+.082*s*sin(beat*2)),dance);
-      wrist.lerp(V(s*.45,1.624,.184),fling);
-      reach(shoulder,wrist,Math.max(dance*.87,fling),lean);
+      const s=i?1:-1,shoulder=V(s*(.163-.01*lean),.363,.006).applyMatrix4(torso.matrix);
+      // Reverse the leading arm for the second phrase, then wave goodbye.
+      const swing=s*sin(beat*2+.31+pi*second);
+      const turn=s*sin(beat*2-.4)*groove*(1-.7*fling)+(i?.87*wave:0);
+      const wrist=V(s*.41,1.002,.119).lerp(V(s*.402,1.014,.174),lean);
+      wrist.lerp(V(s*(.386+.065*cos(beat*2)+.071*second*sin(beat*4))+.059*sway,1.355+.162*swing+.024*bounce,
+        .236+.074*s*sin(beat*2)),dance);
+      wrist.lerp(V(s*.419,1.612,.182),fling);
+      wrist.lerp(V(s*(.436+.035*s)+(i?.038*wave:0),1.491+.098*s,.19),finale);
+      reach(shoulder,wrist,.84*dance+.16*fling,lean,release+.53*finale+.29*groove*(1-fling),turn+.19*finale);
     });
   }
   const x=root.position.x;

@@ -78,7 +78,7 @@ function party(grandma){
   };
 }
 
-export function birthday(scene,rooms,hero,visit,chime,candlelight){
+export function birthday(scene,rooms,hero,visit,{score,partyTime},candlelight){
   const {tray,update}=birthdayCake(scene),door=refrigerator(rooms[2]);
   const mat=setting(rooms[0],table);
   const under=shadow(scene,0,0,0,.57,.57);
@@ -105,6 +105,7 @@ export function birthday(scene,rooms,hero,visit,chime,candlelight){
       origin.copy(tray.position);
       stage++;
       if(stage===2)tableGuest(grandma.bounds);
+      if(stage===4)score(true);
       elapsed=0;
       cheered=false;
     }
@@ -112,10 +113,16 @@ export function birthday(scene,rooms,hero,visit,chime,candlelight){
   }
   button.onclick=activate;
   function frame(dt,camera,guide,walking){
-    time+=dt;elapsed+=dt;
+    time+=dt;
+    // The physics step is capped on slow phones. Keep the choreography
+    // on the soundtrack clock even there, or when the player is muted.
+    if(stage===4&&elapsed<finish){
+      elapsed=partyTime();
+      if(elapsed>=finish)score(false);
+    }else elapsed+=dt;
     const t=stage===4?elapsed:-1;
     if(t>=toss&&!cheered){
-      cheered=true;chime();
+      cheered=true;
       try{localStorage.setItem('huidobro-birthday','1')}catch{}
     }
     grandma.animate(stage,time,t);
@@ -146,7 +153,7 @@ export function birthday(scene,rooms,hero,visit,chime,candlelight){
         fov=37+pick*12;
       }else{
         const zoom=stage===1?0:stage===2?smooth(elapsed,.28,1.12):1;
-        const bow=smooth(t,0,.75)*(1-smooth(t,1,1.68));
+        const bow=smooth(t,.16,breath)*(1-smooth(t,1.05,1.68));
         const dance=smooth(t,1.12,1.87)*(1-smooth(t,finish-.61,finish));
         const portrait=camera.aspect<.8;
         eye=V(-.59,1.47,-1.39).lerp(V(-.41+.31*bow-.19*dance,1.264+.067*bow,table.z+(portrait?.14:.45)*bow),zoom);
