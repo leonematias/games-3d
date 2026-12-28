@@ -1,4 +1,4 @@
-import {balconyZ as door} from './upperPlan.js';
+import {balconyZ as door,balconyHalf as span} from './upperPlan.js';
 import * as T from 'three';
 import {box,group,mesh,cyl,oval,rod,tube,floor,panel,shadow,bake,pi,white,iron,paint,maps} from '../navidad/mesh.js';
 import {soft} from './house.js';
@@ -134,20 +134,20 @@ function balcony(g){
   panel(a,'parapet',-4.28,.479,-.072,3.6,.958,0,0,2);
   for(const z of [-.08,2.045,4.17,6.29])box(a,'parapet',-6.01,.764,z,.146,.432,.156);
   rod(a,green,[-6.01,.894,-.1],[-6.01,.894,6.304],.032);
-  for(const [lo,hi] of [[-2.49,door-.72],[door+.72,7.51]]){
+  for(const [lo,hi] of [[-2.49,door-span],[door+span,7.51]]){
     panel(a,'plaster',-2.48,1.397,(lo+hi)/2,hi-lo,2.794,-side,0,(hi-lo)/2.5,1.3);
   }
-  panel(a,'plaster',-2.48,2.487,door,1.44,.614,-side);
+  panel(a,'plaster',-2.48,2.487,door,2*span,.614,-side);
   box(a,0x706f65,-2.737,2.837,2.51,.536,.123,10.25);
   rod(a,iron,[-3.001,2.803,-2.52],[-3.001,2.803,7.58],.07);
   for(let i=0;i<10;i++)box(a,0x706557,-2.7,2.718,i-.97,.465,.113,.072);
   // The sliding grille is parked on the left, leaving a real passage.
-  box(a,green,-2.49,2.177,door,.12,.065,1.54);
-  for(const z of [door-.72,door+.72])box(a,green,-2.49,1.073,z,.12,2.146,.063);
-  box(a,'door',-2.414,-.023,door,.152,.052,1.44);
-  for(let i=0;i<15;i++)box(a,green,-2.565,.116+i*.139,door+.489,.022,.014,.437);
-  for(const z of [door+.27,door+.69])box(a,green,-2.56,1.073,z,.025,2.146,.022);
-  oval(a,white,-2.52,2.343,door-.814,.049,.103,.103);
+  box(a,green,-2.49,2.177,door,.12,.065,2*span+.1);
+  for(const z of [door-span,door+span])box(a,green,-2.49,1.073,z,.12,2.146,.063);
+  box(a,'door',-2.414,-.023,door,.152,.052,2*span);
+  for(let i=0;i<15;i++)box(a,green,-2.565,.116+i*.139,door+span-.231,.022,.014,.437);
+  for(const z of [door+span-.45,door+span-.03])box(a,green,-2.56,1.073,z,.025,2.146,.022);
+  oval(a,white,-2.52,2.343,door-span-.094,.049,.103,.103);
   for(const [z,w,h] of [[.712,.536,.726],[-1.327,1.38,1.16]]){
     box(a,green,-2.501,1.676,z,.043,h,w);
     panel(a,'casement',-2.526,1.676,z,w*.95,h*.94,-side);
@@ -246,7 +246,7 @@ function vines(g,rand){
   };
 }
 
-export function backyard(scene){
+export function patioScenery(scene){
   let seed=2407;
   const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
   const g=group(scene);
@@ -258,8 +258,12 @@ export function backyard(scene){
   washed.wrapS=washed.wrapT=T.MirroredRepeatWrapping;
   boundary(g,washed);houseSide(g);stairs(g);shed(g);balcony(g);
   patio(g,vines(g,rand),washed);
-  bake(g);
-  daylight(g,rand,true);
+  return bake(g);
+}
+
+export function backyard(scene){
+  const g=patioScenery(scene);
+  daylight(g,'patio');
   g.position.x=rearOffset;
   return g;
 }

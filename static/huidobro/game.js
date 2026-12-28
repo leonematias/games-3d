@@ -38,6 +38,38 @@ $('sound').onclick=()=>{
 sound();
 document.addEventListener('visibilitychange',sound);
 
+// Render both portraits once from the same costumed rigs used in play.
+const characters=['nene','nena'];
+function picker(renderer,kid){
+  const stage=new T.Scene(),key=new T.DirectionalLight(0xffedd6,2.1);
+  key.position.set(-2,3,4);
+  stage.background=new T.Color(0xb8c9b5);
+  stage.add(key,new T.HemisphereLight(0xfff7ed,0xe6bda4,1.86));
+  const parent=kid.root.parent,headshot=new T.OrthographicCamera(-.235,.235,.235,-.235,.1,4);
+  stage.add(kid.root);
+  kid.root.position.set(0,0,0);
+  const size=120/renderer.getPixelRatio();
+  renderer.setViewport(0,0,size,size);
+  for(const id of characters){
+    kid.select(id);kid.update(.3,'idle');
+    headshot.position.set(0,id==='nena'?1.11:1.17,2);
+    renderer.render(stage,headshot);
+    const canvas=$(id).querySelector('canvas'),source=renderer.domElement;
+    canvas.getContext('2d').drawImage(source,0,source.height-120,120,120,0,0,120,120);
+    $(id).onclick=()=>select(id);
+  }
+  parent.add(kid.root);
+  renderer.setViewport(0,0,innerWidth,innerHeight);
+  let selected;
+  function select(id){
+    selected=id;kid.select(id);
+    for(const name of characters)$(name).setAttribute('aria-pressed',name===id);
+  }
+  select('nene');
+  $('picker').hidden=false;
+  return ()=>selected;
+}
+
 async function init(){
   const canvas=$('view'),scene=new T.Scene();
   const camera=new T.PerspectiveCamera(64,1,.04,40);
@@ -54,8 +86,8 @@ async function init(){
   }
   resize();addEventListener('resize',resize);
   const [rooms,kid,bytes,car]=await Promise.all([
-    build(scene),children(scene,['nene']),
-    fetch('/games-3d/static/huidobro/maps/light.bin').then(r=>r.arrayBuffer()),loadStreet()
+    build(scene),children(scene,characters),
+    fetch('/games-3d/static/huidobro/maps/light.bin?v=6150995d70db').then(r=>r.arrayBuffer()),loadStreet()
   ]);
   // The moving door uses both the hall's inside panel and the street's wood.
   const updateStreet=street(scene,car);
@@ -63,7 +95,7 @@ async function init(){
   const candlelight={value:0};
   const illuminate=lighting(scene,rooms,new Uint8Array(bytes),candlelight);
   const reflect=mirror(rooms[3]),reflectAbove=upperMirrors(rooms[5]),rotor=officeFan(rooms[4]);
-  kid.select('nene');
+  const character=picker(renderer,kid);
   const hero=kid.root,pos=hero.position;
   pos.set(start[0],elevation(...start),start[1]);
   hero.rotation.y=-pi/2;
@@ -96,7 +128,7 @@ async function init(){
   // Destination, final view direction and pitch. En suite and terrace
   // shortcuts appear only in the bedrooms that open onto them.
   const stops={
-    landing:[.41,1.38,.062,.041],twins:[-.154,-1.157,.005,.166],
+    landing:[.41,1.38,.062,.041],twins:[-.956,-1.968,1.55,.166],
     master:[2.773,1.378,-1.28,.105],suite:[2.54,-1.18,-.33,.515],
     shared:[-2.226,.379,1.74,.353],blue:[-2.065,2.974,2.029,.152],
     terrace:[rearX(-4.124),4.62,1.56,.19]
@@ -159,7 +191,7 @@ async function init(){
   const inBath=()=>pos.x< -2.46&&pos.x> -4.26&&pos.z>3.7&&!pos.y;
   const inOffice=()=>pos.x< -2.32&&pos.x> -5.2&&pos.z<1.81&&!pos.y;
   const inHall=()=>!pos.y&&!outdoors(pos)&&!inYard(pos)&&!inKitchen()&&(pos.z>.15||inOffice());
-  const toHall=()=>!pos.y&&(inBath()||inOffice()||(pos.x>=-2.15&&pos.x<=2.15&&pos.z<=.15));
+  const toHall=()=>!pos.y&&(inBath()||inOffice()||(pos.x>=-2.15&&pos.x<=2.81&&pos.z<=.15));
   $('bath').onclick=()=>visit('bath');
   $('office').onclick=()=>visit('office');
   $('yard').onclick=()=>visit(pos.y>0?'down':inYard(pos)?'balcony':'patio');
@@ -356,7 +388,7 @@ async function init(){
     if(playing&&e.code==='KeyE'&&!e.repeat&&$('lights').hidden)mission.activate();
     if(playing&&!$('lights').hidden&&e.code==='KeyE'&&!e.repeat)$('lights').click();
   });
-  window.__huidobro=()=>({x:pos.x,y:pos.y,z:pos.z,yaw,boom,lit,birthday:mission.state(),...doors,walking:!!route.length,
+  window.__huidobro=()=>({character:character(),x:pos.x,y:pos.y,z:pos.z,yaw,boom,lit,birthday:mission.state(),...doors,walking:!!route.length,
     triangles:renderer.info.render.triangles,calls:renderer.info.render.calls});
   renderer.setAnimationLoop(render);
 }

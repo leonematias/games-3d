@@ -3,7 +3,7 @@ import {grout} from './house.js';
 import {filterMap} from './rendering.js';
 import {outdoors} from './walk.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {box,group,rod,tube,panel,floor,shadow,bake,paint,maps,pi,white,iron} from '../navidad/mesh.js';
+import {box,group,rod,tube,panel,floor,shadow,bake,maps,pi,white,iron} from '../navidad/mesh.js';
 import {facade,motorcycle,openings} from './entrance.js';
 
 const assets='/games-3d/static/golden-fare/assets/';
@@ -44,7 +44,9 @@ function block(g){
       const z=i*6.4+(x<10?(i<0?-1.8:1.23):0);
       const a=group(g,x,0,z);a.rotation.y=yaw;
       const h=i%2?6.37:3.97;
-      box(a,[0xc6aea0,0xe5d8c0,0x94a7a4][(i+6)%3],0,h/2-.2,-2.02,6.4,h,4);
+      // The adjacent house stops outside the stairwell (x = 1.58).
+      const depth=x<10&&i===1?3.4:4;
+      box(a,[0xc6aea0,0xe5d8c0,0x94a7a4][(i+6)%3],0,h/2-.2,-.02-depth/2,6.4,h,depth);
       box(a,white,0,h-.34,0,6.4,.125,.16);
       box(a,0x493937,-1.8,1.02,.01,1.209,2.44,.07);
       panel(a,'cherry',-1.8,1.02,.059,1.064,2.29);
@@ -116,62 +118,68 @@ function greenery(g,rand){
   }
 }
 
-// Project a soft canopy mask onto the walls and ground without a shadow pass.
-export function daylight(g,rand,back=false){
-  const mask=paint(512,(ctx,n)=>{
-    ctx.fillStyle='#fff';ctx.fillRect(0,0,n,n);
-    for(let i=0;i<465;i++){
-      const x=rand()*n,y=rand()*n;
-      ctx.fillStyle='rgba(0,0,0,.21)';
-      for(let j=0;j<10;j++){
-        ctx.beginPath();
-        ctx.ellipse(x+rand()*44-22,y+rand()*44-22,6+rand()*10,4+rand()*5,rand()*pi,0,pi*2);
-        ctx.fill();
-      }
-    }
-  });
-  mask.colorSpace=T.NoColorSpace;
-  mask.wrapS=mask.wrapT=T.MirroredRepeatWrapping;
+// Local XZ projection shared by the offline rasterizer and the runtime.
+// The patio is baked before the kitchen offset is applied.
+export const sunSlope=[-.86,-.55];
+export const fields={
+  street:{center:[12,1],span:26,size:2048},
+  patio:{center:[-5,3],span:14,size:1536}
+};
+export function daylight(g,name){
+  const field=fields[name];
   for(const m of g.children){
     if(!m.material.isMeshStandardMaterial)continue;
     const {map,color,vertexColors}=m.material;
     m.material=new T.MeshLambertMaterial({map,color,vertexColors});
-    m.material.customProgramCacheKey=()=>back?'patio':'street';
+    m.material.customProgramCacheKey=()=>name;
     m.material.onBeforeCompile=shader=>{
       filterMap(shader);
-      shader.uniforms.shadeMap={value:mask};
+      shader.uniforms.sunMap={value:maps[name+'Sun']};
+      shader.uniforms.sunSlope={value:new T.Vector2(...sunSlope)};
+      shader.uniforms.field={value:new T.Vector4(...field.center,field.span,1/field.size)};
       shader.vertexShader='varying vec3 site;\n'+shader.vertexShader.replace('#include <begin_vertex>',
         '#include <begin_vertex>\nsite=position;');
-      const patio=`
-        float shade=texture2D(shadeMap,(site.xz-site.y*vec2(.37,.15))*.239).r;
-        float openSky=smoothstep(1.85,3.59,site.y);
-        float rim=min(abs(site.x+9.75),min(abs(site.x+6.08),abs(site.z+2.49)));
-        float contact=1.-.54*exp(-6.*(rim+abs(site.y)));
-        contact*=1.-.44*exp(-6.*(min(abs(site.x+5.94),abs(site.x+2.48))+abs(site.y-3.16)));
-        vec3 vine=vec3(.54,.585,.57)+vec3(.8,.739,.49)*shade;
-        outgoingLight*=contact*mix(vine,vec3(1.21,1.28,1.34),openSky);
-        #include <opaque_fragment>`;
-      shader.fragmentShader='varying vec3 site; uniform sampler2D shadeMap;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',back?patio:`
-        vec2 projected=site.xz-site.y*vec2(.72,.34);
-        float sun=texture2D(shadeMap,projected*.178).r;
-        float yard=1.-smoothstep(4.8,5.45,site.x);
-        float edge=min(abs(site.x-1.78),min(abs(site.z-.16),abs(site.z-4.42)));
-        float contact=1.-.51*exp(-7.*(edge+abs(site.y+.105)))*yard;
-        contact*=1.-.49*exp(-7.*(abs(site.x-5.24)+abs(site.y+.2)));
-        float eaves=1.-.36*exp(-6.*abs(site.y-2.79))-.24*exp(-5.*abs(site.y-5.65));
-        float shade=mix(.74,.44,yard)+.22*smoothstep(2.,4.7,site.y);
-        outgoingLight*=contact*eaves*(vec3(.93,.981,1.06)*shade+vec3(.91,.81,.68)*sun*(1.-.85*yard));
+      shader.fragmentShader=`varying vec3 site;
+        uniform sampler2D sunMap;
+        uniform vec2 sunSlope;
+        uniform vec4 field;
+      `+shader.fragmentShader.replace('#include <opaque_fragment>',`
+        vec2 ground=(site.xz-field.xy)/field.z+.5;
+        vec2 uv=ground-site.y*sunSlope/field.z;
+        float sun=0.;
+        // Compare packed blocker height before filtering the shadow edge.
+        for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
+          vec2 d=vec2(float(i),float(j))*field.w*1.4;
+          vec2 depth=texture2D(sunMap,uv+d).rg;
+          float blocker=dot(depth,vec2(1.,1./255.))*12.-1.;
+          sun+=smoothstep(-.095,-.026,site.y-blocker)/9.;
+        }
+        float sky=texture2D(sunMap,ground).b;
+        float floorY=${name==='patio'?'(site.x> -6.08?3.16:0.)':'-.2'};
+        float occlusion=mix(sky,1.,smoothstep(.04,1.8,abs(site.y-floorY)));
+        float fade=smoothstep(.44,.5,max(abs(uv.x-.5),abs(uv.y-.5)));
+        sun=mix(sun,.55,fade);
+        outgoingLight*=vec3(.56,.63,.73)*(.46+.54*occlusion)+vec3(.77,.66,.49)*sun;
         #include <opaque_fragment>`);
     };
   }
 }
 
-export async function loadStreet(){
-  const [{scene:car}]=await Promise.all([new GLTFLoader().loadAsync(assets+'sedan.glb'),surfaces()]);
+async function loadSun(name){
+  const map=await new T.TextureLoader().loadAsync('/games-3d/static/huidobro/maps/'+name+'Sun.png?v=833a019d8d742b4319d4ccd3');
+  map.flipY=false;
+  map.minFilter=map.magFilter=T.NearestFilter;
+  map.generateMipmaps=false;
+  maps[name+'Sun']=map;
+}
+
+export async function loadStreet(baking=false){
+  const [{scene:car}]=await Promise.all([new GLTFLoader().loadAsync(assets+'sedan.glb'),surfaces(),
+    ...(baking?[]:Object.keys(fields).map(loadSun))]);
   return car;
 }
 
-export function street(scene,car){
+export function streetScenery(scene,car){
   const outside=group(scene),g=group(outside);
   car.position.set(9.32,-.32,-3.67);
   car.rotation.y=pi;car.scale.setScalar(.885);
@@ -182,7 +190,12 @@ export function street(scene,car){
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   block(g);facade(g);motorcycle(g);greenery(g,rand);
   bake(g);
-  daylight(g,rand);
+  return {outside,g};
+}
+
+export function street(scene,car){
+  const {outside,g}=streetScenery(scene,car);
+  daylight(g,'street');
   const operate=openings(outside,scene);
   scene.background=new T.Color(0xbadffb);
   scene.fog=new T.Fog(0xd5e3e9,12,32);

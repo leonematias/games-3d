@@ -2,7 +2,7 @@ import * as T from 'three';
 import {group,box,cyl,rod,oval,tube,mesh,panel,white,brass,iron,pi,maps} from '../navidad/mesh.js';
 import {sheet,soft,fan,bag,picture} from './house.js';
 import {basin} from './bathroom.js';
-import {partitions,doors,level,balconyZ} from './upperPlan.js';
+import {partitions,doors,level,balconyZ,balconyHalf} from './upperPlan.js';
 
 const trim=0x593021,ivory=0xfff9eb,china=0xfff9ee,steel=0xbac0bf;
 const glow=new T.MeshBasicMaterial({color:0xfff9e6});
@@ -31,7 +31,7 @@ function shell(g){
     box(a,trim,0,2.114,0,.972,.068,.168);
     box(a,ivory,0,3.034,0,.94,1.772,.12);
     box(a,'carpet',0,-.016,0,.94,.032,.12);
-    const sign=['shared','master'].includes(name)?1:-1;
+    const sign=['shared','master','twins'].includes(name)?1:-1;
     const swing=name==='master'?.69:0;
     const leaf=at(a,sign*.404+.41*Math.sin(swing),-.089-.41*Math.cos(swing),pi/2-swing);
     box(leaf,'honey',0,1.04,0,.82,2.054,.04);
@@ -215,11 +215,11 @@ function mainBedroom(g){
 }
 
 function bedrooms(g){
-  const twin=at(g,0,.67);
-  rug(twin,.015,-2.92,3.13,3.56);roof(twin,.015,-2.92,3.13,3.56,pi);
-  lace(twin,'twinLace',-.213,-4.7,0,1.72,1.874,1.185);
-  for(const x of [-1,.88])bed(twin,x,-4.245,0,.932,'throw');
-  heater(twin,-1.366,-4.554);box(twin,'oak',-1.35,1.995,-4.573,.39,.039,.24);
+  const twin=at(g,-2.03,-2.035,pi/2);
+  rug(twin,0,0,3.13,4.34);roof(twin,0,0,3.13,4.34,pi);
+  lace(twin,'twinLace',-.228,-2.17,0,1.72,1.874,1.185);
+  for(const x of [-1,.88])bed(twin,x,-1.715,0,.932,'throw');
+  heater(twin,-1.366,-2.024);box(twin,'oak',-1.35,1.995,-2.043,.39,.039,.24);
 
   mainBedroom(g);
   rug(g,-2.52,3.04,5.4,1.08);rug(g,-2.98,4.7,4.48,2.24);
@@ -227,26 +227,28 @@ function bedrooms(g){
   bed(g,-3.15,2.504,0,1.55,'blueRib');
   closet(g,-3.974,5.82,pi,2.32);
   heater(g,-5.05,5.245);
-  picture(g,'stallion',-1.196,1.67,3.551,.479,.345,pi);
+  const chest=at(g,-.744,4.185,-pi/2);
+  picture(chest,'stallion',0,1.67,.025,.479,.345,0);
   box(g,iron,-2.41,1.119,5.794,.46,1.694,.042);
   const seat=chair(g,-1.136,5.365,pi);
   soft(seat,iron,0,.649,0,.484,.379,.428,.044);
   soft(seat,0x364453,0,.852,0,.463,.125,.396,.036);
   bag(g,-1.597,0,5.076,0x227183).rotation.y=.21;
-  box(g,'oak',-1.56,.527,3.373,.637,1.054,.39);
+  box(chest,'oak',0,.527,.195,.637,1.054,.39);
   for(let i=0;i<4;i++){
-    box(g,'cherry',-1.56,.154+i*.252,3.174,.61,.227,.029);
-    box(g,brass,-1.56,.194+i*.252,3.149,.125,.015,.03);
+    box(chest,'cherry',0,.154+i*.252,.394,.61,.227,.029);
+    box(chest,brass,0,.194+i*.252,.419,.125,.015,.03);
   }
   const a=at(g,-5.22,balconyZ,pi/2);
-  box(a,ivory,0,3.05,-.06,1.44,1.74,.12);
-  box(a,0xbb9561,0,2.312,.044,1.53,.29,.088);
-  for(const s of [-1,1])box(a,trim,s*.711,1.088,0,.068,2.176,.198);
-  rod(a,trim,[-.84,2.149,.113],[.84,2.149,.113],.016);
-  for(const [x,w] of [[-.558,.432],[.649,.209]])lace(a,'balconyLace',x,.031,0,w,2.066,1.089,false);
-  picture(a,'vent',1.112,1.229,.046,.552,.417,0);
-  oval(a,trim,1.112,1.94,.034,.084,.186,.049);
-  for(const s of [-1,1])oval(a,brass,1.112+s*.035,1.969,.076,.016,.012,.009);
+  const w=balconyHalf;
+  box(a,ivory,0,3.05,-.06,2*w,1.74,.12);
+  box(a,0xbb9561,0,2.312,.044,2*w+.09,.29,.088);
+  for(const s of [-1,1])box(a,trim,s*(w-.009),1.088,0,.068,2.176,.198);
+  rod(a,trim,[-w-.12,2.149,.113],[w+.12,2.149,.113],.016);
+  for(const [x,width] of [[.162-w,.432],[w-.071,.209]])lace(a,'balconyLace',x,.031,0,width,2.066,1.089,false);
+  picture(a,'vent',1.207,1.229,.046,.27,.417,0);
+  oval(a,trim,1.224,1.94,.034,.084,.186,.049);
+  for(const s of [-1,1])oval(a,brass,1.224+s*.035,1.969,.076,.016,.012,.009);
   tube(a,ivory,[[1.359,1.083,.092],[1.35,.342,.037],[1.272,.159,.038]],.008);
 }
 

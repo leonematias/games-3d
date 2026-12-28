@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Huidobro 3D</title>
 <link rel="icon" href="data:,">
-<script type="importmap">{"imports":{"three":"/games-3d/static/nuclear-tank-mobile/vendor/three.module.js","three/addons/loaders/GLTFLoader.js":"/games-3d/static/castle-siege/vendor/GLTFLoader.js"}}</script>
-<link rel="stylesheet" href="/games-3d/static/huidobro/style.css">
+<script type="importmap">{"imports":{"three":"/games-3d/static/nuclear-tank-mobile/vendor/three.module.js","three/addons/loaders/GLTFLoader.js":"/games-3d/static/castle-siege/vendor/GLTFLoader.js","/games-3d/static/huidobro/backyard.js":"/games-3d/static/huidobro/backyard.js?v=3b8267a0f761","/games-3d/static/huidobro/bathroom.js":"/games-3d/static/huidobro/bathroom.js?v=1c552dc4de05","/games-3d/static/huidobro/birthday.js":"/games-3d/static/huidobro/birthday.js?v=ebfb25ae8b05","/games-3d/static/huidobro/cake.js":"/games-3d/static/huidobro/cake.js?v=8e514df3f08c","/games-3d/static/huidobro/entrance.js":"/games-3d/static/huidobro/entrance.js?v=4ec3f0dd9323","/games-3d/static/huidobro/hall.js":"/games-3d/static/huidobro/hall.js?v=a99c0a2aa849","/games-3d/static/huidobro/house.js":"/games-3d/static/huidobro/house.js?v=3a538f4c65de","/games-3d/static/huidobro/kitchen.js":"/games-3d/static/huidobro/kitchen.js?v=67063c41d258","/games-3d/static/huidobro/laundry.js":"/games-3d/static/huidobro/laundry.js?v=436678918f1d","/games-3d/static/huidobro/lighting.js":"/games-3d/static/huidobro/lighting.js?v=7fdacc6affa1","/games-3d/static/huidobro/living.js":"/games-3d/static/huidobro/living.js?v=8f6b56c50431","/games-3d/static/huidobro/office.js":"/games-3d/static/huidobro/office.js?v=264b52493722","/games-3d/static/huidobro/rendering.js":"/games-3d/static/huidobro/rendering.js?v=29202e84fcdf","/games-3d/static/huidobro/street.js":"/games-3d/static/huidobro/street.js?v=be564ecaf7c9","/games-3d/static/huidobro/upperPlan.js":"/games-3d/static/huidobro/upperPlan.js?v=5b1380493b12","/games-3d/static/huidobro/upstairs.js":"/games-3d/static/huidobro/upstairs.js?v=e50bb72c91fd","/games-3d/static/huidobro/walk.js":"/games-3d/static/huidobro/walk.js?v=f2e9d798e229"}}</script>
+<link rel="stylesheet" href="/games-3d/static/huidobro/style.css?v=fa56b2819d43">
 </head>
 <body>
 <canvas id="view" aria-label="La casa de Huidobro"></canvas>
@@ -23,7 +23,13 @@
   <div><h1>Huidobro <i>3D</i></h1>
     <p>Buscá la torta en la heladera y llevala al living para soplar las velitas.</p>
   </div>
-  <button id="start" disabled><span>Preparando la casa…</span><svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+  <div id="selection">
+    <div id="picker" role="group" aria-label="Elegí tu personaje" hidden>
+      <button id="nene" aria-pressed="true"><canvas width="120" height="120" aria-hidden="true"></canvas>Nene</button>
+      <button id="nena" aria-pressed="false"><canvas width="120" height="120" aria-hidden="true"></canvas>Nena</button>
+    </div>
+    <button id="start" disabled><span>Preparando la casa…</span><svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+  </div>
 </section>
 <div id="motion" hidden>
   <div id="stick" role="group" aria-label="Arrastrá para caminar">
@@ -58,6 +64,6 @@
   <div id="hint">Tocá el piso para caminar · Arrastrá para mirar</div>
 </div>
 <audio id="music" src="/games-3d/static/navidad/audio/music.mp3" loop preload="none"></audio>
-<script type="module" src="/games-3d/static/huidobro/game.js"></script>
+<script type="module" src="/games-3d/static/huidobro/game.js?v=5dce1c2e0319"></script>
 </body>
 </html>

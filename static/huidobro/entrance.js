@@ -95,8 +95,9 @@ export function facade(g){
 }
 
 function gateLeaf(g,s){
-  const leaf=face(g,5.135,2.22);
   const w=1.416,h=1.804;
+  const hinge=group(g,5.135,0,2.22-s*w);
+  const leaf=face(hinge,0,s*w);
   for(const x of [.016,w])box(leaf,enamel,s*x,.854,0,.032,h,.033);
   for(const y of [-.048,1.756])box(leaf,enamel,s*w/2,y,0,w,.025,.028);
   // Clip diagonal iron bars to the rectangular frame.
@@ -111,12 +112,13 @@ function gateLeaf(g,s){
     panel(leaf,'parking',1.094,1.412,.074,.208,.31);
     oval(leaf,brass,.065,.817,.033,.026,.041,.024);
   }
-  return bake(leaf);
+  bake(leaf);
+  return hinge;
 }
 
 export function openings(g,scene){
   const leaves=[gateLeaf(g,-1),gateLeaf(g,1)];
-  const door=group(scene,1.739,0,.585);
+  const door=group(scene,1.6,0,.585);
   box(door,0x4b291b,0,1.035,.483,.056,2.07,.966);
   panel(door,'wood',.033,1.035,.483,.966,2.07,pi/2);
   panel(door,'entry',-.033,1.035,.483,.966,2.07,-pi/2);
@@ -126,17 +128,23 @@ export function openings(g,scene){
     rod(door,brass,[s*.089,.972,.887],[s*.089,.972,.778],.014);
   }
   bake(door);
+  door.name='entryDoor';
+  // Line the reveal between the outside trim and the inward hinge.
+  const reveal=group(scene);
+  for(const z of [.569,1.567])box(reveal,0x52382a,1.676,1.035,z,.153,2.07,.041);
+  box(reveal,0x52382a,1.676,2.092,1.068,.153,.056,1.04);
+  bake(reveal);
   return ({x,z},camera)=>{
     // Let the following camera pass before closing either panel behind it.
     const d=x-5.14,c=camera.x-5.14;
     const {smoothstep}=T.MathUtils;
-    const gate=d*c<=0?1:1-Math.min(smoothstep(Math.abs(d),.94,2.58),smoothstep(Math.abs(c),.7,2.05));
-    leaves[0].position.z=2.22+1.463*gate;
-    leaves[1].position.z=2.22-1.463*gate;
-    const playerDistance=Math.hypot(x-1.74,z-1.07);
-    const cameraDistance=Math.hypot(camera.x-1.74,camera.z-1.07);
-    const open=1-Math.min(smoothstep(playerDistance,1.38,2.42),smoothstep(cameraDistance,.75,1.53));
-    door.rotation.y=pi*.5*open;
+    const gate=d*c<=0?1:1-Math.min(smoothstep(Math.abs(d),1.68,3.23),smoothstep(Math.abs(c),1.48,2.05));
+    leaves[0].rotation.y=-pi*.5*gate;
+    leaves[1].rotation.y=pi*.5*gate;
+    const playerDistance=Math.hypot(x-1.6,z-1.07);
+    const cameraDistance=Math.hypot(camera.x-1.6,camera.z-1.07);
+    const open=1-Math.min(smoothstep(playerDistance,1.57,2.61),smoothstep(cameraDistance,.75,1.53));
+    door.rotation.y=-pi*.5*open;
     return {gate,open};
   };
 }

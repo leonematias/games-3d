@@ -31,7 +31,7 @@ function windowWall(g){
   for(let i=0;i<9;i++)box(g,iron,1.176,.82-.012*i,.165,.26,.006,.012);
 }
 function shell(g){
-  for(const [x,z,width,yaw] of [[0,0,3.6,0],[1.8,1.44,2.88,-pi/2],[0,2.88,3.6,pi],
+  for(const [x,z,width,yaw] of [[.36,0,4.32,0],[2.52,1.44,2.88,-pi/2],[.36,2.88,4.32,pi],
     [-1.8,.685,1.37,pi/2],[-1.8,2.595,.57,pi/2]]){
     const a=group(g,x,0,z);a.rotation.y=yaw;
     sheet(a,'plaster',0,1.5,0,width,3,0,0,width/1.8,1.5);
@@ -39,28 +39,29 @@ function shell(g){
     box(a,white,0,2.92,.017,width,.16,.034);
   }
   sheet(g,'plaster',-1.8,2.55,1.84,.94,.9,pi/2);
-  sheet(g,'plaster',0,3,1.44,3.6,2.88,0,pi/2,2,2);
+  sheet(g,'plaster',.36,3,1.44,4.32,2.88,0,pi/2,2,2);
   const oak=new T.MeshStandardMaterial({map:maps.sanded,color:0xc8bdb3});
-  sheet(g,oak,0,0,1.44,3.6,2.88,0,-pi/2,8,4,.043);
+  sheet(g,oak,.36,0,1.44,4.32,2.88,0,-pi/2,8,4,.043);
   // The leaf opens along the right jamb as seen from the passage.
   box(g,'door',-1.363,1.021,2.306,.872,2.042,.048);
   rod(g,brass,[-.993,.934,2.212],[-.993,.934,2.386],.021);
   rod(g,brass,[-.993,.934,2.375],[-1.107,.934,2.375],.015);
   box(g,cream,-1.784,1.252,1.284,.032,.119,.078);
-  windowWall(g);
-  cyl(g,white,0,2.946,1.44,.077,.108);
-  cyl(g,steel,0,2.79,1.44,.014,.237);
-  oval(g,steel,0,2.651,1.44,.14,.081,.14);
-  cyl(g,red,0,2.591,1.44,.102,.051);
+  windowWall(group(g,.36));
+  const lamp=group(g,.36);
+  cyl(lamp,white,0,2.946,1.44,.077,.108);
+  cyl(lamp,steel,0,2.79,1.44,.014,.237);
+  oval(lamp,steel,0,2.651,1.44,.14,.081,.14);
+  cyl(lamp,red,0,2.591,1.44,.102,.051);
   const light=new T.MeshBasicMaterial({color:0xfffdf5});
   for(let j=0;j<3;j++){
-    const a=group(g,0,2.56,1.44);a.rotation.y=2*pi*j/3;
+    const a=group(lamp,0,2.56,1.44);a.rotation.y=2*pi*j/3;
     rod(a,[0xe4ae36,0x276098,red][j],[.04,0,0],[.091,-.071,0],.031,.044);
     oval(a,light,.106,-.101,0,.039,.054,.039);
   }
 }
 export function officeFan(room){
-  const rotor=group(room,-3.76,2.659,-.11);
+  const rotor=group(room,-3.76,2.659,-.47);
   for(let i=0;i<4;i++){
     const a=group(rotor);a.rotation.y=pi*i/2;
     soft(a,white,.368,0,0,.536,.019,.129,.008).rotation.x=.147;
@@ -170,5 +171,5 @@ function desks(g){
 export function office(root){
   // Enter toward world −Z (local +X). Local Z = 0 is the left window wall.
   const g=group(root,-5.2,0,-.11);g.rotation.y=pi/2;
-  shell(g);wardrobe(group(g,0,0,-.72));bed(g);desks(g);
+  shell(g);wardrobe(group(g,.72,0,-.72));bed(group(g,.72));desks(group(g,.36));
 }

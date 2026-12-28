@@ -7,15 +7,15 @@ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 function shell(g){
   // The living room opens into the hall between x=.03 and 1.07.
   const ground=new T.MeshStandardMaterial({map:maps.plank,color:0xe8e3df});
-  for(let i=0;i<14;i++)for(let j=0;j<5;j++){
-    const w=4.3/14,d=.97;
+  for(let i=0;i<16;i++)for(let j=0;j<5;j++){
+    const w=4.96/16,d=.97;
     const tile=sheet(g,ground,-2.15+w*(i+.5),0,-d*(j+.5),d-.003,w-.003,pi/2,-pi/2,1,1,.04);
     const uv=tile.geometry.attributes.uv;
     for(let k=0;k<uv.count;k++)uv.setXY(k,uv.getX(k)+i*.435+j*.826,uv.getY(k)*.76+i*.4);
   }
-  box(g,0xb9aa97,0,-.022,-2.425,4.3,.03,4.85);
-  sheet(g,'plaster',0,3,-2.425,4.3,4.85,0,pi/2,3,3);
-  for(const [x,z,w,yaw] of [[0,-4.85,4.3,0],[-2.15,-2.425,4.85,pi/2],[2.15,-2.425,4.85,-pi/2],[-1.06,0,2.18,pi],[1.61,0,1.08,pi]]){
+  box(g,0xb9aa97,.33,-.022,-2.425,4.96,.03,4.85);
+  sheet(g,'plaster',.33,3,-2.425,4.96,4.85,0,pi/2,3,3);
+  for(const [x,z,w,yaw] of [[.33,-4.85,4.96,0],[-2.15,-2.425,4.85,pi/2],[2.81,-2.425,4.85,-pi/2],[-1.06,0,2.18,pi],[1.94,0,1.74,pi]]){
     const a=group(g,x,0,z);a.rotation.y=yaw;
     sheet(a,'plaster',0,1.5,0,w,3,0,0,w/1.6,2,.064);
     box(a,0xb78d60,0,.045,.009,w,.09,.018);
@@ -117,7 +117,7 @@ function dining(g){
 }
 
 function balloons(g){
-  const a=group(g,2.15,0,-4.85);a.rotation.y=-pi/2;
+  const a=group(g,2.81,0,-4.85);a.rotation.y=-pi/2;
   box(a,'oak',.806,1.76,.061,.714,.539,.122);
   panel(a,'ac',.806,1.76,.127,.71,.534);
   tube(a,white,[[1.09,1.56,.131],[1.092,.56,.16],[1.048,.083,.131],[1.29,.14,.03]],.005);

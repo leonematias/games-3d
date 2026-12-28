@@ -38,13 +38,13 @@ export function lighting(scene,rooms,bytes,candlelight={value:0}){
         bool office=!rear && site.x< -2.31 && site.z<1.7;
         bool bath=site.x< -2.45 && site.x> -4.27 && site.z>3.81;
         if(rear) source=site.z<-.19?vec3(shift-4.28,2.66,-1.39):vec3(shift-4.32,2.45,2.16);
-        if(office) source=vec3(-3.76,2.45,-.11);
+        if(office) source=vec3(-3.76,2.45,-.47);
         if(bath) source=vec3(-2.65,1.85,4.645);
         vec3 lamp=normalize(source-site);
         float shine=max(dot(lamp,reflected),0.);
-        vec3 windowSite=rear?vec3(shift-6.,1.56,1.53):office?vec3(-5.13,1.48,-.11):vec3(0.,1.39,-4.75);
+        vec3 windowSite=rear?vec3(shift-6.,1.56,1.53):office?vec3(-5.13,1.48,-.47):vec3(0.,1.39,-4.75);
         float sky=max(dot(normalize(windowSite-site),reflected),0.);
-        float gloss=(site.x>1.81 && site.x<2.145 && site.y>1.32 && site.y<2. && site.z<-.82) || distance(site,vec3(.51,.74,4.284))<.56 ? .68 : .064;
+        float gloss=(site.x>2.47 && site.x<2.805 && site.y>1.32 && site.y<2. && site.z<-.82) || distance(site,vec3(.51,.74,4.284))<.56 ? .68 : .064;
         if(site.y>3.1){
           outgoingLight*=vec3(.73,.76,.81);
           gloss=0.;
