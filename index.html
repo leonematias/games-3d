@@ -296,6 +296,24 @@
 
   <main>
     <div class="games" id="gamesPanel" role="tabpanel" aria-labelledby="tabGames">
+    <section class="game medieval" lang="es-AR" aria-labelledby="huidobroTitle">
+      <div class="hero"><img src="/games-3d/static/images/huidobro.jpg" alt="La casa de Huidobro vista desde la calle, con el portón bajo el arco de enredaderas"><span class="tag">Cumpleaños</span><h2 id="huidobroTitle">Huidobro 3D</h2></div>
+      <div class="body"><p>Buscá la torta en la heladera, llevala a la mesa del living y soplá las velitas. Después, recorré la casa hasta el balcón.</p>
+        <div class="stats"><span id="huidobroVisit">De la cocina al living</span></div>
+        <div class="controls">Tocá la misión o usá E. Arrastrá para mirar.</div>
+        <div class="actions"><a class="primary wide" href="/games-3d/huidobro-3d">Empezar el cumple</a></div>
+      </div>
+    </section>
+    <script>
+      function updateHuidobroVisit() {
+        try {
+          if (localStorage.getItem('huidobro-birthday')) document.getElementById('huidobroVisit').textContent = '¡Soplaste las velitas!';
+          else if (localStorage.getItem('huidobro-tree')) document.getElementById('huidobroVisit').textContent = '¡Prendiste el arbolito!';
+        } catch {}
+      }
+      updateHuidobroVisit();
+      window.addEventListener('pageshow', updateHuidobroVisit);
+    </script>
     <section class="game voyager" lang="es-AR" aria-labelledby="nonosTitle">
       <div class="hero"><img src="/games-3d/static/images/navidad.jpg" alt="Camino a la parrilla junto a la pileta"><span class="tag">Nochebuena</span><h2 id="nonosTitle">Navidad de los Nonos</h2></div>
       <div class="body"><p>Prepará el lechón, brindá junto a la pileta y mirá quién aterriza en el techo a medianoche.</p>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Huidobro 3D</title>
+<link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"/games-3d/static/nuclear-tank-mobile/vendor/three.module.js","three/addons/loaders/GLTFLoader.js":"/games-3d/static/castle-siege/vendor/GLTFLoader.js"}}</script>
+<link rel="stylesheet" href="/games-3d/static/huidobro/style.css">
+</head>
+<body>
+<canvas id="view" aria-label="La casa de Huidobro"></canvas>
+<header>
+  <a href="/games-3d/#games" aria-label="Volver a los juegos"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7"/></svg></a>
+  <nav>
+    <button id="travel" hidden><svg viewBox="0 0 24 24"><path d="M4 21V4h12v17H4M4 4l7-2v20l-7-1M18 12h5m-2-2 2 2-2 2"/></svg><span>Ir al living</span></button>
+    <button id="kitchen" hidden>Ir a la cocina</button>
+    <button id="exit" hidden>Ir a la calle</button>
+  </nav>
+  <button id="sound" aria-label="Sonido" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves"/></svg></button>
+</header>
+<section id="cover">
+  <div><h1>Huidobro <i>3D</i></h1>
+    <p>Buscá la torta en la heladera y llevala al living para soplar las velitas.</p>
+  </div>
+  <button id="start" disabled><span>Preparando la casa…</span><svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+</section>
+<div id="motion" hidden>
+  <div id="stick" role="group" aria-label="Arrastrá para caminar">
+    <svg viewBox="0 0 100 100"><path d="M44 16l6-6 6 6M44 84l6 6 6-6M16 44l-6 6 6 6M84 44l6 6-6 6"/></svg>
+    <span></span>
+  </div>
+  <button id="reverse" title="Dar la vuelta (R)" aria-label="Dar la vuelta"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 8 9M4 4v7h7"/></svg></button>
+  <nav id="sideRooms" hidden>
+    <button id="climb">Subir</button>
+    <button id="bath">Ir al baño</button>
+    <button id="office">Ir a la oficina</button>
+  </nav>
+  <nav id="upstairs" aria-label="Planta alta" hidden>
+    <button id="descend">Bajar</button>
+    <button id="landing">Pasillo</button>
+    <button id="twins">Dos camas</button>
+    <button id="master">Principal</button>
+    <button id="suite">Baño en suite</button>
+    <button id="shared">Baño</button>
+    <button id="blue">Cuarto azul</button>
+    <button id="terrace">Balcón</button>
+  </nav>
+  <button id="yard" hidden>Ir al patio</button>
+  <button id="lights" hidden>Prender el arbolito</button>
+  <button id="mission" title="Misión de cumpleaños (E)">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 26h26M5 26V16q0-3 3-3h16q3 0 3 3v10M5 18q3 4 6 0 2 5 5 0 3 5 5 0 3 4 6 0M10 13V9m6 4V7m6 6V9"/><path d="M10 6V4m6 0V2m6 4V4"/></svg>
+    <span aria-live="polite"><small>Cumpleaños · 1 de 4</small><strong>Ir a la heladera</strong></span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+  </button>
+  <canvas id="confetti" hidden aria-hidden="true"></canvas>
+  <div id="birthday" role="status" hidden>¡Feliz cumpleaños!</div>
+  <div id="hint">Tocá el piso para caminar · Arrastrá para mirar</div>
+</div>
+<audio id="music" src="/games-3d/static/navidad/audio/music.mp3" loop preload="none"></audio>
+<script type="module" src="/games-3d/static/huidobro/game.js"></script>
+</body>
+</html>
