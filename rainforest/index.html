@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rainforest · After the rain</title>
+<link rel="icon" href="data:,">
+<script type="importmap">
+{"imports":{"three":"/games-3d/static/nuclear-tank-mobile/vendor/three.module.js"}}
+</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c1e17;color:#f8f7e7;font:15px system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100%;height:100%;position:fixed;inset:0;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at 54% 30%,#304e37,transparent 68%),#091613;transition:opacity .7s;pointer-events:none}
+h1{font:normal clamp(46px,9vw,100px) Georgia,serif;letter-spacing:-.045em;margin:0}
+#status{color:#c2d6a0;letter-spacing:.21em;text-transform:uppercase;font:600 11px system-ui}
+#hint,nav{position:fixed;transition:opacity .6s;text-shadow:0 1px 5px black;opacity:0;pointer-events:none}
+#hint{bottom:calc(24px + env(safe-area-inset-bottom));width:100%;text-align:center;font-size:14px}
+#hint span,nav>*{background:#071810ae;border:1px solid #fff3;border-radius:40px;color:inherit;display:inline-block;padding:10px 17px}
+nav{top:calc(12px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));right:calc(14px + env(safe-area-inset-right));display:flex;justify-content:space-between}
+nav>*{font:inherit;text-decoration:none;cursor:pointer}
+.ready #loading{opacity:0}
+.show #hint,.show nav,nav:focus-within{opacity:1}
+.show nav>*,nav:focus-within>*{pointer-events:auto}
+#stick{position:fixed;pointer-events:none;width:98px;height:98px;border:1px solid #fffc;border-radius:50%;background:#0002;transform:translate(-50%,-50%)}
+#stick i{position:absolute;left:31px;top:31px;width:34px;height:34px;background:#fffb;border-radius:50%}
+</style>
+</head>
+<body>
+<canvas aria-label="Rainforest clearing"></canvas>
+<div id="loading"><h1>Rainforest</h1><p id="status" role="status">Entering the clearing</p></div>
+<div id="hint"><span>WASD to walk · Drag to look</span></div>
+<nav><a href="/games-3d/#experiments">‹ Experiments</a><button id="sound">Sound on</button></nav>
+<div hidden id="stick"><i></i></div>
+<script type="module" src="/games-3d/static/rainforest/walk.js"></script>
+</body>
+</html>

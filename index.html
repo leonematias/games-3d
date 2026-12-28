@@ -104,7 +104,7 @@
     @media (max-width: 400px) {
       .menu-tabs { display: grid; grid-template-columns: repeat(2, 1fr); width: 100%; }
     }
-    #experimentsPanel { max-width: 420px; }
+    #experimentsPanel { max-width: 860px; }
     @media (max-width: 400px) { .menu-tab:last-child { grid-column: 1 / -1; } }
     .games[hidden] { display: none; }
     .game {
@@ -580,6 +580,13 @@
     </section>
     </div>
     <div class="games" id="experimentsPanel" role="tabpanel" aria-labelledby="tabExperiments" hidden>
+    <section class="game voyager" aria-labelledby="rainforestTitle">
+      <div class="hero"><img src="/games-3d/static/images/rainforest.jpg" alt="Sunlight through the canopy above a forest pool"><span class="tag">Nature walk</span><h2 id="rainforestTitle">Rainforest</h2></div>
+      <div class="body"><p>Wade through a sunlit pool after a tropical shower. Follow the birdsong under the canopy or watch the last drops fall.</p>
+        <div class="controls">Left thumb to walk · Right thumb to look<br><kbd>WASD</kbd> to walk · Drag to look</div>
+        <div class="actions"><a class="primary wide" href="/games-3d/rainforest/">Explore the clearing</a></div>
+      </div>
+    </section>
     <section class="game mars" aria-labelledby="meshRangeTitle">
       <div class="hero"><img src="/games-3d/static/images/destructable-meshes.jpg" alt="Fractured concrete at the Mars test range"><span class="tag">FPS sandbox</span><h2 id="meshRangeTitle">Destructable-meshes</h2></div>
       <div class="body"><p>Chip away concrete with the Ares M–41 or blast a passage with the rocket launcher. Cut the supports and watch the slabs fall.</p>
