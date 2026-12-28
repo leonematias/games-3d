@@ -1,7 +1,8 @@
 import * as T from 'three';
 import {group,box,shadow,rod,bake,V,pi,clamp} from '../navidad/mesh.js';
+import {abuela,breath,toss,encore,finish} from './abuela.js';
 import {soft} from './house.js';
-import {rearX} from './walk.js';
+import {rearX,tableGuest} from './walk.js';
 import {birthdayCake,setting} from './cake.js';
 
 const fridgeX=rearX(-2.48-.34),fridgeZ=4.247;
@@ -33,37 +34,46 @@ export function refrigerator(room){
   return door;
 }
 
-function party(){
+function party(grandma){
   const canvas=document.getElementById('confetti'),ctx=canvas.getContext('2d');
   const banner=document.getElementById('birthday');
   const colors=['#fff8c2','#ffb223','#ed4260','#44e4bd','#ac8aff','#40b8ff'];
-  let pieces=[];
-  return (t,dt)=>{
-    banner.hidden=t<.32||t>5.8;
-    canvas.hidden=t<.32||t>6;
-    if(canvas.hidden){pieces=[];return}
-    if(!pieces.length){
-      for(let i=0;i<230;i++){
-        const side=i%2?1:-1;
-        pieces.push({x:side>0?-.02:1.02,y:.7+Math.random()*.28,
-          vx:side*(.14+Math.random()*.43),vy:-1.05-Math.random()*1.17,
-          delay:Math.random()*.46,angle:Math.random()*6,spin:6+Math.random()*13,
-          color:colors[Math.floor(Math.random()*colors.length)]});
-      }
-    }
+  let pieces=[],bursts=0;
+  return (t,camera)=>{
+    banner.hidden=t<toss||t>finish;
+    canvas.hidden=banner.hidden;
+    if(canvas.hidden){pieces=[];bursts=0;return}
+    // Project world-space throws from both palms through the moving game camera.
     const w=innerWidth,h=innerHeight,ratio=Math.min(devicePixelRatio,2);
     if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
       canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
     }
     ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
+    camera.updateProjectionMatrix();camera.updateMatrixWorld();
+    if(bursts===0||bursts===1&&t>=encore){
+      for(let side=0;side<2;side++){
+        const origin=grandma.hand(side);
+        for(let i=0;i<115;i++){
+          pieces.push({origin,start:t+Math.random()*.095,
+            velocity:V(-.5-Math.random()*1.53,1.24+Math.random()*1.99,(side?1:-1)*(Math.random()*2.68-1.12)),
+            phase:Math.random()*6,spin:6+Math.random()*13,color:colors[i%colors.length]});
+        }
+      }
+      bursts++;
+    }
+    const v=V();
     for(const p of pieces){
-      if(t<.32+p.delay)continue;
-      p.angle+=p.spin*dt;
-      p.x+=(p.vx+.066*Math.sin(p.angle*.54))*dt;p.y+=p.vy*dt;
-      p.vx*=Math.exp(-.58*dt);p.vy=Math.min(.43,(p.vy+1.22*dt)*Math.exp(-.54*dt));
-      ctx.save();ctx.translate(p.x*w,p.y*h);ctx.rotate(p.angle);
-      ctx.fillStyle=p.color;ctx.fillRect(-3,-6,6,12*Math.cos(p.angle*.68));
-      ctx.restore();
+      const age=t-p.start;
+      if(age<0||age>3.04)continue;
+      const a=p.phase+p.spin*age;
+      v.copy(p.origin).addScaledVector(p.velocity,(1-Math.exp(-2*age))*.5);
+      v.y-=.92*age;
+      v.z+=.055*(Math.sin(a*.54)-Math.sin(p.phase*.54));
+      v.project(camera);
+      if(v.z>1||v.z<0||Math.abs(v.x)>1.04||Math.abs(v.y)>1.04)continue;
+      const r=Math.min(3.4,h/185)*Math.min(1,(3.04-age)*3);
+      ctx.save();ctx.translate((v.x+1)*w/2,(1-v.y)*h/2);ctx.rotate(a);
+      ctx.fillStyle=p.color;ctx.fillRect(-r,-2*r,r*2,r*4*Math.cos(a*.68));ctx.restore();
     }
   };
 }
@@ -72,12 +82,12 @@ export function birthday(scene,rooms,hero,visit,chime,candlelight){
   const {tray,update}=birthdayCake(scene),door=refrigerator(rooms[2]);
   const mat=setting(rooms[0],table);
   const under=shadow(scene,0,0,0,.57,.57);
-  const celebrate=party(),pos=hero.position;
+  const grandma=abuela(rooms[0],table.z),celebrate=party(grandma),pos=hero.position;
   const button=document.getElementById('mission'),caption=button.querySelector('strong');
   const progress=button.querySelector('small');
   const steps=['fridge','carrying','placed','lit','celebrating'];
-  const labels=['Agarrar la torta','Dejar la torta','Prender las velitas','Soplar las velitas','Volver a jugar'];
-  let stage=0,time=0,elapsed=0,focus='',open=0;
+  const labels=['Agarrar la torta','Dejar la torta','Prender las velitas','Que sople la abuela','Volver a jugar'];
+  let stage=0,time=0,elapsed=0,focus='',open=0,cheered=false;
   const origin=V(),hands=V(),look=new T.PerspectiveCamera();
   const near=()=>!pos.y&&(stage===0?
     pos.x<fridgeX-1.02&&Math.hypot(pos.x-pickup[0],pos.z-pickup[1])<.36:
@@ -86,7 +96,7 @@ export function birthday(scene,rooms,hero,visit,chime,candlelight){
   function activate(){
     if(button.disabled)return;
     if(stage===4){
-      stage=0;focus='';elapsed=0;
+      stage=0;focus='';elapsed=0;tableGuest(null);
     }else if(!near()){
       visit(destination());return;
     }else{
@@ -94,35 +104,40 @@ export function birthday(scene,rooms,hero,visit,chime,candlelight){
       focus=destination();
       origin.copy(tray.position);
       stage++;
+      if(stage===2)tableGuest(grandma.bounds);
       elapsed=0;
-      if(stage===4){
-        chime();
-        try{localStorage.setItem('huidobro-birthday','1')}catch{}
-      }
+      cheered=false;
     }
     button.disabled=true;
   }
   button.onclick=activate;
   function frame(dt,camera,guide,walking){
     time+=dt;elapsed+=dt;
+    const t=stage===4?elapsed:-1;
+    if(t>=toss&&!cheered){
+      cheered=true;chime();
+      try{localStorage.setItem('huidobro-birthday','1')}catch{}
+    }
+    grandma.animate(stage,time,t);
+    document.body.classList.toggle('party',focus==='table'&&stage>=2);
     const close=near(),enRoute=guide===destination();
     // Wait for the whole plate to leave the door's swing before closing it.
     const inSwing=Math.hypot(tray.position.x-(fridgeX-.344),tray.position.z-(fridgeZ+.35))<.96;
     const opening=stage===0&&close||stage===1&&open>0&&inSwing;
     open=clamp(open+dt*(opening?1.65:-1.45),0,1);
     door.rotation.y=1.4*smooth(open,0,1);
-    const label=stage===4?labels[stage]:enRoute?
+    const label=stage===4?(cheered?labels[stage]:'Soplando…'):enRoute?
       (stage?'Camino al living…':'Camino a la cocina…'):
       close?labels[stage]:stage?'Ir a la mesa del living':'Ir a la heladera';
     if(caption.textContent!==label)caption.textContent=label;
-    const step=stage===4?'¡Misión cumplida!':'Cumpleaños  ·  '+(stage+1)+' de 4';
+    const step=stage===4?(cheered?'¡Misión cumplida!':'La abuela'):'Cumpleaños  ·  '+(stage+1)+' de 4';
     if(progress.textContent!==step)progress.textContent=step;
     button.disabled=enRoute||stage===0&&close&&open<1||
-      elapsed<[0,.95,.94,.84,2.25][stage];
+      elapsed<[0,.95,1.26,.84,finish][stage];
     if(focus&&!walking){
       hero.rotation.y=pi/2;
       // Establish the shelf, hands and table before moving in on the flames.
-      let eye,aim,fov;
+      let eye,aim,fov,halfWidth;
       if(focus==='fridge'){
         const pick=stage===1?smooth(elapsed,.56,1.18):0;
         eye=V(rearX(-4.54),1.215,3.981).lerp(V(rearX(-3.374),1.27,3.20),pick);
@@ -131,14 +146,20 @@ export function birthday(scene,rooms,hero,visit,chime,candlelight){
         fov=37+pick*12;
       }else{
         const zoom=stage===1?0:stage===2?smooth(elapsed,.28,1.12):1;
-        eye=V(-.59,1.47,-1.39).lerp(V(.31,1.325,-2.55),zoom);
-        aim=V(.391,.929,-2.49).lerp(V(table.x,.90,table.z),zoom);
+        const bow=smooth(t,0,.75)*(1-smooth(t,1,1.68));
+        const dance=smooth(t,1.12,1.87)*(1-smooth(t,finish-.61,finish));
+        const portrait=camera.aspect<.8;
+        eye=V(-.59,1.47,-1.39).lerp(V(-.41+.31*bow-.19*dance,1.264+.067*bow,table.z+(portrait?.14:.45)*bow),zoom);
+        aim=V(.391,.929,-2.49).lerp(V(1.87,1.094-.096*bow+.093*dance,table.z),zoom);
         hero.visible=zoom<.53;
-        fov=52-zoom*9;
+        fov=T.MathUtils.lerp(52,33-3*bow+3*dance,zoom);
+        if(portrait&&stage>=2)fov+=zoom*(3+6*dance);
+        if(stage>=2)halfWidth=.219+.044*smooth(t,1,1.8)*(1-smooth(t,finish-.61,finish));
       }
       look.position.copy(eye);look.lookAt(aim);
       camera.position.copy(eye);camera.quaternion.copy(look.quaternion);
-      camera.fov=Math.max(fov,2*Math.atan(Math.tan(fov*pi/360)*.87/camera.aspect)*180/pi);
+      halfWidth??=Math.tan(fov*pi/360)*.87;
+      camera.fov=Math.max(fov,2*Math.atan(halfWidth/camera.aspect)*180/pi);
     }
     if(stage===0)tray.position.copy(shelf);
     else if(stage===1){
@@ -153,20 +174,21 @@ export function birthday(scene,rooms,hero,visit,chime,candlelight){
     }else tray.position.copy(table);
     mat.visible=stage>0;
     under.position.copy(stage===0?shelf:table);under.position.y+=.002;
-    candlelight.value=update(time,stage===3?elapsed:-1,stage===4?elapsed:-1);
-    celebrate(stage===4?elapsed:-1,dt);
+    candlelight.value=update(time,stage===3?elapsed:stage===4?1:-1,t-breath);
+    celebrate(focus==='table'?t:-1,camera);
   }
   function tap(ray){
-    if(stage===4||!near()||!ray.intersectObject(stage===1?mat:tray,true).length)return false;
+    if(stage===4||!near())return false;
+    if(!ray.intersectObject(stage===1?mat:tray,true).length&&!(stage>=2&&grandma.hit(ray)))return false;
     activate();
     return true;
   }
-  function visibility(){
-    tray.visible=stage===1||(stage===0?rooms[2]:rooms[0]).visible;
+  function visibility(busy){
+    tray.visible=stage===1?!busy:(stage===0?rooms[2]:rooms[0]).visible;
     under.visible=tray.visible&&stage!==1;
   }
   return {frame,activate,tap,visibility,get focused(){return !!focus},
     arrive(place){if(place===destination()&&near())focus=place},
     release(){focus=''},get carrying(){return stage===1},
-    state:()=>({stage:steps[stage],open,cake:tray.position.toArray(),flames:candlelight.value,focus})};
+    state:()=>({stage:steps[stage],abuela:grandma.pose,open,cake:tray.position.toArray(),flames:candlelight.value,focus})};
 }

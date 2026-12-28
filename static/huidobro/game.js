@@ -4,6 +4,7 @@ import {controls} from '../navidad/controls.js';
 import {clamp,pi} from '../navidad/mesh.js';
 import {build} from './house.js';
 import {birthday,pickup,delivery} from './birthday.js';
+import {interactions} from './interactions.js';
 import {lighting} from './lighting.js';
 import {createRenderer} from './rendering.js';
 import {cameraRange,move,path,start,outdoors,elevation,inYard,floorHit,flight,rearX,inStairwell,indoorRise} from './walk.js';
@@ -87,7 +88,7 @@ async function init(){
   resize();addEventListener('resize',resize);
   const [rooms,kid,bytes,car]=await Promise.all([
     build(scene),children(scene,characters),
-    fetch('/games-3d/static/huidobro/maps/light.bin?v=6150995d70db').then(r=>r.arrayBuffer()),loadStreet()
+    fetch('/games-3d/static/huidobro/maps/light.bin?v=f1882abfb889').then(r=>r.arrayBuffer()),loadStreet()
   ]);
   // The moving door uses both the hall's inside panel and the street's wood.
   const updateStreet=street(scene,car);
@@ -107,9 +108,12 @@ async function init(){
     }
   }
   const mission=birthday(scene,rooms,hero,visit,ring,candlelight);
+  const activities=interactions(scene,rooms,yard,kid,(x,z)=>{
+    pad.reset();cancel();walkTo(x,z,pos.y===level);
+  },cancel,ring);
   const pad=controls(()=>playing,cancel,()=>{heading=yaw+pi;tilt=inOffice()?.058:inKitchen()?.24:.335});
   function cancel(){
-    mission.release();route=[];guide=null;$('hint').hidden=true;
+    activities.leave();mission.release();route=[];guide=null;$('hint').hidden=true;
   }
   function walkTo(x,z,up=false){
     const from=route.at(-1)??pos.clone();
@@ -209,6 +213,7 @@ async function init(){
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
     if(Math.hypot(dx,dy)>5)drag.moved=true;
     if(!drag.moved)return;
+    if(activities.focused||activities.pending)cancel();
     mission.release();guide=null;
     $('hint').hidden=true;
     heading=drag.yaw+dx*4.15/Math.min(innerWidth,innerHeight);
@@ -220,7 +225,7 @@ async function init(){
     const tap=!drag.moved;drag=null;
     if(!tap)return;
     ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-2*e.clientY/innerHeight},camera);
-    if(mission.tap(ray))return;
+    if(activities.tap(ray.ray)||mission.tap(ray))return;
     const hit=floorHit(ray.ray,pos);
     if(!hit||hit.distanceTo(camera.position)>(outdoors(pos)?14:8))return;
     cancel();walkTo(hit.x,hit.z,hit.y>0);
@@ -298,12 +303,14 @@ async function init(){
       pos.addScaledVector(delta,Math.min(1,speed/(distance||1)));
       if(distance<=speed)route.shift();
     }
+    if(!route.length&&activities.pending)activities.arrive();
     if(!route.length&&guide){mission.arrive(guide);guide=null}
     pos.y=elevation(pos.x,pos.z,pos.y);
     const walk=old.distanceTo(pos)>.0001;
     if(walk)hero.rotation.y=turn(hero.rotation.y,Math.atan2(pos.x-old.x,pos.z-old.z),1-Math.exp(-17*dt));
     action=walk?0:action-dt;
-    kid.update(dt,walk?'walk':action>0?'interact':'idle',mission.carrying);
+    const carry=mission.carrying&&!activities.focused;
+    kid.update(dt,walk||activities.watering?'walk':action>0?'interact':'idle',carry||activities.wash,carry?null:activities.raise);
     const upstairs=above(),indoorStairs=inStairwell(pos);
     const balcony=pos.y===level&&inYard(pos);
     updateUpstairs(balcony?'terrace':upstairs?(indoorStairs?'stairs':upstairsRoom()):null);
@@ -342,6 +349,10 @@ async function init(){
     camera.fov=(portrait?90+streetView*9:69)+(1-close)*14+closeUp*(portrait?13:5);
     hero.visible=boom>.41;
     mission.frame(dt,camera,guide,walk);
+    const room=mission.focused||indoorStairs||pos.y!==0&&pos.y!==level?null:
+      upstairs?upstairsRoom():pos.y||outside?null:inBath()?'bath':inOffice()?'office':
+      inYard(pos)?'patio':inKitchen()&&!inLaundry()?'kitchen':inHall()?'hall':null;
+    activities.frame(dt,room,camera,mission.carrying);
     doors=updateStreet(pos,camera.position);
   }
   let last=performance.now();
@@ -369,7 +380,7 @@ async function init(){
     const passage=!upper&&inside&&!inYard(pos)&&Math.max(pos.z,camera.position.z)>1.55&&
       Math.max(pos.x,camera.position.x)>rearX(-4.4);
     rooms[3].visible=rooms[4].visible=passage||inBath()||inOffice();
-    mission.visibility();
+    mission.visibility(activities.focused);
     rotor.rotation.y+=dt*5.4;
     camera.updateProjectionMatrix();
     reflect(renderer,scene,camera);
@@ -385,10 +396,11 @@ async function init(){
   };
   addEventListener('keydown',e=>{
     if(!playing&&(e.code==='Space'||e.code==='Enter')&&document.activeElement===document.body)$('start').click();
+    if(activities.focused)return;
     if(playing&&e.code==='KeyE'&&!e.repeat&&$('lights').hidden)mission.activate();
     if(playing&&!$('lights').hidden&&e.code==='KeyE'&&!e.repeat)$('lights').click();
   });
-  window.__huidobro=()=>({character:character(),x:pos.x,y:pos.y,z:pos.z,yaw,boom,lit,birthday:mission.state(),...doors,walking:!!route.length,
+  window.__huidobro=()=>({character:character(),activities:activities.state(),x:pos.x,y:pos.y,z:pos.z,yaw,boom,lit,birthday:mission.state(),...doors,walking:!!route.length,
     triangles:renderer.info.render.triangles,calls:renderer.info.render.calls});
   renderer.setAnimationLoop(render);
 }

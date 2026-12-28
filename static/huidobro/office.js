@@ -166,6 +166,13 @@ function desks(g){
     oval(g,x<-1?walnut:0x142033,x,.799,.538,.096,.08,.101);
     oval(g,0xc59251,x,.782,.635,.094,.012,.085);
   }
+  // Laptop on the oak desk, beside the stack of papers.
+  const laptop=group(g,.465,.774,.435);
+  soft(laptop,steel,0,.008,0,.395,.016,.27,.006);
+  soft(laptop,black,0,.142,-.126,.395,.252,.017,.008);
+  box(laptop,0x707a86,0,.017,.081,.119,.002,.078);
+  for(let i=0;i<5;i++)for(let j=0;j<13;j++)
+    box(laptop,black,(j-6)*.027,.018,-.098+i*.026,.023,.003,.021);
   swivel(g,-.875,1.014,true);swivel(g,.22,.946,false);
 }
 export function office(root){

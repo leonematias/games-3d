@@ -255,7 +255,7 @@ function lounge(g){
   box(a,'cherry',0,.94,0,1.17,.055,.591);
   box(a,iron,0,1.016,0,.198,.101,.085);
   box(a,iron,0,1.261,0,.746,.443,.064);
-  panel(a,bright('screen'),0,1.265,.039,.71,.404);
+  // The powered display is added after the lighting pass.
   for(let i=0;i<50;i++){
     const x=(i/49-.5)*1.099,y=.937-.094*Math.abs(Math.cos(x*5.72));
     mesh(a,new T.OctahedronGeometry(.036),i%3?0xd5d7d6:0x688399,x,y,.309).rotation.x=i;

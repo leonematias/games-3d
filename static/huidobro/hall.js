@@ -59,8 +59,12 @@ function entrance(g){
   sheet(g,0x49533a,1.286,.005,2.319,.506,.813,0,-pi/2);
   sheet(g,'rug',-.302,.006,3.37,.737,.524,0,-pi/2);
   const b=group(g,-.348,0,.712);b.rotation.y=pi/2;
-  box(b,'cherry',0,.949,0,1.01,1.898,.443);
-  for(let i=0;i<4;i++){
+  // The two doors beside the bike swing independently of the baked shell.
+  box(b,'cherry',.25,.949,0,.51,1.898,.443);
+  box(b,0x422217,-.25,.949,-.206,.5,1.898,.031);
+  box(b,'cherry',-.495,.949,0,.02,1.898,.443);
+  for(const y of [.015,1.49,1.883])box(b,'cherry',-.245,y,0,.49,.03,.443);
+  for(let i=2;i<4;i++){
     const x=(i-1.5)*.246;
     box(b,'cherry',x,.952,.228,.241,1.862,.023);
     const u=x+(i%2?-.083:.083);

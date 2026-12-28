@@ -106,7 +106,13 @@ export function elevation(x,z,y=0){
 const margin=.188;
 const bounds=walls=>walls.map(([l,r,a,b])=>[l-margin,r+margin,a-margin,b+margin]);
 
-const lower=bounds(solids),upper=bounds(terrace);
+const emptyRoom=bounds(solids),upper=bounds(terrace);
+let lower=emptyRoom,ground=solids;
+// Leave a narrow way past the guest between the dining chairs and the wall.
+export function tableGuest(guest){
+  ground=guest?[...solids,guest]:solids;
+  lower=guest?[...emptyRoom,...bounds([guest])]:emptyRoom;
+}
 
 // The pick volumes include the vertical risers visible from the patio.
 const treads=Array.from({length:count},(_,i)=>new Box3(
@@ -164,7 +170,7 @@ function intersect(x,z,dx,dz,[l,r,a,b],padding=0){
   return Math.min(Math.max(u,v),Math.max(s,t))>entry?entry:Infinity;
 }
 export function cameraRange(pos,dx,dz,range){
-  for(const rect of pos.y>0?terrace:solids){
+  for(const rect of pos.y>0?terrace:ground){
     if(rect[4]<1.3)continue;
     range=Math.min(range,intersect(pos.x,pos.z,dx,dz,rect,.072));
   }

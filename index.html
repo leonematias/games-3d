@@ -298,16 +298,16 @@
     <div class="games" id="gamesPanel" role="tabpanel" aria-labelledby="tabGames">
     <section class="game medieval" lang="es-AR" aria-labelledby="huidobroTitle">
       <div class="hero"><img src="/games-3d/static/images/huidobro.jpg" alt="La casa de Huidobro vista desde la calle, con el portón bajo el arco de enredaderas"><span class="tag">Cumpleaños</span><h2 id="huidobroTitle">Huidobro 3D</h2></div>
-      <div class="body"><p>Buscá la torta en la heladera, llevala a la mesa del living y soplá las velitas. Después, recorré la casa hasta el balcón.</p>
+      <div class="body"><p>Buscá la torta en la heladera, llevala a la mesa del living y festejá con la abuela. Después, recorré la casa hasta el balcón.</p>
         <div class="stats"><span id="huidobroVisit">De la cocina al living</span></div>
         <div class="controls">Tocá la misión o usá E. Arrastrá para mirar.</div>
-        <div class="actions"><a class="primary wide" href="/games-3d/huidobro-3d/?v=42e671b45213">Empezar el cumple</a></div>
+        <div class="actions"><a class="primary wide" href="/games-3d/huidobro-3d/?v=28cd5d64864c">Empezar el cumple</a></div>
       </div>
     </section>
     <script>
       function updateHuidobroVisit() {
         try {
-          if (localStorage.getItem('huidobro-birthday')) document.getElementById('huidobroVisit').textContent = '¡Soplaste las velitas!';
+          if (localStorage.getItem('huidobro-birthday')) document.getElementById('huidobroVisit').textContent = '¡La abuela sopló las velitas!';
           else if (localStorage.getItem('huidobro-tree')) document.getElementById('huidobroVisit').textContent = '¡Prendiste el arbolito!';
         } catch {}
       }
