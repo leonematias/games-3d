@@ -3,7 +3,9 @@ import {plantation} from '../rift-hunt/visibility.js';
 import {trunk,cord,stone,foliage} from './shapes.js';
 import {surfaces} from './light.js';
 
-export const span=40;
+import {habitats,margin,skylight,boundary} from './habitats.js';
+
+export const span=144;
 export const sunSlope=new T.Vector2(.73,-1.6);
 const {sin,cos,hypot,abs,max,min,PI}=Math;
 const smooth=T.MathUtils.smoothstep;
@@ -16,8 +18,9 @@ export function bank(x,z){
 export function ground(x,z){
   const d=bank(x,z),edge=max(abs(x),abs(z));
   const rise=.13*sin(1.6*x+.6*z)+.097*cos(z*2.15-x*.59)+.04*sin(x*3.3+z*3.1);
-  return -.31+.49*smooth(d,-1.42,.9)+(.15+rise+.12*sin(z*.67))*smooth(d,0,2.3)
-    +smooth(edge,7.6,13)*(1.3+.39*cos(x+z*.8))+.028*sin(z*5-x*3);
+  return -.31+.49*smooth(d,-1.42,.9)+(.15+rise+.12*sin(z*.67))*smooth(d,0,2.3)*(1-.68*smooth(edge,8,15))
+    +smooth(edge,7.6,20)*(.84+.42*cos(.21*x+z*.12)+.34*sin(z*.27-x*.09))
+    +smooth(edge,boundary-4,boundary+8)*(3+.73*cos(x*.41-z*.55))+.028*sin(z*5-x*3);
 }
 
 export async function jungle(scene,level,baking=false){
@@ -86,14 +89,23 @@ export async function jungle(scene,level,baking=false){
   }
   function tree(x,z,r,near=true){
     const y=ground(x,z)-.21,h=range(12.8,20.5),a=turn(),lean=range(-.12,.12);
-    if(near)obstacles.push([x,z,r*1.34+.25]);
+    if(max(abs(x),abs(z))<boundary+2)obstacles.push([x,z,r*1.34+.25]);
     add(near?bole:far,x,y,z,r,h,r,a,range(.58,1.04),lean);
     const reach=h*sin(lean)+r*1.5;
     for(let j=0;j<3;j++){
       const size=range(6,11),t=j===0?.57:.88;
       add(crown,x+sin(a)*reach*t,y+h*t-1.8,z+cos(a)*reach*t,size,size*.73,4,a+j*2,range(.42,1),range(-.94,.84));
     }
-    if(!near)return;
+    if(!near){
+      if(r>.55){
+        for(let j=0;j<3;j++){
+          const b=a+j*2.094;
+          add(rootFin,x,y+.1,z,r,r,r,b,.79);
+          add(j===0?ivy:moss,x+sin(b)*r,y+range(.8,3),z+cos(b)*r,1.3,1.55,.8,b,1.1);
+        }
+      }
+      return;
+    }
     for(let j=0;j<6;j++){
       const b=a+j*1.047+range(-.25,.25);
       add(rootFin,x,y+.12,z,r,r*range(.74,1.47),r*range(.85,1.28),b,.88);
@@ -119,31 +131,47 @@ export async function jungle(scene,level,baking=false){
     }
   }
   for(const t of [[-5.5,3.1,1.04],[4.9,3.2,1.32],[-4.9,-3.7,1.43],[5.7,-5.8,.75],
-    [7.4,-2.5,.57],[-.9,-7.4,.64],[-7.9,-.74,.62],[-7.6,8,.85],[3.1,9.25,.89],
+    [7.4,-3.7,.57],[-9.1,-11.3,.64],[-7.9,-.74,.62],[-10.2,5,.85],[3.1,9.25,.89],
     [8.7,6,.82],[-8.2,-7.9,.78],[8.4,-9,.88],[-2.4,10.9,1.14]])tree(...t);
-  for(let i=0;i<275;i++){
-    const x=range(-27,27),z=range(-27,27);
-    if(max(abs(x),abs(z))<11.3)continue;
-    // A gap in the northeast crowns admits low morning sun. Leave a few
-    // isolated branches along its edge to break the shafts into streaks.
-    if(z<0&&abs(x+z*.456-1)<6.8&&z>-25)continue;
-    tree(x,z,range(.25,1.16),false);
-    for(let j=0;j<4;j++){
-      const size=range(2.5,6.6);
-      add(crown,x,ground(x,z)+range(-.83,6),z,size,size,3,turn(),.65);
+  // Keep trunks off the connecting trails and the animals' circuits.
+  // Spend the extra branches and vines near the paths and feeding areas.
+  for(let i=0;i<1420;i++){
+    const x=range(-72,72),z=range(-72,72),edge=max(abs(x),abs(z));
+    if(edge<11.3||skylight(x,z))continue;
+    const d=margin(x,z),r=range(.25,1.05);
+    if(d<r*1.6||obstacles.some(([u,v,w])=>(x-u)**2+(z-v)**2<(w+r+.48)**2))continue;
+    tree(x,z,r,d<6&&r>.54);
+    if(d>5){
+      const size=range(2.5,5);
+      add(bush,x,ground(x,z)-.17,z,size,size,3,turn(),.65);
     }
   }
-  for(let i=0;i<2100;i++){
-    const x=range(-17,17),z=range(-17,17),d=bank(x,z),edge=max(abs(x),abs(z));
-    const patch=sin(1.4*x+z)+cos(z*1.8-x*.73)+sin(x*.77-z*1.26);
-    if(d<.21||edge<8.4&&d>.86&&patch<1.16||edge<8&&z>2&&abs(x+1.36)<1.4)continue;
-    const r=range(.48,1.68)*(.62+.78*smooth(edge,6.7,10.8));
-    const k=random()<.37?fern:random()<.53?grass:bush;
-    for(let j=0;j<3;j++)add(k,x,ground(x,z)-.064,z,r*1.34,r,r,j*2.12+i,range(.52,1.07),range(-.33,.26));
-    if(edge<11&&random()<.42)palm(x,z,r,i%4);
+  function patch(x,z,r,k){
+    const y=ground(x,z)-.045,a=turn();
+    for(let j=0;j<3;j++)add(k,x,y,z,r*1.34,r,r,j*2.12+a,range(.52,1.07),range(-.33,.26));
+  }
+  for(let i=0;i<13900;i++){
+    const x=range(-63,63),z=range(-63,63),d=bank(x,z),edge=max(abs(x),abs(z));
+    const band=margin(x,z),noise=sin(1.4*x+z)+cos(z*1.8-x*.73)+sin(x*.77-z*1.26);
+    if(d<.21||edge<8&&z>2&&abs(x+1.36)<1.4)continue;
+    const shore=edge<7&&d<.86&&z>-4.4;
+    if(!shore&&band<-.2&&noise<1.26)continue;
+    const r=range(.45,1.58)*(shore?.56:.18+1.14*smooth(band+.23*noise,-.55,3.6));
+    const k=band<-.2?grass:x<-12&&z>8?fern:random()<.37?fern:random()<.53?grass:bush;
+    patch(x,z,r,k);
+    if(x>23&&abs(z)<12&&random()<.19)patch(x,z,r*.83,bloom);
+    if(band<4&&random()<(edge<10?.35:.11))palm(x,z,r,i%4,6);
+  }
+  // Trail litter and loose clusters of fern fronds beyond the pool.
+  for(let i=0;i<17500;i++){
+    const x=range(-54,54),z=range(-54,54);
+    if(max(abs(x),abs(z))<11||margin(x,z)>2.8)continue;
+    const r=range(.026,.15),y=ground(x,z)+.013;
+    if(i%7===0)add(twig,x,y,z,.012,.012,range(.12,.65),turn(),.8);
+    else add(litter,x,y,z,r*1.72,r*3.24,r,turn(),range(.49,1.23));
   }
   for(const [x,z,r,k] of [[-3.1,5.6,1.34,1],[.5,5.4,1.34,0],[-3.6,4,1.44,2],[2.4,3.4,1.78,3],
-    [-2.8,.35,1.35,0],[4.4,-1,1.84,1],[-4,-5.6,2,2],[1.85,-5.2,1.63,0],[-5,6.8,1.57,3]])palm(x,z,r,k,12);
+    [-2.8,.35,1.35,0],[4.4,-1,1.84,1],[-4,-5.6,2,2],[3.8,-5.2,1.25,0],[-5,6.8,1.57,3]])palm(x,z,r,k,12);
   for(let i=0;i<160;i++){
     const a=turn(),d=range(2.4,4.6),x=.4+sin(a)*d,z=cos(a)*d-.8;
     if(abs(bank(x,z))>.69)continue;
@@ -170,8 +198,22 @@ export async function jungle(scene,level,baking=false){
     for(let j=0;j<3;j++)add(crown,tip.x,tip.y-.74,tip.z,2.74,2.34,1.1,turn(),.8,range(-.62,.62));
   }
   for(const [x,z,r] of [[.62,2.4,.91],[-2.45,2.3,.8],[-3.2,-.8,1.1],[3.71,-2.2,1.05],
-    [3.68,-2.67,.7],[-4.8,5.1,.95],[6.8,4.6,1.21],[-1.7,-6.3,.84],[-6.5,-5.4,1.15]]){
+    [3.68,-2.67,.7],[-4.8,5.1,.95],[6.8,4.6,1.21],[-2.7,-6.3,.64],[-6.5,-5.4,1.15]]){
     for(let j=0;j<3;j++)add(bloom,x,ground(x,z)-.024,z,r,r*.88,r,j*2.1,1.63,.08);
+  }
+  // The low growth in each feeding ground leaves a clear view over it.
+  for(const h of habitats.slice(1)){
+    for(let i=0;i<h.r*h.r*8;i++){
+      const a=turn(),d=Math.sqrt(random())*(h.r+1);
+      if(h.id==='trike'&&d<1.27)continue;
+      const x=h.x+d*sin(a),z=h.z+d*cos(a);
+      const patchSize=sin(.8*x+.5*z)+cos(1.23*z-.47*x);
+      if(patchSize<-.63&&random()<.75)continue;
+      const r=range(.18,.54)*(.85+.28*patchSize+.77*smooth(d/h.r,.65,1));
+      const type=h.id==='club'?fern:h.id==='trike'&&i%8===0?bloom:grass;
+      patch(x,z,r,type);
+      if(i%11===0&&d>.6*h.r)palm(x,z,r*1.4,i%4,5);
+    }
   }
   if(baking){
     for(const [k,{items}] of batches){
@@ -181,11 +223,15 @@ export async function jungle(scene,level,baking=false){
     }
     return {ground};
   }
-  const floor=new T.PlaneGeometry(32,32,160,160).rotateX(-PI/2);
-  const p=floor.attributes.position;
-  for(let i=0;i<p.count;i++)p.setY(i,ground(p.getX(i),p.getZ(i)));
-  floor.computeVertexNormals();
-  scene.add(new T.Mesh(floor,material(mud,'soil')));
+  const soil=material(mud,'soil');
+  // World-space vertices keep the UVs and the baked light continuous.
+  for(let x=-64;x<64;x+=16)for(let z=-64;z<64;z+=16){
+    const floor=new T.PlaneGeometry(16,16,64,64).rotateX(-PI/2).translate(x+8,0,z+8);
+    const p=floor.attributes.position;
+    for(let i=0;i<p.count;i++)p.setY(i,ground(p.getX(i),p.getZ(i)));
+    floor.computeVertexNormals();
+    scene.add(new T.Mesh(floor,soil));
+  }
   function footing(x,z){
     let height=ground(x,z);
     for(const [u,v,r,top] of steps){

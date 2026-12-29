@@ -45,8 +45,8 @@ export function pool(scene,renderer,{uniforms,plots,ground}){
   probe.update(renderer,scene);
   scene.onBeforeRender=previous;
   const wake=new T.Vector3(0,0,-10);
-  // Match the floor's 20 cm grid so shallow water fades into wet soil.
-  const surface=new T.PlaneGeometry(12,14,60,70).rotateX(-Math.PI/2);
+  // Match the floor's 25 cm grid so shallow water fades into wet soil.
+  const surface=new T.PlaneGeometry(12,14,48,56).rotateX(-Math.PI/2);
   const pos=surface.attributes.position,bed=[];
   for(let i=0;i<pos.count;i++)bed.push(ground(pos.getX(i),pos.getZ(i)-1));
   surface.setAttribute('bed',new T.Float32BufferAttribute(bed,1));
@@ -140,6 +140,7 @@ export function motes(scene,uniforms){
       varying float glow;
       void main(){
         vec3 p=position;
+        p.xz+=22.*floor((cameraPosition.xz-p.xz)/22.+.5);
         float a=clock*.55+p.x*3.;
         p+=vec3(.29*sin(a),.17*cos(a*1.32),.24*cos(a));
         glow=(.063+.66*lightAt(p,breeze(p)))*smoothstep(.5,2.,distance(p,cameraPosition));
@@ -153,7 +154,7 @@ export function motes(scene,uniforms){
         gl_FragColor=vec4(1.,.88,.51,glow*(1.-smoothstep(.05,.5,r)));
       }`
   }));
-  scene.add(points);
+  points.frustumCulled=false;scene.add(points);
 }
 
 // Scatter light only up to the first opaque surface. Both the depth and

@@ -1,4 +1,7 @@
 import * as T from 'three';
+import {guide} from './guide.js';
+import {wildlife} from './wildlife.js';
+import {boundary} from './habitats.js';
 import {jungle} from './grove.js';
 import {atmosphere,pool,motes,rendererPass} from './air.js';
 import {createSounds} from '../rift-hunt/sounds.js';
@@ -45,13 +48,14 @@ function conceal(){
   if(document.activeElement===button)button.blur();
 }
 const pad=new T.Vector2();
-let move,look,yaw=.2,pitch=-.218;
+let move,look,yaw=.133,pitch=-.11;
 function reset(){
   move=look=null;stick.hidden=true;keys.clear();pad.set(0,0);
 }
-function controls(){
+function controls(journal){
   if(mobile)document.querySelector('#hint span').textContent='Left thumb to walk · Drag right to look';
   addEventListener('keydown',e=>{
+    if(journal.keydown(e))return;
     if(e.code==='Escape'){location.href='/games-3d/#experiments';return;}
     if(e.code==='KeyM'&&!e.repeat){toggle();return;}
     if(!/^(Key[WASD]|Arrow(Left|Right|Up|Down))$/.test(e.code))return;
@@ -110,6 +114,7 @@ async function start(){
   atmosphere(scene,forest.uniforms);
   const wake=pool(scene,renderer,forest);
   motes(scene,forest.uniforms);
+  const animals=await wildlife(scene,forest);
   const draw=rendererPass(renderer,camera,scene,forest.uniforms,mobile);
   const maxPixels=mobile?900000:2200000;
   let pixels=mobile?640000:maxPixels;
@@ -125,21 +130,33 @@ async function start(){
   let last=performance.now(),windowTime=0,frames=0,fast=0;
   const velocity=new T.Vector2(),axis=new T.Vector2();
   const down=k=>Number(keys.has(k));
-  function open(u,v){
-    return !forest.obstacles.some(([cx,cz,r])=>(cx-u)**2+(cz-v)**2<r*r);
+  function slide(p){
+    for(const [cx,cz,r] of forest.obstacles){
+      const dx=p.x-cx,dz=p.z-cz,dd=dx*dx+dz*dz;
+      if(dd>=r*r)continue;
+      const d=Math.sqrt(dd);
+      p.x=cx+r*(d?dx/d:1);p.z=cz+r*(d?dz/d:0);
+    }
+    x=clamp(p.x,-boundary,boundary);
+    z=clamp(p.z,-boundary,boundary);
   }
+  const render=()=>draw(canvas.width,canvas.height);
+  const journal=guide(forest,animals,()=>{reset();velocity.set(0,0);conceal();});
   function frame(now){
+    if(journal.paused(camera,render)){last=now;requestAnimationFrame(frame);return;}
     const elapsed=(now-last)*.001,dt=clamp(elapsed,0,.066);
     last=now;clock+=dt;
     yaw+=(down('ArrowRight')-down('ArrowLeft'))*1.48*dt;
     axis.set(pad.x+down('KeyD')-down('KeyA'),pad.y+down('KeyS')+down('ArrowDown')-down('KeyW')-down('ArrowUp')).clampLength(0,1);
     velocity.lerp(axis,1-Math.exp(-dt*14));
     const speed=dt*(forest.footing(x,z)<0?1.22:1.82),c=Math.cos(yaw),s=Math.sin(yaw);
-    const u=clamp(x+(velocity.x*c-velocity.y*s)*speed,-10,10);
-    const v=clamp(z+(velocity.y*c+velocity.x*s)*speed,-10,10);
+    const u=clamp(x+(velocity.x*c-velocity.y*s)*speed,-boundary,boundary);
+    const v=clamp(z+(velocity.y*c+velocity.x*s)*speed,-boundary,boundary);
     const ox=x,oz=z;
-    if(open(u,z))x=u;
-    if(open(x,v))z=v;
+    animals.update(clock,x,z,yaw,muted?null:sounds);
+    const visitor={x:u,z:v};
+    animals.separate(visitor);
+    slide(visitor);
     const floor=forest.footing(x,z);
     steps+=Math.hypot(ox-x,oz-z);
     if(steps>.83){
@@ -156,7 +173,8 @@ async function start(){
     camera.updateMatrixWorld();
     forest.uniforms.clock.value=clock;
     forest.plots.update(camera);
-    draw(canvas.width,canvas.height);
+    journal.update(camera,yaw);
+    render();
 
     // Ignore tab switches and one-off compile stalls. Recover more slowly
     // than we downscale to avoid resizing on alternating heavy/light views.
@@ -172,7 +190,7 @@ async function start(){
     }
     requestAnimationFrame(frame);
   }
-  controls();
+  controls(journal);
   frame(last);
   document.body.classList.add('ready');reveal();
   window.__rainforest=()=>({x,y,z,yaw,pitch,time:clock,width:canvas.width,height:canvas.height,
