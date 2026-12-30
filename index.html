@@ -225,6 +225,7 @@
     .scrap .tag { color: #8ff8eb; }
     .solar .primary { background: var(--solar); color: #071521; box-shadow: 0 12px 30px rgba(133,228,237,.25); }
     .mars .primary { background: var(--mars); box-shadow: 0 12px 30px rgba(251, 146, 60, 0.3); }
+    .voyager .actions .secondary { color: var(--text); }
     .voyager .primary { background: var(--voyager); box-shadow: 0 12px 30px rgba(52, 211, 153, 0.3); }
     .dino .primary { background: var(--dino); box-shadow: 0 12px 30px rgba(198, 232, 106, 0.3); }
     .dino .actions .secondary { color:#daf096; border-color:#90ac575c; }
@@ -301,6 +302,13 @@
 
   <main>
     <div class="games" id="gamesPanel" role="tabpanel" aria-labelledby="tabGames">
+    <section class="game voyager" aria-labelledby="bibliotecaTitle">
+      <div class="hero"><img src="/games-3d/static/images/biblioteca.jpg" alt="The library above the plaza in Recoleta"><span class="tag">Sci-fi walk</span><h2 id="bibliotecaTitle">Biblioteca Nacional ship</h2></div>
+      <div class="body"><p>Launch the library, pilot it over Palermo and parachute down to unlock the Planetarium’s hidden reactor.</p>
+        <div class="controls">Left thumb to move · Drag right to look · Tap to use<br><kbd>WASD</kbd> to walk · Drag to look · <kbd>E</kbd> to use</div>
+        <div class="actions"><a class="primary wide" href="/games-3d/biblioteca-nacional-ship/">Enter the library</a><a class="secondary wide" href="/games-3d/biblioteca-nacional-ship/?chapter=2">II · Fly to Palermo</a></div>
+      </div>
+    </section>
     <section class="game medieval" lang="es-AR" aria-labelledby="huidobroTitle">
       <div class="hero"><img src="/games-3d/static/images/huidobro.jpg" alt="La casa de Huidobro vista desde la calle, con el portón bajo el arco de enredaderas"><span class="tag">Cumpleaños</span><h2 id="huidobroTitle">Huidobro 3D</h2></div>
       <div class="body"><p>Buscá la torta en la heladera, llevala a la mesa del living y festejá con la abuela. Después, recorré la casa hasta el balcón.</p>
@@ -583,13 +591,6 @@
     </section>
     </div>
     <div class="games" id="experimentsPanel" role="tabpanel" aria-labelledby="tabExperiments" hidden>
-    <section class="game voyager" aria-labelledby="bibliotecaTitle">
-      <div class="hero"><img src="/games-3d/static/images/biblioteca.jpg" alt="The library above the plaza in Recoleta"><span class="tag">Sci-fi walk</span><h2 id="bibliotecaTitle">Biblioteca Nacional ship</h2></div>
-      <div class="body"><p>Launch the library, pilot it over Palermo and parachute down to unlock the Planetarium’s hidden reactor.</p>
-        <div class="controls">Left thumb to move · Drag right to look · Tap to use<br><kbd>WASD</kbd> to walk · Drag to look · <kbd>E</kbd> to use</div>
-        <div class="actions"><a class="primary wide" href="/games-3d/biblioteca-nacional-ship/">Enter the library</a><a class="secondary" href="/games-3d/biblioteca-nacional-ship/?chapter=2">II · Fly to Palermo</a></div>
-      </div>
-    </section>
     <section class="game voyager" aria-labelledby="midnightRainTitle">
       <div class="hero"><img src="/games-3d/static/images/midnight-rain.jpg" alt="Neon ripples across wet cobbles beside a café in San Telmo"><span class="tag">Night lighting</span><h2 id="midnightRainTitle">Midnight Rain</h2></div>
       <div class="body"><p>Follow a taxi through a storm in Buenos Aires. Step inside the café and compare warm lamplight with neon reflected in the rain.</p>

@@ -75,7 +75,7 @@ function controls(use) {
         if (look?.id === e.pointerId) look = null;
       };
   addEventListener('keydown', (e) => {
-    if (e.code === 'Escape') location.href = '/games-3d/#experiments';
+    if (e.code === 'Escape') location.href = '/games-3d/#games';
     if (e.code === 'KeyM' && !e.repeat) $('#audio').click();
     if (e.code === 'KeyE' && !e.repeat) use();
     if (
