@@ -17,7 +17,13 @@ export function facade(kind, uniforms, aerial = false) {
       varying vec3 p,n,tint;
       varying vec2 bays;
       varying float seed;
+      #ifdef PALERMO
+        varying vec2 roofUV;
+      #endif
       void main(){
+        #ifdef PALERMO
+          roofUV=uv;
+        #endif
         mat4 model=modelMatrix*instanceMatrix;
         p=(model*vec4(position,1.)).xyz;
         #ifdef TRAFFIC
@@ -41,6 +47,10 @@ export function facade(kind, uniforms, aerial = false) {
       }`,
     fragmentShader: `
       uniform sampler2D district;
+      #ifdef PALERMO
+        uniform float night;
+        varying vec2 roofUV;
+      #endif
       #ifdef AERIAL
         uniform vec3 downtown;
       #endif
@@ -54,7 +64,9 @@ export function facade(kind, uniforms, aerial = false) {
         return fract((q.x+q.y)*q.z);
       }
       float shadow(vec3 q){
-        #ifdef AERIAL
+        #ifdef PALERMO
+        return 1.;
+        #elif defined(AERIAL)
         q-=downtown;
         vec2 st=(q.xz-q.y*slope)/1152.;
         float h=texture2D(district,st+.5).r*160.;
@@ -105,8 +117,31 @@ export function facade(kind, uniforms, aerial = false) {
               if(a.y<.16&&pitch>.4)color*=.69;
               if(a.y>.87&&pitch>.65)color=mix(color,light*.92,.78);
               if(a.y<.25&&a.y>.2&&border<.39)color=light*.88;
+              #ifdef PALERMO
+                // Ribbon glazing and long white balconies on some frontages.
+                if(pitch<.19)color=a.y>.72?light*.71:glass*vec3(.72,1.,1.16);
+                if(pitch>.79)color=a.y<.2?light*.94:glass*.67;
+                color=mix(tint*light*.72,color,1.-smoothstep(320.,900.,distanceToEye));
+                if(pane>.89&&border<.36&&a.y>.22&&a.y<.8)
+                  color+=vec3(1.,.81,.48)*(.45+.85*night)*(1.-smoothstep(260.,760.,distanceToEye));
+              #endif
             #endif
           }
+          #ifdef PALERMO
+            if(N.y>.9){
+              // Terrace rims, skylights and tile seams cost no extra geometry.
+              float style=hash(vec2(seed,7.));
+              vec2 q=abs(roofUV-.5);
+              color=mix(vec3(.36,.34,.35),vec3(.93,.87,.77),style)*light;
+              if(style<.23)color=mix(color,tint*light,.56);
+              if(max(q.x,q.y)>.463)color=light*.92;
+              else if(style>.83&&q.x<.31&&abs(roofUV.y-.34)<.106)
+                color=fract(roofUV.x*12.)<.09?light*.86:vec3(.23,.46,.54);
+              else if(style>.7&&abs(roofUV.x-.34)<.12&&q.y<.33)
+                color=q.y<.29&&abs(roofUV.x-.34)<.095?vec3(.21,.63,.72):light*.92;
+              else if(style<.4)color*=.9+.1*step(.055,fract(p.x*.48));
+            }
+          #endif
         #elif defined(RAIL)
           float y=fract((p.y+3.6)/3.)*3.;
           float bars=fract((p.x*N.z-p.z*N.x)*.85);
@@ -130,7 +165,12 @@ export function facade(kind, uniforms, aerial = false) {
         #ifdef AERIAL
         color*=vec3(1.08,.99,.91);
         float haze=max(smoothstep(860.,1490.,distanceToEye),1.-exp(-.00031*distanceToEye-.00000071*distanceToEye*distanceToEye));
-        color=mix(color,vec3(.83,.811,.79),haze);
+        #ifdef PALERMO
+          color*=mix(vec3(.94,.74,.67),vec3(.24,.28,.45),night);
+          color=mix(color,mix(vec3(1.,.64,.49),vec3(.24,.19,.32),night),haze);
+        #else
+          color=mix(color,vec3(.83,.811,.79),haze);
+        #endif
         #else
         float haze=1.-exp(-.000245*distanceToEye-.0000065*distanceToEye*distanceToEye);
         color=mix(color,vec3(.73,.782,.851),haze);

@@ -12,11 +12,11 @@ vec3 horizon(vec3 d){
 }`;
 export async function loadPark() {
   const loader = new T.TextureLoader();
-  const [sunset, shade, spill, trees] = await Promise.all([
-    ...['ocaso.jpg', 'sombra.png', 'spill.png'].map((f) => loader.loadAsync('/games-3d/static/biblioteca/' + f)),
-    fetch('/games-3d/static/biblioteca/bosques.json').then((r) => r.json()),
+  const [sunset, shade, spill, pavement, trees, barrio] = await Promise.all([
+    ...['ocaso.jpg', 'sombra.png', 'spill.png', 'barrio.jpg'].map((f) => loader.loadAsync('/games-3d/static/biblioteca/' + f)),
+    ...['bosques', 'barrio'].map((name) => fetch('/games-3d/static/biblioteca/' + name + '.json').then((r) => r.json())),
   ]);
-  return { sunset, shade, spill, trees };
+  return { sunset, shade, spill, pavement, trees, barrio };
 }
 
 export function parkScene(scene, w, assets) {
@@ -31,6 +31,8 @@ export function parkScene(scene, w, assets) {
     energy,
     sunset: { value: assets.sunset },
     shade: { value: assets.shade },
+    pavement: { value: assets.pavement },
+    mapSize: { value: assets.barrio.size },
     spill: { value: assets.spill },
     stone: { value: texture('stone') },
     grass: { value: texture('grass') },
@@ -63,7 +65,7 @@ export function parkScene(scene, w, assets) {
       uniforms,
       vertexShader: `varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
       fragmentShader: `
-    varying vec2 p;uniform sampler2D grass,shade,stone;uniform float night,lift,launch;
+    varying vec2 p;uniform sampler2D grass,shade,stone,pavement;uniform float night,lift,launch,mapSize;
     void main(){
       float r=length(p);
       if(r<21.45 || length((p-vec2(62.,47.))/vec2(36.,54.))<1.) discard;
@@ -85,8 +87,14 @@ export function parkScene(scene, w, assets) {
         float d=min(length(pad),length(p+vec2(0.,20.)));
         c+=vec3(.024,.31,.64)*smoothstep(.44,2.,launch)*(1.-smoothstep(7.,31.,lift))/(1.+d*d*.076);
       }
+      // Blend out the detailed walking surface before reaching the first avenues.
+      float edge=max(abs(p.x),abs(p.y));
+      vec3 mapColor=texture2D(pavement,p/vec2(mapSize,-mapSize)+.5).rgb;
+      mapColor*=mapColor*vec3(1.03,.81,.74)*(.76+.57*turf.r);
+      c=mix(c,mapColor*(1.-.75*night),smoothstep(155.,185.,edge));
       float dist=distance(cameraPosition,vec3(p.x,0.,p.y));
-      c=mix(c,mix(vec3(.65,.29,.21),vec3(.057,.04,.096),night),smoothstep(200.,1040.,dist)*.76);
+      vec3 haze=mix(vec3(.83,.37,.22),vec3(.043,.026,.082),night);
+      c=mix(c,haze,smoothstep(205.,1210.,dist)*.76);
       gl_FragColor=vec4(c,1.);
     }`,
     }),
@@ -201,7 +209,7 @@ export function parkScene(scene, w, assets) {
         vec4 p=instanceMatrix*vec4(position,1.);
         float d=distance(cameraPosition,instanceMatrix[3].xyz);
         v=uv;tint=instanceColor*(.29+.71*smoothstep(3.,15.,p.y));
-        fog=smoothstep(160.,1130.,d)*.7;
+        fog=smoothstep(205.,1210.,d)*.73;
         gl_Position=d<48.?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*p;
       }`,
     fragmentShader: `uniform sampler2D img;uniform float night;varying vec2 v;varying vec3 tint;varying float fog;
@@ -209,18 +217,27 @@ export function parkScene(scene, w, assets) {
         vec4 leaf=texture2D(img,v);
         if(leaf.a<.41)discard;
         vec3 c=leaf.rgb*tint*vec3(.76,.68,.59);
-        gl_FragColor=vec4(mix(c,vec3(.38,.16,.12),fog)*(1.-night*.78),1.);
+        vec3 haze=mix(vec3(.83,.37,.22),vec3(.043,.026,.082),night);
+        gl_FragColor=vec4(mix(c*(1.-night*.78),haze,fog),1.);
       }`,
   });
-  const proxy = builder(scene, { leaf: canopy, plain: m.plain });
-  const far = [];
-  for (let i = 0; i < 670; i++) {
-    const x = rand() * 450 - 225,
-      z = rand() * 460 - 235;
-    if (Math.max(Math.abs(x), Math.abs(z)) > 177) far.push([x, z, 2, rand() + 0.77]);
+  const materials = {};
+  for (const kind of ['city', 'render']) {
+    materials[kind] = facade(kind, { night, slope: { value: new T.Vector2(0.9, -1.7) } }, true);
+    materials[kind].defines.PALERMO = 1;
   }
-  for (const [x, z, k, s] of [...assets.trees, ...far]) {
-    proxy.put('twig', 'plain', 0x443326, x, 4 * s, z, 0.88 * s, 8 * s, 0.88 * s);
+  const proxy = builder(scene, { leaf: canopy, render: materials.render });
+  // Outlying groves share the leaf batch. Three cards, no trunk or per-frame tree work.
+  const leaves = [0x83984e, 0x56744a, 0x405f3b, 0x668738, 0x99a35a, 0x846597];
+  for (const [x, z, size] of assets.barrio.trees) {
+    const tint = leaves[Math.floor(rand() * leaves.length)];
+    const angle = rand() * tau;
+    for (const yaw of [angle, angle + Math.PI / 2])
+      proxy.put('leaf', 'leaf', tint, x, size * 0.7, z, size * 1.52, size * 1.4, 1, 0, yaw);
+    proxy.put('leaf', 'leaf', tint, x, size, z, size * 1.52, size * 1.4, 1, -Math.PI / 2, 0, angle);
+  }
+  for (const [x, z, k, s] of assets.trees) {
+    proxy.put('twig', 'render', 0x443326, x, 4 * s, z, 0.88 * s, 8 * s, 0.88 * s);
     for (let i = 0; i < 5; i++)
       proxy.put(
         'leaf',
@@ -239,50 +256,48 @@ export function parkScene(scene, w, assets) {
   proxy.flush();
 
   const city = group(scene);
-  const cityMat = facade(
-    'city',
-    {
-      district: { value: assets.shade },
-      slope: { value: new T.Vector2(0.9, -1.7) },
-      downtown: { value: new T.Vector3() },
-    },
-    true,
-  );
-  cityMat.uniforms.night = night;
-  cityMat.fragmentShader =
-    'uniform float night;\n' +
-    cityMat.fragmentShader.replace('shadow(p+N*.18)', '1.').replace(
-      'color=mix(color,vec3(.83,.811,.79),haze);',
-      `
-    color*=mix(vec3(.94,.69,.59),vec3(.24,.28,.45),night);
-    if(abs(N.y)<.45&&hash(floor(bays)+seed)>.88&&abs(fract(bays.x)-.5)<.36&&fract(bays.y)<.7)color+=vec3(.89,.55,.22);
-    color=mix(color,mix(vec3(1.,.64,.49),vec3(.24,.19,.32),night),haze);`,
-    );
-  const blocks = builder(city, { ...m, city: cityMat });
-  for (let i = -10; i <= 10; i++)
-    for (let j = -10; j <= 12; j++) {
-      if (Math.max(Math.abs(i), Math.abs(j)) < 4 || i > 5) continue;
-      const x = i * 67,
-        z = j * 67;
-      blocks.box('plain', 0x625658, x, 0.06, z, 55, 0.16, 55);
-      for (const a of sides)
-        for (const k of sides) {
-          const h = 10 + rand() ** 2 * 54;
-          const px = x + a * 13.5,
-            pz = z + k * 13.5;
-          blocks.box(
-            'city',
-            [0xf3e8d6, 0xb98c7c, 0xbcb1ad, 0xdab592][Math.floor(rand() * 4)],
-            px,
-            h / 2,
-            pz,
-            25,
-            h,
-            24,
-          );
-          blocks.box('plain', 0x706364, px, h + 0.61, pz, 12, 1.35, 10);
-          if (j >= 3 && j < 10) blocks.box('lit', 0xffcd74, px, h + 1.6, pz, 0.38, 0.39, 0.38);
-        }
+  const blocks = builder(city, materials);
+  const walls = [0xf3e8d6, 0x9a5745, 0xbcb1ad, 0xdab592, 0xd3d1bf, 0x819ea5, 0xe8cab1, 0xb57257];
+  const roofs = [0x784338, 0x984b32, 0x464853, 0x685556];
+  for (const [x, z, width, depth, h] of assets.barrio.buildings) {
+    // Seed by address so changing one park block never reshuffles the skyline.
+    const roll = random((x + 900) * 8192 + z * 2);
+    const pick = (palette) => palette[Math.floor(roll() * palette.length)];
+    const tint = pick(walls),
+      style = roll(),
+      side = roll() < 0.5 ? -1 : 1;
+    const mass = (cx, cz, w, d, bottom, top) =>
+      blocks.box('city', tint, cx, (bottom + top) / 2, cz, w, top - bottom, d);
+    if (h >= 42) {
+      // Slender apartment slabs on a broad base, with an offset penthouse.
+      mass(x, z, width, depth, 0, 9);
+      mass(x, z, width * 0.71, depth * 0.78, 9, h - 6);
+      mass(x + side * width * 0.09, z, width * 0.47, depth * 0.57, h - 6, h);
+    } else if (style < 0.21) {
+      // L-shaped blocks with a lower return wing around the courtyard.
+      mass(x, z - depth * 0.19, width, depth * 0.62, 0, h);
+      mass(x + side * width * 0.26, z + depth * 0.31, width * 0.48, depth * 0.38, 0, h - 3);
+    } else {
+      mass(x, z, width, depth, 0, h);
+      if (style < 0.4) {
+        blocks.put('roof', 'render', pick(roofs), x, h + 1.65, z, width + 0.35, 3.3, depth + 0.35);
+      } else if (style < 0.57) {
+        mass(x, z + side * depth * 0.14, width * 0.78, depth * 0.63, h, h + 3);
+      } else if (style < 0.73) {
+        blocks.box('render', 0x90877e, x + side * width * 0.28, h + 1.3, z, 4, 2.6, depth * 0.54);
+        blocks.put('pin', 'render', 0x494549, x + side * width * 0.28, h + 3.6, z, 2.9, 2, 2.9);
+      }
+    }
+  }
+  // Low, hazy silhouettes continue the skyline past the detailed street grid.
+  const distant = random(773);
+  for (let i = -16; i <= 5; i++)
+    for (let j = -16; j <= 16; j++) {
+      if (i >= -11 && j >= -11 && j <= 12) continue;
+      for (const side of sides) {
+        const h = 12 + 44 * distant() ** 2;
+        blocks.box('render', 0xa99b8e, 67 * i + side * 16, h / 2, 67 * j, 29, h, 31 + 30 * distant());
+      }
     }
   blocks.flush();
   const river = new T.Mesh(new T.PlaneGeometry(1300, 2800).rotateX(-Math.PI / 2), water);
