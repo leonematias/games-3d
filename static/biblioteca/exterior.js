@@ -38,40 +38,21 @@ export function library(ship, m, wall) {
         }
     }
   // The cantilever is built up from transverse fins and two deep transfer beams.
-  put('chamfer', 'stone', stone, 0, 15.52, 0, 55.65, 0.86, 33.9);
-  concrete(0, 15.94, 0, 58.6, 0.17, 36.9);
-  concrete(0, 17.72, 0, 58.45, 0.28, 36.64);
-  for (const x of sides)
-    for (const z of sides) {
-      concrete(x * 27.7, 16.85, z * 16.57, 3.1, 1.82, 3.74);
-      concrete(x * 27.7, 15.08, z * 15.9, 3.1, 1.59, 4.96);
-    }
-  concrete(0, 19.6, 0, 57.6, 3.88, 35.6);
-  concrete(0, 21.55, 0, 57.8, 0.9, 35.8);
-  // The miniature shows a hipped perimeter, long raised centre and four
-  // service heads above the cores, with a duct returning across the roof.
-  concrete(0, 28.54, 0, 58.86, 0.61, 36.9);
-  put('roof', 'stone', 0xede3cf, 0, 29.36, 0, 58.86, 1.07, 36.9);
-  concrete(0, 30.19, 0, 39.4, 0.7, 19.5);
-  concrete(0, 30.91, 0, 33.28, 1.21, 13.4);
-  for (const s of sides) {
-    put('rod', 'stone', 0xddd0b4, s * 19.4, 30.59, 0, 1.75, 20.68, 1.75, Math.PI / 2);
-    for (const k of sides) {
-      const x = 16 * s,
-        z = 7.28 * k;
-      put('plinth', 'stone', stone, x, 31.13, z, 6.12, 1.57, 5.3);
-      concrete(x, 32.83, z, 4.78, 2.13, 4.48);
-      concrete(x, 33.91, z, 5.09, 0.17, 4.68);
-      box('metal', 0x232526, x + 2.4 * s, 32.85, z, 0.1, 1.43, 3.12);
-      for (let i = -3; i <= 3; i++) box('metal', soot, x + 2.52 * s, 32.85 + i * 0.198, z, 0.22, 0.058, 3.2);
-      for (const j of sides) put('rod', 'metal', 0x649abc, x + j * 0.36, 32.17, z + k * 2.53, 0.07, 3.76, 0.07);
-      for (let i = 0; i <= 10; i++)
-        box('metal', 0x649abc, x, 30.52 + i * 0.337, z + k * 2.53, 0.72, 0.052, 0.056);
+  put('chamfer', 'stone', 0xb8aa98, 0, 15.07, 0, 54.1, 1.47, 32.3);
+  put('plate', 'stone', 0x887d72, 0, 14.94, 0, 0.992, 1.27, 0.987);
+  put('plate', 'stone', 0xd9cbbb, 0, 15.79, 0, 1, 0.46, 1);
+  put('plate', 'stone', stone, 0, 17.76, 0, 1, 0.32, 1);
+  for (const angle of [0, Math.PI]) {
+    for (const flip of [0, Math.PI]) {
+      put('returnWall', 'stone', stone, 0, 16.81, 0, 1, 1.6, 1, flip, angle);
     }
   }
+  concrete(0, 19.6, 0, 57.6, 3.88, 35.6);
+  concrete(0, 21.55, 0, 57.8, 0.9, 35.8);
+  roofPlant(batches);
   for (const s of sides) {
-    concrete(0, 14.32, s * 9.95, 56, 2.22, 1.5);
-    concrete(0, 13.3, s * 10.3, 56, 0.28, 1.23);
+    concrete(0, 14.32, s * 9.95, 44.48, 2.22, 1.5);
+    concrete(0, 13.3, s * 10.3, 44.48, 0.28, 1.23);
     concrete(s * 22, 14.48, 0, 1.3, 1.71, 33);
     for (let i = -5; i <= 5; i++) {
       const x = i * 4.52;
@@ -81,17 +62,20 @@ export function library(ship, m, wall) {
     // Projecting concrete troughs, recessed bands and the oval central light.
     // Recesses return around both short elevations.
     for (const k of sides) {
-      const z = 10.25 * k;
-      box('metal', 0x292a2a, s * 28.86, 19.57, z, 0.16, 1.56, 13.15);
-      put('rod', 'stone', 0xe1d1b4, s * 29.24, 18.8, z, 1.07, 13.45, 1.07, Math.PI / 2);
-      concrete(29.25 * s, 20.34, z, 1.25, 0.33, 13.43);
-      for (let i = -2; i <= 2; i++) concrete(29.1 * s, 19.56, z + 3.24 * i, 1.04, 1.42, 0.24);
+      const z = 10.47 * k;
+      box('metal', 0x292a2a, s * 28.86, 19.63, z, 0.16, 1.3, 12.13);
+      put('rod', 'stone', 0xf5e7cc, s * 29.54, 18.93, z, 0.94, 12.43, 0.94, Math.PI / 2);
+      concrete(29.18 * s, 20.27, z, 0.9, 0.21, 12.42);
+      for (let i = -2; i <= 2; i++)
+        concrete(29.17 * s, 19.61, z + 3.06 * i, 1.14, 1.58, 0.18, 0, 0, s * 0.36);
+      for (let i = 0; i < 5; i++)
+        box('metal', 0x473d35, s * 28.81, 20.82, k * (1.68 + i * 3.24), 0.04, 0.16, 0.16);
     }
     for (const x of [-18, 18]) {
       box('metal', 0x332d26, x, 19.46, 17.84 * s, 18.6, 1.2, 0.14);
-      put('rod', 'stone', 0xe4d2b1, x, 18.71, 18.26 * s, 1.03, 18.6, 1.03, 0, 0, Math.PI / 2);
+      put('rod', 'stone', 0xf5e7cc, x, 18.71, 18.49 * s, 1.03, 18.6, 1.03, 0, 0, Math.PI / 2);
       concrete(x, 20.22, 18.19 * s, 18.6, 0.37, 1.12);
-      for (let j = -2; j <= 2; j++) concrete(x + j * 4.56, 19.6, 18.18 * s, 0.21, 1.37, 1.16);
+      for (let j = -2; j <= 2; j++) concrete(x + j * 4.56, 19.6, 18.16 * s, 0.21, 1.57, 1.16, -s * 0.34);
     }
     box('metal', 0x1a2940, 0, 19.04, 17.84 * s, 4.3, 0.96, 0.1);
     for (const k of sides)
@@ -102,36 +86,41 @@ export function library(ship, m, wall) {
       box('metal', 0x473d35, i * 3.25, 20.74, s * 17.81, 0.13, 0.13, 0.04);
     }
     concrete(0, 28.83, s * 18.44, 58.92, 0.09, 0.19);
-    for (const k of sides) concrete(23.15 * s, 29.21, 15.54 * k, 11.38, 1.21, 5.14);
-    // Lower offices cantilever to the sides, below the main floor.
-    for (const y of [7.2, 10.3]) {
-      if (s === 1) concrete(0, y, 0, 42, 0.58, 15);
-      concrete(s * 19.4, y + 1, 0, 4.1, 1.7, 14.9);
-      if (s === 1) box('glass', 0x314355, 0, y + 1.6, 0, 41.8, 2.65, 14.65);
-
-      for (const a of sides)
-        for (let j = 0; j < 3; j++) {
-          box('glass', 0x273749, s * (18.5 + j), y + 1.68, 7.49 * a, 0.94, 1.54, 0.14);
-        }
-    }
-    // The ramp faces a rounded auditorium. The opposite end has tiered offices.
+    for (const k of sides) concrete(23.15 * s, 29.21, 16.04 * k, 11.38, 1.21, 4.14);
+    // The auditorium is suspended below the short east elevation. Its narrow
+    // glazed bay is offset to the north. The opposite end has two office tiers.
     if (s > 0) {
-      put('pod', 'stone', stone, 21.7, 9.67, 0, 1, 1, 1);
-      put('haunch', 'stone', stone, 21.48, 6.35, 0, 7.8, 1.84, 11.1);
-      box('metal', 0x39393b, 21.7, 12.83, 0, 6.6, 0.67, 11.48);
+      put('pod', 'stone', stone, 0, 0, 0, 1, 1, 1);
+      box('metal', 0x222328, 19.3, 12.63, 0, 11.7, 1.2, 11.4);
+      concrete(21.62, 8.67, -7.05, 9.04, 2.97, 3.04);
+      box('metal', 0x373c44, 26.15, 8.69, -7.24, 0.045, 2.43, 1.92);
+      box('metal', aluminium, 26.23, 8.69, -7.24, 0.18, 2.16, 1.74);
+      box('glass', 0x28455c, 26.33, 8.69, -7.24, 0.03, 1.95, 1.49);
+      put('rod', 'metal', 0xe8b459, 18.52, 6.55, -8.3, 1.02, 13.1, 1.02);
+      wall(18.52, -8.3, 1.02, 1.02);
     } else {
-      for (const y of [7.22, 10.3]) {
-        concrete(-22.62, y, 0, 8, 0.56, 14.68);
+      for (const y of [7.2, 10.3]) {
+        concrete(-4.32, y, 0, 31.98, 0.58, 15);
+        box('glass', 0x314355, -4.32, y + 1.6, 0, 31.78, 2.65, 14.65);
+        concrete(-22.43, y, 0, 8.48, 0.56, 14.68);
         box('glass', 0x263442, -22.95, y + 1.61, 0, 6.78, 2.72, 14.1);
         for (let i = -6; i <= 6; i++) box('metal', aluminium, -26.39, y + 1.64, i * 1.15, 0.13, 2.74, 0.074);
         concrete(-26.36, y + 0.6, 0, 0.62, 0.81, 14.64);
+        for (const k of sides) {
+          concrete(-26.39, y + 1.67, k * 7.12, 0.55, 2.8, 0.42);
+          for (let j = 0; j < 5; j++)
+            box('metal', aluminium, -20 - j * 1.47, y + 1.63, k * 7.09, 0.09, 2.71, 0.11);
+        }
       }
     }
-    concrete(s * 21, 8.64, -7, 8.65, 2.78, 2.95);
-    box('metal', aluminium, s * 25.36, 8.65, -7.17, 0.14, 2.22, 1.82);
-    box('glass', 0x304863, s * 25.44, 8.65, -7.17, 0.04, 1.95, 1.54);
-    for (const k of sides) concrete(s * 18.2, 14.34, k * 13.5, 14.38, 1.65, 0.42);
-    for (let j = -2; j <= 2; j++) concrete(s * 24, 14.24, j * 4.7, 7.2, 1.85, 0.38);
+    for (const k of sides) {
+      // Tie the short-end ribs into the transfer beam without projecting past it.
+      concrete(s * 17.76, 14.34, k * 13.56, 8.56, 1.65, 0.42);
+      concrete(s * 28.72, 25.12, k * 17.72, 0.29, 6.24, 0.29);
+    }
+    for (const j of [-3, -2, 2, 3]) {
+      put('rib', 'stone', stone, s * 21.62, 12.74, j * 4.52, 0.91, 0.94, 0.34, 0, s < 0 ? Math.PI : 0);
+    }
     if (s > 0) continue;
     concrete(0, 7.17, s * 8, 12, 0.53, 4.5);
     concrete(0, 7.46, s * 8, 12.35, 0.14, 4.77);
@@ -182,31 +171,36 @@ export function library(ship, m, wall) {
     const g = group(ship);
     g.rotation.y = (face * Math.PI) / 2;
     const b = builder(g, m),
-      n = face % 2 ? 10 : 16,
-      w = face % 2 ? 35.6 : 57.6,
-      z = face % 2 ? 28.65 : 17.65;
-    for (const [y, h] of [
-      [16.84, 1.7],
-      [25.12, 6.24],
+      end = face % 2 === 1,
+      z = end ? 28.65 : 17.65;
+    // A closely divided, recessed office ribbon below the tall reading hall.
+    for (const [y, h, w, n, rows] of [
+      [16.81, 1.6, end ? 29 : 50, end ? 22 : 38, 1],
+      [25.12, 6.24, end ? 35.6 : 57.6, end ? 12 : 16, 4],
     ]) {
+      const upper = rows > 1;
       for (let i = 0; i < n; i++) {
         const x = w * ((i + 0.5) / n - 0.5);
-        const rows = y > 22 ? 4 : 1;
         for (let j = 0; j < rows; j++) {
           const q = y + h * ((j + 0.5) / rows - 0.5);
-          const tint = new T.Color(y < 22 ? 0x293657 : j === 0 ? 0x769295 : 0x435672).multiplyScalar(
+          const tint = new T.Color(!upper ? 0x334363 : j === 0 ? 0x648699 : 0x304e78).multiplyScalar(
             0.48 + rand() * 0.88,
           );
-          if (y > 22) b.put('leaf', 'pane', tint, x, q, z, w / n, h / rows, 1);
+          if (upper) b.put('leaf', 'pane', tint, x, q, z, w / n, h / rows, 1);
           else b.box('glass', tint, x, q, z, w / n, h / rows, 0.12);
-          for (const k of sides)
-            b.box('metal', steel, x + (k * w) / (6 * n), q, z + 0.07, 0.055, h / rows, 0.1);
         }
-        if (y > 22) b.put('apron', 'stone', stone, x, 21.88, z + 0.34, w / n, 1, 1.13);
+        if (upper) {
+          if (!end)
+            for (const k of sides)
+              b.box('metal', steel, x + (k * w) / (6 * n), y + 0.78, z + 0.07, 0.055, h - 1.56, 0.1);
+          b.put('apron', 'stone', stone, x, 21.88, z + 0.34, w / n, 1, 1.13);
+        }
       }
-      for (let i = 0; i <= n; i++) b.box('metal', aluminium, w * (i / n - 0.5), y, z + 0.14, 0.16, h, 0.27);
-      for (let j = 0; j <= (y > 22 ? 4 : 1); j++)
-        b.box('metal', steel, 0, y + h * (j / (y > 22 ? 4 : 1) - 0.5), z + 0.08, w, 0.125, 0.17);
+      for (let i = 0; i <= n; i++)
+        b.box('metal', aluminium, w * (i / n - 0.5), y, z + 0.14, upper ? 0.14 : 0.072, h, 0.27);
+      for (let j = 0; j <= rows; j++)
+        b.box('metal', steel, 0, y + h * (j / rows - 0.5), z + 0.08, w, 0.125, 0.17);
+      if (!upper) b.box('stone', 0xe8dbc9, 0, 16.03, z + 0.48, w, 0.115, 0.89);
     }
     b.flush();
   }
@@ -217,16 +211,48 @@ export function library(ship, m, wall) {
   flush();
 }
 
+// Four battered service heads with screened vents, walkways and transverse
+// ducts. The low pitched metal roof sits behind the concrete parapet.
+function roofPlant({ box, put }) {
+  const rail = 0x496275;
+  box('stone', stone, 0, 28.54, 0, 58.86, 0.61, 36.9);
+  put('roof', 'stone', 0xb78374, 0, 29.36, 0, 58.84, 1.07, 36.86);
+  box('stone', 0xb6a38c, 0, 30.15, 0, 39.4, 0.64, 19.5);
+  box('stone', 0xb29c83, 0, 30.71, 0, 31.28, 0.61, 11.4);
+  for (const s of sides) {
+    put('rod', 'metal', 0xcba867, 16 * s, 31.67, 0, 2.62, 13.64, 2.62, Math.PI / 2);
+    for (const z of [-4, -1.35, 1.35, 4])
+      put('rod', 'metal', 0x937650, 16 * s, 31.67, z, 2.69, 0.09, 2.69, Math.PI / 2);
+    for (const k of sides) {
+      const x = 16 * s,
+        z = 7.28 * k;
+      put('plinth', 'stone', 0xd6c5b2, x, 31.62, z, 6.36, 3.02, 5.56);
+      box('stone', 0xcbbaa5, x, 33.94, z, 4.96, 2.09, 4.58);
+      box('stone', 0xc6b7a4, x, 35, z, 5.09, 0.17, 4.68);
+      box('metal', 0x232526, x + 2.5 * s, 33.91, z, 0.1, 1.43, 3.12);
+      for (let i = -3; i <= 3; i++) box('metal', soot, x + 2.6 * s, 33.91 + i * 0.198, z, 0.22, 0.058, 3.2);
+      for (const j of sides) {
+        box('metal', rail, x + j * 0.36, 32.94, z + k * 2.79, 0.07, 5.86, 0.07);
+        box('metal', rail, x, 35.83, z + j * 1.81, 4.36, 0.06, 0.06);
+        box('metal', rail, x + j * 2.15, 35.83, z, 0.06, 0.06, 3.62);
+        for (const t of sides) box('metal', rail, x + j * 2.15, 35.44, z + t * 1.81, 0.07, 0.79, 0.07);
+      }
+      for (let i = 0; i <= 16; i++)
+        box('metal', rail, x, 30.41 + i * 0.337, z + k * 2.79, 0.72, 0.052, 0.056);
+    }
+  }
+}
+
 // East approach from the park. The cross section of the deck and the two
 // sloping parapets follows the same endpoints used by player movement.
 function approach({ box, put }, wall) {
   const { top, bottom, drop, z, halfWidth } = ramp;
-  const run = bottom - top;
+  const run = bottom - top,
+    pitch = -Math.atan2(drop, run);
   box('grass', 0xc1bc80, 54, -drop - 0.19, 0, 52, 0.36, 112);
   box('paving', 0xd5cfc7, 56, -drop - 0.15, 0, 16, 0.3, 112);
   box('stone', stone, top - 0.54, -drop / 2, 0, 1.04, drop, 111.9);
   // The scale model shows a narrow recessed base with three cross supports.
-  put('incline', 'stone', 0x706e66, top, -drop - 0.27, z, run, drop, 2 * halfWidth - 1.36);
   put('deck', 'stone', 0xfff8ec, top, 0, z, run, drop, 2 * halfWidth);
   for (const u of [0.18, 0.44, 0.7]) {
     const height = drop * (1 - u) - 0.19;
@@ -237,25 +263,63 @@ function approach({ box, put }, wall) {
     wall((top + bottom) / 2, railZ, run + 0.16, 0.26);
     // Vertical edges, with a constant 94 cm reveal above the sloping walkway.
     put('cheek', 'stone', stone, top, -0.08, railZ, run, drop, 0.26);
+    box(
+      'stone',
+      0xe4d8c4,
+      top + run / 2,
+      0.955 - drop / 2,
+      railZ,
+      Math.hypot(run, drop),
+      0.06,
+      0.295,
+      0,
+      0,
+      pitch,
+    );
+    for (let i = 1; i < 5; i++)
+      box('metal', soot, top + (run * i) / 5, 0.43 - (drop * i) / 5, railZ, 0.022, 1.02, 0.265);
     const end = s * 56,
       len = Math.abs(end - railZ),
       mid = (end + railZ) / 2;
     wall(top, mid, 0.68, len);
-    box('stone', stone, top - 0.28, 0.305, mid, 0.68, 0.61, len);
-    put('rod', 'stone', 0xbbaa92, top, -0.1, mid, 0.7, len, 0.7, Math.PI / 2);
-    box('stone', stone, top + 0.22, -0.69, mid, 0.97, 0.14, len, 0, 0, -0.46);
-    for (let i = 0; i < 8; i++) {
-      const pz = railZ + s * (3.48 + i * 6.1);
-      if (Math.abs(pz) > 52) continue;
-      put('rod', 'metal', 0x69686a, top, -1.92, pz, 1.67, 0.18, 1.67, 0, 0, Math.PI / 2);
-      put('rod', 'metal', 0x071327, top + 0.118, -1.92, pz, 1.49, 0.09, 1.49, 0, 0, Math.PI / 2);
-      box('stone', soot, top - 1, 0.51, pz, 0.79, 0.18, 4.75);
-      for (const k of sides) box('stone', stone, top - 1, 0.23, pz + 1.8 * k, 0.56, 0.46, 0.31);
-      wall(top - 1, pz, 0.79, 4.75);
+    // The right cheek runs into a squared service bay. The left meets an
+    // open balustrade over the rolled edge of the underground stacks.
+    const offset = s < 0 ? 8.5 : 0;
+    if (offset) {
+      const bay = railZ - offset / 2;
+      box('stone', stone, top - 0.12, -1.28, bay, 0.81, 3.84, offset);
+      box('stone', 0xd8cebe, top, 0.57, bay, 1.12, 0.34, offset);
+      box('metal', 0x22252b, top + 0.3, -1.91, bay, 0.08, 2.58, 3.95);
+      for (const k of sides) {
+        box('metal', 0x39556b, top + 0.36, -1.99, bay + 0.9 * k, 0.08, 2.42, 1.78);
+        box('stone', stone, top + 0.49, -1.73, bay + 2.13 * k, 0.47, 2.94, 0.41);
+      }
+      box('stone', 0xd6cbb8, top + 0.53, -0.38, bay, 0.57, 0.39, 4.68);
+      wall(top + 0.5, bay, 0.63, 4.68);
+    }
+    const span = len - offset,
+      centre = mid + (s * offset) / 2;
+    put('rod', 'stone', 0xbbaa92, top, -0.04, centre, 0.63, span, 0.63, Math.PI / 2);
+    box('stone', 0xead5aa, top + 0.69, -0.55, centre, 1.63, 0.17, span, 0, 0, -0.47);
+    box('stone', 0xbda98a, top + 1.41, -0.93, centre, 0.17, 0.17, span);
+    box('stone', stone, top - 0.41, 0.84, centre, 0.56, 0.21, span);
+    box('stone', stone, top - 0.41, 0.39, end - s * 0.23, 0.38, 0.79, 0.35);
+    const count = Math.ceil(span / 8.15);
+    for (let i = 0; i < count; i++) {
+      const pz = railZ + s * (offset + ((i + 0.5) * span) / count);
+      box('stone', stone, top - 0.41, 0.39, pz - s * (span / count / 2 - 0.23), 0.38, 0.79, 0.35);
+      put('rod', 'stone', 0xb6a996, top + 0.09, -2.06, pz, 2.08, 0.35, 2.08, 0, 0, Math.PI / 2);
+      put('rod', 'metal', 0x393838, top + 0.28, -2.06, pz, 1.91, 0.07, 1.91, 0, 0, Math.PI / 2);
+      put('rod', 'metal', 0x09111b, top + 0.32, -2.06, pz, 1.77, 0.04, 1.77, 0, 0, Math.PI / 2);
+      if (i % 2 === 0) {
+        box('stone', soot, top - 1.47, 0.51, pz, 0.79, 0.18, 4.75);
+        for (const k of sides) box('stone', stone, top - 1.47, 0.23, pz + 1.8 * k, 0.56, 0.46, 0.31);
+        wall(top - 1.47, pz, 0.79, 4.75);
+      }
     }
     for (let i = 0; i < 3; i++) {
       const x = 33 + i * 5,
-        pz = railZ + s * (7 + 4 * (i % 2));
+        pz = railZ + s * (27 + 5 * (i % 2));
       put('rod', 'stone', 0xb9ac96, x, -drop + 0.65, pz, 1.68, 1.3, 1.68);
       put('rod', 'stone', stone, x, -drop + 1.36, pz, 1.94, 0.18, 1.94);
       wall(x, pz, 1.68, 1.68);

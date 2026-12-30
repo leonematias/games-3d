@@ -10,7 +10,7 @@ export const slope = new T.Vector2(0.93, 1.35),
   floor = 22;
 // The lawn and sidewalk are below the public terrace. The parapets prevent
 // crossing between the ramp and lawn except at the bottom landing.
-export const ramp = { top: 28, bottom: 48, drop: 3.2, z: 3.62, halfWidth: 2.1 };
+export const ramp = { top: 28, bottom: 48, drop: 3.2, z: -3.62, halfWidth: 2.1 };
 export function elevation(x, z) {
   if (x <= ramp.top) return 0;
   if (Math.abs(z - ramp.z) > ramp.halfWidth) return -ramp.drop;
@@ -53,6 +53,56 @@ function taper(topX, topZ) {
   g.computeVertexNormals();
   return g;
 }
+// The auditorium curves in plan, but has a hard crease where the
+// battered walls meet the chamfered soffit. Each course shares normals
+// around the corners only. The small insets are the horizontal pour joints.
+function auditorium() {
+  const sections = [
+    // elevation, back, nose, half span, corner radius
+    [5.38, 10.2, 24.34, 5.33, 0.9],
+    [6.78, 10.2, 26.42, 6.63, 1.65],
+    [6.91, 10.2, 26.42, 6.63, 1.65],
+    [9.37, 10.2, 26.08, 6.47, 1.6],
+    [9.4, 10.2, 26.04, 6.43, 1.56],
+    [9.43, 10.2, 26.07, 6.47, 1.6],
+    [12.05, 10.2, 25.72, 6.3, 1.55],
+  ];
+  const rings = sections.map(([y, back, nose, half, r]) => {
+    const points = [];
+    for (let i = 0; i < 4; i++) {
+      const x = i === 0 || i === 3 ? nose - r : back + r;
+      const z = i < 2 ? half - r : r - half;
+      for (let j = 0; j <= 5; j++) {
+        const a = ((i + j / 5) * Math.PI) / 2;
+        points.push([x + r * Math.cos(a), y, z + r * Math.sin(a)]);
+      }
+    }
+    return points;
+  });
+  const pos = [],
+    indices = [],
+    n = rings[0].length;
+  for (let i = 1; i < rings.length; i++) {
+    const base = pos.length;
+    pos.push(...rings[i - 1], ...rings[i]);
+    for (let j = 0; j < n; j++) {
+      const a = base + j,
+        b = base + ((j + 1) % n);
+      indices.push(a, a + n, b, b, a + n, b + n);
+    }
+  }
+  for (const ring of [rings[0], rings.at(-1).slice().reverse()]) {
+    const base = pos.length;
+    pos.push(...ring);
+    for (let i = 1; i + 1 < n; i++) indices.push(base, base + i, base + i + 1);
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(pos.flat(), 3));
+  g.setIndex(indices);
+  g.computeVertexNormals();
+  return g;
+}
+
 // Only the hanging photo mosaic on the north column, in perspective.
 const mosaic = new T.PlaneGeometry();
 [
@@ -93,26 +143,36 @@ const shapes = {
   flag,
   reverseFlag: flag.clone().scale(1, 1, -1),
   corner: new RoundedBoxGeometry(2.9, 2.88, 3.45, 3, 0.32),
-  obelisco: taper(.51,.51),
-  pyramid: taper(.008,.008),
-  crown: new T.IcosahedronGeometry(.5,0),
+  obelisco: taper(0.51, 0.51),
+  pyramid: taper(0.008, 0.008),
+  crown: new T.IcosahedronGeometry(0.5, 0),
   roof: taper(0.84, 0.755),
   chamfer: taper(1.053, 1.088),
   plinth: taper(0.77, 0.82),
-  haunch: profile([
-    [-0.5, 0],
-    [0.27, 0],
-    [0.5, 1],
-    [-0.5, 1],
-  ]),
+  // Third floor has a cranked perimeter and heavy returns at each corner.
+  plate: profile([
+    [-25, -18.52],
+    [25, -18.52],
+    [28.55, -17.7],
+    [29.45, -14.5],
+    [29.45, 14.5],
+    [28.55, 17.7],
+    [25, 18.52],
+    [-25, 18.52],
+    [-28.55, 17.7],
+    [-29.45, 14.5],
+    [-29.45, -14.5],
+    [-28.55, -17.7],
+  ]).rotateX(-Math.PI / 2),
+  returnWall: profile([
+    [24.94, -18.52],
+    [28.55, -17.7],
+    [29.45, -14.44],
+    [27.7, -14.44],
+    [24.94, -17],
+  ]).rotateX(-Math.PI / 2),
   banner,
-  pod: new RoundedBoxGeometry(8.5, 5.7, 13.6, 3, 1.05),
-  incline: profile([
-    [0, -1],
-    [1, -1],
-    [1, 0],
-    [0, 1],
-  ]),
+  pod: auditorium(),
   deck: profile([
     [0, -0.1],
     [1, -1.1],
