@@ -2,7 +2,7 @@ import * as T from 'three';
 import { TgcLoader } from '../meshviewer/tgc-loader.js';
 import { elevation, random, tau } from './kit.js';
 
-// [x, z, rotation in radians, scale, planter height]. The four concrete
+// [x, z, rotation in radians, scale, planter height]. The concrete
 // planters have their own collision boxes. Keep the central aisle open.
 const jacarandas = {
   JacarandaSpreading: [
@@ -14,14 +14,14 @@ const jacarandas = {
   ],
   JacarandaVase: [
     [11, 37, 1.2, 1.03, 0.72],
-    [-14, -25, 0.43, 0.92],
+    [-14, -25, 0.43, 0.92, 0.48],
     [46, 21, 3.12, 1.12],
     [66, -18, 2.4, 1.29],
     [36, -54, 0.56, 1.24],
   ],
   JacarandaLeaning: [
     [-11, 24, -1.2, 1.02, 0.72],
-    [14, -25, 0.77, 1.08],
+    [14, -25, 0.77, 1.08, 0.48],
     [-24, 54, 0.45, 1.42],
     [66, 21, 2.9, 1.35],
   ],
@@ -41,14 +41,14 @@ const planting = {
     [-32, 42, 1.93, 1.18],
     [-43, -34, 0.24, 1.08],
     [21, 32, 2.48, 1.03],
-    [17, -39, 1.37, 0.94],
-    [-10, -35, 2.66, 0.85],
+    [26, -50, 1.37, 0.91],
+    [-16, -37, 2.66, 0.85],
     [32, -22, 1.12, 1.03],
     [42, 43, 2.64, 1.12],
     [65.5, 37, 2.35, 1.23],
     [66, -44, 1.3, 1.11],
     [-50, 48, 3.43, 0.96],
-    [-51, 3, 2.55, 1.05],
+    [-53, 14.3, 2.55, 0.91],
     [-50, -48, 4.63, 0.87],
     [-7, 53, -0.9, 0.84],
     [14, 53, 3.87, 1.07],
@@ -56,10 +56,10 @@ const planting = {
     [-37, -53, -1.34, 0.99],
   ],
   Gomero: [
-    [-41, -11, 0.42, 1.14],
+    [-43, -18, 0.42, 1.14],
     [39, -39, 2.56, 1.2],
     [38, 27, -1.42, 0.92],
-    [1, -34, 2.12, 0.91],
+    [13, -52, 2.12, 0.83],
     [-45, 36, -1.97, 1.05],
     [65, -32, 0.04, 0.93],
   ],
@@ -172,7 +172,7 @@ export function beds({ box, put }, wall) {
   box('grass', 0x736745, 23.8, 0.42, 16.6, 6, 0.06, 4.2);
   for (const name of ['TipaBlanca', 'Gomero', 'CanaryIslandPalm']) {
     for (const [x, z, , scale] of planting[name]) {
-      if (x > 28 || x < -46 || Math.abs(z) > 50) continue;
+      if (elevation(x, z) < 0 || Math.abs(z) > 50) continue;
       const width = (name === 'Gomero' ? 10 : 3.1) * scale;
       put('rod', 'stone', 0xa99e8b, x, 0, z, width, 0.05, width);
       put('rod', 'grass', 0x836f44, x, 0.019, z, width - 0.28, 0.04, width - 0.28);

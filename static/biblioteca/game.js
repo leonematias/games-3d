@@ -5,7 +5,7 @@ import { fieldClothes } from './wardrobe.js';
 import { lighting, pipeline } from './light.js';
 import { world } from './world.js';
 import { launch, launchDuration } from './launch.js';
-import { floor, sides, liftX, slope, ramp, elevation } from './kit.js';
+import { floor, sides, liftX, slope, ramp, garden, elevation } from './kit.js';
 import { sound } from './sound.js';
 
 const $ = (s) => document.querySelector(s),
@@ -285,7 +285,9 @@ async function run() {
             : '06   /   Sala de lectura'
           : lobby
             ? 'PB   /   Hall'
-            : 'Recoleta   /   Buenos Aires';
+            : p.x < garden.west && Math.abs(p.z) < 20
+              ? 'Plaza del Lector'
+              : 'Recoleta   /   Buenos Aires';
     const onRamp = gallery && p.z < 0 && p.x > -7;
     near = '';
     let goal;
@@ -319,6 +321,8 @@ async function run() {
             : p.z < 5.25
               ? 'Enter through either side door'
               : 'Enter behind the left pillar';
+      if (p.x < garden.stairTop && p.y < 0) goal = 'Take the broad stairs up and walk around the library';
+      else if (p.z < garden.rear && p.y < -1) goal = 'Follow the lawn around to the park ramp';
       if (Math.abs(p.x - liftX) < 1.65 && p.z < 1.75 && p.z > -2.2) near = 'Ride to floor 6';
     }
     const put = (s, text) => {
@@ -337,7 +341,7 @@ async function run() {
     if (axis === 'x') p.x = p.x < (l + r) * 0.5 ? l - margin : r + margin;
     else p.z = p.z < (b + t) * 0.5 ? b - margin : t + margin;
   }
-  const plazaBounds = { x: [-45, 62], z: [-50, 50] },
+  const plazaBounds = { x: [-53, 62], z: [-50, 50] },
     hallBounds = { x: [-28, 28], z: [-17, 17] };
   const down = (...names) => Number(names.some((n) => keys.has(n)));
   function walk(dt) {
@@ -386,6 +390,7 @@ async function run() {
       const approach = Math.max(
         smooth(p.z, 12, 47) * Math.cos(yaw),
         smooth(p.x, 24, 57) * Math.sin(yaw),
+        smooth(-p.x, 30, 51) * -Math.sin(yaw),
         0,
       );
       pitch = gallery ? -0.195 : top ? -0.105 : lerp(-0.092, 0.29, approach);
@@ -427,6 +432,8 @@ async function run() {
     const head = 1.47 - d * (0.18 + Math.tan(pitch) * 0.32);
     const y = lerp(clamp(head + 0.89 - pitch * 0.89, 0.32, inside ? 2.96 : 5), 1.49, chamber);
     camera.position.set(p.x + d * sx + shoulder * sz, p.y + y, p.z + d * sz - shoulder * sx);
+    if (!top && p.x < garden.stairTop && Math.abs(p.z) < garden.halfWidth)
+      camera.position.y = Math.max(camera.position.y, elevation(camera.position.x, camera.position.z) + 0.54);
     if (top) {
       // Keep the boom on the player's side of the slab and away from the low soffit.
       camera.position.y = Math.min(camera.position.y, floor + (gallery ? 5.84 : 2.5));

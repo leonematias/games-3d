@@ -11,7 +11,12 @@ export const slope = new T.Vector2(0.93, 1.35),
 // The lawn and sidewalk are below the public terrace. The parapets prevent
 // crossing between the ramp and lawn except at the bottom landing.
 export const ramp = { top: 28, bottom: 48, drop: 3.2, z: -3.62, halfWidth: 2.1 };
+export const garden = { west: -35.5, stairTop: -28, halfWidth: 4, rear: -30, radius: 6.4, fountain: -44 };
 export function elevation(x, z) {
+  const { west, stairTop, halfWidth, rear, radius } = garden;
+  if (x <= west || (z < rear && Math.hypot(x, z - rear) > radius)) return -ramp.drop;
+  if (x < stairTop && Math.abs(z) < halfWidth)
+    return -ramp.drop * (stairTop - x) / (stairTop - west);
   if (x <= ramp.top) return 0;
   if (Math.abs(z - ramp.z) > ramp.halfWidth) return -ramp.drop;
   return -ramp.drop * Math.min(1, (x - ramp.top) / (ramp.bottom - ramp.top));

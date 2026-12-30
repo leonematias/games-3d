@@ -1,8 +1,9 @@
+import { grounds } from './gardens.js';
 import { beds } from './park.js';
 import { recoleta } from './recoleta.js';
 import { entrance } from './entrance.js';
 import * as T from 'three';
-import { builder, group, random, sides, ramp } from './kit.js';
+import { builder, group, random, sides, ramp, garden } from './kit.js';
 
 const stone = 0xfff7ec,
   soot = 0x807970,
@@ -21,9 +22,9 @@ export function library(ship, m, wall) {
       for (const s of sides) {
         const px = x + s * 4.14,
           pz = z + Math.sign(z) * 2.48;
-        put('rod', 'metal', 0xf3ad46, px, 5.71, pz, 0.36, 11.42, 0.36);
-        for (const y of [0.48, 3.8, 7.2, 10.6]) put('rod', 'metal', 0xa3662c, px, y, pz, 0.39, 0.063, 0.39);
-        wall(px, pz, 0.36, 0.36);
+        put('rod', 'metal', 0xf3ad46, px, 5.71, pz, 0.58, 11.42, 0.58);
+        for (const y of [0.48, 3.8, 7.2, 10.6]) put('rod', 'metal', 0xa3662c, px, y, pz, 0.61, 0.063, 0.61);
+        wall(px, pz, 0.58, 0.58);
       }
       for (let i = 0; i < 5; i++) box('metal', soot, x, 2.38 * i + 0.94, z, 7.82, 0.023, 5.42);
       if (x * z < 0)
@@ -86,7 +87,11 @@ export function library(ship, m, wall) {
       box('metal', 0x473d35, i * 3.25, 20.74, s * 17.81, 0.13, 0.13, 0.04);
     }
     concrete(0, 28.83, s * 18.44, 58.92, 0.09, 0.19);
-    for (const k of sides) concrete(23.15 * s, 29.21, 16.04 * k, 11.38, 1.21, 4.14);
+    // Triangular upstands at the break between the sloped roof and parapet.
+    for (const k of sides) concrete(24.6 * s, 29.28, 16.12 * k, 0.23, 1.24, 4.59, k * 0.218);
+    // The fluted sunshades have sloping aprons and darker recessed slots.
+    concrete(s * 29.12, 18.01, 0, 1.15, 0.16, 28.87, 0, 0, -s * 0.35);
+    concrete(0, 18.01, s * 18.19, 49.88, 0.16, 1.16, s * 0.35);
     // The auditorium is suspended below the short east elevation. Its narrow
     // glazed bay is offset to the north. The opposite end has two office tiers.
     if (s > 0) {
@@ -99,17 +104,24 @@ export function library(ship, m, wall) {
       put('rod', 'metal', 0xe8b459, 18.52, 6.55, -8.3, 1.02, 13.1, 1.02);
       wall(18.52, -8.3, 1.02, 1.02);
     } else {
-      for (const y of [7.2, 10.3]) {
+      // Thin steel hangers in the gap above the two rows of office windows.
+      for (const z of [-6, -2, 2, 6]) box('metal', aluminium, -25.91, 13.83, z, 0.16, 1.85, 0.16);
+      for (const z of [-6.88, 0, 6.88]) concrete(-22.05, 6.79, z, 9.17, 0.31, 0.23);
+      for (const y of [7.2, 10.05]) {
         concrete(-4.32, y, 0, 31.98, 0.58, 15);
         box('glass', 0x314355, -4.32, y + 1.6, 0, 31.78, 2.65, 14.65);
         concrete(-22.43, y, 0, 8.48, 0.56, 14.68);
         box('glass', 0x263442, -22.95, y + 1.61, 0, 6.78, 2.72, 14.1);
         for (let i = -6; i <= 6; i++) box('metal', aluminium, -26.39, y + 1.64, i * 1.15, 0.13, 2.74, 0.074);
-        concrete(-26.36, y + 0.6, 0, 0.62, 0.81, 14.64);
+        concrete(-26.36, y + 0.46, 0, 0.62, 0.56, 14.64);
+        concrete(-26.5, y + 2.66, 0, 0.32, 0.28, 14.64);
         for (const k of sides) {
           concrete(-26.39, y + 1.67, k * 7.12, 0.55, 2.8, 0.42);
-          for (let j = 0; j < 5; j++)
-            box('metal', aluminium, -20 - j * 1.47, y + 1.63, k * 7.09, 0.09, 2.71, 0.11);
+          concrete(-20.65, y + 1.47, k * 7.24, 5.28, 2.76, 0.43);
+          box('metal', steel, -19.58, y + 1.57, k * 7.49, 1.45, 1.4, 0.16);
+          box('glass', 0x192735, -19.58, y + 1.57, k * 7.59, 1.23, 1.18, 0.07);
+          for (let j = 0; j < 3; j++)
+            box('metal', aluminium, -23.3 - j * 1.47, y + 1.5, k * 7.09, 0.09, 2.48, 0.11);
         }
       }
     }
@@ -123,6 +135,10 @@ export function library(ship, m, wall) {
     }
     if (s > 0) continue;
     concrete(0, 7.17, s * 8, 12, 0.53, 4.5);
+    for (const k of sides) {
+      box('metal', aluminium, 5.82 * k, 8.48, -10.12, 0.12, 1.92, 0.16);
+      concrete(k * 3.68, 6.82, -7.4, 0.18, 0.24, 5.32);
+    }
     concrete(0, 7.46, s * 8, 12.35, 0.14, 4.77);
     concrete(0, 10.1, s * 8, 12, 1.48, 4.26);
     box('glass', 0x29303a, 0, 8.46, s * 8, 11.94, 1.94, 4.12);
@@ -211,36 +227,62 @@ export function library(ship, m, wall) {
   flush();
 }
 
-// Four battered service heads with screened vents, walkways and transverse
-// ducts. The low pitched metal roof sits behind the concrete parapet.
+// The two service pairs differ. The park towers sit on splayed feet,
+// looking across a recessed terrace toward the higher plant at the office end.
 function roofPlant({ box, put }) {
-  const rail = 0x496275;
+  const blue = 0x44657d,
+    dark = 0x292c32;
   box('stone', stone, 0, 28.54, 0, 58.86, 0.61, 36.9);
-  put('roof', 'stone', 0xb78374, 0, 29.36, 0, 58.84, 1.07, 36.86);
-  box('stone', 0xb6a38c, 0, 30.15, 0, 39.4, 0.64, 19.5);
-  box('stone', 0xb29c83, 0, 30.71, 0, 31.28, 0.61, 11.4);
-  for (const s of sides) {
-    put('rod', 'metal', 0xcba867, 16 * s, 31.67, 0, 2.62, 13.64, 2.62, Math.PI / 2);
-    for (const z of [-4, -1.35, 1.35, 4])
-      put('rod', 'metal', 0x937650, 16 * s, 31.67, z, 2.69, 0.09, 2.69, Math.PI / 2);
-    for (const k of sides) {
-      const x = 16 * s,
-        z = 7.28 * k;
-      put('plinth', 'stone', 0xd6c5b2, x, 31.62, z, 6.36, 3.02, 5.56);
-      box('stone', 0xcbbaa5, x, 33.94, z, 4.96, 2.09, 4.58);
-      box('stone', 0xc6b7a4, x, 35, z, 5.09, 0.17, 4.68);
-      box('metal', 0x232526, x + 2.5 * s, 33.91, z, 0.1, 1.43, 3.12);
-      for (let i = -3; i <= 3; i++) box('metal', soot, x + 2.6 * s, 33.91 + i * 0.198, z, 0.22, 0.058, 3.2);
-      for (const j of sides) {
-        box('metal', rail, x + j * 0.36, 32.94, z + k * 2.79, 0.07, 5.86, 0.07);
-        box('metal', rail, x, 35.83, z + j * 1.81, 4.36, 0.06, 0.06);
-        box('metal', rail, x + j * 2.15, 35.83, z, 0.06, 0.06, 3.62);
-        for (const t of sides) box('metal', rail, x + j * 2.15, 35.44, z + t * 1.81, 0.07, 0.79, 0.07);
+  put('roof', 'stone', 0xad7463, 0, 29.36, 0, 58.84, 1.07, 36.86);
+  box('stone', 0x928678, 0, 29.96, 0, 39.4, 0.22, 19.5);
+  box('stone', 0xb7a795, -4.8, 31.32, 0, 22.35, 2.64, 14.8);
+  box('stone', 0x82786e, -4.8, 32.67, 0, 22.51, 0.13, 14.95);
+  function guard(x, y, z, width) {
+    for (const dy of [0.38, 0.81]) box('metal', blue, x, y + dy, z, width, 0.055, 0.05);
+    const n = Math.ceil(width / 2.7);
+    for (let i = 0; i <= n; i++) box('metal', blue, x + width * (i / n - 0.5), y + 0.42, z, 0.06, 0.84, 0.06);
+  }
+  for (const k of sides) {
+    // Standing seams follow the pitch and stop at the flat service terrace.
+    for (let i = -11; i <= 11; i++)
+      box('metal', 0x9e887a, 2.22 * i, 29.37, 16.18 * k, 0.052, 0.05, 4.62, k * 0.233);
+    for (let j = -6; j <= 6; j++)
+      box('metal', 0x9e887a, k * 27.04, 29.37, 2.14 * j, 4.75, 0.05, 0.05, 0, 0, -k * 0.224);
+    const z = 7.28 * k;
+    put('rod', 'metal', 0xe3ae59, -0.4, 31.52, z, 2.65, 32.1, 2.65, 0, 0, Math.PI / 2);
+    for (let j = -2; j <= 2; j++) {
+      const x = 5.1 * j;
+      put('plinth', 'stone', 0xd7c4a4, x, 30.78, z, 1.22, 1.57, 3.16);
+      put('pin', 'metal', 0xa07c48, x, 31.44, z, 2.86, 0.1, 2.86, 0, 0, Math.PI / 2);
+    }
+    guard(-4.8, 32.73, k * 6.9, 21.5);
+    guard(13, 30.08, k * 9.53, 13.3);
+    for (const s of sides) {
+      const x = 15.8 * s;
+      if (s > 0) {
+        put('plinth', 'stone', 0xc1b4a3, x, 31.63, z, 6.68, 3.42, 5.1);
+        box('metal', dark, x + 2.98, 31.05, z, 0.17, 1.96, 1.08, 0, 0, 0.25);
+        box('stone', 0xbcae9b, x, 34.04, z, 4.84, 2.14, 4.29);
+        box('metal', blue, x, 33.11, z + 2.42 * k, 4.99, 0.11, 0.67);
+        guard(x, 33.13, z + 2.71 * k, 4.94);
+      } else {
+        box('stone', 0xc4b3a2, x, 32.17, z, 4.78, 4.42, 4.03);
+        box('stone', 0xd0bdac, x - 0.88, 33.36, z, 5.5, 2.86, 4.33);
+        put('rod', 'metal', 0x807264, x - 0.24, 35.05, z, 2.03, 0.98, 2.03);
+        for (const t of sides) box('metal', dark, x - 0.9, 33.52 + t * 0.49, z + 2.18 * k, 4.55, 0.46, 0.065);
       }
-      for (let i = 0; i <= 16; i++)
-        box('metal', rail, x, 30.41 + i * 0.337, z + k * 2.79, 0.72, 0.052, 0.056);
+      const top = s > 0 ? 35.11 : 34.79;
+      guard(x, top, z - 1.34, 3.7);
+      guard(x, top, z + 1.34, 3.7);
+      for (const t of sides) box('metal', blue, x + 1.82 * t, top + 0.8, z, 0.06, 0.06, 2.68);
     }
   }
+  for (const k of sides) {
+    put('rod', 'metal', aluminium, 6.41, 31.41, 4.66 * k, 0.94, 0.14, 0.94, 0, 0, Math.PI / 2);
+    put('rod', 'metal', dark, 6.5, 31.41, 4.66 * k, 0.78, 0.08, 0.78, 0, 0, Math.PI / 2);
+    box('metal', blue, 6.72, 31.73, 0.41 * k, 0.07, 3.51, 0.07);
+  }
+  for (let i = 0; i <= 10; i++) box('metal', blue, 6.72, 30.28 + 0.31 * i, 0, 0.07, 0.06, 0.84);
 }
 
 // East approach from the park. The cross section of the deck and the two
@@ -251,7 +293,7 @@ function approach({ box, put }, wall) {
     pitch = -Math.atan2(drop, run);
   box('grass', 0xc1bc80, 54, -drop - 0.19, 0, 52, 0.36, 112);
   box('paving', 0xd5cfc7, 56, -drop - 0.15, 0, 16, 0.3, 112);
-  box('stone', stone, top - 0.54, -drop / 2, 0, 1.04, drop, 111.9);
+  box('stone', stone, top - 0.54, -drop / 2, (56 + garden.rear) / 2, 1.04, drop, 56 - garden.rear);
   // The scale model shows a narrow recessed base with three cross supports.
   put('deck', 'stone', 0xfff8ec, top, 0, z, run, drop, 2 * halfWidth);
   for (const u of [0.18, 0.44, 0.7]) {
@@ -278,7 +320,7 @@ function approach({ box, put }, wall) {
     );
     for (let i = 1; i < 5; i++)
       box('metal', soot, top + (run * i) / 5, 0.43 - (drop * i) / 5, railZ, 0.022, 1.02, 0.265);
-    const end = s * 56,
+    const end = s < 0 ? garden.rear : 56,
       len = Math.abs(end - railZ),
       mid = (end + railZ) / 2;
     wall(top, mid, 0.68, len);
@@ -327,11 +369,11 @@ function approach({ box, put }, wall) {
   }
 }
 
-export function plaza(land, m, wall) {
+export function plaza(land, m, wall, bake) {
   const batches = builder(land, m),
     { box, put, beam, flush } = batches,
     rand = random(1648);
-  box('paving', 0xc3c1c2, -14, -0.28, 0, 84, 0.55, 112);
+  grounds(land, batches, wall, bake);
   approach(batches, wall);
   beds(batches, wall);
   box('stone', 0x6a7260, 0, -4.2, 0, 1300, 1, 1300);
@@ -353,16 +395,21 @@ export function plaza(land, m, wall) {
     for (const z of [24, 37]) {
       const x = 11 * s;
       wall(x, z, 9, 9);
-      box('stone', stone, x, 0.33, z, 9, 0.66, 9);
-      box('stone', 0x473f30, x, 0.67, z, 8.6, 0.1, 8.6);
+      put('octagon', 'stone', stone, x, 0.29, z, 8.8, 0.58, 8.8);
+      put('octagon', 'stone', 0xc4b399, x, 0.62, z, 9, 0.16, 9);
+      put('octagon', 'stone', 0x473f30, x, 0.67, z, 8.46, 0.1, 8.46);
       for (let i = 0; i < 390; i++) {
+        const dx = rand() * 7.9 - 3.95,
+          h = 0.98 + rand() * 0.53,
+          dz = rand() * 8 - 4;
+        const inset = Math.min(1, 7 / (Math.abs(dx) + Math.abs(dz)));
         put(
           'leaf',
           'leaf',
           i % 9 ? 0x83905a : 0xd1bd66,
-          x + rand() * 7.9 - 3.95,
-          0.98 + rand() * 0.53,
-          z + rand() * 8 - 4,
+          x + dx * inset,
+          h,
+          z + dz * inset,
           1,
           1,
           1,
@@ -375,10 +422,7 @@ export function plaza(land, m, wall) {
       box('stone', stone, s * 5.6, 0.46, z, 1, 0.18, 5);
       for (const k of sides) box('stone', soot, s * 5.6, 0.21, z + 1.84 * k, 0.83, 0.42, 0.48);
     }
-    {
-      if (s < 0) box('stone', stone, 50 * s, 0.5, 0, 0.58, 1, 111);
-      box('stone', stone, -11, 0.5, 55.5 * s, 78, 1, 0.58);
-    }
+    if (s > 0) box('stone', stone, (garden.west + ramp.top) / 2, 0.5, 55.5, ramp.top - garden.west, 1, 0.58);
   }
   // Service vents and low rails beside the clear, level route to the gardens.
   for (const s of sides) {

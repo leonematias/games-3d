@@ -58,7 +58,7 @@ export async function world(scene, shader, bake = false) {
       materials[kind] = shader(kind, tex);
     }),
   ]);
-  plaza(land, materials, collider(0));
+  plaza(land, materials, collider(0), bake);
   library(ship, materials, collider(0));
   // Bake the attached pose into the hull. At runtime the vines land in
   // Recoleta and must stay behind when the ship moves into the flight scene.
