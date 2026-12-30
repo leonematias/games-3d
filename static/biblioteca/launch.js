@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { builder, group, sides, tau } from './kit.js';
-import { fracture, altitude } from './fracture.js';
+import { fracture } from './fracture.js';
+import { altitude } from './motion.js';
 import { dustFront } from './dust.js';
 import { exhaust } from './exhaust.js';
 import { ascent, departure, arrival } from './ascent.js';
@@ -133,6 +134,7 @@ export function launch(scene, world, uniforms) {
     const rise = altitude(t);
 
     ship.position.y = uniforms.rise.value = rise;
+    world.shedIvy(t, rise);
 
     for (const { g, side, k } of clamps)
       g.rotation.z = -side * 1.36 * smooth(t, 3.25 + k * 0.32, 4.75 + k * 0.32);

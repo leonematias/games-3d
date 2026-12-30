@@ -92,6 +92,7 @@ function chapter(assets, { w, player, uniforms, camera, audio, mobile, controls,
     player.root.visible = !flight() && mode !== 'align';
     shadow.visible = !['fall', 'glide'].includes(mode);
     velocity.setScalar(0);
+    camera.near = flight() ? 1 : 0.055;
     camera.far = 1800;
     camera.updateProjectionMatrix();
   }

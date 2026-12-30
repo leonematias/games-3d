@@ -60,8 +60,10 @@ export async function world(scene, shader, bake = false) {
   ]);
   plaza(land, materials, collider(0));
   library(ship, materials, collider(0));
-  ivy(ship, materials);
+  // Bake the attached pose into the hull. At runtime the vines land in
+  // Recoleta and must stay behind when the ship moves into the flight scene.
+  const shedIvy = ivy(bake ? ship : land, materials);
   const inside = rooms(ship, materials, collider(0), collider(1), collider(2), bake);
   const probe = bake ? null : await applyIndoor(inside);
-  return { ship, land, flight, dust, materials, walls, probe, ...inside };
+  return { ship, land, shedIvy, flight, dust, materials, walls, probe, ...inside };
 }

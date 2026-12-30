@@ -59,8 +59,11 @@ export function parkScene(scene, w, assets) {
   sky.frustumCulled = false;
   sky.renderOrder = -10;
   scene.add(sky);
+  // Share one shoreline. Even a 20 cm gap between overlapping planes
+  // disappears into a single depth value when viewed across the river.
+  const shore = 373;
   const ground = new T.Mesh(
-    new T.PlaneGeometry(2400, 2400).rotateX(-Math.PI / 2),
+    new T.PlaneGeometry(1200 + shore, 2800).rotateX(-Math.PI / 2).translate((shore - 1200) / 2, 0, 0),
     new T.ShaderMaterial({
       uniforms,
       vertexShader: `varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -118,7 +121,11 @@ export function parkScene(scene, w, assets) {
     }
     void main(){
       vec3 v=normalize(p-cameraPosition);
-      float a=.023*sin(15.*p.z+time*2.+sin(5.*p.x+time))+.018*sin(p.x*8.+time+sin(p.z*2.));
+      // Filter the reflected sky's moving normals at the pixel footprint.
+      float pixel=max(length(dFdx(p.xz)),length(dFdy(p.xz)));
+      float a=.023*sin(15.*p.z+time*2.+sin(5.*p.x+time))*(1.-smoothstep(.06,.21,pixel))
+             +.018*sin(p.x*8.+time+sin(p.z*2.))*(1.-smoothstep(.1,.39,pixel))
+             +.009*sin(p.z*.28+time*.55+sin(p.x*.17))*(1.-smoothstep(2.,10.,pixel));
       float waves=energy*(1.-smoothstep(0.,24.,lift))*(1.-smoothstep(17.,22.,length(p.xz)))
         *sin(length(p.xz)*2.3-time*8.+sin(p.x*.9)+sin(p.y+p.z));
       vec3 spray=vec3(0.);
@@ -301,7 +308,7 @@ export function parkScene(scene, w, assets) {
     }
   blocks.flush();
   const river = new T.Mesh(new T.PlaneGeometry(1300, 2800).rotateX(-Math.PI / 2), water);
-  river.position.set(1023, 0.2, 0);
+  river.position.x = shore + 650;
   scene.add(river);
   return {
     m,

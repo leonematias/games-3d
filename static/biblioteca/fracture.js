@@ -1,13 +1,9 @@
 import * as T from 'three';
 import { random, sides, tau } from './kit.js';
 import { tendrils } from './roots.js';
+import { altitude, velocity } from './motion.js';
 
-// The piers creep out of their sockets before the engines get full thrust.
-export const altitude = (t) =>
-  0.038 * Math.max(0, t - 5.8) ** 2 + 1.65 * smooth(t, 11.5, 16.5) + 0.035 * Math.max(0, t - 19) ** 3;
 const smooth = T.MathUtils.smoothstep;
-
-const velocity = (t) => (altitude(t + 0.01) - altitude(t - 0.01)) * 50;
 
 // Sample a launch-space point on the underside of each concrete corner.
 // Both loose grit and fine dust inherit the ship's speed at release.

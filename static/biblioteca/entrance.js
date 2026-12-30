@@ -58,6 +58,39 @@ function directory(floor, title, subtitle) {
   return new T.MeshBasicMaterial({ map });
 }
 
+const planter = (side) => [-5.38, side * 6.86];
+
+export function shrubs(strand) {
+  const rand = random(271);
+  for (const s of sides) {
+    const [x, z] = planter(s);
+    const { beam, put } = strand(x, 1.21, z, 1, s * 0.32, 12.7 + s * 0.38, 4.4);
+    for (let i = 0; i < 11; i++) {
+      const dx = rand() * 1.46 - 0.73,
+        dz = rand() * 1.27 - 0.635,
+        h = 1.37 + rand() * 0.93;
+      beam('bark', 0x84674c, [x, 0.56, z], [x + dx, h, z + dz], 0.066);
+      for (let j = 0; j < 10; j++) {
+        const f = rand();
+        put(
+          'leaf',
+          'leaf',
+          j % 3 ? 0x7f9557 : 0x587537,
+          x + dx * f + rand() * 0.55 - 0.27,
+          0.86 + (h - 0.86) * f,
+          z + dz * f + rand() * 0.6 - 0.3,
+          0.74,
+          0.81,
+          1,
+          rand() * 1.9 - 1,
+          rand() * 6,
+          rand() - 0.5,
+        );
+      }
+    }
+  }
+}
+
 export function entrance(ship, { box, put, beam }, wall) {
   // Looking west from the ramp, positive Z is the left side of the photograph.
   const cast = 0xfaf5eb,
@@ -69,7 +102,6 @@ export function entrance(ship, { box, put, beam }, wall) {
     directory('06', 'Sala de lectura', 'Colecciones'),
   ];
   const notice = new T.PlaneGeometry(0.493, 0.722);
-  const rand = random(271);
   const rod = (...args) => put('rod', 'metal', ...args);
   box('stone', cast, -8.68, 3.115, 0, 3.22, 0.61, 8.99);
   box('metal', seam, -8.68, 2.8, 0, 3.14, 0.036, 8.36);
@@ -150,35 +182,11 @@ export function entrance(ship, { box, put, beam }, wall) {
     rod(yellow, -9.08, 6.31, s * 6.69, 0.54, 1.94, 0.54, Math.PI / 2);
 
     // Rounded white planters flank the passage.
-    const x = -5.38,
-      z = s * 6.86;
+    const [x, z] = planter(s);
     box('stone', cast, -7.34, 0.287, z, 3.76, 0.574, 2.16);
     put('rod', 'stone', cast, x, 0.287, z, 2.16, 0.574, 2.16);
     put('rod', 'metal', 0x39281c, x, 0.578, z, 1.89, 0.035, 1.89);
     wall(-6.8, z, 4.78, 2.16);
-    for (let i = 0; i < 11; i++) {
-      const dx = rand() * 1.46 - 0.73,
-        dz = rand() * 1.27 - 0.635,
-        h = 1.37 + rand() * 0.93;
-      beam('bark', 0x84674c, [x, 0.56, z], [x + dx, h, z + dz], 0.066);
-      for (let j = 0; j < 10; j++) {
-        const f = rand();
-        put(
-          'leaf',
-          'leaf',
-          j % 3 ? 0x7f9557 : 0x587537,
-          x + dx * f + rand() * 0.55 - 0.27,
-          0.86 + (h - 0.86) * f,
-          z + dz * f + rand() * 0.6 - 0.3,
-          0.74,
-          0.81,
-          1,
-          rand() * 1.9 - 1,
-          rand() * 6,
-          rand() - 0.5,
-        );
-      }
-    }
   }
   // Narrow chrome reveals along each edge of the glazing catch the skylight.
   for (const z of [-4, -2.08, -1.3, 1.3, 2.08, 4]) rod(trim, -7.297, 1.396, z, 0.044, 2.757, 0.044);
