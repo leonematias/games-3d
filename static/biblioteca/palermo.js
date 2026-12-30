@@ -3,6 +3,7 @@ import { builder, group, random, tau, sides } from './kit.js';
 import { facade, eclipse } from './facades.js';
 import { grovesFromAbove, waterfront, coast, mist, reflections } from './landscape.js';
 import { traffic } from './traffic.js';
+import { plazaTrees } from './planetarioPlaza.js';
 import { gulls } from './air.js';
 
 const skyGLSL = `
@@ -99,23 +100,53 @@ export function parkScene(scene, w, assets) {
       float r=length(p);
       vec2 pond=(p-vec2(62.,47.))/vec2(36.,54.);
       float rim=length(pond)+.049+.036*sin(p.x*.168+p.y*.087)+.012*sin(p.y*.31);
-      if(r<21.45 || rim<1.) discard;
+      vec2 support=vec2(abs(p.x),p.y)-vec2(17.32,10.);
+      float socket=min(length(support),length(p+vec2(0.,20.)));
+      if(r<14.65 || (r<21.45 && (socket<3.1 || (abs(p.x)<3.05 && p.y>0.))) || rim<1.) discard;
       vec3 c=turf*turf*vec3(1.34,.87,.76);
       float meadow=texture2D(grass,p/112.).g;
       c*=mix(vec3(.53,.72,.84),vec3(1.52,1.32,.82),smoothstep(.29,.72,meadow));
       // A reed belt and pale walking path follow the pond, with a free
       // strip beside the bridge and a break on the planetarium side.
       c=mix(vec3(.047,.067,.021),c,smoothstep(1.,1.105,rim));
-      float path=min(abs(r-102.)-2.,min(abs(r-25.)-2.,max(abs(p.x)-3.,-p.y)));
+      // The forecourt is hexagonal, edged in blue grey. Its two arms
+      // branch into the lake walk and the curved paths around the lawn.
+      vec2 court=vec2(abs(p.x),p.y-26.);
+      float hex=max(abs(court.y),court.x*.866+abs(court.y)*.5);
+      float path=min(abs(r-102.)-2.,max(abs(p.x)-3.,36.-p.y));
+      if (r<79.){
+        float loop=abs(r-(25.+1.9*sin(p.x*.15)+1.4*sin(p.y*.18)))-1.48;
+        path=min(path,loop);
+        vec2 arm=vec2(court.x,p.y-34.);
+        float fork=abs(arm.y-arm.x*.64+.004*arm.x*arm.x)-2.28;
+        path=min(path,max(fork,arm.x-(p.x<0.?63.:28.)));
+      }
+      if(p.y>24.)path=min(path,hex-10.65);
+      path=min(path,max(abs(p.x+.13*p.y)-1.83,p.y+25.));
       path=min(path,abs(p.x-9.*sin(p.y*.03)+61.)-1.85);
       if(p.x>21.)path=min(path,abs(rim-1.18)*38.-.95);
       if(path<0.){
         c=texture2D(stone,p/4.).rgb*vec3(.7,.52,.42);
         c*=1.-.19*step(.487,max(abs(fract(p.x)-.5),abs(fract(p.y)-.5)))*(1.-smoothstep(.025,.2,fwidth(p.y)));
       }
+      if(hex<8.0 && p.y>21.37){
+        vec3 tiles=texture2D(stone,p/3.2).rgb;
+        float gap=step(.484,max(abs(fract(p.x*1.32)-.5),abs(fract(p.y*1.32)-.5)));
+        c=tiles*(hex<5.14?vec3(1.02,.95,.87):vec3(.45,.57,.69));
+        c*=1.-.21*gap*(1.-smoothstep(.05,.24,fwidth(p.y)));
+        if(abs(hex-5.14)<.068)c*=.41;
+      }
+      if(abs(r-21.42)<.108&&p.y<20.)c=vec3(.17,.16,.145);
       float sun=texture2D(shade,p/vec2(384.,-384.)+.5).r;
       sun*=1.-.7*(1.-smoothstep(13.,18.,length(p-vec2(-9.,16.))))*(1.-smoothstep(0.,14.,lift));
+      sun*=.32+.68*smoothstep(15.,22.,r);
+      sun*=.37+.63*smoothstep(.78,1.68,length(vec2(abs(p.x)-5.3,p.y-23.)));
       c*=mix(vec3(.22,.31,.54),vec3(1.,.81,.64),sun)*(1.-.75*night);
+      if(r<39.){
+        vec2 base=vec2(abs(p.x)-5.3,p.y-23.);
+        c+=night*vec3(.67,.42,.21)/(1.+dot(base,base)*.49);
+        c+=night*vec3(.011,.08,.29)*(1.-smoothstep(14.,21.,r));
+      }
       float trail=abs(r-102.);
       float angle=atan(p.x,p.y);
       vec2 loopLight=vec2(trail,mod(angle*102.+8.,16.02)-8.);
@@ -123,7 +154,7 @@ export function parkScene(scene, w, assets) {
       vec2 perimeter=vec2((rim-1.16)*41.,mod(atan(pond.y,pond.x)*44.,15.36)-7.68);
       c+=vec3(.99,.52,.18)*night/(1.+dot(perimeter,perimeter)*.21);
       vec2 lamp=vec2(abs(p.x)-3.45,mod(p.y-25.+4.,8.)-4.);
-      c+=vec3(1.,.47,.18)*.57/(1.+dot(lamp,lamp))*step(21.,p.y)*step(p.y,115.);
+      c+=vec3(1.,.47,.18)*.57/(1.+dot(lamp,lamp))*step(37.,p.y)*step(p.y,115.);
       if(r<42.&&launch>0.){
         vec2 pad=vec2(abs(p.x),p.y)-vec2(17.32,10.);
         float d=min(length(pad),length(p+vec2(0.,20.)));
@@ -232,6 +263,7 @@ export function parkScene(scene, w, assets) {
     scene.add(pool);
   }
   const m = {
+    needles: new T.MeshLambertMaterial({ map: texture('leaf'), alphaTest: 0.46, side: T.DoubleSide }),
     plain: new T.MeshPhongMaterial({ shininess: 22, specular: 0x302820 }),
     lit: new T.MeshBasicMaterial(),
     metal: new T.MeshPhongMaterial({ shininess: 38, specular: 0x877569 }),
@@ -245,18 +277,19 @@ export function parkScene(scene, w, assets) {
   const park = group(scene),
     b = builder(park, m);
   for (const s of sides) {
-    for (let j = 0; j < 12; j++) {
+    for (let j = 2; j < 12; j++) {
       const z = 25 + j * 8;
       b.put('pin', 'plain', 0x262127, s * 3.45, 0.39, z, 0.15, 0.78, 0.15);
       b.put('pin', 'lit', 0xffd391, s * 3.45, 0.79, z, 0.16, 0.18, 0.16);
     }
-    for (let j = 0; j < 6; j++) {
+    for (let j = 1; j < 6; j++) {
       const z = 32 + j * 11;
       b.box('plain', 0x88553c, s * 7, 0.52, z, 0.64, 0.15, 3.1);
       b.box('plain', 0x734233, s * 7.3, 0.81, z, 0.1, 0.65, 3.1);
       for (const k of sides) b.box('plain', 0x38343a, s * 7, 0.24, z + k, 0.43, 0.48, 0.12);
     }
   }
+  plazaTrees(b);
   b.flush();
   // The detailed park meshes take over on the final approach.
   const groves = [];

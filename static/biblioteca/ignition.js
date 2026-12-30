@@ -224,10 +224,10 @@ export function ignition(scene, ship, park, atlas) {
     gl_FragColor=vec4(.38,.74,1.,.66*tint.x*(1.-smoothstep(9.,13.,launch))*max(0.,1.-dot(st,st)));
   `,
   );
-  // A curved reflection skin is only visible from the external helm. From
+  // The curved reflection skin covers the parked and piloted exterior. From
   // inside, the gallery retains its individually modelled transparent panes.
   const reflections = new T.Mesh(
-    new T.CylinderGeometry(14.9, 14.9, 4.61, 96, 1, true),
+    new T.CylinderGeometry(14.89, 14.89, 4.61, 96, 1, true),
     new T.ShaderMaterial({
       uniforms,
       vertexShader: `varying vec3 n,p;varying vec2 v;
@@ -245,7 +245,26 @@ export function ignition(scene, ship, park, atlas) {
           vec3 c=texture2D(sunset,uvSky).rgb;
           c=c*c*(1.-.81*night)+vec3(.008,.042,.078);
           float window=floor(v.x*96.+.5);
+          // Silver-blue panes reflect the park at grazing angles. The
+          // front-sided cylinder leaves the player's view out unobstructed.
           float lamp=pow(max(0.,cos(6.283185*v.x*24.)),8.);
+          if(launch<0.){
+            float bay=floor(v.x*48.);
+            float blinds=step(.63,fract(sin(bay*15.325)*31.));
+            float slats=cos(v.x*6.283185*384.)*(1.-smoothstep(.00065,.002,fwidth(v.x)));
+            vec3 sky=mix(vec3(.032,.059,.067),c*vec3(.32,.38,.41),.22+.48*v.y);
+            float horizon=.37+.065*sin(v.x*76.)+.018*sin(v.x*240.);
+            sky*=.63+.37*smoothstep(horizon-.024,horizon+.024,v.y);
+            sky+=vec3(.10,.11,.097)*(.5+.5*cos(25.*bay))*smoothstep(.16,.21,v.y);
+            sky+=vec3(.046,.061,.048)*step(.65,fract(v.x*48.))*blinds;
+            sky+=vec3(.12,.095,.075)*step(.985,fract(v.x*96.))*(1.-smoothstep(.0001,.0008,fwidth(v.x)));
+            sky+=vec3(.065,.085,.079)*blinds*(1.+.28*slats);
+            sky*=.76+.24*smoothstep(.12,.25,v.y);
+            sky+=night*vec3(.11,.25,.39)*(.25+lamp*.81);
+            sky+=vec3(1.,.57,.26)*(.27+night*.62)*lamp*exp(-5.2*(1.-v.y));
+            gl_FragColor=vec4(sky,1.);
+            return;
+          }
           c+=vec3(1.,.39,.09)*(.32+.21*cos(17.*window)+lamp*1.5)*exp(-3.2*(1.-v.y));
           c+=vec3(.04,.56,.97)*(.44+.37*sin(window*.19635+launch*3.))*exp(-10.*v.y);
           gl_FragColor=vec4(c,1.);
@@ -261,18 +280,7 @@ export function ignition(scene, ship, park, atlas) {
     const x = Math.sin(a),
       z = Math.cos(a);
     strips.box('metal', 0x26344b, x * 15.01, 5.73, z * 15.01, 1, 0.32, 0.09, 0, a);
-    strips.box(
-      'lit',
-      i % 8 === 0 ? 0xffab4a : 0x62edff,
-      x * 15.08,
-      5.73,
-      z * 15.08,
-      0.84,
-      0.115,
-      0.07,
-      0,
-      a,
-    );
+    strips.box('lit', i % 8 === 0 ? 0xffab4a : 0x62edff, x * 15.08, 5.73, z * 15.08, 0.84, 0.115, 0.07, 0, a);
     strips.box('metal', 0x584942, x * 15, 10.84, z * 15, 0.98, 0.29, 0.1, 0, a);
     if (i % 2 === 0) {
       strips.box('lit', 0xffc479, x * 15.08, 10.85, z * 15.08, 0.56, 0.108, 0.08, 0, a);
@@ -297,7 +305,7 @@ export function ignition(scene, ship, park, atlas) {
   `,
   );
   return (t, lift, pilot) => {
-    reflections.visible = pilot;
+    reflections.visible = pilot || t < 0;
     lights.visible = t >= 0;
     clock.value = t;
     clamps.position.y = -1.2 * T.MathUtils.smoothstep(t, 0.42, 2.23);

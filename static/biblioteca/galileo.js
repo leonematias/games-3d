@@ -1,5 +1,7 @@
 import * as T from 'three';
 import { builder, group, random, tau, sides, sign } from './kit.js';
+import { plaza } from './planetarioPlaza.js';
+import { exterior } from './observatory.js';
 import { machinery } from './machine.js';
 
 const { sin, cos, PI } = Math,
@@ -116,19 +118,30 @@ export function planetarium(scene, park) {
     new T.ShaderMaterial({
       uniforms,
       vertexShader: `varying vec3 n;varying vec2 v;void main(){n=normal;v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader: `varying vec3 n;varying vec2 v;uniform float energy,time;
+      fragmentShader: `varying vec3 n;varying vec2 v;uniform float energy,time,night;
     void main(){
-      vec2 q=v*vec2(152.,76.);q.x+=.5*mod(floor(q.y),2.);
+      vec3 N=normalize(n);
+      // Diagonal perforations on an aluminium shell. Integrate the holes
+      // into a constant average once the pitch approaches a single pixel.
+      vec2 q=v*vec2(154.,54.);
+      vec2 stepSize=fwidth(q);
+      float aa=clamp(max(stepSize.x,stepSize.y),.015,.48);
+      q.x+=.5*mod(floor(q.y),2.);
       float d=length(fract(q)-.5);
-      float lit=step(mod(floor(q.x)+1.,5.),.5)*step(mod(floor(q.y),4.),.5);
-      float k=.5+.5*dot(normalize(n),vec3(.73,.24,-.6));
-      vec3 c=vec3(.48,.335,.29)*(.21+k*k)*mix(.2,1.,smoothstep(.21,.37,d));
-      // Bands of light sweep across the perforated shell as the coils charge.
+      float hole=1.-smoothstep(.32-aa*.52,.32+aa*.52,d);
+      float cap=smoothstep(.933,.94,N.y);
+      float key=max(0.,dot(N,normalize(vec3(.62,.51,-.84))));
+      vec3 c=vec3(.39,.43,.52)*(.49+.35*N.y)+key*vec3(.74,.49,.29);
+      float seam=1.-smoothstep(.005,.023,abs(fract(v.x*24.)-.5));
+      float panel=1.-smoothstep(.004,.022,abs(fract(v.y*22.)-.5));
+      c*=1.-.22*cap*(seam+panel);
+      c*=1.-.85*(1.-cap)*mix(hole,.32,smoothstep(.22,.48,aa));
+      c*=1.-.72*night;
+      c+=night*vec3(.022,.05,.16)*(1.-.54*N.y);
+      c+=night*vec3(.027,.061,.118)*hole*(1.-cap);
       float pulse=pow(.5+.5*cos(time*2.8-q.y*.36),5.);
-      c*=.52;
-      c=mix(c,vec3(.016,.054,.123)*(.46+k)+vec3(.009,.07,.133)*pulse,energy);
-      c+=energy*(1.-smoothstep(.09,.38,d))*vec3(.018,.21,.45)*(.23+pulse);
-      c+=mix(vec3(1.,.17,.023),vec3(.12,.72,1.),energy)*lit*(4.4+energy*sin(time*4.-q.y*.3))*(1.-smoothstep(.16,.46,d));
+      c=mix(c,vec3(.016,.054,.123)*(.46+key)+vec3(.009,.07,.133)*pulse,energy*.82);
+      c+=(1.-cap)*energy*hole*vec3(.018,.21,.45)*(.23+pulse);
       gl_FragColor=vec4(c,1.);
     }`,
     }),
@@ -136,10 +149,11 @@ export function planetarium(scene, park) {
     10.95,
     0,
   );
+  dome.scale.set(1.098, 1.065, 1.098);
   for (const [y, d, h] of [
     [5.77, 30, 0.4],
     [10.82, 30, 0.32],
-    [10.99, 20.4, 0.24],
+    [10.99, 22.1, 0.24],
     [0.01, 14, 0.09],
   ]) {
     if (y > 10) {
@@ -171,12 +185,12 @@ export function planetarium(scene, park) {
   }
   // Small light halos stay legible at the scale of a phone screen.
   const points = [];
-  for (let j = 1; j < 16; j++) {
+  for (let j = 1; j < 13; j++) {
     const a = (j * PI) / 32,
       count = Math.round(cos(a) * 30);
     for (let i = 0; i < count; i++) {
       const t = ((i + j * 0.5) * tau) / count;
-      points.push(10.05 * sin(t) * cos(a), 10.95 + 10.05 * sin(a), 10.05 * cos(t) * cos(a));
+      points.push(11.04 * sin(t) * cos(a), 10.95 + 10.72 * sin(a), 11.04 * cos(t) * cos(a));
     }
   }
   const beacons = new T.Points(
@@ -186,12 +200,12 @@ export function planetarium(scene, park) {
       blending: T.AdditiveBlending,
       transparent: true,
       depthWrite: false,
-      vertexShader: `uniform float energy;varying float y;void main(){vec4 v=modelViewMatrix*vec4(position,1.);
-        gl_Position=projectionMatrix*v;gl_PointSize=clamp((305.+energy*265.)/-v.z,3.,28.);y=position.y;}`,
-      fragmentShader: `uniform float time,energy;varying float y;void main(){
+      vertexShader: `uniform float energy,night;varying float y;void main(){vec4 v=modelViewMatrix*vec4(position,1.);
+        gl_Position=projectionMatrix*v;gl_PointSize=clamp((370.+night*235.+energy*265.)/-v.z,3.,28.);y=position.y;}`,
+      fragmentShader: `uniform float time,energy,night;varying float y;void main(){
         float r=length(gl_PointCoord-.5);
         float power=exp(-r*9.)+.77*(1.-smoothstep(.05,.12,r));
-        gl_FragColor=vec4(mix(vec3(1.,.24,.04),vec3(.13,.55,1.),energy),power*(.9+.4*sin(4.*time-y*1.4)));
+        gl_FragColor=vec4(mix(vec3(1.,.73,.38),vec3(.19,.57,1.),max(night,energy)),power*(.34+2.4*night+energy+.23*sin(4.*time-y*1.4)));
       }`,
     }),
   );
@@ -215,9 +229,9 @@ export function planetarium(scene, park) {
     const a = (tau * i) / 96,
       x = sin(a),
       z = cos(a);
-    panes.box('metal', ivory, x * 14.86, 8.34, z * 14.86, 0.085, 4.73, 0.14, 0, a);
-    panes.box('glass', 0x80afcc, x * 14.87, 8.34, z * 14.87, 0.96, 4.65, 0.026, 0, a);
-    for (const y of [6.16, 9.74, 10.53])
+
+    panes.box('glass', i % 11 < 4 ? 0x547784 : 0x9cc1c4, x * 14.87, 8.34, z * 14.87, 0.96, 4.65, 0.026, 0, a);
+    for (const y of [6.16, 10.53])
       panes.box('metal', steel, x * 14.84, y, z * 14.84, 1.01, 0.103, 0.15, 0, a);
     if (i % 4 === 0) {
       b.put('rod', 'lit', 0xffda98, 13 * x, 10.62, 13 * z, 0.34, 0.08, 0.34);
@@ -238,12 +252,8 @@ export function planetarium(scene, park) {
       }
     }
   }
-  for (const s of sides) {
-    b.beam('plain', ivory, [s * 2.93, 3.62, 7], [s * 8, 5.76, 12], 0.45, 'block');
-    b.box('metal', steel, s * 2, 1.68, 6.94, 0.18, 3.32, 0.21);
-    b.box('plain', ivory, s * 1.95, 0.69, 6.2, 0.24, 1.4, 1.45);
-  }
-  sign(ship, 'PLANETARIO  GALILEO  GALILEI', 0, 3.22, 7.22, 5.48, 0.56);
+  exterior(ship, b, panes, uniforms);
+  sign(ship, 'PLANETARIO  GALILEO  GALILEI', 0, 2.67, 7.17, 4.32, 0.401);
   sign(ship, 'SALA   •   CRUZ DEL SUR', 0, 9.82, 9.13, 5.7, 0.63);
   // Three load-bearing arches and the glowing sockets hidden under their feet.
   const illumination = new T.PointLight(0xffbe7e, 30, 17);
@@ -271,26 +281,10 @@ export function planetarium(scene, park) {
     const a = ((j + 0.5) * tau) / 3,
       x = sin(a),
       z = cos(a);
-    const at = (t) => [x * (6 + 14 * t), 5.62 - 5.48 * t * t, z * (6 + 14 * t)];
-    for (let i = 0; i < 18; i++) b.beam('plain', ivory, at(i / 18), at((i + 1) / 18), 1.25, 'block');
     b.put('rod', 'metal', steel, x * 20, -0.34, z * 20, 2.33, 0.85, 2.33);
   }
   const bridge = builder(scene, m);
-  bridge.box('plain', ivory, 0, -0.13, 14.27, 5, 0.31, 14.82);
-  for (const s of sides) {
-    bridge.box('metal', steel, s * 2.39, 0.94, 14.29, 0.074, 0.073, 14.76);
-    for (let i = 0; i < 12; i++) {
-      bridge.put('pin', 'metal', steel, s * 2.39, 0.47, 7.14 + i * 1.29, 0.05, 0.94, 0.05);
-      bridge.put('pin', 'lit', gold, s * 2.39, 0.96, 7.14 + i * 1.29, 0.13, 0.09, 0.13);
-    }
-  }
-  bridge.put('pin', 'metal', steel, -5.56, 4.9, 23, 0.096, 9.8, 0.096);
-  for (let j = 0; j < 3; j++)
-    bridge.box('plain', j === 1 ? 0xfffaf1 : 0x63b8ed, -6.98, 9.27 - j * 0.55, 23, 2.81, 0.55, 0.035);
-  bridge.put('ball', 'lit', gold, -6.97, 8.72, 23.04, 0.37, 0.37, 0.05);
-  bridge.put('ball', 'plain', 0x968d85, -4, 1.12, 23, 2.2, 2.2, 2.2);
-  for (let i = 0; i < 3; i++)
-    bridge.put('ring', 'metal', ivory, 4, 1.24, 23, 2.2, 0.58, 2.2, i * 0.77, 0.3, 0.51);
+  plaza(scene, bridge, uniforms);
   bridge.flush();
   panes.flush();
   b.flush();
@@ -381,14 +375,7 @@ export function planetarium(scene, park) {
     [0.94, 0.42],
   ]) {
     mesh(cross, new T.SphereGeometry(0.134, 12, 8), new T.MeshBasicMaterial({ color: 0xb7efff }), x, y, 0);
-    mesh(
-      target,
-      new T.TorusGeometry(0.225, 0.025, 6, 28),
-      new T.MeshBasicMaterial({ color: gold }),
-      x,
-      y,
-      0,
-    );
+    mesh(target, new T.TorusGeometry(0.225, 0.025, 6, 28), new T.MeshBasicMaterial({ color: gold }), x, y, 0);
   }
   const lab = group(ship, 0, -10, -5.7);
   floor(lab, 0, 3.72, 11.4, uniforms, true);

@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { flightDetail } from './landscape.js';
 import { loadPark, parkScene } from './palermo.js';
+import { plazaObstacles } from './planetarioPlaza.js';
 import { planetarium } from './galileo.js';
 import { ignition } from './ignition.js';
 import { silk, hangar } from './silk.js';
@@ -309,9 +310,9 @@ function chapter(assets, { w, player, uniforms, camera, audio, mobile, controls,
   }
   function obstacles() {
     for (const [x, z, k, s] of park.trees) pushAway(x, z, (k === 3 ? 1.53 : 0.61) * s);
+    plazaObstacles(p, pushAway);
     for (const s of [-1, 1]) {
-      pushAway(4 * s, 23, 1.49);
-      for (let j = 0; j < 6; j++) pushAway(s * 7, clamp(p.z, 30.5 + j * 11, 33.5 + j * 11), 0.68);
+      for (let j = 1; j < 6; j++) pushAway(s * 7, clamp(p.z, 30.5 + j * 11, 33.5 + j * 11), 0.68);
     }
   }
   function bounds(old) {
