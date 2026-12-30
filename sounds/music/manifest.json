@@ -2232,6 +2232,86 @@
    ],
    "score": "scores/mars-shooter/leviathan.json",
    "rendered": "2026-12-15T16:20:54"
+  },
+  "biblioteca/ascension": {
+   "title": "La gravedad de los libros",
+   "game": "biblioteca",
+   "about": "The Biblioteca breaks free of its foundations. A phrase from the reading room slips into a pulse of light, then the whole sky opens. A wordless choir sings sustained ah chords above horns, running strings and glass.",
+   "tags": [],
+   "files": {
+    "base": "biblioteca/ascension.mp3"
+   },
+   "loop": null,
+   "body": null,
+   "duration": 32.766,
+   "bpm": 126.0,
+   "key": "D minor",
+   "barSeconds": 1.904762,
+   "lufs": -15.0,
+   "bytes": 557699,
+   "sections": [
+    [
+     "Reactor",
+     0.0
+    ],
+    [
+     "Fractura",
+     7.619
+    ],
+    [
+     "Despegue",
+     15.238
+    ]
+   ],
+   "score": "scores/biblioteca/ascension.json",
+   "rendered": "2026-12-29T07:45:45"
+  },
+  "biblioteca/marginalia": {
+   "title": "Marginalia",
+   "game": "biblioteca",
+   "about": "A walk through the Biblioteca Nacional, from the jacarandas to the hidden catalogue. A question in three beats accumulates answers in the margins. Piano and clarinet exchange the tune over muted pizzicato, cello, harp and celesta.",
+   "tags": [],
+   "files": {
+    "base": "biblioteca/marginalia.mp3"
+   },
+   "loop": [
+    3.64,
+    95.947687
+   ],
+   "body": [
+    0.0,
+    92.307687
+   ],
+   "duration": 92.308,
+   "bpm": 78.0,
+   "key": "D dorian",
+   "barSeconds": 2.307692,
+   "lufs": -17.95,
+   "bytes": 1503335,
+   "sections": [
+    [
+     "Patio",
+     0.0
+    ],
+    [
+     "Fichero",
+     18.462
+    ],
+    [
+     "Entre l\u00edneas",
+     36.923
+    ],
+    [
+     "R\u00edo de la Plata",
+     55.385
+    ],
+    [
+     "Marginalia",
+     73.846
+    ]
+   ],
+   "score": "scores/biblioteca/marginalia.json",
+   "rendered": "2026-12-29T07:45:56"
   }
  }
 }

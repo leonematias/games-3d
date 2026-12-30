@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Biblioteca Nacional ship · Recoleta</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/games-3d/static/biblioteca/style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/games-3d/static/nuclear-tank-mobile/vendor/three.module.js",
+          "three/addons/loaders/GLTFLoader.js": "/games-3d/static/castle-siege/vendor/GLTFLoader.js",
+          "three/addons/geometries/RoundedBoxGeometry.js": "/games-3d/static/destructable-meshes/vendor/RoundedBoxGeometry.js",
+          "three/addons/utils/BufferGeometryUtils.js": "/games-3d/static/destructable-meshes/vendor/BufferGeometryUtils.js",
+          "https://unpkg.com/three@0.158.0/build/three.module.js": "/games-3d/static/nuclear-tank-mobile/vendor/three.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas aria-label="Biblioteca Nacional in Recoleta"></canvas>
+    <header><a href="/games-3d/#experiments">‹ Experiments</a><button id="audio">Sound on</button></header>
+    <main>
+      <div>
+        <small>Recoleta　 /　 Buenos Aires</small>
+        <h1>Biblioteca<br />Nacional</h1>
+        <div class="sub">Ship</div>
+        <button id="start" disabled>Loading plaza…</button>
+        <button id="ramp" hidden>Start at ramp</button>
+        <button id="palermo" hidden>II　 Fly to the Planetarium　↗</button>
+        <p id="hint"></p>
+      </div>
+    </main>
+    <aside hidden>
+      <small id="place"></small>
+      <div id="goal" role="status"></div>
+    </aside>
+    <div id="stick" aria-hidden="true" hidden><i></i></div>
+    <div id="bearing" hidden></div>
+    <div id="trim" role="group" aria-label="Hold to change altitude" hidden>
+      <button id="up" aria-label="Climb">＋</button><button id="down" aria-label="Descend">−</button>
+    </div>
+    <button id="orbit" hidden>Watch flight to orbit</button>
+    <button id="action" hidden></button>
+    <section hidden>
+      <small>Tierra　 /　 Argentina</small>
+      <h2>In orbit</h2>
+      <button id="continue">Fly to the Planetarium</button> <button id="replay">Replay launch</button>
+      <button id="reset">Return to plaza</button>
+    </section>
+    <script type="module" src="/games-3d/static/biblioteca/game.js"></script>
+  </body>
+</html>
