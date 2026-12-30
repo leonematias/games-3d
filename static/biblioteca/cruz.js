@@ -2,7 +2,7 @@ import * as T from 'three';
 import { flightDetail } from './landscape.js';
 import { loadPark, parkScene } from './palermo.js';
 import { plazaObstacles } from './planetarioPlaza.js';
-import { planetarium } from './galileo.js';
+import { planetarium, spiralProfile } from './galileo.js';
 import { ignition } from './ignition.js';
 import { silk, hangar } from './silk.js';
 import { tau } from './kit.js';
@@ -365,7 +365,8 @@ function chapter(assets, { w, player, uniforms, camera, audio, mobile, controls,
       const t = climbed * tau * turns * sign;
       const u = lerp(origin === 0 ? 0 : origin === 6 ? 1 : -2, destination === 6 ? 1 : -2, climbed);
       const y = u * (u < 0 ? 5 : 6);
-      p.set(2.7 * sin(t), y + gal.ship.position.y + 0.085, 2.7 * cos(t));
+      const { center, radius } = spiralProfile(y);
+      p.set(radius * sin(t), y + gal.ship.position.y + 0.085, center + radius * cos(t));
       controls.yaw = t - sign * PI * 0.5;
       if (climbed === 1 || (!climbed && step < 0)) {
         const level = climbed === 1 ? destination : origin;

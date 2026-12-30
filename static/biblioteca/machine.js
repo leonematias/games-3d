@@ -8,8 +8,10 @@ const copper = 0xc0763e,
   amber = 0xffbd63;
 export function machinery(lab, m, uniforms) {
   const b = builder(lab, m);
-  function torus(r, thick, y, mat) {
-    const obj = new T.Mesh(new T.TorusGeometry(r, thick, 12, 84).rotateX(-PI / 2), mat);
+  function torus(r, thick, y, mat, gap = 0) {
+    const geometry = new T.TorusGeometry(r, thick, 12, 84, tau - 2 * gap);
+    if (gap) geometry.rotateZ(-PI / 2 + gap);
+    const obj = new T.Mesh(geometry.rotateX(-PI / 2), mat);
     obj.position.y = y;
     lab.add(obj);
     return obj;
@@ -63,9 +65,11 @@ export function machinery(lab, m, uniforms) {
   b.put('rod', 'plain', 0x173a53, 0, -0.26, 0, 7.6, 0.44, 7.6);
   b.put('rod', 'metal', iron, 0, -0.58, 0, 22.8, 0.62, 22.8);
   // Recessed skylights, steam pipes and individually plated service walkway.
-  for (let j = 0; j < 4; j++) torus(6.8 + j * 0.36, 0.115, 8.8 - j * 0.24, j % 2 ? graphite : pipe);
+  // Leave the sector facing the stairwell (+Z) open for the descending flight.
+  for (let j = 0; j < 4; j++) torus(6.8 + j * 0.36, 0.115, 8.8 - j * 0.24, j % 2 ? graphite : pipe, 0.71);
   for (let i = 0; i < 18; i++) {
     const a = (tau * i) / 18;
+    if (cos(a) > 0.74) continue;
     b.beam('metal', iron, [2 * sin(a), 9.36, 2 * cos(a)], [11 * sin(a), 9.36, 11 * cos(a)], 0.35, 'block');
     b.put('rod', 'lit', 0xffe6b7, 7.78 * sin(a), 9.22, 7.78 * cos(a), 0.6, 0.23, 0.6);
     if (i % 3 === 0) {

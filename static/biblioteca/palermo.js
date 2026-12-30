@@ -252,16 +252,19 @@ export function parkScene(scene, w, assets) {
       gl_FragColor=vec4(c,1.);
     }`,
   });
-  for (const [x, z, rx, rz] of [
-    [0, 0, 21.6, 21.6],
-    [62, 47, 36.1, 54.1],
-  ]) {
-    const pool = new T.Mesh(new T.CircleGeometry(1, 96).rotateX(-Math.PI / 2), water);
+  const disc = new T.CircleGeometry(1, 96).rotateX(-Math.PI / 2);
+  // Keep water outside the lobby and its open stairwell until the dome lifts.
+  const moat = new T.RingGeometry(6.9 / 21.6, 1, 96).rotateX(-Math.PI / 2);
+  function makePool(geometry, x, z, rx, rz) {
+    const pool = new T.Mesh(geometry, water);
     pool.position.set(x, -0.06, z);
     pool.scale.set(rx, 1, rz);
     pool.renderOrder = 3;
     scene.add(pool);
+    return pool;
   }
+  const launchPool = makePool(moat, 0, 0, 21.6, 21.6);
+  makePool(disc, 62, 47, 36.1, 54.1);
   const m = {
     needles: new T.MeshLambertMaterial({ map: texture('leaf'), alphaTest: 0.46, side: T.DoubleSide }),
     plain: new T.MeshPhongMaterial({ shininess: 22, specular: 0x302820 }),
@@ -389,6 +392,7 @@ export function parkScene(scene, w, assets) {
       time.value += dt;
       night.value = dark;
       uniforms.lift.value = dome.y;
+      launchPool.geometry = dome.y > 0 ? disc : moat;
       uniforms.domePos.value.copy(dome);
       depart();
       drive(camera, time.value);

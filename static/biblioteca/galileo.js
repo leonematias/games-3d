@@ -31,34 +31,48 @@ function floor(parent, y, inner, outer, uniforms, lab = false) {
   });
   return mesh(parent, new T.RingGeometry(inner, outer, 96).rotateX(-PI / 2), mat, 0, y, 0);
 }
+// Below the hatch the staircase curls away from the reactor. The walker,
+// treads and handrails must all follow the same curve in both directions.
+export function spiralProfile(y) {
+  const bend = T.MathUtils.smoothstep(-y, 2, 5);
+  return { center: 1.63 * bend, radius: 2.7 - 0.78 * bend, halfWidth: 1.025 - 0.28 * bend };
+}
 function helix(parent, m, from, to, turns) {
   const b = builder(parent, m),
-    steps = turns * 44;
+    steps = turns * 44,
+    rise = (to - from) / steps;
   for (let i = 0; i < steps; i++) {
     const a = (i * tau) / 44,
-      y = from + ((to - from) * i) / steps;
-    b.box('plain', 0xb9ae98, 2.7 * sin(a), y - 0.11, 2.7 * cos(a), 0.59, 0.22, 2.18, 0, a);
+      y = from + rise * i,
+      { center, radius, halfWidth } = spiralProfile(y),
+      next = spiralProfile(y + rise),
+      x = radius * sin(a),
+      z = center + radius * cos(a);
+    b.box('plain', 0xb9ae98, x, y - 0.11, z, 0.22 * radius, 0.22, 2 * halfWidth + 0.13, 0, a);
     b.box(
       'metal',
       gold,
-      2.7 * sin(a + 0.063),
+      radius * sin(a + 0.063),
       y + 0.005,
-      2.7 * cos(a + 0.063),
+      center + radius * cos(a + 0.063),
       0.025,
       0.014,
-      2.09,
+      2 * halfWidth + 0.04,
       0,
       a + 0.063,
     );
-    for (const r of [1.67, 3.72]) {
-      if (r > 3 && (i < 4 || i > steps - 5)) continue;
-      if (!(i % 2)) b.put('pin', 'metal', steel, r * sin(a), y + 0.48, r * cos(a), 0.041, 1, 0.041);
-      const a2 = a + tau / 44;
+    for (const side of sides) {
+      if (side === 1 && (i < 4 || i > steps - 5)) continue;
+      const r = radius + side * halfWidth,
+        r2 = next.radius + side * next.halfWidth,
+        a2 = a + tau / 44,
+        start = [r * sin(a), y + 1, center + r * cos(a)];
+      if (!(i % 2)) b.put('pin', 'metal', steel, start[0], y + 0.48, start[2], 0.041, 1, 0.041);
       b.beam(
         'metal',
         0xd7b775,
-        [r * sin(a), y + 1, r * cos(a)],
-        [r * sin(a2), y + 1 + (to - from) / steps, r * cos(a2)],
+        start,
+        [r2 * sin(a2), y + 1 + rise, next.center + r2 * cos(a2)],
         0.069,
         'pin',
       );
@@ -379,14 +393,14 @@ export function planetarium(scene, park) {
   }
   const lab = group(ship, 0, -10, -5.7);
   floor(lab, 0, 3.72, 11.4, uniforms, true);
-  const lid = mesh(
-    lab,
-    new T.CircleGeometry(11.48, 80).rotateX(PI / 2),
-    new T.MeshPhongMaterial({ color: 0x212632 }),
-    0,
-    9.91,
-    0,
-  );
+  const ceiling = new T.Shape(),
+    shaft = new T.Path(),
+    lining = new T.MeshPhongMaterial({ color: 0x212632 });
+  ceiling.absarc(0, 0, 11.48, 0, tau, false);
+  shaft.absarc(0, -lab.position.z, 3.75, 0, tau, true);
+  ceiling.holes.push(shaft);
+  mesh(lab, new T.ShapeGeometry(ceiling, 48).rotateX(PI / 2), lining, 0, 9.91);
+  const lid = mesh(lab, new T.CircleGeometry(3.78, 96).rotateX(PI / 2), lining, 0, 9.92, -lab.position.z);
   const machine = machinery(lab, m, uniforms);
   return {
     ship,
