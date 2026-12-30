@@ -16,7 +16,7 @@ export async function prepare() {
   const assets = await loadPark();
   return (args) => chapter(assets, args);
 }
-function chapter(assets, { w, player, uniforms, camera, audio, mobile, controls, shadow }) {
+function chapter(assets, { w, player, motion, uniforms, camera, audio, mobile, controls, shadow }) {
   const scene = new T.Scene(),
     park = parkScene(scene, w, assets),
     gal = planetarium(scene, park),
@@ -46,7 +46,6 @@ function chapter(assets, { w, player, uniforms, camera, audio, mobile, controls,
     near = '',
     elapsed = 0,
     age = 0,
-    foot = 0,
     station = -1,
     panel = 0,
     pack = false,
@@ -271,7 +270,7 @@ function chapter(assets, { w, player, uniforms, camera, audio, mobile, controls,
       p.lerp(before, 1 - k);
     }
     body.rotation.y = PI + yaw + x * 0.38;
-    player.animate('idle', dt);
+    motion.move(player, dt, 0, 0);
     parachute(inflate, x);
     const d = lerp(5.3, 10.6, inflate),
       a = clamp(controls.pitch + 0.466 * (1 - smooth(p.y, 5, 53)), -1.2, 0.1);
@@ -350,9 +349,16 @@ function chapter(assets, { w, player, uniforms, camera, audio, mobile, controls,
     }
   }
   function walk(dt, x, f, yaw) {
-    const old = p.clone(),
-      sprint = speedKey('ShiftLeft', 'ShiftRight') || controls.pad.length() > 0.82;
-    const speed = sprint ? (mode === 'park' ? 6.7 : 4.46) : 2.68;
+    const old = p.clone();
+    const spiral = mode === 'stairs';
+    const boarding = spiral && climbed === 0;
+    const speed = motion.speed(
+      dt,
+      speedKey('ShiftLeft', 'ShiftRight'),
+      controls.pad.length(),
+      mode === 'park' ? 6.7 : 4.46,
+      mode === 'park' ? 2.02 : 1.82,
+    );
     const v = new V(x * cos(yaw) - f * sin(yaw), 0, -x * sin(yaw) - f * cos(yaw))
       .clampLength(0, 1)
       .multiplyScalar(speed * dt);
@@ -385,16 +391,9 @@ function chapter(assets, { w, player, uniforms, camera, audio, mobile, controls,
         bounds(prior);
       }
     }
-    const distance = hypot(p.x - old.x, p.z - old.z);
-    if (distance > 0.0001) {
-      body.rotation.y += wrap(atan2(p.x - old.x, p.z - old.z) - body.rotation.y) * (1 - Math.exp(-dt * 16));
-      foot += distance;
-      if (foot > (sprint ? 1.35 : 0.86)) {
-        audio.step();
-        foot = 0;
-      }
-    }
-    player.animate(distance < 0.0001 ? 'idle' : sprint ? 'run' : 'walk', dt, false, distance);
+    // Switching levels places the player at the landing, not one long stride.
+    if (boarding || (spiral && mode !== 'stairs')) motion.move(player, dt, 0, 0);
+    else motion.move(player, dt, p.x - old.x, p.z - old.z, p.y - old.y, spiral);
     follow();
   }
   function follow() {

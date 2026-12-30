@@ -750,7 +750,7 @@ function hairstyle(head) {
 
 // In model space the captain faces +Z. The trailing shoulder follows the
 // leading hip, with a softer delay at the elbow. Preserve the rig's hand pose.
-function counterSwing(body) {
+function counterSwing(body, motion) {
   const bone = (name) => body.getObjectByName('mixamorig' + name);
   const axis = v(),
     q = new T.Quaternion(),
@@ -792,6 +792,13 @@ function counterSwing(body) {
     for (let i = 0; i < torso.length; i++) {
       const { joint, rest } = torso[i];
       joint.quaternion.copy(rest);
+      if (motion) {
+        const back = i < 3;
+        joint.rotateY(back ? motion.twist / 3 : motion.gaze / 2);
+        joint.rotateZ(back ? motion.roll / 3 : -motion.roll * 0.39);
+        joint.rotateX(back ? motion.lean / 3 : motion.nod / 2);
+        continue;
+      }
       const ratio = i < 3 ? 1 / 3 : -0.28;
       joint.rotateY(twist * ratio);
       joint.rotateZ(-roll * ratio);
@@ -799,23 +806,31 @@ function counterSwing(body) {
     }
     body.getWorldQuaternion(root).invert();
     for (const { sign, clavicle, rest, upper, lower, hand, wrist } of arms) {
-      const swing = -sign * Math.cos(t - 0.17);
+      const arm = sign > 0 ? motion?.left : motion?.right;
       clavicle.quaternion.copy(rest);
+      if (arm) clavicle.rotateY(sign * arm.shoulder);
       clavicle.getWorldQuaternion(frame).premultiply(root);
+      hand.quaternion.copy(wrist);
+      if (arm) {
+        upper(arm.swing, sign * arm.out);
+        lower(arm.elbow, sign * arm.inward);
+        hand.rotateY(sign * arm.wrist);
+        continue;
+      }
+      const swing = -sign * Math.cos(t - 0.17);
       upper((run ? -0.41 : -0.133) + (run ? 0.74 : 0.407) * swing, sign * (run ? 0.27 : 0.233));
       lower(
         (run ? 1.07 : 0.24) - (run ? 0.84 : 0.51) * sign * Math.cos(t - 0.34),
         sign * (run ? -0.12 - 0.15 * swing : -0.019),
       );
-      hand.quaternion.copy(wrist);
       hand.rotateY(sign * (run ? 0.41 : 0.11));
     }
   };
 }
 
-export async function captain(wardrobe = null) {
+export async function captain(wardrobe = null, motion = null) {
   const [actor, map] = await Promise.all([
-    createBody('hale', { outfit: 'flight', lod: 1, identity, brisk: true }),
+    createBody('hale', { outfit: 'flight', lod: 1, identity, brisk: true, makeGait: motion?.gait }),
     new T.TextureLoader().loadAsync(new URL('./captain-face.png', import.meta.url).href),
   ]);
   fitPortrait(actor, map);
@@ -835,7 +850,7 @@ export async function captain(wardrobe = null) {
     position: b.position.clone(),
   }));
   const model = body.children[0],
-    swing = counterSwing(body);
+    swing = counterSwing(body, motion);
   const walkStep = actor.stepLength * body.scale.x,
     runStep = actor.runLength * body.scale.x;
   let phase = 0;
@@ -852,6 +867,8 @@ export async function captain(wardrobe = null) {
     walkStep,
     runStep,
     animate(clip, dt, suit, travelled) {
+      // A continuous gait already blends walk and run around the planted foot.
+      if (motion && (last === 'walk' || last === 'run') && (clip === 'walk' || clip === 'run')) last = clip;
       if (clip !== last) {
         if (last !== 'walk' && last !== 'run') phase = 0;
         time = 0;
@@ -870,7 +887,7 @@ export async function captain(wardrobe = null) {
         // One phase clock across walk/run transitions, driven by distance
         // actually covered, including partial steps at corners and walls.
         const distance = travelled ?? dt * (run ? 4.35 : 1.8);
-        phase = (phase + distance / (2 * (run ? runStep : walkStep))) % 1;
+        phase = motion ? motion.phase : (phase + distance / (2 * (run ? runStep : walkStep))) % 1;
         actor.update(clip, phase * actor.clips.get(clip).duration);
         swing(phase, run);
       } else actor.update(speaking ? 'idle' : clip, time);

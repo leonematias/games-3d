@@ -1,6 +1,7 @@
 import { galleryHeight, onGallery } from './reading.js';
 import * as T from 'three';
 import { captain } from '../solar-system/long-night/captain.js';
+import { locomotion } from './stride.js';
 import { fieldClothes } from './wardrobe.js';
 import { lighting, pipeline } from './light.js';
 import { world } from './world.js';
@@ -113,7 +114,8 @@ async function run() {
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' });
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(59, 1, 0.055, 850);
-  const [{ uniforms, shader }, player] = await Promise.all([lighting(scene), captain(fieldClothes)]);
+  const motion = locomotion(audio);
+  const [{ uniforms, shader }, player] = await Promise.all([lighting(scene), captain(fieldClothes, motion)]);
   const w = await world(scene, shader);
   const keyHeight = w.key.position.y;
   const draw = pipeline(renderer, scene, camera, mobile, uniforms),
@@ -135,7 +137,6 @@ async function run() {
     slide = 0,
     near = '',
     tick = 0,
-    steps = 0,
     birds = 1;
   let pixels = mobile ? 630000 : 1700000,
     frames = 0,
@@ -212,6 +213,7 @@ async function run() {
       mission = build({
         w,
         player,
+        motion,
         uniforms,
         camera,
         audio,
@@ -356,7 +358,7 @@ async function run() {
       0,
       pad.y + down('KeyS', 'ArrowDown') - down('KeyW', 'ArrowUp'),
     );
-    const speed = down('ShiftLeft', 'ShiftRight') ? 4.65 : pad.length() > 0.84 ? 3.95 : 2.14;
+    const speed = motion.speed(dt, down('ShiftLeft', 'ShiftRight'), pad.length(), pad.length() ? 3.95 : 4.65);
     v.clampLength(0, 1)
       .applyAxisAngle(new V(0, 1, 0), yaw)
       .multiplyScalar(dt * speed);
@@ -374,17 +376,7 @@ async function run() {
     }
     if (!top) p.y = elevation(p.x, p.z) + 0.01;
     else p.y = floor + (gallery ? galleryHeight(p.x, p.z) : 0);
-    const distance = old.distanceTo(p);
-    if (distance > 0.0001) {
-      const a = Math.atan2(p.x - old.x, p.z - old.z) - player.body.rotation.y;
-      player.body.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * (1 - Math.exp(-dt * 17));
-      steps += distance;
-      if (steps > (speed > 3 ? 1.37 : 0.83)) {
-        audio.step();
-        steps = 0;
-      }
-    }
-    player.animate(distance > 0.0001 ? (speed > 3 ? 'run' : 'walk') : 'idle', dt, false, distance);
+    motion.move(player, dt, p.x - old.x, p.z - old.z, p.y - old.y);
     const inside = top || inLobby();
     if (!manual) {
       const approach = Math.max(
@@ -460,7 +452,7 @@ async function run() {
     p.x = lerp(p.x, liftX, Math.min(dt * 9, 1));
     p.z = lerp(p.z, -0.44, Math.min(dt * 9, 1));
     p.y = w.lift.position.y = floor * (top ? 1 - smooth(t, 0.7, 4.5) : smooth(t, 0.7, 4.5));
-    player.animate('idle', dt);
+    motion.move(player, dt, 0, 0);
     player.root.visible = true;
     camera.position.set(liftX, p.y + 1.66, 1.92);
     camera.lookAt(liftX, p.y + 1.31, -2);

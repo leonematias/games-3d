@@ -283,7 +283,14 @@ function tailor(model, id, face, outfit, frames, close, table, openCollar) {
 
 export async function createBody(
   id,
-  { outfit = 'fitted', lod = 1, openCollar = false, identity = faces[id], brisk = false } = {},
+  {
+    outfit = 'fitted',
+    lod = 1,
+    openCollar = false,
+    identity = faces[id],
+    brisk = false,
+    makeGait = gait,
+  } = {},
 ) {
   const b = bodies[id],
     face = identity;
@@ -353,7 +360,7 @@ export async function createBody(
   const stance = 2.8 - Math.max(0, b.mass) * 1.5;
   offset('LeftUpLeg', new T.Vector3(0, 0, 1), -stance);
   offset('RightUpLeg', new T.Vector3(0, 0, 1), stance);
-  const walk = gait(bone, b, brisk);
+  const walk = makeGait(bone, b, brisk);
   const floor = groundProbe(model.getObjectByName('sneakers_sole') ?? pieces.find(([m]) => m.material.vertexColors)[0]);
   const v = new T.Vector3();
   const arms = [];

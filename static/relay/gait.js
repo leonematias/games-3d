@@ -11,7 +11,7 @@ function hermite(a, b, da, db, t) {
   return a + (b - a) * t * t * (3 - 2 * t) + t * (1 - t) * ((1 - t) * da - t * db);
 }
 
-function leg(bone, side) {
+export function leg(bone, side) {
   const thigh = bone(side + 'UpLeg'),
     shin = bone(side + 'Leg'),
     foot = bone(side + 'Foot'),
@@ -37,7 +37,6 @@ function leg(bone, side) {
   const sign = side === 'Left' ? 1 : -1;
   let pitch, roll, clearance;
   function place(phase, hips, length, stride, spread, running, brisk) {
-    hip.copy(thigh.position).applyQuaternion(hips.quaternion).add(hips.position);
     const p = phase,
       stance = brisk ? 0.533 : 0.6,
       swing = max(0, (p - stance) / (1 - stance));
@@ -81,11 +80,23 @@ function leg(bone, side) {
     const toeLength = length * 0.16;
     const rise =
       pitch > 0 ? toeLength * sin(pitch) + length * 0.084 * sin(pitch - roll) : -length * 0.067 * sin(pitch);
-    target.set(
+    return plant(
+      hips,
       sign * (spread + length * 0.02 * sin(Math.PI * swing) ** 2),
       sole * cos(pitch) + rise + clearance,
       z + length * 0.027 + toeLength * (1 - cos(pitch)) - sole * sin(pitch),
+      pitch,
+      roll,
+      clearance,
     );
+  }
+  // Custom strides can supply an ankle target in the same model-space metres.
+  function plant(hips, x, y, z, angle, toeBend, lift) {
+    hip.copy(thigh.position).applyQuaternion(hips.quaternion).add(hips.position);
+    target.set(x, y, z);
+    pitch = angle;
+    roll = toeBend;
+    clearance = lift;
     // Constrain pelvis height before solving either leg, keeping a soft knee.
     const dx = target.x - hip.x,
       dz = target.z - hip.z;
@@ -130,6 +141,7 @@ function leg(bone, side) {
   }
   return {
     place,
+    plant,
     solve,
     correct,
     length: upper + lower,
