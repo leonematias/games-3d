@@ -1,4 +1,4 @@
-import { readingRoom } from './reading.js';
+import { lastTable, readingRoom } from './reading.js';
 import { reactorRoom } from './reactor.js';
 import * as T from 'three';
 import { builder, group, random, sides, sign, floor, liftX } from './kit.js';
@@ -86,7 +86,7 @@ export function rooms(ship, m, ground, upper, gallery, bake) {
   l.box('metal', iron, 0, 2.2, -2.27, 4, 4.4, 0.15);
   sign(lobby, 'ASCENSOR   ↑   6', 0, 3.76, 2.3, 3.5, 0.65);
   l.flush();
-  const key = group(lobby, -4.1, 1.47, 1.75),
+  const key = group(hall, lastTable.x + 1, lastTable.y + 1.38, lastTable.z),
     k = builder(key, m);
   k.put('ring', 'lit', 0xffcc52, 0, 0.11, 0, 0.27, 0.56, 0.27, Math.PI / 2);
   k.box('lit', 0xffca47, 0, -0.126, 0, 0.052, 0.27, 0.05);

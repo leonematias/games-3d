@@ -8,6 +8,9 @@ const foot = -7,
   rise = 3.12,
   mid = rise / 2;
 
+// The last study table is shared by the furnishings and the movable key.
+export const lastTable = { x: 15.25, y: rise, z: 8.42 };
+
 export function onGallery(wasAbove, fromX, x, z) {
   if (z <= -5.5 || z >= -3.5) return wasAbove;
   if (fromX < foot && x >= foot) return true;
@@ -204,7 +207,7 @@ function furnishings({ box, put }, wall, upper) {
     table(x, 8.42, 6, 0, false);
     table(x, 8.42, 6, rise, false);
   }
-  table(15.25, 8.42, 5, rise, false);
+  table(lastTable.x, lastTable.z, 5, lastTable.y, false);
   // Shelves wrap the concealed room. Render a full row of bindings per instance.
   for (const s of sides) {
     const x = -14 + s * 5.3;
@@ -295,6 +298,6 @@ export function readingRoom(hall, b, lower, upper) {
     if (x % 3 === 0) for (const z of [6.62, 10.38]) box('lit', 0xfff1ce, x + 0.2, 2.72, z, 0.12, 0.041, 2.87);
   }
   sign(hall, 'CONSULTAS', -13.6, 0.69, 10.77, 2.64, 0.41, '#5d2421');
-  sign(hall, 'ENTREPISO   ↑', -6.91, 2.61, -4.52, 2.55, 0.46, '#732827').rotation.y = -Math.PI / 2;
+  sign(hall, 'ENTREPISO 1   ↑', -6.91, 2.61, -4.52, 2.55, 0.46, '#732827').rotation.y = -Math.PI / 2;
   for (const z of [-5.61, -3.43]) box('metal', bronze, -6.89, 4.45, z, 0.032, 3.27, 0.032);
 }

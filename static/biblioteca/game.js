@@ -115,6 +115,7 @@ async function run() {
     camera = new T.PerspectiveCamera(59, 1, 0.055, 850);
   const [{ uniforms, shader }, player] = await Promise.all([lighting(scene), captain(fieldClothes)]);
   const w = await world(scene, shader);
+  const keyHeight = w.key.position.y;
   const draw = pipeline(renderer, scene, camera, mobile, uniforms),
     film = launch(scene, w, uniforms);
   const fill = new T.HemisphereLight(0xfff5eb, 0xffd4b5, 1.63);
@@ -285,53 +286,45 @@ async function run() {
           : lobby
             ? 'PB   /   Hall'
             : 'Recoleta   /   Buenos Aires';
-    let goal =
-      stage === 'ride'
-        ? top
-          ? 'Returning to the lobby'
-          : 'Going up to the reading room'
-        : top
-          ? open
-            ? 'Start fusion at the card catalogue'
-            : key
-              ? 'Use the brass key at Colecciones on the left'
-              : 'Find the brass key downstairs in the lobby'
-          : key
-            ? 'Take the elevator beside Devoluciones'
-            : lobby
-              ? 'Find the brass key at the returns desk'
-              : p.x > ramp.top
-                ? 'Follow the ramp up to the plaza'
-                : Math.abs(p.z) < 2.35 || p.z < -5.25
-                  ? 'Find the west entrance between the flags'
-                  : p.z < 5.25
-                    ? 'Enter through either side door'
-                    : 'Enter behind the left pillar';
-    if (gallery) {
-      goal =
-        p.z < 0 && p.x > -7
-          ? 'Reading gallery above · Colecciones below'
-          : 'Take the ramp down to the reading floor';
-    }
+    const onRamp = gallery && p.z < 0 && p.x > -7;
     near = '';
-    if (stage === 'walk' && !gallery) {
-      if (!top) {
-        if (lobby && !key && Math.hypot(p.x - liftX - w.key.position.x, p.z - w.key.position.z) < 2.12)
-          near = 'Take brass key';
-        if (Math.abs(p.x - liftX) < 1.65 && p.z < 1.75 && p.z > -2.2) {
-          near = 'Ride to floor 6';
-          if (!key) goal = 'Missing the key? Check Devoluciones.';
-        }
-      } else if (Math.abs(p.x - liftX) < 1.65 && p.z > -1.7 && p.z < 1.82) near = 'Return to lobby';
+    let goal;
+    if (stage === 'ride') {
+      goal = top ? 'Returning to the lobby' : 'Going up to the reading room';
+    } else if (gallery) {
+      if (key) goal = 'Follow the ramp down to Colecciones';
+      else if (onRamp) goal = 'Follow the ramp up to Entrepiso 1';
+      else goal = 'Search the reading tables for the brass key';
+      // The lower reading room shares this footprint. Only the gallery can reach the key.
+      if (!key && Math.hypot(p.x - w.key.position.x, p.z - w.key.position.z) < 2.6)
+        near = 'Take brass key';
+    } else if (top) {
+      goal = open
+        ? 'Start fusion at the card catalogue'
+        : key
+          ? 'Use the brass key at Colecciones'
+          : 'Take the ramp on the right to Entrepiso 1';
+      if (Math.abs(p.x - liftX) < 1.65 && p.z > -1.7 && p.z < 1.82) near = 'Return to lobby';
       else if (!open && Math.abs(p.x + 14) < 1.8 && p.z < -5.7 && p.z > -8) {
         if (key) near = 'Unlock bookcase';
-        else goal = 'Locked · Take the lift down to Devoluciones';
+        else goal = 'Locked · Find the brass key in Entrepiso 1';
       } else if (open && Math.abs(p.x + 14) < 2 && p.z < -10.3 && p.z > -13) near = 'Start fusion reactor';
+    } else {
+      goal = lobby
+        ? 'Take the elevator beside Devoluciones'
+        : p.x > ramp.top
+          ? 'Follow the ramp up to the plaza'
+          : Math.abs(p.z) < 2.35 || p.z < -5.25
+            ? 'Find the west entrance between the flags'
+            : p.z < 5.25
+              ? 'Enter through either side door'
+              : 'Enter behind the left pillar';
+      if (Math.abs(p.x - liftX) < 1.65 && p.z < 1.75 && p.z > -2.2) near = 'Ride to floor 6';
     }
     const put = (s, text) => {
       if ($(s).textContent !== text) $(s).textContent = text;
     };
-    put('#place', gallery ? (p.z < 0 && p.x > -7 ? '06   /   Rampa' : '06   /   Entrepiso') : place);
+    put('#place', gallery ? (onRamp ? '06   /   Rampa' : '06   /   Entrepiso 1') : place);
     put('#goal', goal);
     $('#orbit').hidden = near !== 'Start fusion reactor';
     action.hidden = !near;
@@ -487,7 +480,7 @@ async function run() {
       tick += dt;
       modeTime += dt;
       w.key.rotation.y = 0.83 * Math.sin(tick * 2);
-      w.key.position.y = 1.51 + 0.052 * Math.sin(tick * 3);
+      w.key.position.y = keyHeight + 0.052 * Math.sin(tick * 3);
       if (open) slide = Math.min(1, slide + dt / 1.65);
       w.door.position.x = 3.43 * smooth(slide, 0, 1);
       w.door.position.z = -8 + 0.59 * smooth(slide, 0, 0.22);
