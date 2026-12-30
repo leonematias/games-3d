@@ -1,0 +1,28 @@
+*{box-sizing:border-box}
+body{margin:0;background:#25160e;color:#fff5df;font:15px system-ui;overflow:hidden;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+button,a{border:1px solid #ffe9bc66;background:#1c1009aa;color:inherit;padding:11px 18px;font:inherit;cursor:pointer;text-decoration:none;backdrop-filter:blur(12px)}
+button:hover,a:hover,button:focus-visible,a:focus-visible{color:#2b1c12;background:#ffe6b6}
+#cover{position:fixed;inset:0;padding:0 7vw 8vh;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;background:linear-gradient(28deg,#100805ca,transparent 56%);pointer-events:none}
+[hidden]{display:none!important}
+small{font:600 10px system-ui;letter-spacing:.24em;color:#ffe7bf}
+h1{font:normal clamp(60px,9vw,145px)/1.15 Georgia,serif;letter-spacing:-.055em;margin:10px 0 24px}
+#enter{pointer-events:auto;border-color:#ffedcbba;font:20px Georgia,serif;padding:14px 34px}
+#enter:disabled{opacity:.69}
+#exit,#lights{position:fixed;z-index:3;top:max(16px,env(safe-area-inset-top));font-size:14px}
+#exit{left:max(16px,env(safe-area-inset-left))}
+#lights{right:max(16px,env(safe-area-inset-right))}
+aside{position:fixed;top:72px;right:max(16px,env(safe-area-inset-right));width:min(285px,92vw);max-height:calc(100dvh - 87px);overflow:auto;background:#1b110cef;border:1px solid #fbd7a542;padding:21px;z-index:4;backdrop-filter:blur(16px)}
+aside button{display:flex;align-items:center;justify-content:space-between;width:100%;border:none;border-bottom:1px solid #fbd7a52e;background:none;font-size:14px;padding:10px 6px}
+aside small{display:block;margin-bottom:8px}
+#switches{margin-bottom:21px}
+#switches button:after{content:'Off';opacity:.64;font-size:13px}
+#switches button[aria-pressed=true]:after{content:'On';opacity:1;color:#ffc572}
+#switches button:hover:after{color:inherit}
+#views{display:grid;grid-template-columns:1fr 1fr}
+#views button{justify-content:center;font-size:13px}
+#hint{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);width:max-content;max-width:94vw;text-align:center;font:14px system-ui;text-shadow:0 1px 4px #000;background:#180d07a3;padding:10px 18px;border-radius:26px;pointer-events:none;transition:opacity .6s}
+#pad{position:fixed;left:25px;bottom:26px;pointer-events:none;display:none;align-items:center;justify-content:center;width:94px;height:94px;border-radius:50%;background:#26190548;border:1px solid #fceccd88}
+#pad i{width:36px;height:36px;background:#fff2d290;border-radius:50%}
+.touch #pad{display:flex}
+.touch #hint{bottom:136px}

@@ -103,9 +103,10 @@
     }
     @media (max-width: 400px) {
       .menu-tabs { display: grid; grid-template-columns: repeat(2, 1fr); width: 100%; }
+      .menu-tab:nth-child(3):last-child { grid-column: 1 / -1; }
     }
-    #experimentsPanel { max-width: 860px; }
-    @media (max-width: 400px) { .menu-tab:last-child { grid-column: 1 / -1; } }
+    #experimentsPanel:has(> section:only-child) { max-width: 420px; }
+    #experimentsPanel:has(> section:nth-child(2):last-child) { max-width: 860px; }
     .games[hidden] { display: none; }
     .game {
       position: relative;
@@ -226,6 +227,7 @@
     .mars .primary { background: var(--mars); box-shadow: 0 12px 30px rgba(251, 146, 60, 0.3); }
     .voyager .primary { background: var(--voyager); box-shadow: 0 12px 30px rgba(52, 211, 153, 0.3); }
     .dino .primary { background: var(--dino); box-shadow: 0 12px 30px rgba(198, 232, 106, 0.3); }
+    .dino .actions .secondary { color:#daf096; border-color:#90ac575c; }
     .descap-hero { background: #4a5332; }
     .descap .primary { background: var(--descap); box-shadow: 0 12px 30px rgba(142, 163, 106, 0.3); }
     .explorer .primary { background: var(--explorer); box-shadow: 0 12px 30px rgba(210, 161, 90, 0.32); }
@@ -395,6 +397,7 @@
         </div>
       </div>
     </section>
+
 
 
 
@@ -580,6 +583,27 @@
     </section>
     </div>
     <div class="games" id="experimentsPanel" role="tabpanel" aria-labelledby="tabExperiments" hidden>
+    <section class="game voyager" aria-labelledby="midnightRainTitle">
+      <div class="hero"><img src="/games-3d/static/images/midnight-rain.jpg" alt="Neon ripples across wet cobbles beside a café in San Telmo"><span class="tag">Night lighting</span><h2 id="midnightRainTitle">Midnight Rain</h2></div>
+      <div class="body"><p>Follow a taxi through a storm in Buenos Aires. Step inside the café and compare warm lamplight with neon reflected in the rain.</p>
+        <div class="controls">Left thumb to walk · Drag right to look<br><kbd>WASD</kbd> walk · <kbd>I</kbd> inspect lighting</div>
+        <div class="actions"><a class="primary wide" href="/games-3d/midnight-rain/">Walk the street</a></div>
+      </div>
+    </section>
+    <section class="game medieval" aria-labelledby="observatoryTitle">
+      <div class="hero"><img src="/games-3d/static/images/observatory.jpg" alt="Brass telescope and an observatory dome against the Andes at sunset"><span class="tag">Day and night</span><h2 id="observatoryTitle">The Observatory</h2></div>
+      <div class="body"><p>Watch a day pass high in the Andes. Move the sun around the dome and follow the telescope’s shadow into moonlight.</p>
+        <div class="controls">Drag the clock · Play to speed up time<br><kbd>WASD</kbd> walk · <kbd>I</kbd> inspect lighting</div>
+        <div class="actions"><a class="primary wide" href="/games-3d/observatory/">Explore the ridge</a></div>
+      </div>
+    </section>
+    <section class="game medieval" aria-labelledby="afterglowTitle">
+      <div class="hero"><img src="/games-3d/static/images/afterglow.jpg" alt="Low sunlight through walnut blinds casts stripes over a cream sofa and Persian rug"><span class="tag">Indoor lighting</span><h2 id="afterglowTitle">Afterglow</h2></div>
+      <div class="body"><p>Walk through a house at sunset. Raise the blinds, dim the lamps and sweep a beam of light across the study.</p>
+        <div class="controls">Left thumb to walk · Drag right to look<br><kbd>WASD</kbd> walk · <kbd>L</kbd> lighting · <kbd>F</kbd> hand lamp</div>
+        <div class="actions"><a class="primary wide" href="/games-3d/afterglow/">Enter the house</a></div>
+      </div>
+    </section>
     <section class="game voyager" aria-labelledby="rainforestTitle">
       <div class="hero"><img src="/games-3d/static/images/rainforest.jpg" alt="A crested dinosaur grazing across a sunlit forest pool"><span class="tag">Nature walk</span><h2 id="rainforestTitle">Rainforest</h2></div>
       <div class="body"><p>Follow dinosaur calls through the rainforest. Find four peaceful species and record your sightings in a field guide.</p>

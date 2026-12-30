@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {inspector} from '../lighting/inspector.js';
 import {guide} from './guide.js';
 import {wildlife} from './wildlife.js';
 import {boundary} from './habitats.js';
@@ -52,7 +53,7 @@ let move,look,yaw=.133,pitch=-.11;
 function reset(){
   move=look=null;stick.hidden=true;keys.clear();pad.set(0,0);
 }
-function controls(journal){
+function controls(journal,tool){
   if(mobile)document.querySelector('#hint span').textContent='Left thumb to walk · Drag right to look';
   addEventListener('keydown',e=>{
     if(journal.keydown(e))return;
@@ -81,6 +82,7 @@ function controls(journal){
     canvas.setPointerCapture(e.pointerId);unlock();
   };
   canvas.onpointermove=e=>{
+    if(tool.locked)return;
     const p=move?.id===e.pointerId?move:look?.id===e.pointerId?look:null;
     if(!p)return;
     const dx=e.clientX-p.x,dy=e.clientY-p.y;
@@ -115,14 +117,24 @@ async function start(){
   const wake=pool(scene,renderer,forest);
   motes(scene,forest.uniforms);
   const animals=await wildlife(scene,forest);
-  const draw=rendererPass(renderer,camera,scene,forest.uniforms,mobile);
+  const targets=[],draw=rendererPass(renderer,camera,scene,forest.uniforms,mobile,targets);
+  const layers={labSun:'Direct sun',labSky:'Sky fill',labAO:'Occlusion',labGloss:'Highlights',labShafts:'Light shafts',
+    labBloom:'Bloom',labDetail:'Fine detail',labWater:'Reflections',labFog:'Distance fog'};
+  const config={mode:0,freeze:false,quality:'Auto',exposure:1};
+  for(const key in layers)config[key]=1;
+  const tool=inspector({renderer,scene,layers,config,targets,dock:'top:120px;',
+    modes:['Final','Sky access','Sun visibility','Sun map','Sky map'],
+    depth:{sun:forest.uniforms.sunMap.value,sky:forest.uniforms.skyMap.value}});
+  let quality;
   const maxPixels=mobile?900000:2200000;
   let pixels=mobile?640000:maxPixels;
   function resize(){
     const aspect=innerWidth/innerHeight;
     camera.aspect=aspect;camera.fov=aspect<1?78:63;
     camera.updateProjectionMatrix();
-    const scale=Math.min(devicePixelRatio,Math.sqrt(pixels/(innerWidth*innerHeight)));
+    quality=config.quality;
+    const budget=quality==='Auto'?pixels:quality==='Low'?430000:2000000;
+    const scale=Math.min(devicePixelRatio,Math.sqrt(budget/(innerWidth*innerHeight)));
     renderer.setSize(Math.round(innerWidth*scale),Math.round(innerHeight*scale),false);
   }
   resize();addEventListener('resize',resize);
@@ -145,40 +157,48 @@ async function start(){
   function frame(now){
     if(journal.paused(camera,render)){last=now;requestAnimationFrame(frame);return;}
     const elapsed=(now-last)*.001,dt=clamp(elapsed,0,.066);
-    last=now;clock+=dt;
-    yaw+=(down('ArrowRight')-down('ArrowLeft'))*1.48*dt;
-    axis.set(pad.x+down('KeyD')-down('KeyA'),pad.y+down('KeyS')+down('ArrowDown')-down('KeyW')-down('ArrowUp')).clampLength(0,1);
-    velocity.lerp(axis,1-Math.exp(-dt*14));
-    const speed=dt*(forest.footing(x,z)<0?1.22:1.82),c=Math.cos(yaw),s=Math.sin(yaw);
-    const u=clamp(x+(velocity.x*c-velocity.y*s)*speed,-boundary,boundary);
-    const v=clamp(z+(velocity.y*c+velocity.x*s)*speed,-boundary,boundary);
-    const ox=x,oz=z;
-    animals.update(clock,x,z,yaw,muted?null:sounds);
-    const visitor={x:u,z:v};
-    animals.separate(visitor);
-    slide(visitor);
-    const floor=forest.footing(x,z);
-    steps+=Math.hypot(ox-x,oz-z);
-    if(steps>.83){
-      steps-=.83;
-      if(floor<0){
-        wake.set(x,z,clock);
-        if(!muted)sounds?.ripple();
-      }else if(!muted)sounds?.step();
+    last=now;
+    if(quality!==config.quality)resize();
+    if(!config.freeze)clock+=dt;
+    for(const key in layers)forest.uniforms[key].value=config[key];
+    forest.uniforms.labMode.value=config.mode;
+    forest.uniforms.labExposure.value=config.exposure;
+    if(!tool.locked){
+      yaw+=(down('ArrowRight')-down('ArrowLeft'))*1.48*dt;
+      axis.set(pad.x+down('KeyD')-down('KeyA'),pad.y+down('KeyS')+down('ArrowDown')-down('KeyW')-down('ArrowUp')).clampLength(0,1);
+      velocity.lerp(axis,1-Math.exp(-dt*14));
+      const speed=dt*(forest.footing(x,z)<0?1.22:1.82),c=Math.cos(yaw),s=Math.sin(yaw);
+      const u=clamp(x+(velocity.x*c-velocity.y*s)*speed,-boundary,boundary);
+      const v=clamp(z+(velocity.y*c+velocity.x*s)*speed,-boundary,boundary);
+      const ox=x,oz=z;
+      if(!config.freeze)animals.update(clock,x,z,yaw,muted?null:sounds);
+      const visitor={x:u,z:v};
+      animals.separate(visitor);
+      slide(visitor);
+      const floor=forest.footing(x,z);
+      steps+=Math.hypot(ox-x,oz-z);
+      if(steps>.83){
+        steps-=.83;
+        if(floor<0){
+          wake.set(x,z,clock);
+          if(!muted)sounds?.ripple();
+        }else if(!muted)sounds?.step();
+      }
+      listen(dt,x,z,yaw);
+      y+=(floor+1.54-y)*(1-Math.exp(-10*dt));
+      camera.position.set(x,y+.018*Math.sin(steps*2*Math.PI/.83)*velocity.length(),z);
+      camera.rotation.set(pitch,-yaw,0,'YXZ');
+      camera.updateMatrixWorld();
     }
-    listen(dt,x,z,yaw);
-    y+=(floor+1.54-y)*(1-Math.exp(-10*dt));
-    camera.position.set(x,y+.018*Math.sin(steps*2*Math.PI/.83)*velocity.length(),z);
-    camera.rotation.set(pitch,-yaw,0,'YXZ');
-    camera.updateMatrixWorld();
     forest.uniforms.clock.value=clock;
     forest.plots.update(camera);
     journal.update(camera,yaw);
     render();
+    tool.end(now);
 
     // Ignore tab switches and one-off compile stalls. Recover more slowly
     // than we downscale to avoid resizing on alternating heavy/light views.
-    if(elapsed>0&&elapsed<.5&&clock>1){
+    if(!config.freeze&&quality==='Auto'&&elapsed>0&&elapsed<.5&&clock>1){
       frames++;windowTime+=elapsed;
       if(windowTime>1.4){
         const fps=frames/windowTime;
@@ -190,7 +210,7 @@ async function start(){
     }
     requestAnimationFrame(frame);
   }
-  controls(journal);
+  controls(journal,tool);
   frame(last);
   document.body.classList.add('ready');reveal();
   window.__rainforest=()=>({x,y,z,yaw,pitch,time:clock,width:canvas.width,height:canvas.height,

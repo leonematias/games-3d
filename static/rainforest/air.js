@@ -90,7 +90,7 @@ export function pool(scene,renderer,{uniforms,plots,ground}){
         vec3 col=textureCube(reflection,ref,.42).rgb;
         float fresnel=pow(1.-clamp(dot(n,eye),0.,1.),3.);
         float lit=lightAt(p,breeze(p));
-        vec3 c=mix(vec3(.045,.24,.216)+vec3(.06,.14,.09)*lit,col,.56+.42*fresnel);
+        vec3 c=mix(vec3(.045,.24,.216)+vec3(.06,.14,.09)*lit,col,labWater*(.56+.42*fresnel));
         c+=vec3(1.,.86,.48)*pow(max(0.,dot(d,sunDir())),350.)*lit;
         float rim=1.-smoothstep(.004,.028,abs(depth+.24*waves.x));
         c+=vec3(.53,.66,.51)*rim*(.15+.48*lit);
@@ -159,9 +159,10 @@ export function motes(scene,uniforms){
 
 // Scatter light only up to the first opaque surface. Both the depth and
 // the scattering buffer use standard WebGL2 formats on mobile.
-export function rendererPass(renderer,camera,scene,uniforms,mobile){
+export function rendererPass(renderer,camera,scene,uniforms,mobile,targets=[]){
   const world=new T.WebGLRenderTarget(1,1,{depthTexture:new T.DepthTexture(1,1),samples:mobile?0:4});
   const air=new T.WebGLRenderTarget(1,1,{depthBuffer:false});
+  targets.push(world,air);
   const pixel=new T.Vector2();
   const screen=new T.Camera(),plane=new T.PlaneGeometry(2,2);
   function pass(code){
@@ -220,9 +221,9 @@ export function rendererPass(renderer,camera,scene,uniforms,mobile){
         mistLight+=texture2D(mist,st+vec2(float(x),float(y))*pixel).rg;
       }
       vec2 a=mistLight/9.;
-      c+=vec3(1.,.827,.49)*(a.x+.085*a.y)*(1.-.81*c);
+      c+=vec3(1.,.827,.49)*(labMode==0.?a.x*labShafts+.085*a.y*labBloom:0.)*(1.-.81*c);
       vec2 lens=st-.5;
-      c*=1.045-.44*dot(lens,lens);
+      if(labMode==0.)c*=labExposure*(1.045-.44*dot(lens,lens));
       gl_FragColor=vec4(c,1.);
     }`);
   return (w,h)=>{

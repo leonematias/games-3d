@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Arcade lighting</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/games-3d/static/lighting/walk.css">
+<script type="importmap">{"imports":{"three":"/games-3d/static/nuclear-tank-mobile/vendor/three.module.js","three/addons/utils/BufferGeometryUtils.js":"/games-3d/static/destructable-meshes/vendor/BufferGeometryUtils.js"}}</script>
+</head>
+<body>
+<canvas></canvas>
+<a id="exit" href="/games-3d/#experiments">‹ &nbsp; Arcade</a>
+<section id="cover">
+  <small id="place"></small>
+  <h1></h1>
+  <button id="enter" disabled>Preparing light…</button>
+</section>
+<div id="hud" hidden>
+  <div id="views"></div>
+  <div id="events"></div>
+  <div id="hint">WASD to walk · Drag to look · I to inspect · H to hide</div>
+  <div id="stick" hidden><i></i></div>
+</div>
+<script type="module" src="/games-3d/static/lighting/walk.js"></script>
+</body></html>

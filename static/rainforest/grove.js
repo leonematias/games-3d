@@ -35,6 +35,9 @@ export async function jungle(scene,level,baking=false){
     t.colorSpace=T.SRGBColorSpace;
   }
   const uniforms={sunMap:{value:sun},skyMap:{value:ambient},span:{value:span},slope:{value:sunSlope},clock:{value:0}};
+  for(const key of ['labSun','labSky','labAO','labGloss','labShafts','labBloom','labDetail','labWater','labExposure','labFog'])
+    uniforms[key]={value:1};
+  uniforms.labMode={value:0};
   if(sun){
     sun.generateMipmaps=false;sun.minFilter=T.LinearFilter;
     for(const t of [mud,bark,roots])t.anisotropy=2;

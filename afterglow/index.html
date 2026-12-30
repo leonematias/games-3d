@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Afterglow · Indoor lighting</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/games-3d/static/afterglow/style.css">
+</head>
+<body>
+<canvas aria-label="First-person view inside Afterglow"></canvas>
+<a id="exit" href="/games-3d/#experiments">‹ &nbsp; Arcade</a>
+<section id="cover">
+  <small>INTERIOR &nbsp; / &nbsp; LIGHT STUDY</small>
+  <h1>Afterglow</h1>
+  <button id="enter" disabled>Preparing light…</button>
+</section>
+<div id="hud" hidden>
+  <button id="lights" aria-expanded="false" aria-controls="controls">☼ &nbsp; Lighting</button>
+  <aside id="controls" hidden>
+    <small>LIGHT SOURCES</small>
+    <div id="switches"></div>
+    <small>VIEWPOINTS</small>
+    <div id="views"></div>
+  </aside>
+  <div id="hint">WASD to walk &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; L for lighting &nbsp; · &nbsp; H to hide</div>
+  <div id="pad"><i></i></div>
+</div>
+<script type="module" src="/games-3d/static/afterglow/game.js"></script>
+</body>
+</html>

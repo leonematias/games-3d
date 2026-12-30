@@ -25,7 +25,7 @@ function dewMap(){
 }
 
 export const field=`
-  uniform float clock,span;
+  uniform float clock,span,labSun,labSky,labAO,labGloss,labShafts,labBloom,labDetail,labWater,labExposure,labFog,labMode;
   uniform vec2 slope;
   uniform sampler2D sunMap,skyMap;
   vec3 sunDir(){return normalize(vec3(slope.x,1.,slope.y));}
@@ -33,7 +33,7 @@ export const field=`
     vec2 uv=(p.xz-p.y*slope)/span+.5;
     float rigid=texture2D(sunMap,uv).g;
     float moving=texture2D(sunMap,uv+drift).b;
-    return smoothstep(-.12,.075,p.y+1.-26.*max(rigid,moving));
+    return labSun*smoothstep(-.12,.075,p.y+1.-26.*max(rigid,moving));
   }
   vec2 breeze(vec3 p){
     vec2 top=p.xz+(7.-p.y)*slope;
@@ -45,7 +45,7 @@ export const field=`
     float forward=pow(max(dot(normalize(delta),sunDir()),0.),6.);
     float mist=1.-exp(-dist*dist*.00165*(1.+.41*exp(-abs(p.y-.7))));
     vec3 fog=mix(vec3(.25,.41,.414),vec3(.95,.88,.57),forward);
-    return mix(c,fog,mist);
+    return mix(c,fog,mist*labFog);
   }
   vec3 film(vec3 c){
     c=max(vec3(0.),c-.0025);
@@ -120,8 +120,9 @@ export function surfaces(uniforms,lichen){
         #endif
         vec3 ao=texture2D(skyMap,p.xz/span+.5).rgb;
         float cover=mix(ao.r,ao.b,smoothstep(.22,1.78,p.y))*(1.-smoothstep(2.,7.,p.y));
-        float openSky=max(.14,1.-1.22*cover);
+        float openSky=max(.14,1.-1.22*cover*labAO);
         vec3 sky=vec3(.39,.53,.61)*openSky+vec3(.12,.22,.07)*ao.g;
+        sky*=labSky;
         vec3 base=tex.rgb*tint;
         float lit=lightAt(p,flow);
         #ifdef LEAF
@@ -133,8 +134,8 @@ export function surfaces(uniforms,lichen){
           vec3 c=base*(sky*(.83+.31*n.y)+lit*direct);
           float rim=pow(max(0.,1.-abs(dot(n,eye))),3.);
           float gloss=pow(max(0.,dot(n,normalize(eye+L))),56.);
-          c+=vec3(1.,.95,.73)*(lit*gloss*.76+rim*.094*openSky)*thin;
-          if(distance(cameraPosition,p)<5.){
+          c+=labGloss*vec3(1.,.95,.73)*(lit*gloss*.76+rim*.094*openSky)*thin;
+          if(labDetail>.5&&distance(cameraPosition,p)<5.){
             vec4 bead=texture2D(dew,st*4.6);
             float mask=bead.a*(1.-smoothstep(1.2,5.,distance(cameraPosition,p)));
             vec3 bn=normalize(n+vec3(bead.rg*2.-bead.a,bead.b)*.74);
@@ -144,7 +145,7 @@ export function surfaces(uniforms,lichen){
           }
         #else
           #ifndef DRY
-            float a=.015;
+            float a=.015*labDetail;
             #ifdef SOIL
               a=.032;
             #endif
@@ -169,10 +170,13 @@ export function surfaces(uniforms,lichen){
           float facing=max(0.,dot(n,L));
           vec3 c=base*(sky*(.81+.24*n.y)+lit*vec3(3.8,3.02,1.98)*(.14+.86*facing));
           float spec=pow(max(0.,dot(n,normalize(eye+L))),42.);
-          c+=vec3(1.,.89,.73)*spec*(lit+.095*openSky)*(.18+.94*wet);
+          c+=labGloss*vec3(1.,.89,.73)*spec*(lit+.095*openSky)*(.18+.94*wet);
           c=mix(c,vec3(.018,.096,.08),smoothstep(-.015,.38,-p.y)*.67);
         #endif
-        gl_FragColor=vec4(film(haze(c,p)),1.);
+        vec3 result=film(haze(c,p));
+        if(labMode==1.)result=vec3(openSky);
+        if(labMode==2.)result=vec3(lit);
+        gl_FragColor=vec4(result,1.);
       }`
   });
 }
