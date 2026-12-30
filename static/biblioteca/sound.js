@@ -13,8 +13,30 @@ export function sound() {
     fx,
     noise,
     muted = false;
+
+  // Request media playback in the start gesture, before iOS classifies the
+  // shared Web Audio context as ambient sound subject to the ringer switch.
+  function session() {
+    try {
+      const audio = navigator.audioSession;
+      const type = muted || document.hidden ? 'auto' : 'playback';
+      if (audio && audio.type !== type) audio.type = type;
+    } catch {
+      // An unavailable or restricted Audio Session API needn't block Web Audio.
+    }
+  }
+  function resume() {
+    if (document.hidden) return;
+    session();
+    ctx.resume().catch(musicError);
+  }
+  function recover() {
+    // Safari can wait for a new gesture after an interruption.
+    if (ctx.state !== 'running') resume();
+  }
   function start() {
     if (!ctx) {
+      session();
       ctx = new AudioContext();
       master = ctx.createGain();
       master.gain.value = muted ? 0 : level;
@@ -26,15 +48,19 @@ export function sound() {
         .then(() => music.preload([launch]))
         .catch(musicError);
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden) ctx.suspend();
-        else ctx.resume();
+        if (!document.hidden) return resume();
+        session();
+        ctx.suspend().catch(musicError);
       });
+      window.addEventListener('pageshow', resume);
+      document.addEventListener('pointerup', recover, true);
+      document.addEventListener('keydown', recover, true);
       fx = createSounds({ context: ctx, destination: master });
       noise = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
       const v = noise.getChannelData(0);
       for (let i = 0; i < v.length; i++) v[i] = Math.random() * 2 - 1;
     }
-    ctx.resume();
+    resume();
   }
   function layer(delay, seconds, hz, end, level, broad = false, attack = 0.04) {
     const t = ctx.currentTime + delay,
@@ -70,7 +96,8 @@ export function sound() {
       muted = !muted;
       // Keep the music and the scheduled impacts on the film clock when muted.
       if (ctx) {
-        if (!muted) ctx.resume();
+        if (muted) session();
+        else resume();
         master.gain.setTargetAtTime(muted ? 0 : level, ctx.currentTime, 0.012);
       }
       return muted;
@@ -123,7 +150,7 @@ export function sound() {
       music.play(launch, { fade: 2, loop: false }).catch(musicError);
     },
     fire() {
-      ctx.resume();
+      resume();
       // Replay can start while the reverb from the last chord is still audible.
       if (music.current === launch) music.stop({ fade: 0.12 });
       music.setVolume(0.86, 1.5);
