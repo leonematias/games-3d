@@ -222,6 +222,7 @@ section h2 {
   color: #ffcf86;
 }
 #bearing {
+  white-space: nowrap;
   position: fixed;
   transform: translate(-50%, -50%);
   pointer-events: none;

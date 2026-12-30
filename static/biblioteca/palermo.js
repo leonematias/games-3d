@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { builder, group, random, tau, sides } from './kit.js';
 import { facade } from './facades.js';
+import { grovesFromAbove, waterfront, coast, mist, reflections } from './landscape.js';
 
 const skyGLSL = `
 uniform sampler2D sunset;
@@ -12,11 +13,24 @@ vec3 horizon(vec3 d){
 }`;
 export async function loadPark() {
   const loader = new T.TextureLoader();
-  const [sunset, shade, spill, pavement, trees, barrio] = await Promise.all([
-    ...['ocaso.jpg', 'sombra.png', 'spill.png', 'barrio.jpg'].map((f) => loader.loadAsync('/games-3d/static/biblioteca/' + f)),
-    ...['bosques', 'barrio'].map((name) => fetch('/games-3d/static/biblioteca/' + name + '.json').then((r) => r.json())),
+  const [sunset, shade, spill, pavement, district, roofs, crowns, waves, trees, barrio] = await Promise.all([
+    ...[
+      'ocaso.jpg',
+      'sombra.png',
+      'spill.png',
+      'barrio.jpg',
+      'distrito.png',
+      'azoteas.jpg',
+      'copas.webp',
+      'ondas.jpg',
+    ].map((f) => loader.loadAsync('/games-3d/static/biblioteca/' + f)),
+    ...['bosques', 'barrio'].map((name) =>
+      fetch('/games-3d/static/biblioteca/' + name + '.json').then((r) => r.json()),
+    ),
   ]);
-  return { sunset, shade, spill, pavement, trees, barrio };
+  waves.wrapS = waves.wrapT = T.RepeatWrapping;
+  sunset.wrapS = T.RepeatWrapping;
+  return { sunset, shade, spill, pavement, district, roofs, crowns, waves, trees, barrio };
 }
 
 export function parkScene(scene, w, assets) {
@@ -32,6 +46,8 @@ export function parkScene(scene, w, assets) {
     sunset: { value: assets.sunset },
     shade: { value: assets.shade },
     pavement: { value: assets.pavement },
+    district: { value: assets.district },
+    ripples: { value: assets.waves },
     mapSize: { value: assets.barrio.size },
     spill: { value: assets.spill },
     stone: { value: texture('stone') },
@@ -57,25 +73,37 @@ export function parkScene(scene, w, assets) {
     }),
   );
   sky.frustumCulled = false;
-  sky.renderOrder = -10;
+  // Draw the opaque city first so hidden sky and water can fail the depth
+  // test before sampling the panorama and wave maps on mobile GPUs.
+  sky.renderOrder = 100;
   scene.add(sky);
   // Share one shoreline. Even a 20 cm gap between overlapping planes
   // disappears into a single depth value when viewed across the river.
-  const shore = 373;
+  const [inland, estuary, bank] = coast();
   const ground = new T.Mesh(
-    new T.PlaneGeometry(1200 + shore, 2800).rotateX(-Math.PI / 2).translate((shore - 1200) / 2, 0, 0),
+    inland,
     new T.ShaderMaterial({
       uniforms,
       vertexShader: `varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
       fragmentShader: `
-    varying vec2 p;uniform sampler2D grass,shade,stone,pavement;uniform float night,lift,launch,mapSize;
-    void main(){
+    ${skyGLSL}
+    ${mist}
+    ${reflections}
+    varying vec2 p;uniform sampler2D grass,shade,stone,pavement,district;uniform float lift,launch,mapSize;
+    vec3 garden(vec3 turf){
       float r=length(p);
-      if(r<21.45 || length((p-vec2(62.,47.))/vec2(36.,54.))<1.) discard;
-      vec3 turf=texture2D(grass,p/5.).rgb*(.64+.71*texture2D(grass,p.yx/31.).r);
+      vec2 pond=(p-vec2(62.,47.))/vec2(36.,54.);
+      float rim=length(pond)+.049+.036*sin(p.x*.168+p.y*.087)+.012*sin(p.y*.31);
+      if(r<21.45 || rim<1.) discard;
       vec3 c=turf*turf*vec3(1.34,.87,.76);
+      float meadow=texture2D(grass,p/112.).g;
+      c*=mix(vec3(.53,.72,.84),vec3(1.52,1.32,.82),smoothstep(.29,.72,meadow));
+      // A reed belt and pale walking path follow the pond, with a free
+      // strip beside the bridge and a break on the planetarium side.
+      c=mix(vec3(.047,.067,.021),c,smoothstep(1.,1.105,rim));
       float path=min(abs(r-102.)-2.,min(abs(r-25.)-2.,max(abs(p.x)-3.,-p.y)));
       path=min(path,abs(p.x-9.*sin(p.y*.03)+61.)-1.85);
+      if(p.x>21.)path=min(path,abs(rim-1.18)*38.-.95);
       if(path<0.){
         c=texture2D(stone,p/4.).rgb*vec3(.7,.52,.42);
         c*=1.-.19*step(.487,max(abs(fract(p.x)-.5),abs(fract(p.y)-.5)))*(1.-smoothstep(.025,.2,fwidth(p.y)));
@@ -83,6 +111,12 @@ export function parkScene(scene, w, assets) {
       float sun=texture2D(shade,p/vec2(384.,-384.)+.5).r;
       sun*=1.-.7*(1.-smoothstep(13.,18.,length(p-vec2(-9.,16.))))*(1.-smoothstep(0.,14.,lift));
       c*=mix(vec3(.22,.31,.54),vec3(1.,.81,.64),sun)*(1.-.75*night);
+      float trail=abs(r-102.);
+      float angle=atan(p.x,p.y);
+      vec2 loopLight=vec2(trail,mod(angle*102.+8.,16.02)-8.);
+      c+=night*vec3(.88,.42,.12)/(1.+dot(loopLight,loopLight)*.26);
+      vec2 perimeter=vec2((rim-1.16)*41.,mod(atan(pond.y,pond.x)*44.,15.36)-7.68);
+      c+=vec3(.99,.52,.18)*night/(1.+dot(perimeter,perimeter)*.21);
       vec2 lamp=vec2(abs(p.x)-3.45,mod(p.y-25.+4.,8.)-4.);
       c+=vec3(1.,.47,.18)*.57/(1.+dot(lamp,lamp))*step(21.,p.y)*step(p.y,115.);
       if(r<42.&&launch>0.){
@@ -90,18 +124,32 @@ export function parkScene(scene, w, assets) {
         float d=min(length(pad),length(p+vec2(0.,20.)));
         c+=vec3(.024,.31,.64)*smoothstep(.44,2.,launch)*(1.-smoothstep(7.,31.,lift))/(1.+d*d*.076);
       }
+      return c;
+    }
+    void main(){
+      vec3 turf=texture2D(grass,p/5.).rgb*(.64+.71*texture2D(grass,p.yx/31.).r);
       // Blend out the detailed walking surface before reaching the first avenues.
       float edge=max(abs(p.x),abs(p.y));
-      vec3 mapColor=texture2D(pavement,p/vec2(mapSize,-mapSize)+.5).rgb;
-      mapColor*=mapColor*vec3(1.03,.81,.74)*(.76+.57*turf.r);
-      c=mix(c,mapColor*(1.-.75*night),smoothstep(155.,185.,edge));
-      float dist=distance(cameraPosition,vec3(p.x,0.,p.y));
-      vec3 haze=mix(vec3(.83,.37,.22),vec3(.043,.026,.082),night);
-      c=mix(c,haze,smoothstep(205.,1210.,dist)*.76);
+      vec2 st=p/vec2(mapSize,-mapSize)+.5;
+      vec3 mapColor=texture2D(pavement,st).rgb;
+      vec3 field=texture2D(district,st).rgb;
+      mapColor*=mapColor*vec3(1.02,.94,.91)*(.77+.56*turf.r);
+      mapColor*=mix(vec3(1.),vec3(.15,.21,.39),night);
+      float light=field.g;
+      mapColor+=vec3(1.,.45,.135)*(light*.34+light*light*2.3)*(.11+.89*night);
+      vec3 ray=vec3(p.x,0.,p.y)-cameraPosition;
+      if(field.b>.01){
+        vec3 lake=waterColor(p,normalize(ray),vec2(0.),0.);
+        mapColor=mix(mapColor,lake,field.b);
+      }
+      vec3 c=mapColor;
+      if(edge<185.)c=mix(garden(turf),mapColor,smoothstep(155.,185.,edge));
+      c=air(c,length(ray));
       gl_FragColor=vec4(c,1.);
     }`,
     }),
   );
+  ground.renderOrder = 2;
   scene.add(ground);
   const water = new T.ShaderMaterial({
     uniforms,
@@ -109,7 +157,9 @@ export function parkScene(scene, w, assets) {
     fragmentShader:
       skyGLSL +
       `
-    varying vec3 p;uniform float time,lift,energy,launch;
+    ${mist}
+    ${reflections}
+    varying vec3 p;uniform float lift,energy,launch;
     // Arrival time of a pressure wave from each of the three engine pads.
     vec3 surge(vec2 delta,float t){
       float r=length(delta);
@@ -135,8 +185,17 @@ export function parkScene(scene, w, assets) {
       }
       vec2 slope=vec2(a*.36,a*.72)+waves*.027+spray.xy;
       vec3 d=reflect(v,normalize(vec3(slope.x,1.,slope.y)));
-      vec3 sky=horizon(normalize(vec3(d.x,.1+abs(d.y)*.68,d.z)));
-      vec3 c=mix(vec3(.018,.063,.08),sky,.39+.28*pow(1.-abs(v.y),3.));
+      float river=step(300.,p.x);
+      vec3 c=waterColor(p.xz,v,slope,river);
+      if(river<.5){
+        vec2 pond=(p.xz-vec2(62.,47.))/vec2(36.,54.);
+        float edge=length(pond);
+        if(edge<1.1){
+          c*=.42+.58*(1.-smoothstep(.6,1.,edge));
+          float lamp=mod(atan(pond.y,pond.x)*44.+slope.x*73.,15.36)-7.68;
+          c+=vec3(.91,.47,.16)*night*smoothstep(.58,.98,edge)/(1.+lamp*lamp);
+        }
+      }
       // Mirror the bottom of the gallery and its luminous circular trim
       // at their actual heights. Limit the reflection to the launch pool.
       if(length(p.xz)<22. && lift<32. && d.y>.01){
@@ -148,7 +207,9 @@ export function parkScene(scene, w, assets) {
         c+=fade*rim*mix(vec3(.42,.19,.075),vec3(.04,.4,.74),energy);
       }
       c+=vec3(.24,.85,1.65)*spray.z;
-      c+=vec3(1.,.44,.15)*pow(max(0.,dot(d,normalize(vec3(.46,.1,-.88)))),110.);
+      float dist=distance(p,cameraPosition);
+      float haze=mix(smoothstep(340.,1300.,dist),smoothstep(510.,1650.,dist),river);
+      c=mix(c,mix(vec3(.83,.372,.221),vec3(.127,.052,.088),night),haze);
       gl_FragColor=vec4(c,1.);
     }`,
   });
@@ -159,6 +220,7 @@ export function parkScene(scene, w, assets) {
     const pool = new T.Mesh(new T.CircleGeometry(1, 96).rotateX(-Math.PI / 2), water);
     pool.position.set(x, -0.06, z);
     pool.scale.set(rx, 1, rz);
+    pool.renderOrder = 3;
     scene.add(pool);
   }
   const m = {
@@ -188,7 +250,7 @@ export function parkScene(scene, w, assets) {
     }
   }
   b.flush();
-  // Use the original meshes for nearby specimens and crossed foliage in the distance.
+  // The detailed park meshes take over on the final approach.
   const groves = [];
   ['JacarandaSpreading', 'CanaryIslandPalm', 'TipaBlanca', 'Gomero'].forEach((name, index) => {
     const src = w.land.getObjectByName(name);
@@ -208,64 +270,26 @@ export function parkScene(scene, w, assets) {
     groves.push({ mesh, matrices });
     scene.add(mesh);
   });
-  const canopy = new T.ShaderMaterial({
-    uniforms: { img: { value: texture('leaf') }, night },
-    side: T.DoubleSide,
-    vertexShader: `varying vec2 v;varying vec3 tint;varying float fog;
-      void main(){
-        vec4 p=instanceMatrix*vec4(position,1.);
-        float d=distance(cameraPosition,instanceMatrix[3].xyz);
-        v=uv;tint=instanceColor*(.29+.71*smoothstep(3.,15.,p.y));
-        fog=smoothstep(205.,1210.,d)*.73;
-        gl_Position=d<48.?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*p;
-      }`,
-    fragmentShader: `uniform sampler2D img;uniform float night;varying vec2 v;varying vec3 tint;varying float fog;
-      void main(){
-        vec4 leaf=texture2D(img,v);
-        if(leaf.a<.41)discard;
-        vec3 c=leaf.rgb*tint*vec3(.76,.68,.59);
-        vec3 haze=mix(vec3(.83,.37,.22),vec3(.043,.026,.082),night);
-        gl_FragColor=vec4(mix(c*(1.-night*.78),haze,fog),1.);
-      }`,
-  });
+  grovesFromAbove(scene, assets, night);
   const materials = {};
   for (const kind of ['city', 'render']) {
-    materials[kind] = facade(kind, { night, slope: { value: new T.Vector2(0.9, -1.7) } }, true);
+    materials[kind] = facade(
+      kind,
+      {
+        night,
+        slope: { value: new T.Vector2(0.9, -1.7) },
+        district: uniforms.district,
+        mapSize: uniforms.mapSize,
+        roofs: { value: assets.roofs },
+      },
+      true,
+    );
     materials[kind].defines.PALERMO = 1;
   }
-  const proxy = builder(scene, { leaf: canopy, render: materials.render });
-  // Outlying groves share the leaf batch. Three cards, no trunk or per-frame tree work.
-  const leaves = [0x83984e, 0x56744a, 0x405f3b, 0x668738, 0x99a35a, 0x846597];
-  for (const [x, z, size] of assets.barrio.trees) {
-    const tint = leaves[Math.floor(rand() * leaves.length)];
-    const angle = rand() * tau;
-    for (const yaw of [angle, angle + Math.PI / 2])
-      proxy.put('leaf', 'leaf', tint, x, size * 0.7, z, size * 1.52, size * 1.4, 1, 0, yaw);
-    proxy.put('leaf', 'leaf', tint, x, size, z, size * 1.52, size * 1.4, 1, -Math.PI / 2, 0, angle);
-  }
-  for (const [x, z, k, s] of assets.trees) {
-    proxy.put('twig', 'render', 0x443326, x, 4 * s, z, 0.88 * s, 8 * s, 0.88 * s);
-    for (let i = 0; i < 5; i++)
-      proxy.put(
-        'leaf',
-        'leaf',
-        k === 0 ? 0x9e6abe : 0x627b49,
-        x,
-        (i === 4 ? 10 : 8) * s,
-        z,
-        14 * s,
-        12 * s,
-        1,
-        i === 4 ? -1.56 : 0,
-        i * 0.8,
-      );
-  }
-  proxy.flush();
-
   const city = group(scene);
   const blocks = builder(city, materials);
   const walls = [0xf3e8d6, 0x9a5745, 0xbcb1ad, 0xdab592, 0xd3d1bf, 0x819ea5, 0xe8cab1, 0xb57257];
-  const roofs = [0x784338, 0x984b32, 0x464853, 0x685556];
+  const roofs = [0x885d52, 0x9e6252, 0x64636d, 0x706969];
   for (const [x, z, width, depth, h] of assets.barrio.buildings) {
     // Seed by address so changing one park block never reshuffles the skyline.
     const roll = random((x + 900) * 8192 + z * 2);
@@ -302,13 +326,14 @@ export function parkScene(scene, w, assets) {
     for (let j = -16; j <= 16; j++) {
       if (i >= -11 && j >= -11 && j <= 12) continue;
       for (const side of sides) {
-        const h = 12 + 44 * distant() ** 2;
+        const h = 12 + 44 * distant() ** 2 + 44 * distant() ** 12;
         blocks.box('render', 0xa99b8e, 67 * i + side * 16, h / 2, 67 * j, 29, h, 31 + 30 * distant());
       }
     }
   blocks.flush();
-  const river = new T.Mesh(new T.PlaneGeometry(1300, 2800).rotateX(-Math.PI / 2), water);
-  river.position.x = shore + 650;
+  const river = new T.Mesh(estuary, water);
+  waterfront(scene, bank, night, time);
+  river.renderOrder = 3;
   scene.add(river);
   return {
     m,

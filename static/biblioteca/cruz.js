@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { flightDetail } from './landscape.js';
 import { loadPark, parkScene } from './palermo.js';
 import { planetarium } from './galileo.js';
 import { ignition } from './ignition.js';
@@ -27,6 +28,7 @@ function chapter(assets, { w, player, uniforms, camera, audio, mobile, controls,
   library.rotation.set(0, 0, 0);
   w.hall.visible = w.lobby.visible = false;
   hangar(library, park.m);
+  const detail = flightDetail(library, gal.dome);
   const parachute = silk(player, park.m);
   const fill = new T.HemisphereLight(0xffe8e1, 0x8c717b, 1.4),
     sun = new T.DirectionalLight(0xffb16c, 2.93);
@@ -217,7 +219,7 @@ function chapter(assets, { w, player, uniforms, camera, audio, mobile, controls,
     // The longer portrait boom would otherwise sit behind the trees.
     const pitchBias = first
       ? portrait
-        ? 0.58
+        ? 0.38
         : 0.24
       : 0.21 * (1 - climb) * (1 - smooth(camera.aspect, 0.6, 1.22));
     const pitch = clamp(controls.pitch - pitchBias, -1.08, 0.18);
@@ -629,6 +631,7 @@ function chapter(assets, { w, player, uniforms, camera, audio, mobile, controls,
     uniforms.mooring.value.copy(library.position);
     sun.intensity = (mode === 'below' ? 0.18 : 2.12) * (1 - dark * 0.69);
     fill.intensity = mode === 'below' ? 0.47 : 1.46 - dark * 0.51;
+    detail(camera);
     park.update(dt, camera, dark, lift, smooth(awake, 0, 4));
     launch(release, lift, mode === 'pilot');
     hud();
