@@ -1,5 +1,7 @@
 import * as T from 'three';
 import { builder, random } from './kit.js';
+import { eclipse } from './facades.js';
+import { airliner, departure } from './air.js';
 
 // Match the haze on the river, the gardens and the city to the bottom of the
 // sky panorama. The map boundary disappears before the flight camera's far clip.
@@ -57,11 +59,12 @@ export function coast() {
   return [strip(false), strip(true), points];
 }
 
-export function grovesFromAbove(scene, assets, night) {
+export function grovesFromAbove(scene, assets, { night, libraryPos, domePos }) {
   const rng = random(857);
   const canopy = new T.ShaderMaterial({
-    uniforms: { img: { value: assets.crowns }, night },
+    uniforms: { img: { value: assets.crowns }, night, libraryPos, domePos },
     vertexShader: `
+      ${eclipse}
       varying vec2 v;
       varying vec3 tint, light;
       varying float dist;
@@ -77,7 +80,7 @@ export function grovesFromAbove(scene, assets, night) {
         v=(uv+vec2(mod(species,2.),floor(species*.5)))*.5;
         vec3 sun=normalize(vec3(.9,1.,-1.7));
         light=vec3(dot(sun,right),dot(sun,up),dot(sun,front));
-        tint=instanceColor;
+        tint=instanceColor*(1.-.53*shipShade(center));
         vec3 p=center+right*position.x*size+up*position.y*mix(instanceMatrix[1].y,size,abs(front.y));
         gl_Position=dist<46.?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(p,1.);
       }`,
@@ -169,13 +172,14 @@ export function waterfront(scene, bank, night, time) {
     motion = [];
   const rng = random(479);
   let speed = 0,
+    channel = 0,
     origin = 0;
   function face(rgb, a, b, c, d, lit = 0) {
     const tint = new T.Color(rgb);
     for (const v of d ? [a, b, c, c, d, a] : [a, b, c]) {
       points.push(...v);
       colors.push(tint.r, tint.g, tint.b);
-      motion.push(speed, lit, origin);
+      motion.push(speed, lit, origin, channel);
     }
   }
   function panel(x, y, z, w, d, color, lit = 0) {
@@ -229,8 +233,58 @@ export function waterfront(scene, bank, night, time) {
       }
     }
   }
+  // Airport terminal, control tower and the two strings of runway lamps.
+  function block(x, y, z, w, h, d, rgb) {
+    panel(x, y + h, z, w, d, rgb);
+    for (const sign of [-1, 1]) {
+      const a = x + (sign * w) / 2,
+        b = z + (sign * d) / 2;
+      face(0x53677a, [a, y, z - d / 2], [a, y + h, z - d / 2], [a, y + h, z + d / 2], [a, y, z + d / 2]);
+      face(0x858589, [x - w / 2, y, b], [x + w / 2, y, b], [x + w / 2, y + h, b], [x - w / 2, y + h, b]);
+    }
+  }
+  block(260, 0, -538, 23, 9, 161, 0xded5bd);
+  block(268, 0, -413, 6, 22, 6, 0x929da0);
+  block(268, 22, -413, 12, 5, 12, 0xeae5de);
+  lamp(268, -413, 28);
+  for (let z = -754; z < -260; z += 15) {
+    for (const x of [309, 333]) panel(x, 0.6, z, 2.3, 2.3, 0xffe1c9, 1);
+    if (z > -615 && z < -460) lamp(273, z, 5);
+  }
+  // Fast ferries in the inshore channels. Each wake extends out from
+  // the transom in broken chevrons, well above the river's depth plane.
+  for (let i = 0; i < 18; i++) {
+    const x = 499 + (i % 3) * 54,
+      z = 320 + Math.floor(i / 3) * 700 - 2100 + (i % 3) * 215;
+    speed = [-12, 16, -10][i % 3];
+    channel = i % 3 === 2 ? x : 0;
+    origin = z;
+    const at = (a, b, c) => [x + a, b, z + c * Math.sign(speed)];
+    const stripe = i % 2 ? 0x16659c : 0xb33621;
+    block(x, 0, z, 8, 2, 27, stripe);
+    block(x, 2, z, 7, 3, 21, 0xffebd6);
+    block(x, 5, z, 4, 1.1, 9, stripe);
+    face(0xffebd6, at(-4, 2, 13.5), at(4, 2, 13.5), at(0, 2, 18));
+    for (const s of [-1, 1]) {
+      face(stripe, at(s * 4, 0, 13.5), at(s * 4, 2, 13.5), at(0, 2, 18), at(0, 0, 16));
+      for (let j = -8; j <= 8; j += 3) lamp(x + s * 3.6, z + j, 3.9);
+      for (let j = 0; j < 5; j++) {
+        const a = 3.6 + j * 2.6,
+          b = -10 - j * 10;
+        face(
+          j < 2 ? 0xc5e9e9 : 0x8cb8ce,
+          at(s * a, 0.41, b),
+          at(s * (a + 2.7), 0.41, b - 10),
+          at(s * (a - 0.4), 0.41, b - 10),
+          at(s * (a - 1.2), 0.41, b),
+        );
+      }
+    }
+    face(0xbddbeb, at(-3, 0.32, -13), at(3, 0.32, -13), at(0, 0.32, -43));
+  }
+  channel = 0;
   for (let i = 0; i < 42; i++) {
-    const x = 510 + rng() * 530,
+    const x = 638 + rng() * 402,
       z = rng() * 2200 - 1100;
     origin = z;
     speed = (rng() > 0.5 ? 1 : -1) * (1.7 + rng() * 4);
@@ -248,33 +302,55 @@ export function waterfront(scene, bank, night, time) {
     face(0xe2d4be, at(0, 2, 1), at(0, h * 0.86, 1), at(-1, 2, 6));
     lamp(x, z, h);
   }
-  const geo = new T.BufferGeometry();
-  for (const [key, data, n] of [
-    ['position', points, 3],
-    ['color', colors, 3],
-    ['motion', motion, 3],
-  ])
-    geo.setAttribute(key, new T.Float32BufferAttribute(data, n));
+  function mesh(material) {
+    const geo = new T.BufferGeometry();
+    for (const [key, data, n] of [
+      ['position', points, 3],
+      ['color', colors, 3],
+      ['motion', motion, 4],
+    ])
+      geo.setAttribute(key, new T.Float32BufferAttribute(data, n));
+    points.length = colors.length = motion.length = 0;
+    const part = new T.Mesh(geo, material);
+    scene.add(part);
+    return part;
+  }
   const material = new T.ShaderMaterial({
     uniforms: { night, time },
     side: T.DoubleSide,
     vertexColors: true,
     vertexShader: `
       uniform float time,night;
-      attribute vec3 motion;
+      attribute vec4 motion;
       varying vec3 tint;
       ${mist}
       void main(){
-        vec3 p=position;
+        vec3 p=(modelMatrix*vec4(position,1.)).xyz;
         // Wrap by the boat centre, keeping the wake and hull together.
-        if(motion.x!=0.)p.z+=mod(motion.z+motion.x*time+2200.,4400.)-2200.-motion.z;
+        if(motion.x!=0.){
+          float z=mod(motion.z+motion.x*time+2200.,4400.)-2200.;
+          if(motion.w>0.){
+            // The outer service sweeps in from open water and back out.
+            // Rotate hull, lights and wake together along the tangent.
+            float r=length(vec2(z-300.,180.));
+            vec2 dir=normalize(vec2(.68*(z-300.)/r,1.));
+            p.xz=vec2(motion.w+.68*(r-180.),z)
+                 +mat2(dir.y,-dir.x,dir.x,dir.y)*(p.xz-motion.wz);
+          }else p.z+=z-motion.z;
+        }
         float d=distance(p,cameraPosition);
         vec3 c=color*mix(vec3(1.,.85,.76),vec3(.08,.12,.24),night);
-        c+=motion.y*vec3(1.,.49,.17)*(.25+night*2.);
+        if(motion.y>1.5)c+=color*(1.6+3.*step(.9,fract(time*.92)));
+        else c+=motion.y*vec3(1.,.49,.17)*(.25+night*2.);
         tint=air(c,d);
         gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
       }`,
     fragmentShader: 'varying vec3 tint;void main(){gl_FragColor=vec4(tint,1.);}',
   });
-  scene.add(new T.Mesh(geo, material));
+  mesh(material).frustumCulled = false;
+  speed = origin = 0;
+  airliner(face);
+  const jet = mesh(material);
+  jet.name = 'Aeroparque departure';
+  return () => departure(jet, time.value);
 }

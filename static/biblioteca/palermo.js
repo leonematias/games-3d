@@ -1,7 +1,9 @@
 import * as T from 'three';
 import { builder, group, random, tau, sides } from './kit.js';
-import { facade } from './facades.js';
+import { facade, eclipse } from './facades.js';
 import { grovesFromAbove, waterfront, coast, mist, reflections } from './landscape.js';
+import { traffic } from './traffic.js';
+import { gulls } from './air.js';
 
 const skyGLSL = `
 uniform sampler2D sunset;
@@ -43,6 +45,8 @@ export function parkScene(scene, w, assets) {
     time,
     night,
     energy,
+    libraryPos: { value: w.ship.position },
+    domePos: { value: new T.Vector3() },
     sunset: { value: assets.sunset },
     shade: { value: assets.shade },
     pavement: { value: assets.pavement },
@@ -89,6 +93,7 @@ export function parkScene(scene, w, assets) {
     ${skyGLSL}
     ${mist}
     ${reflections}
+    ${eclipse}
     varying vec2 p;uniform sampler2D grass,shade,stone,pavement,district;uniform float lift,launch,mapSize;
     vec3 garden(vec3 turf){
       float r=length(p);
@@ -144,6 +149,7 @@ export function parkScene(scene, w, assets) {
       }
       vec3 c=mapColor;
       if(edge<185.)c=mix(garden(turf),mapColor,smoothstep(155.,185.,edge));
+      c*=mix(vec3(1.),vec3(.31,.41,.58),shipShade(vec3(p.x,0.,p.y))*(1.-.52*night));
       c=air(c,length(ray));
       gl_FragColor=vec4(c,1.);
     }`,
@@ -159,6 +165,7 @@ export function parkScene(scene, w, assets) {
       `
     ${mist}
     ${reflections}
+    ${eclipse}
     varying vec3 p;uniform float lift,energy,launch;
     // Arrival time of a pressure wave from each of the three engine pads.
     vec3 surge(vec2 delta,float t){
@@ -207,6 +214,7 @@ export function parkScene(scene, w, assets) {
         c+=fade*rim*mix(vec3(.42,.19,.075),vec3(.04,.4,.74),energy);
       }
       c+=vec3(.24,.85,1.65)*spray.z;
+      c*=1.-.36*shipShade(p);
       float dist=distance(p,cameraPosition);
       float haze=mix(smoothstep(340.,1300.,dist),smoothstep(510.,1650.,dist),river);
       c=mix(c,mix(vec3(.83,.372,.221),vec3(.127,.052,.088),night),haze);
@@ -270,7 +278,7 @@ export function parkScene(scene, w, assets) {
     groves.push({ mesh, matrices });
     scene.add(mesh);
   });
-  grovesFromAbove(scene, assets, night);
+  grovesFromAbove(scene, assets, uniforms);
   const materials = {};
   for (const kind of ['city', 'render']) {
     materials[kind] = facade(
@@ -280,6 +288,8 @@ export function parkScene(scene, w, assets) {
         slope: { value: new T.Vector2(0.9, -1.7) },
         district: uniforms.district,
         mapSize: uniforms.mapSize,
+        libraryPos: uniforms.libraryPos,
+        domePos: uniforms.domePos,
         roofs: { value: assets.roofs },
       },
       true,
@@ -332,7 +342,9 @@ export function parkScene(scene, w, assets) {
     }
   blocks.flush();
   const river = new T.Mesh(estuary, water);
-  waterfront(scene, bank, night, time);
+  const depart = waterfront(scene, bank, night, time);
+  const drive = traffic(scene, assets.barrio.routes ?? [], night);
+  const scatter = gulls(scene, night, time);
   river.renderOrder = 3;
   scene.add(river);
   return {
@@ -340,10 +352,14 @@ export function parkScene(scene, w, assets) {
     uniforms,
     water,
     trees: assets.trees,
-    update(dt, camera, dark, lift, power) {
+    update(dt, camera, dark, dome, power) {
       time.value += dt;
       night.value = dark;
-      uniforms.lift.value = lift;
+      uniforms.lift.value = dome.y;
+      uniforms.domePos.value.copy(dome);
+      depart();
+      drive(camera, time.value);
+      scatter(dt, camera, w.ship.position, dome);
       energy.value = power;
       for (const { mesh, matrices } of groves) {
         let n = 0;

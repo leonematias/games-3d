@@ -632,7 +632,7 @@ function chapter(assets, { w, player, uniforms, camera, audio, mobile, controls,
     sun.intensity = (mode === 'below' ? 0.18 : 2.12) * (1 - dark * 0.69);
     fill.intensity = mode === 'below' ? 0.47 : 1.46 - dark * 0.51;
     detail(camera);
-    park.update(dt, camera, dark, lift, smooth(awake, 0, 4));
+    park.update(dt, camera, dark, gal.ship.position, smooth(awake, 0, 4));
     launch(release, lift, mode === 'pilot');
     hud();
   }

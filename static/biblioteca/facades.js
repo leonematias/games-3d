@@ -1,6 +1,26 @@
 import * as T from 'three';
 import { districtSpan } from './kit.js';
 
+// Project both hulls along the same sun ray as the offline district bake.
+// Test in receiver space so the shadow climbs the walls as a ship passes.
+export const eclipse = `
+  uniform vec3 libraryPos, domePos;
+  float shipShade(vec3 p){
+    vec2 slope=vec2(.9,-1.7);
+    float h=libraryPos.y+22.-p.y;
+    vec2 local=p.xz-libraryPos.xz+h*slope;
+    // Project the full height of the upper block, including clipped corners.
+    vec2 q=abs(local)-vec2(26.,17.);
+    float cut=abs(dot(local,vec2(.884,.468)))-30.;
+    float box=max(cut,max(q.x-8.,q.y-15.));
+    float edge=3.+.047*abs(h);
+    float hull=1.-smoothstep(-edge,edge,box);
+    float alt=domePos.y+12.-p.y;
+    vec2 r=p.xz-domePos.xz+alt*slope;
+    float dome=1.-smoothstep(12.,27.,length(r));
+    return max(hull*step(0.,h),dome*smoothstep(1.,14.,domePos.y)*step(0.,alt));
+  }`;
+
 export const facadeKinds = ['city', 'terrace', 'render', 'canopy', 'rail'];
 
 // One instance per wall, with windows fitted to its actual width and storeys.
@@ -49,6 +69,7 @@ export function facade(kind, uniforms, aerial = false) {
       uniform sampler2D district;
       #ifdef PALERMO
         uniform float night,mapSize;
+        ${eclipse}
         uniform sampler2D roofs;
         varying vec2 roofUV;
       #endif
@@ -94,10 +115,13 @@ export function facade(kind, uniforms, aerial = false) {
         float detail=1.-smoothstep(.08,.46,fwidth(wall.y));
         #if defined(PALERMO)
           // Keep the same ambient colour on the shady sides and in the park.
+          float shade=shipShade(p);
+          sun*=1.-shade;
           float style=hash(vec2(seed,7.));
           float base=smoothstep(-3.,18.,p.y);
           light=(vec3(.37,.395,.48)*(.66+.34*base)+vec3(1.07,.64,.35)*sun);
           light*=mix(vec3(1.),vec3(.23,.29,.51),night);
+          light*=1.-.25*shade;
           color=tint*light;
           #ifdef CITY
             if(N.y>.9){
@@ -125,8 +149,13 @@ export function facade(kind, uniforms, aerial = false) {
                 glass*=.68+.32*fract(bays.y);
               }
               vec3 room=mix(wallColor,glass,window);
-              float warmth=smoothstep(.81-.16*night,.96-.11*night,pane);
-              room+=mix(vec3(1.,.57,.23),vec3(1.,.88,.66),style)*window*warmth*(.36+night*1.48);
+              // Predetermined switch times per household. Adjacent panes
+              // share a room, so the windows stay stable when circling it.
+              float home=hash(floor(bays*vec2(.5,1.))+seed+31.);
+              float start=home*2.21-.21+.21*style;
+              float lit=smoothstep(start,start+.015,night);
+              vec3 bulb=mix(vec3(1.,.55,.21),vec3(.82,.9,1.),style*style);
+              room+=bulb*window*lit*(.52+.69*night)*(.62+.48*pane);
               color=mix(color*.71+vec3(.04,.047,.05),room,fade);
             }
           #else
