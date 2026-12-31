@@ -51,7 +51,7 @@ function drag(e) {
     look.y = e.clientY;
   }
 }
-function controls(use) {
+function controls(use, intercept) {
   canvas.onpointerdown = (e) => {
     if (!document.body.classList.contains('playing')) return;
     const steering = e.pointerType !== 'mouse' && e.clientX < innerWidth * 0.49;
@@ -76,6 +76,7 @@ function controls(use) {
         if (look?.id === e.pointerId) look = null;
       };
   addEventListener('keydown', (e) => {
+    if (intercept(e)) return;
     if (e.code === 'Escape') location.href = '/games-3d/#games';
     if (e.code === 'KeyM' && !e.repeat) $('#audio').click();
     if (e.code === 'KeyE' && !e.repeat) use();
@@ -85,7 +86,7 @@ function controls(use) {
       !$('main').hidden &&
       document.activeElement === document.body
     )
-      (start.hidden ? $('#palermo') : start).click();
+      (start.hidden ? $('#palermo') : $('#story')).click();
     keys.add(e.code);
   });
   addEventListener('keyup', (e) => keys.delete(e.code));
@@ -169,7 +170,75 @@ async function run() {
     audio.start();
   }
   start.disabled = false;
-  start.textContent = 'Enter plaza　→';
+  start.textContent = 'Free exploration';
+  let quest;
+  const saveName = 'biblioteca.volume.v1';
+  let saved;
+  try {
+    saved = JSON.parse(localStorage.getItem(saveName));
+  } catch {
+    /* Private browsing can disable storage. */
+  }
+  const story = $('#story');
+  $('#chapter').hidden = new URLSearchParams(location.search).get('chapter') === '2';
+  if (saved?.position) {
+    story.textContent = saved.flags?.launched ? 'Revisit the reactor　→' : 'Continue mystery　→';
+    $('#fresh').hidden = false;
+  }
+  story.onclick = () => begin(saved);
+  $('#fresh').onclick = () => {
+    if (confirm('Replace your saved mystery and return to the plaza?')) begin();
+  };
+  function checkpoint() {
+    return { x: p.x, z: p.z, top, gallery, yaw, open, key };
+  }
+  async function begin(resume) {
+    audio.start();
+    const label = story.textContent;
+    const buttons = $('main').querySelectorAll('button');
+    buttons.forEach((b) => (b.disabled = true));
+    story.textContent = 'Opening the archive…';
+    try {
+      const { mystery } = await import('./mystery.js');
+      quest = await mystery({
+        scene,
+        w,
+        player,
+        camera,
+        renderer,
+        mobile,
+        release,
+        audio,
+        saveName,
+        resume,
+        checkpoint,
+        grantKey: () => {
+          key = true;
+        },
+      });
+      reset(false);
+      w.key.visible = false;
+      if (resume?.position) {
+        const at = resume.position;
+        ({ top, gallery, yaw, open, key } = at);
+        p.set(
+          at.x,
+          top ? floor + (gallery ? galleryHeight(at.x, at.z) : 0) : elevation(at.x, at.z) + 0.01,
+          at.z,
+        );
+        player.body.rotation.y = Math.PI + yaw;
+        slide = Number(open);
+        w.lift.position.y = top ? floor : 0;
+        w.panels.forEach((panel, i) => (panel.position.x = sides[i] * (top ? 2.95 : 0.97)));
+      }
+      quest.save();
+    } catch (error) {
+      console.error(error);
+      story.textContent = label;
+      $('#hint').textContent = 'The archive could not load. Retry or choose Free exploration.';
+      buttons.forEach((b) => (b.disabled = false));
+    }
+  }
   $('#hint').textContent = mobile
     ? 'Move on the left · Push farther to run · Drag on the right to look'
     : 'WASD to walk · Shift to run · Drag to look · E to use';
@@ -232,6 +301,7 @@ async function run() {
   $('#palermo').onclick = $('#continue').onclick = palermo;
   $('#orbit').onclick = $('#replay').onclick = () => fire(true);
   function fire(watch = false) {
+    if (stage === 'walk') quest?.finish();
     orbit = watch;
     $('#orbit').hidden = true;
     if (!orbit)
@@ -249,6 +319,7 @@ async function run() {
     if (mission) return mission.use();
     if (stage !== 'walk' || !near) return;
     audio.click();
+    if (quest?.use(near)) return;
     if (near === 'Take brass key') {
       key = true;
       w.key.visible = false;
@@ -263,7 +334,7 @@ async function run() {
       audio.open();
     } else if (near === 'Start fusion reactor') fire();
   }
-  controls(use);
+  controls(use, (e) => stage === 'walk' && quest?.keyboard(e));
   if (new URLSearchParams(location.search).get('chapter') === '2') {
     $('main small').textContent = 'Chapter II   /   Palermo';
     $('h1').innerHTML = 'Cruz<br>del Sur';
@@ -300,8 +371,7 @@ async function run() {
       else if (onRamp) goal = 'Follow the ramp up to Entrepiso 1';
       else goal = 'Search the reading tables for the brass key';
       // The lower reading room shares this footprint. Only the gallery can reach the key.
-      if (!key && Math.hypot(p.x - w.key.position.x, p.z - w.key.position.z) < 2.6)
-        near = 'Take brass key';
+      if (!key && Math.hypot(p.x - w.key.position.x, p.z - w.key.position.z) < 2.6) near = 'Take brass key';
     } else if (top) {
       goal = open
         ? 'Start fusion at the card catalogue'
@@ -327,6 +397,7 @@ async function run() {
       else if (p.z < garden.rear && p.y < -1) goal = 'Follow the lawn around to the park ramp';
       if (Math.abs(p.x - liftX) < 1.65 && p.z < 1.75 && p.z > -2.2) near = 'Ride to floor 6';
     }
+    if (quest && stage === 'walk') ({ near, goal } = quest.hud(near, goal));
     const put = (s, text) => {
       if ($(s).textContent !== text) $(s).textContent = text;
     };
@@ -532,9 +603,10 @@ async function run() {
         camera.position.set(-4 + Math.sin(tick * 0.17) * 1.4, 2.18, narrow ? 54 : 55);
         camera.lookAt(narrow ? 0 : -15, narrow ? 7 : 17, 0);
       } else if (stage === 'walk' || stage === 'ride') {
-        if (stage === 'walk') walk(dt);
-        else ride(dt);
+        if (stage === 'ride') ride(dt);
+        else if (!quest?.paused()) walk(dt);
         hud();
+        quest?.frame(dt, tick, stage);
       } else {
         if (!orbit && modeTime >= 34.5) {
           palermo();
@@ -586,7 +658,8 @@ async function run() {
           light.material.color.set(i === Math.round((p.y / floor) * 6) ? 0xffbf59 : 0x53402b),
         );
       }
-      draw(width, height, mission?.scene);
+      if (quest?.inspecting()) quest.render();
+      else draw(width, height, mission?.scene);
       frames++;
       seconds += delta;
       if (seconds > 1.4) {
@@ -601,6 +674,7 @@ async function run() {
   window.__biblioteca = () => ({
     stage,
     ...mission?.state(),
+    mystery: quest?.state(),
     music: audio.score,
     modeTime,
     key,

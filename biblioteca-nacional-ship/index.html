@@ -6,6 +6,7 @@
     <title>Biblioteca Nacional ship · Recoleta</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/games-3d/static/biblioteca/style.css" />
+    <link rel="stylesheet" href="/games-3d/static/biblioteca/mystery.css" />
     <script type="importmap">
       {
         "imports": {
@@ -20,12 +21,16 @@
   </head>
   <body>
     <canvas aria-label="Biblioteca Nacional in Recoleta"></canvas>
-    <header><a href="/games-3d/#games">‹ Games</a><button id="audio">Sound on</button></header>
+    <header><a href="/games-3d/#games">‹ Games</a><button id="journal" hidden>Notebook</button><button id="audio">Sound on</button></header>
     <main>
       <div>
         <small>Recoleta　 /　 Buenos Aires</small>
         <h1>Biblioteca<br />Nacional</h1>
         <div class="sub">Ship</div>
+        <div id="chapter" hidden>
+          <button id="story">The missing volume　→</button>
+          <button id="fresh" hidden>New game</button>
+        </div>
         <button id="start" disabled>Loading plaza…</button>
         <button id="ramp" hidden>Start at ramp</button>
         <button id="palermo" hidden>II　 Fly to the Planetarium　↗</button>
@@ -36,6 +41,8 @@
       <small id="place"></small>
       <div id="goal" role="status"></div>
     </aside>
+    <div id="trail" hidden></div>
+    <dialog id="case" aria-label="The missing volume"></dialog>
     <div id="stick" aria-hidden="true" hidden><i></i></div>
     <div id="bearing" hidden></div>
     <div id="trim" role="group" aria-label="Hold to change altitude" hidden>
