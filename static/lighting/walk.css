@@ -24,3 +24,8 @@ small{font:bold 11px system-ui;letter-spacing:.28em;text-shadow:0 2px 3px black}
  #events{bottom:14px}
  #hint{bottom:68px}
 }
+.cathedral #cover{background:linear-gradient(26deg,#120904f5,transparent 52%)}
+.cathedral h1{font-style:normal;font-size:clamp(40px,7.6vw,120px);letter-spacing:-.04em}
+.cathedral small{color:#f8cd84}
+.cathedral #enter,.cathedral #events [aria-pressed=true]{background:linear-gradient(#ab7628,#795019);color:#fff4d8;border-color:#ebc887}
+.cathedral #enter:hover,.cathedral #enter:focus-visible{background:#ae7728;outline:2px solid #fff}

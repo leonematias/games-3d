@@ -6,7 +6,9 @@ const $=s=>document.querySelector(s);
 const canvas=$('canvas'),mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 const street=location.pathname.includes('midnight-rain');
 async function start(){
-  const game=await (street?import('../midnight-rain/scene.js'):import('../observatory/scene.js'));
+  const cathedral=location.pathname.includes('cathedral');
+  const game=await (cathedral?import('../cathedral/scene.js'):street?import('../midnight-rain/scene.js'):import('../observatory/scene.js'));
+  if(cathedral)document.body.classList.add('cathedral');
   document.title=$('h1').textContent=game.title;
   $('#place').textContent=game.place;
   const renderer=new T.WebGLRenderer({canvas,powerPreference:'high-performance'});
@@ -21,7 +23,7 @@ async function start(){
   }
   const ctx={targets:[],scene,renderer,camera,layout,mobile,u,button,config};
   const rig=await game.setup(ctx);
-  const tool=inspector({...ctx,...rig,layers:{sky:'Sky fill',ao:'Occlusion',shadows:'Live shadows',
+  const tool=inspector({...ctx,...rig,layers:{sky:'Sky fill',ao:'Occlusion',shadows:rig.shadowLabel||'Live shadows',
     detail:'Fine detail',bloom:'Bloom',...rig.layers}});
   tool.visible(false);
   let x,z,yaw,pitch,running=false,move,look;
