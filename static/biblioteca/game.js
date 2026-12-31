@@ -343,8 +343,10 @@ async function run() {
     if (axis === 'x') p.x = p.x < (l + r) * 0.5 ? l - margin : r + margin;
     else p.z = p.z < (b + t) * 0.5 ? b - margin : t + margin;
   }
-  const plazaBounds = { x: [-53, 62], z: [-50, 50] },
-    hallBounds = { x: [-28, 28], z: [-17, 17] };
+  let boom = 4.42,
+    edgeView = 0,
+    railHeight = 0;
+  const hallBounds = { x: [-28, 28], z: [-17, 17] };
   const down = (...names) => Number(names.some((n) => keys.has(n)));
   function walk(dt) {
     if (!top && (birds -= dt) <= 0) {
@@ -364,9 +366,10 @@ async function run() {
       .multiplyScalar(dt * speed);
     const old = p.clone();
     for (const axis of ['x', 'z']) {
-      const [low, high] = (top ? hallBounds : plazaBounds)[axis];
-      p[axis] = clamp(p[axis] + v[axis], low, high);
+      // The outdoor rails, beds and parapets are the walking boundary.
+      p[axis] += v[axis];
       if (top) {
+        p[axis] = clamp(p[axis], ...hallBounds[axis]);
         if (axis === 'x') gallery = onGallery(gallery, old.x, p.x, p.z);
         walls = w.walls[gallery ? 2 : 1];
       }
@@ -374,6 +377,9 @@ async function run() {
       if (top && slide < 0.94) collision(lock, axis);
       if (top && slide > 0) collision([-12.27, -8.95, -7.8, -7.12], axis);
     }
+    // Ignore slight thumb drift into a barrier. Pass only actual travel to
+    // the stride clock so diagonal contact slides and a full stop goes idle.
+    if (!top && p.distanceToSquared(old) < v.lengthSq() * 0.004) p.copy(old);
     if (!top) p.y = elevation(p.x, p.z) + 0.01;
     else p.y = floor + (gallery ? galleryHeight(p.x, p.z) : 0);
     motion.move(player, dt, p.x - old.x, p.z - old.z, p.y - old.y);
@@ -390,8 +396,19 @@ async function run() {
     const sx = Math.sin(yaw),
       sz = Math.cos(yaw);
     let d = inside ? 3.27 : 4.42;
+    let clearance = 0,
+      proximity = 0;
     for (const rect of walls) {
-      if (!rect[4]) d = limit(p.x, p.z, sx, sz, rect, d);
+      const cap = rect[4];
+      if (cap === true) continue;
+      // A terrace parapet is a full wall when approached from the lawn.
+      if (cap === false || cap > p.y + 1.9) d = limit(p.x, p.z, sx, sz, rect, d);
+      else {
+        const hit = limit(p.x, p.z, sx, sz, rect, 5.5);
+        const close = 1 - smooth(hit, 0.25, 4.2);
+        proximity = Math.max(proximity, close);
+        clearance = Math.max(clearance, (cap + 0.36 - p.y) * (1 - smooth(hit, 4.2, 5.5)));
+      }
     }
     // At the foot of the ramp the return flight is a storey above the player.
     if (gallery && p.z < -3) d = limit(p.x, p.z, sx, sz, [-7, 5, -3.16, 0], d);
@@ -403,6 +420,12 @@ async function run() {
         d = limit(p.x, p.z, sx, sz, [-30, 30, s * 17.5 - 0.1, s * 17.5 + 0.1], d);
       }
     d = clamp(d, 0.15, 4.42);
+    edgeView = inside ? 0 : T.MathUtils.damp(edgeView, proximity, 9, dt);
+    railHeight = inside ? 0 : Math.max(clearance, T.MathUtils.damp(railHeight, clearance, 9, dt));
+    d = Math.min(d, 4.42 - 1.52 * edgeView);
+    // Retract immediately at trunks, then ease out after clearing them.
+    if (!top && !inside) d = Math.min(d, T.MathUtils.damp(boom, d, 8, dt));
+    boom = d;
     // Ease into an over-shoulder view when backing against a wall.
     const rampView = smooth(p.x, 40, 55) * Math.max(0, sx) * smooth(d, 2.5, 4);
     // As the bookcase clears, look past the archivist's shoulder at the
@@ -423,7 +446,9 @@ async function run() {
     );
     const head = 1.47 - d * (0.18 + Math.tan(pitch) * 0.32);
     const y = lerp(clamp(head + 0.89 - pitch * 0.89, 0.32, inside ? 2.96 : 5), 1.49, chamber);
-    camera.position.set(p.x + d * sx + shoulder * sz, p.y + y, p.z + d * sz - shoulder * sx);
+    // Rise over the low rail or foliage, keeping the character in frame.
+    const lift = Math.max(0, railHeight + 0.8 * edgeView - y);
+    camera.position.set(p.x + d * sx + shoulder * sz, p.y + y + lift, p.z + d * sz - shoulder * sx);
     if (!top && p.x < garden.stairTop && Math.abs(p.z) < garden.halfWidth)
       camera.position.y = Math.max(camera.position.y, elevation(camera.position.x, camera.position.z) + 0.54);
     if (top) {
@@ -436,7 +461,7 @@ async function run() {
       camera.position.x = lerp(camera.position.x, safe, smooth(camera.position.z, -8.6, -8.48));
     }
     camera.rotation.set(
-      pitch + (manual ? 0 : chamber * 0.187),
+      pitch - Math.atan2(lift, Math.max(1.8, d)) * 0.72 + (manual ? 0 : chamber * 0.187),
       yaw + chamber * Math.min(0.244, camera.aspect * 0.276),
       0,
       'YXZ',

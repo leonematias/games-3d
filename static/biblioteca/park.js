@@ -27,6 +27,31 @@ const jacarandas = {
   ],
 };
 
+// x, z, width, depth. Vary the gaps to preserve sightlines over the lawn.
+const borders = [
+  [-54.7, -46, 2.2, 9],
+  [-54.9, -30, 1.8, 6],
+  [-54.6, -9, 2.3, 8],
+  [-54.9, 10, 1.8, 10],
+  [-54.4, 34, 2.6, 7],
+  [-54.9, 49, 1.9, 4],
+  [-46, -54, 11, 2.35],
+  [-25, -54, 8, 2.5],
+  [-13, -54.3, 6, 1.8],
+  [1, -54, 7, 2.2],
+  [21, -54.1, 6, 2],
+  [37, -54, 9, 2.4],
+  [-47, 54, 8, 2.4],
+  [-38.6, 54.2, 4.6, 1.9],
+  [36, 54, 8, 2.35],
+  [45, 54.4, 4, 1.65],
+];
+const planters = [
+  [-33.55, 52, 1.65, 4],
+  [25.1, 52, 1.65, 4],
+  ...[-49, -28, -13, 10, 33, 49].map((z) => [62.7, z, 1.65, 4.4]),
+];
+
 // The ramp faces west. Leave a break in the high canopy along its axis and
 // keep the heavy fig crowns outside the vertical path of the ship.
 const planting = {
@@ -64,6 +89,8 @@ const planting = {
     [65, -32, 0.04, 0.93],
   ],
   SantaRita: [
+    ...planters.map(([x, z], i) => [x, z, i * 2.2, 0.72, 0.48]),
+    ...borders.filter((_, i) => i % 3 === 0).map(([x, z], i) => [x, z, i * 1.7, 0.88, 0.05]),
     [-9, 33.9, 3.6, 0.74, 0.72],
     [-8.5, 39.6, 0.3, 0.93, 0.72],
     [-10.6, 40.2, 1.86, 0.73, 0.72],
@@ -167,6 +194,51 @@ export async function park(land, shader, wall, bake) {
 
 // Use the existing plaza batches for the planters and soil around each trunk.
 export function beds({ box, put }, wall) {
+  const rand = random(430);
+  function plant([x, z, w, d], raised) {
+    const base = elevation(x, z);
+    const soil = base + (raised ? 0.48 : 0.08);
+    if (raised) {
+      box('stone', 0xcebea8, x, base + 0.23, z, w - 0.14, 0.46, d - 0.14);
+      box('stone', 0xe0d3be, x, base + 0.44, z, w, 0.12, d);
+    } else {
+      box('stone', 0x9a907f, x, base + 0.015, z, w, 0.12, d);
+    }
+    box('grass', 0x736043, x, soil - 0.045, z, w - 0.24, 0.1, d - 0.24);
+    wall(x, z, w, d, soil + (raised ? 1.15 : 1.32));
+    // Overlapping sprays of leaves and fans of finer, longer blades.
+    const long = Math.max(w, d),
+      short = Math.min(w, d);
+    const sprays = Math.ceil(long * 2.6);
+    for (let j = 0; j < sprays; j++) {
+      const along = ((j + rand()) / sprays - 0.5) * (long - 0.72);
+      const across = ((j % 2) - 0.5) * (short - 0.98) * (0.5 + rand() * 0.55);
+      const px = x + (w > d ? along : across),
+        pz = z + (w > d ? across : along);
+      const h = (0.49 + rand() * 0.65) * (raised ? 0.7 : 1);
+      for (let k = 0; k < 11; k++) {
+        const a = tau * rand(),
+          blade = j % 5 === 0;
+        const r = blade ? 0.14 : 0.37 * rand();
+        put(
+          'leaf',
+          'leaf',
+          blade ? 0xb1af65 : k % 3 ? 0x647e46 : 0x94a358,
+          px + r * Math.sin(a),
+          soil + h * 0.4,
+          pz + r * Math.cos(a),
+          blade ? 0.15 : 1,
+          h * 1.24,
+          1,
+          -rand() * 0.75,
+          a,
+          rand() - 0.5,
+        );
+      }
+    }
+  }
+  for (const bed of borders) plant(bed, false);
+  for (const bed of planters) plant(bed, true);
   wall(23.8, 16.6, 6.4, 4.6);
   box('stone', 0xb9ac96, 23.8, 0.21, 16.6, 6.4, 0.42, 4.6);
   box('grass', 0x736745, 23.8, 0.42, 16.6, 6, 0.06, 4.2);

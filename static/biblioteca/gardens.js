@@ -103,24 +103,7 @@ function readerGarden({ box, put }, wall) {
   ])
     wall(fountain, 0, w, d, true);
   for (const s of sides) {
-    for (const x of [-49.9, -38.6]) {
-      const z = s * 6.4;
-      wall(x, z, 0.85, 3.14, true);
-      for (let j = 0; j < 5; j++) {
-        box('wood', 0xbda47a, x + (j - 2) * 0.15, y + 0.5, z, 0.134, 0.088, 3.08);
-        box(
-          'wood',
-          0xd2be96,
-          x + Math.sign(x - fountain) * (0.31 + j * 0.024),
-          y + 0.63 + j * 0.117,
-          z,
-          0.068,
-          0.1,
-          3.08,
-        );
-      }
-      for (const k of sides) box('metal', iron, x, y + 0.23, z + k * 1.14, 0.57, 0.48, 0.087);
-    }
+    for (const x of [-49.9, -38.6]) bench(box, wall, x, y, s * 6.4, Math.sign(x - fountain));
     for (const z of [s * 8.2, s * 14.2]) {
       const x = -48.46;
       wall(x, z, 0.32, 0.32);
@@ -188,7 +171,7 @@ export function grounds(land, batches, wall, bake) {
       mid = (end + z) / 2;
     box('stone', stone, west + 0.11, y / 2, mid, 0.36, -y, dz);
     box('stone', 0xb5a690, west + 0.08, 0.28, mid, 0.54, 0.63, dz);
-    wall(west, mid, 0.55, dz);
+    wall(west + 0.08, mid, 0.54, dz, 0.6);
     for (let j = 0; j < 4; j++) {
       const pz = s * (7 + 4.2 * j);
       put('rod', 'stone', 0xbfb29a, west - 0.15, -1.65, pz, 1.53, 0.24, 1.53, 0, 0, Math.PI / 2);
@@ -210,6 +193,7 @@ export function grounds(land, batches, wall, bake) {
   put('rod', 'metal', iron, 22, 0.32, 5.6, 2.44, 0.07, 2.44);
   put('ball', 'metal', 0x3486c8, 22, 0.36, 5.6, 2.25, 0.19, 2.25);
   readerGarden(batches, wall);
+  perimeter(batches, wall);
   if (!bake) spray(land);
   box('grass', 0xb5b77d, (west + ramp.top) / 2, y - 0.12, (rear - 56) / 2, ramp.top - west, 0.2, 56 + rear);
   box('stone', stone, (west + ramp.top) / 2, y / 2, rear + 0.16, ramp.top - west, -y, 0.32);
@@ -217,7 +201,7 @@ export function grounds(land, batches, wall, bake) {
     const end = s < 0 ? west : ramp.top,
       len = Math.abs(end) - radius,
       x = (end + s * radius) / 2;
-    wall(x, rear, len, 0.54);
+    wall(x, rear, len, 0.54, 0.9);
     box('stone', 0xab9b8c, x, -0.34, rear, len, 1.83, 0.52);
     box('stone', stone, x, 0.82, rear, len, 0.15, 0.38);
     const bays = Math.ceil(len / 4.2);
@@ -239,6 +223,62 @@ export function grounds(land, batches, wall, bake) {
     const width = 2 * radius * Math.tan(Math.PI / (2 * bays));
     const height = 2.49 - 0.68 * Math.cos(a);
     box('stone', stone, x, 0.95 - height / 2, z, width + 0.06, height, 0.39, 0, a - Math.PI / 2);
-    wall(x, z, Math.sin(a) * width + 0.37, Math.abs(Math.cos(a)) * width + 0.37);
+    wall(x, z, Math.sin(a) * width + 0.37, Math.abs(Math.cos(a)) * width + 0.37, 0.95);
   }
+}
+
+// With no side specified, face the library from the front of the terrace.
+function bench(box, wall, x, base, z, side = 0) {
+  function part(material, color, offset, height, along, depth, h, width) {
+    if (side) box(material, color, x + side * offset, base + height, z + along, depth, h, width);
+    else box(material, color, x + along, base + height, z + offset, width, h, depth);
+  }
+  wall(x, z, side ? 0.85 : 3.14, side ? 3.14 : 0.85, base + 1.15);
+  for (let j = 0; j < 5; j++) {
+    part('wood', 0xbda47a, (j - 2) * 0.15, 0.5, 0, 0.134, 0.088, 3.08);
+    part('wood', 0xd2be96, 0.31 + j * 0.024, 0.63 + j * 0.117, 0, 0.068, 0.1, 3.08);
+  }
+  for (const k of sides) {
+    part('metal', iron, 0, 0.23, k * 1.14, 0.57, 0.48, 0.087);
+    part('metal', iron, 0.4, 0.82, k * 1.14, 0.065, 0.65, 0.07);
+  }
+}
+
+function perimeter({ box }, wall) {
+  const edge = 55.5,
+    street = 63.8,
+    path = -56;
+  const centre = (west + ramp.top) / 2,
+    width = ramp.top - west;
+  box('stone', stone, centre, (1 + y) / 2, edge, width, 1 - y, 0.58);
+  box('stone', 0xf1e8dd, centre, 1.02, edge, width, 0.08, 0.66);
+  wall(centre, edge, width, 0.66, 1.06);
+  for (const x of [-30, 21.5]) {
+    bench(box, wall, x, 0, 52);
+    // A contrasting strip frames the seats, leaving room to pass behind them.
+    for (const s of sides) box('stone', 0xb39c82, x + s * 2.34, 0, 52.14, 0.13, 0.008, 6.12);
+  }
+
+  // Continuous low ironwork at street level, including gaps between plantings.
+  function fence(start, end, cross, vertical = false) {
+    const length = end - start,
+      mid = (start + end) / 2;
+    function rail(kind, color, height, h, depth) {
+      if (vertical) box(kind, color, cross, y + height, mid, depth, h, length);
+      else box(kind, color, mid, y + height, cross, length, h, depth);
+    }
+    if (vertical) wall(cross, mid, 0.28, length, y + 1.08);
+    else wall(mid, cross, length, 0.28, y + 1.08);
+    rail('stone', 0xb7aa95, 0.055, 0.25, 0.28);
+    for (const level of [0.42, 0.72, 1.035]) rail('metal', iron, level, 0.052, 0.068);
+    const count = Math.ceil(length / 2.25);
+    for (let i = 0; i <= count; i++) {
+      const along = start + (length * i) / count;
+      box('metal', iron, vertical ? cross : along, y + 0.63, vertical ? along : cross, 0.075, 0.9, 0.075);
+    }
+  }
+  for (const x of [path, street]) fence(-edge, edge, x, true);
+  fence(path, street, -edge);
+  fence(path, west, edge);
+  fence(ramp.top, street, edge);
 }

@@ -323,12 +323,13 @@ function approach({ box, put }, wall) {
     const end = s < 0 ? garden.rear : 56,
       len = Math.abs(end - railZ),
       mid = (end + railZ) / 2;
-    wall(top, mid, 0.68, len);
+
     // The right cheek runs into a squared service bay. The left meets an
     // open balustrade over the rolled edge of the underground stacks.
     const offset = s < 0 ? 8.5 : 0;
     if (offset) {
       const bay = railZ - offset / 2;
+      wall(top, bay, 1.12, offset, 0.74);
       box('stone', stone, top - 0.12, -1.28, bay, 0.81, 3.84, offset);
       box('stone', 0xd8cebe, top, 0.57, bay, 1.12, 0.34, offset);
       box('metal', 0x22252b, top + 0.3, -1.91, bay, 0.08, 2.58, 3.95);
@@ -341,6 +342,7 @@ function approach({ box, put }, wall) {
     }
     const span = len - offset,
       centre = mid + (s * offset) / 2;
+    wall(top - 0.18, centre, 1.02, span, 0.95);
     put('rod', 'stone', 0xbbaa92, top, -0.04, centre, 0.63, span, 0.63, Math.PI / 2);
     box('stone', 0xead5aa, top + 0.69, -0.55, centre, 1.63, 0.17, span, 0, 0, -0.47);
     box('stone', 0xbda98a, top + 1.41, -0.93, centre, 0.17, 0.17, span);
@@ -356,7 +358,7 @@ function approach({ box, put }, wall) {
       if (i % 2 === 0) {
         box('stone', soot, top - 1.47, 0.51, pz, 0.79, 0.18, 4.75);
         for (const k of sides) box('stone', stone, top - 1.47, 0.23, pz + 1.8 * k, 0.56, 0.46, 0.31);
-        wall(top - 1.47, pz, 0.79, 4.75);
+        wall(top - 1.47, pz, 0.79, 4.75, true);
       }
     }
     for (let i = 0; i < 3; i++) {
@@ -422,7 +424,6 @@ export function plaza(land, m, wall, bake) {
       box('stone', stone, s * 5.6, 0.46, z, 1, 0.18, 5);
       for (const k of sides) box('stone', soot, s * 5.6, 0.21, z + 1.84 * k, 0.83, 0.42, 0.48);
     }
-    if (s > 0) box('stone', stone, (garden.west + ramp.top) / 2, 0.5, 55.5, ramp.top - garden.west, 1, 0.58);
   }
   // Service vents and low rails beside the clear, level route to the gardens.
   for (const s of sides) {

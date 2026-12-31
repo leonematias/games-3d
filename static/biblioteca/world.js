@@ -25,10 +25,11 @@ export async function world(scene, shader, bake = false) {
   };
   const loader = new T.TextureLoader();
   const walls = [[], [], []];
+  // Camera clearance is false for solids, true for low props, or the world Y of the top.
   const collider =
     (i) =>
-    (x, z, w, d, low = false) =>
-      walls[i].push([x - w / 2, x + w / 2, z - d / 2, z + d / 2, low]);
+    (x, z, w, d, cap = false) =>
+      walls[i].push([x - w / 2, x + w / 2, z - d / 2, z + d / 2, cap]);
   const [flight,dust] = await Promise.all([
     !bake && flightMaps(loader),
     loader.loadAsync('/games-3d/static/biblioteca/dust.png'),
