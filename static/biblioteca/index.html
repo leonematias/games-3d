@@ -7,6 +7,7 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/games-3d/static/biblioteca/style.css" />
     <link rel="stylesheet" href="/games-3d/static/biblioteca/mystery.css" />
+    <link rel="stylesheet" href="/games-3d/static/biblioteca/viaje.css" />
     <script type="importmap">
       {
         "imports": {
@@ -34,6 +35,8 @@
         <button id="start" disabled>Loading plaza…</button>
         <button id="ramp" hidden>Start at ramp</button>
         <button id="palermo" hidden>II　 Fly to the Planetarium　↗</button>
+        <button id="voyage" hidden>III　 El último viaje　↗</button>
+        <button id="resumeFlight" hidden>Resume ascent</button>
         <p id="hint"></p>
       </div>
     </main>
@@ -50,6 +53,28 @@
     </div>
     <button id="orbit" hidden>Watch flight to orbit</button>
     <button id="action" hidden></button>
+    <div id="cloudVeil"></div>
+    <div id="radio" hidden role="status"><small></small><span></span></div>
+    <div id="guidance" hidden>
+      <svg viewBox="0 0 100 100" aria-label="Navigation radar">
+        <circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="26"/>
+        <path d="M50 4V96M4 50H96"/>
+        <path class="craft" d="M50 44L55 55 50 53 45 55Z"/>
+        <g id="signal"><path d="M0 -6L6 0 0 6 -6 0Z"/></g>
+      </svg>
+      <div id="vector"></div>
+    </div>
+    <div id="fixes" hidden><div id="fixLabel"></div><progress max="1" value="0"></progress></div>
+    <div id="transmission" hidden></div>
+    <div id="arrival" hidden>
+      <div><small>Cruz del Sur　 /　 III</small><h2>El último viaje</h2>
+      <p>Biblioteca Nacional Mariano Moreno<br>Planetario Galileo Galilei</p>
+      <p>Buenos Aires, Argentina</p>
+      <p class="cast">The archivist &amp; the crew of Galileo<br/>Amalia · Héctor · Elena · Raúl · Lucía</p>
+      <p class="cast">Original score<br/>Marginalia · La gravedad de los libros · El último viaje</p>
+      <button id="freeOrbit">Free Orbit</button>
+      <button id="chapters">Chapters</button></div>
+    </div>
     <section hidden>
       <small>Tierra　 /　 Argentina</small>
       <h2>In orbit</h2>

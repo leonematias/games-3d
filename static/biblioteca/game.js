@@ -268,18 +268,19 @@ async function run() {
       return pitch;
     },
   };
-  async function palermo() {
+  async function palermo(finale = false) {
     if (mission || stage === 'loading') return;
     audio.start();
     setStage('loading');
     $('main').hidden = $('section').hidden = true;
     $('aside').hidden = false;
-    $('#place').textContent = 'II   /   Cruz del Sur';
+    $('#place').textContent = finale ? 'III   /   El último viaje' : 'II   /   Cruz del Sur';
     $('#goal').textContent = 'Loading Palermo…';
     try {
       const build = await prepareChapter();
       film(34, camera);
       mission = build({
+        finale,
         w,
         player,
         motion,
@@ -291,14 +292,27 @@ async function run() {
         shadow: groundShadow,
       });
       setStage('palermo');
-      audio.explore();
+      if (!finale) audio.explore();
     } catch (e) {
       console.error(e);
       $('#goal').textContent = 'Could not load Palermo · Reload to retry';
     }
   }
   $('#palermo').hidden = false;
-  $('#palermo').onclick = $('#continue').onclick = palermo;
+  $('#palermo').onclick = $('#continue').onclick = () => palermo();
+  $('#voyage').hidden = $('#chapter').hidden;
+  $('#voyage').onclick = () => palermo(true);
+  try {
+    const n = localStorage.getItem('biblioteca.crux.v1');
+    if (n !== null && !$('#chapter').hidden) {
+      $('#resumeFlight').hidden = false;
+      $('#resumeFlight').textContent = n === '5' ? 'Resume in orbit' : 'Resume ascent';
+      $('#resumeFlight').onclick = () => palermo('resume');
+    }
+  } catch {
+    /* Storage may be unavailable. */
+  }
+  $('#chapters').onclick = () => location.assign(location.pathname);
   $('#orbit').onclick = $('#replay').onclick = () => fire(true);
   function fire(watch = false) {
     if (stage === 'walk') quest?.finish();

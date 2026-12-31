@@ -136,6 +136,20 @@ export function sound() {
     charge() {
       layer(0, 7, 42, 210, 0.21, false, 2);
     },
+    voyage() {
+      music.setVolume(0.78, 2);
+      music.play('biblioteca/viaje', { fade: 2 }).catch(musicError);
+    },
+    departure() {
+      music.setVolume(0.87, 1);
+      music.play(launch, { fade: 2, offset: 10, loop: false }).catch(musicError);
+      layer(10, 5, 85, 1100, 0.2, true, 2);
+      layer(13.4, 3.3, 145, 29, 0.34);
+    },
+    thunder() {
+      layer(0.32, 2.45, 240, 54, 0.28, true);
+      layer(0.37, 1.88, 85, 31, 0.14);
+    },
     awaken() {
       music.play(launch, { fade: 1, loop: false }).catch(musicError);
       for (const delay of [0.4, 0.85, 1.3]) {

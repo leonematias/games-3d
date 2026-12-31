@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { voyage, savedLeg } from './viaje.js';
 import { flightDetail } from './landscape.js';
 import { loadPark, parkScene } from './palermo.js';
 import { plazaObstacles } from './planetarioPlaza.js';
@@ -16,11 +17,13 @@ export async function prepare() {
   const assets = await loadPark();
   return (args) => chapter(assets, args);
 }
-function chapter(assets, { w, player, motion, uniforms, camera, audio, mobile, controls, shadow }) {
+function chapter(assets, { w, player, motion, uniforms, camera, audio, mobile, controls, shadow, finale }) {
   const scene = new T.Scene(),
-    park = parkScene(scene, w, assets),
-    gal = planetarium(scene, park),
-    launch = ignition(scene, gal.ship, park, w.dust);
+    ground = new T.Group(),
+    park = parkScene(ground, w, assets),
+    gal = planetarium(ground, park),
+    launch = ignition(ground, gal.ship, park, w.dust);
+  scene.add(ground, gal.ship);
   const library = w.ship,
     body = player.body,
     p = player.root.position;
@@ -77,9 +80,12 @@ function chapter(assets, { w, player, motion, uniforms, camera, audio, mobile, c
       btn.setPointerCapture(e.pointerId);
       held.set(dir, e.pointerId);
     };
-    btn.onlostpointercapture = btn.onpointerup = btn.onpointercancel = (e) => {
-      if (held.get(dir) === e.pointerId) held.delete(dir);
-    };
+    btn.onlostpointercapture =
+      btn.onpointerup =
+      btn.onpointercancel =
+        (e) => {
+          if (held.get(dir) === e.pointerId) held.delete(dir);
+        };
   }
   const speedKey = (...k) => +k.some((name) => keys.has(name) || held.has(name));
   const flight = () => mode === 'library' || mode === 'pilot';
@@ -98,7 +104,34 @@ function chapter(assets, { w, player, motion, uniforms, camera, audio, mobile, c
     camera.far = 1800;
     camera.updateProjectionMatrix();
   }
+  const route = voyage({
+    scene,
+    ground,
+    gal,
+    library,
+    maps: w.flight,
+    audio,
+    controls,
+    camera,
+    player,
+    mobile,
+  });
   enter('library', 0, -0.235);
+  if (finale) {
+    pack = aligned = started = true;
+    panel = 15;
+    awake = release = elapsed = 36;
+    library.position.set(0, 126, 145);
+    gal.ship.position.y = 94;
+    walkPos.set(0, 6.04, 13.5);
+    gal.stars.rotation.set(0, 0, 0);
+    enter('pilot', PI, -0.22);
+    if (finale === 'resume') route.restore(savedLeg());
+    else audio.explore();
+  }
+  $('freeOrbit').addEventListener('click', () => {
+    enter('pilot', PI, -0.27);
+  });
   function stairs(from, to) {
     origin = from;
     destination = to;
@@ -106,8 +139,13 @@ function chapter(assets, { w, player, motion, uniforms, camera, audio, mobile, c
     enter('stairs', to > from ? -PI / 2 : PI / 2, -0.25);
   }
   function use() {
-    if (!near) return;
+    if (!near || route.ending()) return;
     audio.click();
+    if (route.use(mode, near)) {
+      near = '';
+      velocity.setScalar(0);
+      return;
+    }
     switch (mode) {
       case 'library':
         library.rotation.set(0, 0, 0);
@@ -182,6 +220,10 @@ function chapter(assets, { w, player, motion, uniforms, camera, audio, mobile, c
     const first = mode === 'library',
       craft = first ? library : gal.ship;
     const vertical = speedKey('KeyR', 'up') - speedKey('KeyF', 'down');
+    if (!first && route.active()) {
+      route.fly(dt, x, f, yaw, vertical, velocity);
+      return;
+    }
     const clearance = first ? 1 : smooth(craft.position.y, 15, 38);
     const speed = first ? 32 : 57 * clearance;
     const thrust = new V(x * cos(yaw) - f * sin(yaw), 0, -x * sin(yaw) - f * cos(yaw))
@@ -207,6 +249,7 @@ function chapter(assets, { w, player, motion, uniforms, camera, audio, mobile, c
         q.z = other.z + 58 * cos(a);
       }
     }
+    if (!first) route.approach(dt, velocity, release);
     craft.rotation.z = -velocity.x * 0.0026;
     craft.rotation.x = velocity.z * 0.0019;
     const portrait = camera.aspect < 1;
@@ -412,6 +455,7 @@ function chapter(assets, { w, player, motion, uniforms, camera, audio, mobile, c
           z = p.z + i * cos(yaw),
           r = hypot(x, z - center);
         if (
+          (mode === 'above' && route.orbit() && (r > 14.35 || hypot(x + 2.45, z - 11.25) < 1.25)) ||
           (mode === 'below' && (r > 11.05 || r < 3.83)) ||
           (mode === 'above' && r > 8.68 && r < 9.24 && (abs(x) > 3 || z < 0))
         ) {
@@ -549,6 +593,8 @@ function chapter(assets, { w, player, motion, uniforms, camera, audio, mobile, c
         if (station >= 0) near = ['Charge coils', 'Engage field', 'Start coolant'][station];
       }
     }
+    if (started)
+      ({ place, goal, near, target } = route.hud(mode, release, velocity, { place, goal, near, target }));
     const put = (id, v) => {
       if ($(id).textContent !== v) $(id).textContent = v;
     };
@@ -591,6 +637,16 @@ function chapter(assets, { w, player, motion, uniforms, camera, audio, mobile, c
       if (mode !== 'pilot') p.y += gal.ship.position.y - old;
       gal.glass.rotation.y += dt * smooth(awake, 0, 7) * 0.17;
     }
+    if (route.ending()) {
+      gal.sky.visible = true;
+      route.update(dt, mode);
+      uniforms.mooring.value.copy(library.position);
+      uniforms.rise.value = library.position.y;
+      uniforms.blastTime.value = 26 + (elapsed % 8);
+      park.uniforms.time.value += dt;
+      launch(release, gal.ship.position.y, true);
+      return;
+    }
     if (flight()) fly(dt, x, f, yaw);
     else if (mode === 'fall' || mode === 'glide') descend(dt, x, f, yaw);
     else if (mode === 'align') align(dt, x, f);
@@ -608,6 +664,7 @@ function chapter(assets, { w, player, motion, uniforms, camera, audio, mobile, c
         camera.position.z += gal.ship.position.z;
       }
     }
+    if (started) route.update(dt, mode);
     const dark = Math.max(smooth(elapsed, 18, 150), smooth(release, 0, 21) * 0.97),
       lift = gal.ship.position.y;
     gal.lab.visible = mode === 'below' || mode === 'stairs';
@@ -633,7 +690,16 @@ function chapter(assets, { w, player, motion, uniforms, camera, audio, mobile, c
     sun.intensity = (mode === 'below' ? 0.18 : 2.12) * (1 - dark * 0.69);
     fill.intensity = mode === 'below' ? 0.47 : 1.46 - dark * 0.51;
     detail(camera);
-    park.update(dt, camera, dark, gal.ship.position, smooth(awake, 0, 4));
+    if (ground.visible) park.update(dt, camera, dark, gal.ship.position, smooth(awake, 0, 4));
+    else {
+      park.uniforms.time.value += dt;
+      park.uniforms.energy.value = 1;
+      park.uniforms.lift.value = lift;
+      park.uniforms.night.value = 0.74;
+      park.uniforms.domePos.value.copy(gal.ship.position);
+      sun.intensity = 2.6;
+      fill.intensity = 1.52;
+    }
     launch(release, lift, mode === 'pilot');
     hud();
   }
@@ -642,6 +708,7 @@ function chapter(assets, { w, player, motion, uniforms, camera, audio, mobile, c
     update,
     use,
     state: () => ({
+      voyage: route.state(),
       mode,
       near,
       pack,

@@ -1,0 +1,196 @@
+#voyage,
+#resumeFlight {
+  display: inline-block;
+  margin: 4px 5px 4px 0;
+  font: 600 17px Georgia;
+  border: 1px solid #ebd6b991;
+  padding: 13px 18px;
+}
+#resumeFlight {
+  color: #ffca72;
+}
+#voyage {
+  display: block;
+}
+#cloudVeil,
+#transmission,
+#arrival {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+#cloudVeil {
+  background: #c2d1ea;
+  opacity: 0;
+}
+#radio,
+#fixes,
+#guidance {
+  position: fixed;
+  pointer-events: none;
+  text-shadow: 0 1px 5px #0009;
+}
+#radio {
+  top: calc(env(safe-area-inset-top) + 70px);
+  right: calc(16px + env(safe-area-inset-right));
+  padding: 12px 16px 14px;
+  background: linear-gradient(105deg, #071924f5, #10222ec7);
+  border-left: 2px solid #80d3f6;
+  color: #f8f6ec;
+  font: 17px/1.33 Georgia;
+  max-width: min(34vw, 320px);
+}
+#radio small {
+  display: block;
+  font-size: 10px;
+  color: #8fdcff;
+  margin-bottom: 5px;
+}
+#guidance {
+  left: calc(env(safe-area-inset-left) + 24px);
+  top: calc(199px + env(safe-area-inset-top));
+  width: 102px;
+  color: #ffdc9d;
+  font: 600 13px system-ui;
+  text-align: center;
+}
+#guidance svg {
+  background: #04161dd6;
+  border-radius: 50%;
+  stroke: #edfff949;
+  fill: none;
+  border: 1px solid #ffe0a565;
+}
+#signal {
+  fill: #ffc260;
+  stroke: #fff2cd;
+}
+#guidance .craft {
+  stroke: #fff;
+  fill: #fff;
+}
+#vector {
+  background: #0f191fda;
+  border-radius: 3px;
+  margin: 2px auto;
+  width: fit-content;
+  padding: 4px 9px;
+}
+#fixes {
+  top: calc(141px + env(safe-area-inset-top));
+  left: calc(env(safe-area-inset-left) + 14px);
+  padding: 7px 14px;
+  background: #0b1620d9;
+  width: 208px;
+  font: 600 13px system-ui;
+  color: #ffdd9b;
+}
+#fixes progress {
+  accent-color: #ffca65;
+  display: block;
+  width: 100%;
+  height: 7px;
+  margin-top: 4px;
+}
+#transmission {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  text-align: center;
+  padding: 8vh 8vw;
+  color: #fff7e1;
+  text-shadow:
+    0 1px 6px #000,
+    0 1px 18px #000;
+  font: clamp(21px, 3vw, 40px) Georgia;
+}
+.farewell :is(header, aside, #action, #stick, #trim, #bearing, #guidance, #fixes) {
+  display: none;
+}
+#arrival {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  pointer-events: auto;
+  background: radial-gradient(ellipse at top, #172c42, #040910 72%);
+  padding: 24px;
+  overflow: auto;
+}
+#arrival h2 {
+  font-size: clamp(44px, 9vw, 104px);
+  line-height: 1;
+}
+#arrival small {
+  color: #ffcc82;
+}
+#arrival p {
+  font: 18px/1.6 Georgia;
+}
+#arrival button {
+  margin: 8px;
+  border: 1px solid #f7dfa3;
+}
+#arrival #freeOrbit {
+  background: #ffd080;
+  color: #201d18;
+}
+@media (max-width: 740px) {
+  #radio {
+    top: auto;
+    bottom: calc(12% + 64px + env(safe-area-inset-bottom));
+    left: calc(14px + env(safe-area-inset-left));
+    right: calc(18% + 18px);
+    font-size: 15px;
+    max-width: 300px;
+  }
+  #guidance {
+    width: 84px;
+    left: 14px;
+  }
+  #voyage,
+  #resumeFlight {
+    font-size: 15px;
+  }
+  #voyage {
+    display: inline-block;
+  }
+}
+@media (max-height: 540px) {
+  #radio {
+    top: calc(66px + env(safe-area-inset-top));
+    bottom: auto;
+    right: calc(14px + env(safe-area-inset-right));
+    left: auto;
+    max-width: 34vw;
+    font-size: 13px;
+    padding: 7px 10px;
+  }
+  #guidance {
+    width: 75px;
+    left: calc(227px + env(safe-area-inset-left));
+    top: calc(137px + env(safe-area-inset-top));
+  }
+  #voyage,
+  #resumeFlight {
+    display: inline-block;
+    padding: 9px 12px;
+    margin: 1px;
+  }
+}
+#arrival .cast {
+  font: 13px/1.6 system-ui;
+  color: #a8c5da;
+}
+@media (max-height: 540px) {
+  #arrival h2 {
+    font-size: 40px;
+    margin: 12px;
+  }
+  #arrival p {
+    margin: 6px auto;
+    font-size: 14px;
+  }
+  #arrival .cast {
+    font-size: 12px;
+  }
+}
