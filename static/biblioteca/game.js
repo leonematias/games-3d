@@ -484,7 +484,9 @@ async function run() {
     let clearance = 0,
       proximity = 0;
     for (const rect of walls) {
-      const cap = rect[4];
+      // Story gates use four bounds. Like collider() walls, they block
+      // the camera fully unless a specific top height is supplied.
+      const cap = rect[4] ?? false;
       if (cap === true) continue;
       // A terrace parapet is a full wall when approached from the lawn.
       if (cap === false || cap > p.y + 1.9) d = limit(p.x, p.z, sx, sz, rect, d);
