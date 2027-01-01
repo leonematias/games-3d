@@ -2338,6 +2338,164 @@
    ],
    "score": "scores/biblioteca/marginalia.json",
    "rendered": "2026-12-29T07:45:56"
+  },
+  "rift-hunt/above-the-ferns": {
+   "title": "Above the Ferns",
+   "game": "rift-hunt",
+   "about": "The stone arch opens onto the feeding grounds of the Diplodocus. A slow six-eight sway lifts into the sun and settles back into the mist. Harp, glass bells, soft hand percussion and flute frame a broad horn and string theme.",
+   "tags": [
+    "jungle",
+    "wonder",
+    "orchestral"
+   ],
+   "files": {
+    "base": "rift-hunt/above-the-ferns.base.mp3",
+    "herd": "rift-hunt/above-the-ferns.herd.mp3"
+   },
+   "loop": [
+    6.14,
+    86.14
+   ],
+   "body": [
+    2.5,
+    82.5
+   ],
+   "duration": 82.5,
+   "bpm": 72.0,
+   "key": "F lydian",
+   "barSeconds": 2.5,
+   "lufs": -18.01,
+   "bytes": 2945589,
+   "sections": [
+    [
+     "arch",
+     0.0
+    ],
+    [
+     "meadow",
+     2.5
+    ],
+    [
+     "in the shade",
+     22.5
+    ],
+    [
+     "sunbreak",
+     42.5
+    ],
+    [
+     "home",
+     62.5
+    ]
+   ],
+   "score": "scores/rift-hunt/above-the-ferns.json",
+   "rendered": "2026-12-21T10:40:34"
+  },
+  "rift-hunt/something-in-the-leaves": {
+   "title": "Something in the Leaves",
+   "game": "rift-hunt",
+   "about": "Following tracks and preparing an ambush in the jungle. Two low knocks leave space to listen, then a five-note warning curls back on itself. Hand drums answer muted strings, marimba and a distant breath of bamboo flute.",
+   "tags": [
+    "jungle",
+    "suspense",
+    "tracking"
+   ],
+   "files": {
+    "base": "rift-hunt/something-in-the-leaves.mp3"
+   },
+   "loop": [
+    3.64,
+    95.068571
+   ],
+   "body": [
+    0.0,
+    91.428571
+   ],
+   "duration": 91.429,
+   "bpm": 84.0,
+   "key": "E phrygian",
+   "barSeconds": 2.857143,
+   "lufs": -18.0,
+   "bytes": 1680414,
+   "sections": [
+    [
+     "Prints",
+     0.0
+    ],
+    [
+     "String the bow",
+     22.857
+    ],
+    [
+     "Hold still",
+     45.714
+    ],
+    [
+     "Between the roots",
+     68.571
+    ]
+   ],
+   "score": "scores/rift-hunt/something-in-the-leaves.json",
+   "rendered": "2026-12-21T12:18:26"
+  },
+  "rift-hunt/teeth-at-your-back": {
+   "title": "Teeth at Your Back",
+   "game": "rift-hunt",
+   "about": "The rex has committed to the chase. The warning from the trail erupts at twice the speed, with a sudden break before the last rush. Taiko, racing cellos and high strings push against short brass calls and a rolling timpani line.",
+   "tags": [
+    "combat",
+    "survival",
+    "orchestral"
+   ],
+   "files": {
+    "base": "rift-hunt/teeth-at-your-back.mp3"
+   },
+   "loop": [
+    1.99,
+    70.561429
+   ],
+   "body": [
+    0.0,
+    68.571429
+   ],
+   "duration": 68.571,
+   "bpm": 168.0,
+   "key": "E phrygian",
+   "barSeconds": 1.428571,
+   "lufs": -16.01,
+   "bytes": 1334082,
+   "sections": [
+    [
+     "Contact",
+     0.0
+    ],
+    [
+     "Break cover",
+     11.429
+    ],
+    [
+     "No shelter",
+     22.857
+    ],
+    [
+     "Missed bite",
+     34.286
+    ],
+    [
+     "Closing jaws",
+     40.0
+    ],
+    [
+     "Second wind",
+     51.429
+    ],
+    [
+     "Survive",
+     57.143
+    ]
+   ],
+   "score": "scores/rift-hunt/teeth-at-your-back.json",
+   "rendered": "2026-12-21T12:18:01"
   }
  }
 }

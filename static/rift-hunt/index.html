@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rift Hunt · 66 million years ago</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/games-3d/static/rift-hunt/style.css">
+<script type="importmap">
+{"imports":{
+  "three":"/games-3d/static/nuclear-tank-mobile/vendor/three.module.js",
+  "https://unpkg.com/three@0.158.0/build/three.module.js":"/games-3d/static/nuclear-tank-mobile/vendor/three.module.js",
+  "three/addons/loaders/GLTFLoader.js":"/games-3d/static/castle-siege/vendor/GLTFLoader.js",
+  "three/addons/utils/SkeletonUtils.js":"/games-3d/static/castle-siege/vendor/SkeletonUtils.js",
+  "three/addons/utils/BufferGeometryUtils.js":"/games-3d/static/destructable-meshes/vendor/BufferGeometryUtils.js",
+  "three/addons/geometries/RoundedBoxGeometry.js":"/games-3d/static/destructable-meshes/vendor/RoundedBoxGeometry.js",
+  "three/addons/environments/RoomEnvironment.js":"/games-3d/static/canyon-patrol/vendor/RoomEnvironment.js"
+}}
+</script>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <linearGradient id="stone" x2=".3" y2="1">
+      <stop stop-color="#fff7d9"/><stop offset=".46" stop-color="#ccd5c6"/><stop offset="1" stop-color="#829698"/>
+    </linearGradient>
+    <linearGradient id="haft" x2=".25" y2="1">
+      <stop stop-color="#ffdb8c"/><stop offset="1" stop-color="#875130"/>
+    </linearGradient>
+    <g id="shaft" transform="rotate(-37 34 24)">
+      <path fill="url(#haft)" d="M1 22.5h50v3H1z"/>
+      <path fill="currentColor" d="M5 23l-4-6h12l7 6zm0 2-4 6h12l7-6z"/>
+      <path d="M6 18l4 4m-4 8 4-4m1-8 4 4m-4 8 4-4M42 22l2 4m1-4 2 4" stroke="#3e2619" fill="none"/>
+    </g>
+    <symbol id="flint-art" viewBox="0 0 68 48">
+      <use href="#shaft"/>
+      <g transform="rotate(-37 34 24)">
+        <path fill="url(#stone)" d="M46 24l-3-8 6 2 2-1 5 2 2-1 13 6-13 6-2-1-5 2-2-1-6 2z"/>
+        <path fill="#697777" d="M48 24h22l-14 3-12 5z"/>
+        <path d="M46 17l7 6 7-4-5 5 3 5" stroke="#fcf0cf" fill="none"/>
+        <path d="M42 22v4m3-4v4" stroke="#ebbe76" stroke-width="2"/>
+      </g>
+    </symbol>
+    <symbol id="venom-art" viewBox="0 0 68 48">
+      <use href="#shaft"/>
+      <g transform="rotate(-37 34 24)">
+        <path fill="#bbf860" d="M42 15q18 1 28 9-12 8-28 9l9-7-5 2v-8l5 2z"/>
+        <path fill="#367b38" d="M48 24h21l-17 4 4-3zM46 17l13 5-7-1z"/>
+        <path d="M37 22v4m3-4v4m3-4v4" stroke="#9cca42" stroke-width="2"/>
+      </g>
+      <path d="M58 15q-5 7-5 10a5 5 0 0 0 10 0q0-3-5-10" fill="#9fec48"/><path d="M57 22l-1 3" stroke="white" stroke-linecap="round" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="fire-art" viewBox="0 0 68 48">
+      <use href="#shaft"/>
+      <path fill="#ff5924" d="M43 21C33 15 43 8 40 4c5 2 6 5 7 8C48 5 56 6 55 0c7 4 1 9 6 10l3-4c3 12-8 21-21 15Z"/>
+      <path fill="#ffbb34" d="M44 19c-3-3 0-6-1-8l5 4c3-4 6-5 6-8l4 7 4-2q-4 12-18 7"/>
+      <path fill="#fff2ae" d="M43 21l7-7 1 2 8-5-6 8z"/>
+      <path stroke="#613321" stroke-width="3" d="M37 18l6 8m-3-11 6 9"/>
+      <path stroke="#ffc66b" stroke-width="1.5" d="M36 19l6 8m-3-11 6 9"/>
+    </symbol>
+    <symbol id="spear-art" viewBox="0 0 68 48">
+      <g transform="rotate(-36 34 24)">
+        <path fill="url(#haft)" d="M-3 21.6H46v4.8H-3z"/>
+        <path fill="url(#stone)" d="M36 24l8-8 13 2 14 6-15 6-13 2z"/>
+        <path fill="#6e8282" d="M38 24h32l-26 7z"/>
+        <path d="M44 18l7 5 6-4m-12 11 6-6h18" fill="none" stroke="#fff6d5" stroke-width="1.3"/>
+        <path fill="#76391e" d="M27 20h14v8H27z"/>
+        <path d="M29 20l4 8m0-8 4 8m0-8 4 8M5 21l2 6m2-6 2 6" stroke="#ebbf78" stroke-width="2"/>
+      </g>
+      <path fill="#d86431" d="M32 24q5 7 0 14l6-6-1-11z"/>
+    </symbol>
+    <symbol id="axe-art" viewBox="0 0 68 48">
+      <path fill="url(#haft)" d="M10 41Q25 35 48 2l6 4Q36 28 15 47Z"/>
+      <path fill="url(#stone)" d="M30 9l8-8 11 7q8 6 17 5L56 34q-5 1-14-5l-2-10Z"/>
+      <path fill="#637879" d="M42 18l14 1 10-6-3 10-9 9-12-3z"/>
+      <path fill="#fff4d5" d="M66 13q1 18-11 24l-7-6q12-3 18-18"/>
+      <path fill="#613922" d="M31 15L42 3l11 9-10 13z"/>
+      <path stroke="#efc77d" stroke-width="2" d="M33 15L43 5m-6 13 10-11m-7 14 11-11M32 14l12 8M13 39l5 5m-1-8 5 5m-2-8 6 5"/>
+    </symbol>
+    <symbol id="knife-art" viewBox="0 0 68 48">
+      <g transform="rotate(-36 34 24)">
+        <path fill="url(#stone)" d="M26 14l17 3q18 3 26-1-7 17-30 17H26Z"/>
+        <path fill="#647679" d="M27 17l22 4 10-1-15 6-17-2Z"/>
+        <path fill="#fff4d5" d="M28 30q27 2 41-14-8 18-32 18h-9z"/>
+        <path fill="#915531" d="M-1 18l24 1v10H-1Z"/>
+        <path stroke="#e6af66" stroke-width="2.5" d="M0 18l4 11m1-11 4 11m1-11 4 11m1-11 4 11"/>
+        <path fill="#f2da97" d="M21 13h5l2 22-7-1zM0 16v15l-4-3v-9Z"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+<canvas id="view" aria-label="Rift Hunt jungle"></canvas>
+<div id="cinema" hidden>
+  <div id="exposure"></div><div id="filmShade"></div>
+  <div id="filmWords" aria-live="polite"></div>
+  <nav><button id="pauseFilm">Pause</button><button id="skipFilm">Skip intro ↵</button></nav>
+</div>
+<div id="hud" hidden>
+  <div id="shade"></div>
+  <section class="target" id="target"><div><span id="crown">TYRANNOSAURUS</span> <b id="range"></b></div><div id="track"><i></i></div><div id="behaviour"></div><div id="status"></div></section>
+  <small id="tally"></small>
+  <div id="quest" hidden><span id="direction"></span><span id="objective"></span></div>
+  <div id="dispatch" role="status" hidden>
+    <span id="dispatchIcon"></span>
+    <div><small id="dispatchType"></small><span id="dispatchName"></span></div>
+  </div>
+  <div id="rounds"><span id="kind"></span> <strong id="mag"></strong> / <span id="reserve"></span></div>
+  <div id="vitals">
+    <div><svg viewBox="0 0 16 16"><path d="M8 14 2 8C-2 3 4-1 8 4c4-5 10-1 6 4Z"/></svg><div id="life" aria-label="Health"><i></i></div><span></span></div>
+    <div><svg viewBox="0 0 16 16"><path d="M9 0 2 10h5l-1 6 8-10H9Z"/></svg><div id="breath" aria-label="Stamina"><i></i></div><span></span></div>
+    <div>Bandages ×<span id="wraps"></span><span id="condition"></span></div>
+  </div>
+  <div id="action" hidden></div>
+  <div id="quiver" role="group" aria-label="Weapons">
+    <button type="button" id="slot0" data-slot="1" aria-keyshortcuts="1" aria-pressed="false">
+      <kbd>1</kbd><svg aria-hidden="true"><use href="#flint-art"/></svg><span>Flint</span> <em></em>
+    </button>
+    <button type="button" id="slot1" data-slot="2" aria-keyshortcuts="2" aria-pressed="false">
+      <kbd>2</kbd><svg aria-hidden="true"><use href="#venom-art"/></svg><span>Venom</span> <em></em>
+    </button>
+    <button type="button" id="slot2" data-slot="3" aria-keyshortcuts="3" aria-pressed="false">
+      <kbd>3</kbd><svg aria-hidden="true"><use href="#fire-art"/></svg><span>Fire</span> <em></em>
+    </button>
+    <button type="button" id="spear" data-slot="4" aria-keyshortcuts="4" aria-pressed="false">
+      <kbd>4</kbd><svg aria-hidden="true"><use href="#spear-art"/></svg><span>Spear</span> <em></em>
+    </button>
+    <button type="button" id="axe" data-slot="5" aria-keyshortcuts="5" aria-pressed="false">
+      <kbd>5</kbd><svg aria-hidden="true"><use href="#axe-art"/></svg><span>Axe</span> <em></em>
+    </button>
+    <button type="button" id="knife" data-slot="6" aria-keyshortcuts="6" aria-pressed="false">
+      <kbd>6</kbd><svg aria-hidden="true"><use href="#knife-art"/></svg><span>Knife</span>
+    </button>
+  </div>
+  <div id="make"></div><div id="aim"></div><div id="tension"></div><div id="strike"></div><div id="notice"></div>
+  <div id="field" hidden>
+    <div><span id="wind">↑</span><span id="airflow"></span></div>
+    <div id="stance"></div><div id="gear"></div>
+  </div>
+  <div id="fieldNotes" hidden><div id="finding"></div><div id="tip"></div></div>
+  <div id="retrieve"></div>
+  <small id="quiet" hidden>MUTED</small>
+</div>
+<main id="intro">
+  <div class="poster">
+    <img src="/games-3d/rift-hunt/menu.jpg" alt="Rift Hunt · 66 million years ago">
+    <button id="start" disabled aria-label="Begin hunt">Loading…</button>
+  </div>
+  <button id="replayFilm" hidden>Replay intro</button>
+  <footer id="mission">No modern technology beyond the rift</footer>
+</main>
+<div id="panel" hidden>
+  <article>
+    <small id="label">RIFT HUNT</small>
+    <h1 id="heading"></h1>
+    <p id="summary"></p>
+    <button id="again"></button>
+    <a href="/games-3d/#games">← Arcade</a>
+  </article>
+</div>
+<a id="home" href="/games-3d/#games">← Arcade</a>
+<button id="help" aria-haspopup="dialog" aria-controls="controls"><span aria-hidden="true">?</span> Help</button>
+<dialog id="controls" aria-labelledby="controlsTitle">
+  <header>
+    <h2 id="controlsTitle">Field guide</h2>
+    <div role="tablist" aria-label="Field guide">
+      <button role="tab" id="missionTab" aria-selected="true" aria-controls="missions">Missions</button>
+      <button role="tab" id="controlTab" aria-selected="false" aria-controls="manual" tabindex="-1">Controls</button>
+    </div>
+    <button id="closeHelp" aria-label="Close help" autofocus>×</button>
+  </header>
+  <div id="missions" role="tabpanel" aria-labelledby="missionTab" tabindex="0">
+    <section id="missionCard">
+      <span id="missionBadge"></span>
+      <small id="missionArea"></small>
+      <h3 id="missionName"></h3>
+      <p id="missionHint"></p>
+      <div id="progressTrack"><div id="missionBar"></div></div>
+      <small id="missionCount"></small>
+    </section>
+    <ol id="missionList"></ol>
+  </div>
+  <div class="manual" id="manual" role="tabpanel" aria-labelledby="controlTab" tabindex="0" hidden>
+    <section class="weapons">
+      <h3>Weapons</h3>
+      <div id="loadout"></div>
+      <p>Press a number or click a weapon. The first three slots select crossbow arrows. Q, G and V also select the spear, axe and knife.</p>
+    </section>
+    <section>
+      <h3>Movement</h3>
+      <div><kbd>↑</kbd><kbd>↓</kbd>Run forward or back</div>
+      <div><kbd>←</kbd><kbd>→</kbd>Turn left or right</div>
+      <div><kbd>A</kbd><kbd>D</kbd>Strafe left or right</div>
+      <div class="valley"><kbd>C</kbd>Crouch or stand</div>
+      <div class="valley"><kbd>F</kbd>Hold to inspect tracks</div>
+    </section>
+    <section>
+      <h3>Combat &amp; survival</h3>
+      <div><kbd>Space</kbd>Shoot, throw or slash</div>
+      <div><kbd>Shift</kbd>Hold to brace a spear while still</div>
+      <div><kbd>R</kbd>Reload or craft a spear or axe</div>
+      <div><kbd>E</kbd>Gather, eat, drink or recover gear</div>
+      <div><kbd>H</kbd>Bandage a wound</div>
+    </section>
+    <section class="valley">
+      <h3>Traps &amp; bait</h3>
+      <div><kbd>T</kbd>Cycle traps</div>
+      <div><kbd>T</kbd>+<kbd>1–6</kbd>Select a trap directly</div>
+      <div><kbd>B</kbd>Prepare meat bait</div>
+      <div><kbd>E</kbd>Set trap or bait</div>
+      <div><kbd>X</kbd>Cancel or recover a trap or bait</div>
+      <p>Hold T and press 1 for a spike pit, 2 for a tripwire, 3 for a log, 4 for stakes, 5 for fire or 6 for a bone alarm.</p>
+    </section>
+    <section>
+      <h3>Precision shots</h3>
+      <div><kbd>Shift</kbd>Hold to raise the crossbow</div>
+      <div><kbd>← ↑ ↓ →</kbd>Aim through the notch</div>
+      <div><kbd>Space</kbd>Hold to draw, release to fire</div>
+      <p>Release Shift first to cancel. A full draw steadies the bow and drains stamina. Sidestep with A and D.</p>
+    </section>
+    <section>
+      <h3>Game</h3>
+      <div><kbd>Esc</kbd>Pause, resume or close help</div>
+      <div><kbd>Enter</kbd>Begin, resume or retry</div>
+      <div><kbd>M</kbd>Toggle sound</div>
+      <div><kbd>?</kbd>Open or close help</div>
+    </section>
+    <details>
+      <summary>Hunting tips</summary>
+      <p>Through the sights, aim behind a T. rex’s shoulder to tire it. A neck wound bleeds, a leg hit slows it and an eye hit blinds it briefly. An open mouth gives you a chance to stop a charge. The skull deflects arrows.</p>
+      <p>Release the trigger to sprint. To stop a charge, equip the spear, stand still facing the animal and hold Shift at 10 m. The aiming ring turns green when you’re ready.</p>
+      <p>Tap Space for one shot or hold to repeat. Press E to retrieve arrows from cover or fallen rexes, or craft more at reeds, lilies and ember palms. An axe doubles the wood from reeds. Use a knife to cut briars or gather twice as much blueleaf. Rest to recover stamina.</p>
+      <div class="valley">
+        <p>Stay downwind. Harvesting makes noise. Use H to stop leaving blood. Set a trap facing the trail, then put bait behind it.</p>
+        <p>In Amber Grove, set a bone alarm for the Stalker. At Red Forks, brace or sidestep the Butcher. At Veil Falls, lure the Ancient around a bend to hide your trap.</p>
+        <p>Face a leaping raptor and slash or brace. Sidestep horns, avoid club tails and move when water churns. Throw a spear at fish and use E to harvest small game. Protect bait from compies.</p>
+      </div>
+    </details>
+  </div>
+</dialog>
+<script type="module" src="/games-3d/static/rift-hunt/game.js"></script>
+</body></html>

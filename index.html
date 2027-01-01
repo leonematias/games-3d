@@ -417,6 +417,20 @@
 
 
 
+    <section class="game dino" aria-labelledby="riftTitle">
+      <div class="hero"><img src="/games-3d/static/images/rift-hunt.jpg" alt="A wooden crossbow and a Tyrannosaurus in the jungle"><span class="tag">Survival FPS</span><h2 id="riftTitle">Rift Hunt</h2></div>
+      <div class="body"><p>Walk among grazing Diplodocus. Follow tracks, bait traps and hunt three T. rex with a wooden crossbow.</p>
+        <div class="stats"><span id="riftRecord">No successful hunts yet</span></div>
+        <div class="controls"><kbd>↑ ↓</kbd> run · <kbd>← →</kbd> turn · <kbd>Space</kbd> shoot · <kbd>E</kbd> craft</div>
+        <div class="actions"><a class="primary wide" href="/games-3d/rift-hunt/">Hunt the Three Crowns</a><a class="secondary wide" href="/games-3d/rift-hunt/?grove">Single-rex grove</a></div>
+      </div>
+    </section>
+    <script>
+      try {
+        const best = Number(localStorage.getItem('rift-bow-valley'));
+        if (best > 0) document.getElementById('riftRecord').textContent = 'Fastest hunt · ' + best.toFixed(1) + ' s';
+      } catch {}
+    </script>
 
 
 
