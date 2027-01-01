@@ -101,3 +101,16 @@ dialog a{text-decoration:none;text-align:center}
   #stats{right:142px;top:54px;bottom:auto}
   #notice{top:10px}
 }
+.managed #lanes button:disabled{display:none}
+.managed #lanes{top:29%;bottom:auto}
+.managed #notice{top:28%;max-width:60vw}
+#panel[data-kind="missions"],#panel[data-kind="missions"] *{touch-action:pan-y}
+#panel[data-kind="missions"]{max-height:92vh;overflow:auto}
+@media (max-width:760px){
+ .managed #lanes{top:auto;bottom:230px}
+ .managed #notice{top:25%}
+}
+@media (max-height:520px){
+ .managed #lanes{top:46%;bottom:auto}
+ .managed #notice{top:12px;max-width:36vw}
+}

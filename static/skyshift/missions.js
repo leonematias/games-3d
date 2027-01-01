@@ -4,9 +4,10 @@ import {berth} from './world.js';
 
 const gates=points=>points.map(([distance,lane])=>new T.Vector3(0,levels[lane-1],-distance));
 export const lessons={
+  interchange:{title:'Driving school',pay:75,brief:'Signal, take three local ramps down, merge and dock. Bring cab 018 back up the express ramp. No timer.'},
   school:{title:'Lane school',pay:35,brief:'Fly through four rings. Tap the lane arrows to change height. No time limit.',
     route:gates([[165,8],[395,7],[625,8],[835,9]])},
-  express:{title:'Northline Express',pay:65,brief:'Deliver the mail in 25 seconds. Dive to 67 m, brake and dock manually.',
+  express:{title:'Northline Express',pay:65,brief:'Signal down with Z, steer right into the express ramp and merge left. Reach docking clearance within 25 seconds.',
     deadline:25},
   race:{title:'Skyline Sprint',pay:100,brief:'Race Pacific through five rings. Boost on the straights and follow the lane arrows.',
     route:gates([[145,8],[325,7],[500,6],[675,7],[855,6]])}

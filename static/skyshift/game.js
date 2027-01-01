@@ -6,6 +6,8 @@ import {cast} from './cast.js';
 import {launch,arrival,fly,wrap,floor,ceiling} from './flight.js';
 import {changeLane,nextLane,laneLabel,laneLights,levels} from './lanes.js';
 import {lessons,mission,raceLights,checkRun,rivalPosition,rivalTime,recordTime,bestTime} from './missions.js';
+import {journey,driveRoad,signal,steer,entrance,exit,endLevel,road,direction,northing} from './interchange.js';
+import {rampLights} from './ramp-lights.js';
 import {airspace} from './airspace.js';
 import {trafficAudio,loadHorn} from './traffic-audio.js';
 import {createMusic} from '../music/music-player.js';
@@ -38,7 +40,8 @@ const [textures,{people,cabs,traffic}]=await Promise.all([cityTextures(),cast(sc
 const solids=city(scene,textures),updateAirspace=airspace(scene,textures.clouds);
 const updateLanes=laneLights(scene),updateRing=raceLights(scene);
 const [driver,nico,bea]=people;
-let run=null;
+let run=null,free=false;
+const updateRamps=rampLights(scene);
 const rival=cabs[1];
 const seconds=t=>t.toFixed(2)+' s';
 const keys=new Set(),panel=$('panel');
@@ -88,7 +91,7 @@ function board(){
   const options=Object.entries(lessons).map(([id,m])=>[m.title+'   ·   $'+m.pay,()=>startRun(id)]);
   show('missions','FLOWER MARKET   /   DISPATCH','Choose a mission',
     'Quick launch in cab 018, or pick your own cab for the round trip.',
-    [...options,['Market shift   ·   $60–80',restart],['Cancel',()=>{}]]);
+    [...options,['Market shift   ·   $60–90',restart],['Free flight   ·   unrestricted practice',()=>{restart();free=true;}],['Cancel',()=>{}]]);
   Object.entries(lessons).forEach(([id,m],i)=>{
     const desc=document.createElement('span'),best=bestTime(id);
     desc.textContent=m.brief+(isFinite(best)?' Best '+seconds(best):'');
@@ -107,16 +110,17 @@ function startRun(id){
   placeCamera(0,true);
 }
 function result(outcome){
-  const win=outcome===true,record=win&&recordTime(run.id,run.clock);
+  const win=outcome===true,elapsed=(run.outbound||0)+run.clock;
+  const record=win&&recordTime(run.id,elapsed);
   if(win)s.earnings=run.pay;
   let message;
   if(win){
-    message=(record?'Personal best! ':'')+'Flight time '+seconds(run.clock)+'. ';
+    message=(record?'Personal best! ':'')+'Flight time '+seconds(elapsed)+'. ';
     message+=run.id==='race'?'You beat Pacific by '+seconds(rivalTime-run.clock)+'.':'Traffic contacts: '+s.contacts+'.';
   }else if(outcome==='Pacific wins'){
     message='Pacific crossed in '+seconds(rivalTime)+'. Hold forward and Boost (Shift) on the straights.';
   }else if(outcome==='Time’s up'){
-    message='Start diving just after takeoff. Release Dive around 83 m, then brake and dock.';
+    message='Signal down (Z), steer right (D) and keep the throttle open. Tap A before the merge, then dock with F.';
   }else message='Aim for the centre of the gold ring. Tap the highlighted lane arrow after each pass.';
   cue(win?880:120);
   show('result',run.title,win?(run.id==='race'?'Race won':'Mission complete')+'  ·  $'+run.pay:outcome,
@@ -125,12 +129,13 @@ function result(outcome){
 function pause(){
   if(panel.open){if(dialogType==='pause'||dialogType==='missions'){panel.close();dialogType='';}return;}
   if(run){
-    show('pause',run.title,'Flight paused',run.brief+' Hold W to fly. Z steps down and X steps up. Hold Q or E for manual height.',
+    show('pause',run.title,'Flight paused',run.brief+(s.ship?.junction?' W for thrust, Space to brake. R restarts the mission.':' Hold W to fly. Z steps down and X steps up. Hold Q or E for manual height.'),
       [['Resume',()=>{}],['Retry',()=>startRun(run.id)],['Missions',()=>{restart();board();}]]);
     return;
   }
   show('pause','SAN PALOMA  /  '+docks[s.port].name,'Shift paused',
-    'Press F to board or dock. Hold G for guidance, or steer with WASD. Cyan arrows show traffic flow. Tap ↑ or ↓ (X or Z) to switch one lane. Hold E or Q to fly freely.',
+    free?'Practice freely with WASD, Q and E. Use Missions to return to the market shift.':
+    'Press F to board. Signal with Z down or X up, then tap D once for local or twice for express. Merge left with A. Hold G for help.',
     [['Resume',()=>{}],['Return to last dock',()=>land(s.port,true)],['Restart shift',restart],['Missions',()=>{restart();board();}]]);
 }
 panel.oncancel=e=>{e.preventDefault();pause();};
@@ -155,7 +160,7 @@ function stand(port,start=false){
   passengerPositions();keys.clear();placeCamera(0,true);
 }
 function restart(){
-  run=null;noticeUntil=0;$('notice').textContent='';
+  run=null;free=false;noticeUntil=0;$('notice').textContent='';
   $('assist').dataset.key='KeyG';$('assist').textContent='Guide';
   Object.assign(s,{port:0,index:2,stage:'choose',ship:null,earnings:0,tool:false,runTime:0,contacts:0});
   cabs.forEach(({car,pad},i)=>{car.position.copy(berth(0,i));car.rotation.set(0,0,0);pad.visible=true;pad.position.set(car.position.x,360.065,-6);});
@@ -166,8 +171,11 @@ function takeoff(index){
   if(s.stage==='board')s.stage='back';
   s.index=index;s.ship=launch(index,s.port);driver.root.visible=false;
   cabs[index].pad.visible=false;passengerPositions();keys.clear();orbit=0;look=.1;
+  if(!free&&!run?.route)journey(s.ship,s.port,run?.id==='interchange',run?.id==='express');
+  document.querySelector('#air [data-key="KeyE"]').textContent=s.ship.junction?'Trim ↑':'Rise';
+  document.querySelector('#air [data-key="KeyQ"]').textContent=s.ship.junction?'Trim ↓':'Dive';
   if(run){$('assist').dataset.key='ShiftLeft';$('assist').textContent='Boost';return;}
-  cue(290);note(s.port?'Bea aboard · climb to the market':'Nico aboard · descend to Northline');
+  cue(290);note(free?'Free flight · unrestricted altitude':s.port?'Bea aboard · climb to the market':'Nico aboard · descend to Northline');
   placeCamera(0,true);
 }
 function approachBay(port){
@@ -184,11 +192,17 @@ function settle(sh,dt){
   sh.yaw=a.angle+wrap((a.port?0:pi)-a.angle)*smooth;
   sh.thrust*=.92;sh.bank*=.94;sh.pitch*=.94;sh.speed*=.97;sh.vy*=.97;
   if(t>=1){
-    if(run){land(a.port);s.stage='done';result(true);}
+    if(run?.id==='interchange'&&a.port===1){
+      land(1);s.stage='interchange';takeoff(2);run.passed=1;
+      run.outbound=run.clock;run.clock=-3;
+      note('Northline · signal up for the return');
+      placeCamera(0,true);
+    }else if(run){land(a.port);s.stage='done';result(true);}
     else land(a.port);
   }
 }
 function land(port,recover=false){
+  if(!recover&&!run&&port!==s.port&&s.ship?.junction?.clean)s.earnings+=5;
   s.port=port;s.ship=null;
   const {car,pad}=cabs[s.index];car.position.copy(berth(port,s.index));car.rotation.set(0,port?pi:0,0);
   pad.visible=true;pad.position.set(car.position.x,car.position.y-.45,car.position.z);
@@ -216,6 +230,7 @@ function finish(){
 const closeTo=(x,z,r)=>Math.hypot(walker.x-x,walker.z-z)<r;
 function interaction(){
   if(s.ship?.landing||run?.route||s.stage==='done')return;
+  if(s.ship?.junction&&!s.ship.junction.merged)return;
   if(s.ship){
     const dest=targetPort(),a=arrival(s.ship,dest);
     if(a.ready)return ['Dock at '+docks[dest].name,()=>approachBay(dest)];
@@ -234,12 +249,19 @@ function interaction(){
 function use(){if(!panel.open){audio();interaction()?.[1]();}}
 $('use').onclick=use;
 function stepLane(dir){
-  if(!panel.open&&s.ship&&!s.ship.landing){changeLane(s.ship,dir);cue(dir>0?560:360);}
+  if(panel.open||!s.ship||s.ship.landing)return;
+  if(s.ship.junction)signal(s.ship.junction,dir,note);
+  else changeLane(s.ship,dir);
+  cue(dir>0?560:360);
 }
 // Secondary touches don't reliably synthesize a click while holding thrust.
 for(const [button,dir] of [[$('up'),1],[$('down'),-1]]){
   button.onpointerdown=()=>stepLane(dir);
   button.onclick=e=>{if(e.detail===0)stepLane(dir);};
+}
+function press(k){
+  if((k==='KeyD'||k==='KeyA')&&s.ship?.junction&&!s.ship.landing)steer(s.ship.junction,k==='KeyD',note);
+  keys.add(k);
 }
 const aliases={ArrowUp:'KeyW',ArrowDown:'KeyS',ArrowLeft:'KeyA',ArrowRight:'KeyD',ShiftRight:'ShiftLeft'};
 addEventListener('keydown',e=>{
@@ -255,7 +277,7 @@ addEventListener('keydown',e=>{
   else if(s.ship&&(k==='KeyZ'||k==='KeyX'))stepLane(k==='KeyX'?1:-1);
   else if(k==='KeyF')use();
   else if(k==='KeyR'&&s.ship){land(s.port,true);note('Back at departure dock');}
-  else keys.add(k);
+  else press(k);
 });
 addEventListener('keyup',e=>keys.delete(aliases[e.code]||e.code));
 addEventListener('blur',()=>{keys.clear();drag=null;});
@@ -263,7 +285,7 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden&&!panel.open)pause();
 });
 for(const b of document.querySelectorAll('[data-key]')){
-  b.onpointerdown=e=>{audio();b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);};
+  b.onpointerdown=e=>{audio();b.setPointerCapture(e.pointerId);press(b.dataset.key);};
   b.onlostpointercapture=()=>keys.delete(b.dataset.key);
 }
 canvas.onpointerdown=e=>{audio();canvas.setPointerCapture(e.pointerId);drag=e.pointerId;};
@@ -346,6 +368,7 @@ function marker(pos,text){
   mark.style.left=clamp((1+point.x)*innerWidth/2,inset,innerWidth-inset)+'px';
   let y=clamp((1-point.y)*innerHeight/2,110,innerHeight-95);
   if(s.ship&&Math.abs(point.x)<.3)y=Math.min(y,innerHeight*.41);
+  if(s.ship?.junction&&innerWidth<800&&y<220)mark.hidden=true;
   mark.style.top=y+'px';
 }
 function laneHud(sh,goal){
@@ -358,6 +381,47 @@ function laneHud(sh,goal){
     b.disabled=i<0;b.lastElementChild.textContent=laneLabel(i,sh.pos);
     b.classList.toggle('suggest',!!goal&&dir*(goal.y-(target??y))>2);
   }
+}
+const gatePreview=new T.Vector3();
+function interchangeHud(sh,dest){
+  const j=sh.junction,port=j.port,route=j.route||j.lock||'local';
+  const down=!port,key=down?'↓ Z':'↑ X',distance=entrance(port,route)-j.d;
+  const stage=(j.lesson?(port?'SCHOOL 2/2':'SCHOOL 1/2'):run?'EXPRESS  '+Math.max(0,run.deadline-Math.max(0,run.clock)).toFixed(1)+' s':port?'BEA':'NICO')+'  /  '+dest.name;
+  const label=route==='express'?'Express':'Local';
+  const left=exit(port,route)-j.d;
+  $('level').textContent=j.bypass?'Return loop':j.merged?'Approach':j.committed?label+' → L'+endLevel(port):j.signal?'Signalling':'Signal';
+  for(const dir of [1,-1]){
+    const b=$(dir===1?'up':'down');
+    b.disabled=dir!==-direction(port)||j.committed||!!j.bypass;
+    b.lastElementChild.textContent=j.signal?'Cancel':down?'Down':'Up';
+    b.classList.toggle('suggest',!b.disabled&&!j.signal);
+    b.setAttribute('aria-label',j.signal?'Cancel signal':down?'Signal down':'Signal up');
+  }
+  $('marker').hidden=true;
+  if(sh.landing)return [stage,'Docking','Aligning with the bay…'];
+  if(j.bypass)return [stage,'Return loop','Hold W around the block. Signal again when you rejoin.'];
+  if(j.merged){
+    const a=arrival(sh,targetPort()),ready=a.ready;
+    return [stage,ready?'Dock now · F':metric(a.range)+' to dock',ready?'Use the gold prompt to park.':'Hold W for the station approach. Brake with Space.'];
+  }
+  if(!j.committed){
+    const gate=road(port,route,entrance(port,route),gatePreview);
+    $('marker').hidden=distance<18;
+    marker(gate,label+' → L'+endLevel(port)+' · '+metric(distance));
+    if(j.wait)return [stage,'Amber · gap opening','Hold forward. The ramp will release you when clear.'];
+    if(!j.signal)return [stage,'Signal '+(down?'down':'up')+'  '+key,
+      (j.lock?label+' to L'+endLevel(port):'Local or express')+' · '+metric(distance)+'. Tap the gold arrow, then hold W.'];
+    if(!j.route)return [stage,'Steer right · D',j.lock?'Take the '+label.toLowerCase()+' ramp. Hold W or ▲ to move.':'Tap right once for local, twice for express.'];
+    return [stage,label+' · '+metric(distance),'Hold W or ▲ to enter.'+(j.lock?'':route==='local'?' Tap D again for express.':' Tap A for local.')];
+  }
+  if(j.merging)return [stage,'Joining L'+endLevel(port),'Keep moving into the gap.'];
+  if(j.wait)return [stage,'Let traffic pass','Stay on the throttle. Waiting for a clear gap.'];
+  if(left<=140)return [stage,j.mergeRequest?'Merge requested':'Merge left · A',
+    j.mergeRequest?'Keep moving. Traffic will leave a gap on the left.':'Tap left to claim a gap. Keep moving for a clean merge.'];
+  const n=northing(port,j.d);
+  const segment=port?(n>490?1:n>300?2:3):(n<340?1:n<560?2:3);
+  return [stage,label+(route==='local'?'  '+segment+' / 3':'')+' · '+metric(left),
+    j.mergeRequest?'Merge queued. Follow the chevrons.':'Hold W. Follow the chevrons. Prepare to merge left.'];
 }
 function courseHud(sh,gate){
   const dy=gate.y-sh.pos.y,n=run.passed+1;
@@ -395,7 +459,8 @@ function dockHud(sh,dest){
 function hud(){
   const sh=s.ship,port=docks[s.port],dest=docks[targetPort()];
   $('missions').hidden=s.stage!=='choose';
-  $('lanes').hidden=!sh||!!sh.landing;
+  $('lanes').hidden=!sh||!!sh.landing||!!sh.junction?.committed;
+  document.body.classList.toggle('managed',!!sh?.junction);
   $('countdown').hidden=!run||run.clock>.65;
   if(!$('countdown').hidden)$('countdown').textContent=run.clock<0?Math.ceil(-run.clock):'GO';
   $('cash').textContent='$'+s.earnings;
@@ -409,14 +474,19 @@ function hud(){
   let info=status[s.stage];
   if(sh){
     const gate=run?.route?.[run.passed];
-    laneHud(sh,gate);
+    if(!sh.junction){
+      laneHud(sh,gate);
+      $('up').setAttribute('aria-label','Climb one lane');
+      $('down').setAttribute('aria-label','Descend one lane');
+    }
     if(run?.route&&!gate){$('marker').hidden=true;info=[run.title,'Finish','All rings cleared'];}
-    else info=gate?courseHud(sh,gate):dockHud(sh,dest);
+    else info=sh.junction?interchangeHud(sh,dest):gate?courseHud(sh,gate):dockHud(sh,dest);
     $('cab').textContent='Cab '+fleet[s.index].id;
     $('speed').textContent=Math.round(Math.hypot(sh.speed,sh.vy)*3.6);
     $('height').textContent='ALT  '+metric(sh.pos.y);
-    $('help').textContent='W S  Thrust    ·    A D  Turn    ·    Z X  Lane ↓ ↑    ·    Q E  Dive / rise    ·    Shift  Boost    ·    Space  Brake    ·    '+(run?'R  Retry':'G  Guide    ·    R  Recover');
+    $('help').textContent=sh.junction?'W  Thrust  ·  Z X  Signal ↓ ↑  ·  D  Exit right  ·  A  Merge left  ·  Space  Brake  ·  '+(run?'R  Retry':'G  Guide  ·  R  Recover'):'W S  Thrust    ·    A D  Turn    ·    Z X  Lane ↓ ↑    ·    Q E  Dive / rise    ·    Shift  Boost    ·    Space  Brake    ·    '+(run?'R  Retry':'G  Guide    ·    R  Recover');
   }else{
+    if(free&&s.stage==='choose')info=['PRACTICE','Free flight','Choose a cab. Use Q and E for unrestricted flight.'];
     if(s.stage==='meet')marker(new T.Vector3(0,66.2,-908),'Bea');
     else if(s.stage==='tools')marker(new T.Vector3(10,66.4,-904),'Tools');
     else if(s.stage==='deliver')marker(new T.Vector3(0,362.2,8),'Nico');
@@ -427,7 +497,9 @@ function hud(){
   [$('stage').textContent,$('title').textContent,$('detail').textContent]=info;
 }
 function step(dt){
-  s.time+=dt;if(s.ship)traffic.update(s.time);
+  s.time+=dt;
+  traffic.ramps.update(dt,s.ship?.junction);
+  if(s.ship)traffic.update(s.time);
   const sh=s.ship;
   if(sh){
     if(run&&!sh.landing){
@@ -440,7 +512,11 @@ function step(dt){
     }
     s.runTime+=dt;
     if(sh.landing)settle(sh,dt);
-    else fly(sh,targetPort(),keys,dt,solids,traffic,msg=>{if(msg.startsWith('Traffic'))s.contacts++;note(msg);cue(95);});
+    else{
+      const report=msg=>{if(msg.startsWith('Traffic'))s.contacts++;note(msg);};
+      if(sh.junction&&sh.lift===1)driveRoad(sh,keys,dt,traffic,report,cue);
+      else fly(sh,targetPort(),keys,dt,solids,traffic,msg=>{report(msg);cue(95);});
+    }
     if(!s.ship)return;
     const {car}=cabs[s.index];
     car.position.copy(sh.pos);car.rotation.set(sh.pitch,-sh.yaw,sh.bank,'YXZ');
@@ -451,6 +527,7 @@ function step(dt){
   }else walk(dt);
 }
 function draw(dt,snap=false){
+  updateRamps(s.ship,s.time,traffic.ramps);
   updateAirspace(s.ship,s.time);updateLanes(s.ship,s.time);updateRing(run,s.time);
   renderer.shadowMap.autoUpdate=!s.ship;
   const sh=s.ship;
@@ -502,9 +579,13 @@ function frame(now){
   draw(panel.open?0:dt);
   requestAnimationFrame(frame);
 }
-restart();traffic.update(0);draw(0);$('loading').hidden=true;
+restart();
+const params=new URLSearchParams(location.search);
+if(params.get('mission')==='interchange')startRun('interchange');
+traffic.update(0);draw(0);$('loading').hidden=true;
 window.__skyshift={state:()=>({mission:run&&{id:run.id,passed:run.passed,clock:run.clock},port:s.port,stage:s.stage,index:s.index,earnings:s.earnings,tool:s.tool,ship:s.ship,walker:walker.toArray(),heading:pi-driver.body.rotation.y,cameraYaw:Math.atan2(-camera.matrixWorld.elements[8],camera.matrixWorld.elements[10]),action:interaction()?.[0],time:s.time}),renderer};
-if(new URLSearchParams(location.search).has('test')){
+if(params.has('test')){
+  window.__skyshift.rampCars=()=>traffic.ramps.cars.map(({route,port,d,pos,speed})=>({route,port,d,pos:pos.toArray(),speed}));
   window.__skyshift.advance=(seconds,render=false)=>{
     if(!panel.open)tick(seconds);
     if(render){resize();draw(Math.max(seconds,.3),true);}else hud();

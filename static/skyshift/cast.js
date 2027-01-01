@@ -1,3 +1,4 @@
+import {rampTraffic} from './interchange.js';
 import {streams} from './lanes.js';
 import * as T from 'three';
 import {GLTFLoader} from '../castle-siege/vendor/GLTFLoader.js';
@@ -147,11 +148,12 @@ function taxi(scene,model,spec,i){
   distant.visible=false;
   return {car,pad,update,distant};
 }
-// Each traffic stream has one heading and a fixed level. A single set of
-// instanced pieces supplies the near and far cars, including running lights.
+// Through traffic and climbing or descending cars share one set of
+// instanced pieces for near and far cars, including running lights.
 function traffic(scene,tram){
-  const cars=[],trams=[];
+  const ramps=rampTraffic(),cars=[...ramps.cars],trams=[];
   for(const {layer,j,along,track,y,dir} of streams){
+    if(along&&j<2&&(layer===2||layer===8))continue;
     for(let i=0;i<23;i++){
       cars.push({along,track,y,dir,speed:25+(layer*13+j*7)%29,offset:i*65+Math.sin(i*333+j)*14+j*34,
         pos:new T.Vector3(),color:new T.Color(['#f9dd9a','#b74e30','#628991','#235778','#e6e4dc','#8d5355'][i%6])});
@@ -193,14 +195,17 @@ function traffic(scene,tram){
     let count=0;
     if(render)view.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     cars.forEach(c=>{
-      const path=((c.offset+1500+c.speed*t)%1500-750)*c.dir;
-      c.pos.set(c.along?c.track:path,c.y,c.along?path-450:c.track);
+      if(!c.route){
+        const path=((c.offset+1500+c.speed*t)%1500-750)*c.dir;
+        c.pos.set(c.along?c.track:path,c.y,c.along?path-450:c.track);
+      }
       if(!render)return;
       // Keep every car in the simulation and in the stereo mixer.
       bounds.center.copy(c.pos);
       if(!view.intersectsSphere(bounds))return;
       dummy.position.copy(c.pos);
-      dummy.rotation.y=c.along?(c.dir===1?Math.PI:0):-c.dir*Math.PI/2;
+      const yaw=c.along?(c.dir===1?Math.PI:0):-c.dir*Math.PI/2;
+      dummy.rotation.set(c.pitch||0,yaw+(c.yaw||0),0,'YXZ');
       dummy.updateMatrix();
       for(const p of parts){
         p.setMatrixAt(count,dummy.matrix);
@@ -213,13 +218,13 @@ function traffic(scene,tram){
       p.instanceMatrix.needsUpdate=true;
       if(p.instanceColor)p.instanceColor.needsUpdate=true;
     }
-    trams.forEach(({pos},i)=>pos.set(((t*27+i*106+103)%540-270)*(i%2?-1:1),306-i*47,-150-i*150));
+    trams.forEach(({pos},i)=>pos.set(((t*27+i*106+103)%540-270)*(i%2?-1:1),306-i*47-(i===4?6:0),-150-i*150));
   }
   function hit(p){
     return trams.some(({pos:q})=>Math.abs(q.x-p.x)<19&&Math.abs(q.z-p.z)<3.5&&Math.abs(q.y+2.4-p.y)<3.4)
       ||cars.some(({pos:q,along})=>Math.abs(q.y-p.y)<1.65&&Math.abs(q.z-p.z)<(along?4.4:2.9)&&Math.abs(q.x-p.x)<(along?2.9:4.4));
   }
-  return {update,hit,vehicles:[...cars,...trams]};
+  return {update,hit,ramps,vehicles:[...cars,...trams]};
 }
 export async function cast(scene){
   const assets=await Promise.all([
