@@ -358,7 +358,7 @@ export async function jungle(scene,level,baking=false) {
   if(baking)return {ground};
   const reactions=disturbance(scene,{uniforms,ground,land,litter,dry,batches});
   const river=land&&watercourse(scene,land,uniforms,level);
-  const plots=plantation(scene,batches,shapes,byTile);
+  const plots=plantation(scene,batches,shapes,byTile,true);
   const air=atmosphere(scene,rng,{uniforms,ground,gap,batches,litter,dry,land});
   // Reproject the moving meshes into the same light field. The crossbow lives
   // in camera space, so it needs the view camera's transform as well.

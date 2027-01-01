@@ -1,3 +1,4 @@
+import {fadePixels} from './light.js';
 import {microstructure} from './microstructure.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -91,10 +92,11 @@ function plant(type){
   const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.59});
   mat.onBeforeCompile=shader=>{
     shader.uniforms.fiber={value:microstructure()};
-    shader.vertexShader='varying vec3 shoot;\n'+shader.vertexShader.replace(
-      '#include <begin_vertex>','#include <begin_vertex>\nshoot=position;');
-    shader.fragmentShader='varying vec3 shoot;uniform sampler2D fiber;\n'+shader.fragmentShader
+    shader.vertexShader='varying float coverage;varying vec3 shoot;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>','#include <begin_vertex>\nshoot=position;coverage=1.-smoothstep(23.,31.,distance(modelMatrix[3].xz,cameraPosition.xz));');
+    shader.fragmentShader='varying float coverage;varying vec3 shoot;uniform sampler2D fiber;\n'+shader.fragmentShader
       .replace('#include <color_fragment>',`
+        ${fadePixels}
         #include <color_fragment>
         vec4 pattern=texture2D(fiber,vec2(shoot.x+shoot.z,shoot.y)*1.64);
         float vein=sin(361.*(shoot.x-shoot.z)+.7*pattern.r);

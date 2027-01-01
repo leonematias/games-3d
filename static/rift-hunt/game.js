@@ -22,6 +22,7 @@ import {impacts} from './impacts.js';
 import {createHunt,health,distance,bearing,wrap} from './hunt.js';
 import {jungle,sunSlope} from './jungle.js';
 import {sunlight} from './sunlight.js';
+import {skyGradient} from './light.js';
 import {dressTyrant} from './tyrant.js';
 import {soundscape} from './audio.js';
 
@@ -106,9 +107,9 @@ async function init() {
           vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);
           gl_Position=p.xyww;
         }`,
-      fragmentShader:`varying vec3 dir;void main(){
-          float t=smoothstep(.035,.39,dir.y+.018*sin(dir.z*39.+dir.x*51.));
-          gl_FragColor=vec4(mix(vec3(.305,.429,.41),vec3(1.,.914,.621),t),1.);
+      fragmentShader:`${skyGradient}
+        varying vec3 dir;void main(){
+          gl_FragColor=vec4(skyColor(normalize(dir)),1.);
           #include <colorspace_fragment>
         }`
     }));

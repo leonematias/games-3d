@@ -2,6 +2,7 @@ import * as T from 'three';
 
 // Static plantations live in small spatial cells. Only the visible subset
 // is packed into draw buffers, one per shape, independent of map area.
+export const horizon=57;
 const width=6,far=52,bins=1024,steps=bins/(Math.PI*2);
 function range(k){
   if(k>=15&&k<=17)return 19; // fallen twigs, stones and leaves
@@ -11,8 +12,21 @@ function range(k){
 }
 function cellKey(x,z){return x+','+z;}
 
-export function plantation(scene,batches,shapes,materials){
+export function plantation(scene,batches,shapes,materials,fade=false){
   const cells=new Map(),packed=[],draws=new Map();
+  // Keep the CPU cut beyond the fade. Each shape supplies one constant
+  // attribute because meshes with different ranges share a material.
+  const limits=shapes.map((geometry,k)=>{
+    const limit=geometry.userData.range||range(k);
+    if(!fade)return limit;
+    // Short details retract at their roots. The outer canopy blends into
+    // the sky instead. Only the middle tiers need partial pixel coverage.
+    const end=limit===19?19:limit>=46?horizon:limit+Math.ceil(limit*.14);
+    const transition=end===19||end===horizon?0:end;
+    geometry.setAttribute('fadeEnd',new T.BufferAttribute(
+      new Float32Array(geometry.attributes.position.count).fill(transition),1));
+    return end;
+  });
   const box=new T.Box3();
   for(const {k,items} of batches.values()){
     const geometry=shapes[k];
@@ -22,7 +36,7 @@ export function plantation(scene,batches,shapes,materials){
       const key=cellKey(Math.floor(e[12]/width),Math.floor(e[14]/width));
       if(!cells.has(key))cells.set(key,{groups:new Map(),cores:[]});
       const cell=cells.get(key);
-      if(!cell.groups.has(k))cell.groups.set(k,{k,limit:geometry.userData.range||range(k),
+      if(!cell.groups.has(k))cell.groups.set(k,{k,limit:limits[k],
         box:new T.Box3(),matrices:[],colors:[],bounds:[]});
       const group=cell.groups.get(k);
       box.copy(geometry.boundingBox).applyMatrix4(m);
@@ -66,7 +80,7 @@ export function plantation(scene,batches,shapes,materials){
   const frustum=new T.Frustum(),vp=new T.Matrix4(),look=new T.Vector3(),last=new T.Vector3();
   const origin=new T.Vector3(Infinity,0,0),depth=new Float32Array(bins);
   const nearby=[],white=new T.Color();
-  let aspect=0;
+  let aspect=0,fov=0;
   const stats={cells:0,hidden:0,instances:0};
   scene.userData.forest=stats;
   function blocked(x,z,r){
@@ -100,8 +114,8 @@ export function plantation(scene,batches,shapes,materials){
   }
   function update(camera){
     camera.getWorldDirection(look);
-    if(aspect===camera.aspect&&origin.distanceToSquared(camera.position)<.008&&look.dot(last)>.9996)return;
-    origin.copy(camera.position);last.copy(look);aspect=camera.aspect;
+    if(aspect===camera.aspect&&fov===camera.fov&&origin.distanceToSquared(camera.position)<.008&&look.dot(last)>.9996)return;
+    origin.copy(camera.position);last.copy(look);aspect=camera.aspect;fov=camera.fov;
     frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     for(const mesh of draws.values())mesh.count=0;
     const {x,z}=origin;
@@ -138,6 +152,8 @@ export function plantation(scene,batches,shapes,materials){
         for(let i=0;i<colors.length/3;i++){
           const b=i*4;
           const u=bounds[b]+dx-x,v=bounds[b+1]+dz-z;
+          // Skip distant members of a cell even if its near edge is visible.
+          if(fade&&u*u+v*v>(g.limit+bounds[b+2])**2)continue;
           if(bounds[b+3]<2.95&&blocked(u,v,bounds[b+2])){
             stats.hidden++;continue;
           }

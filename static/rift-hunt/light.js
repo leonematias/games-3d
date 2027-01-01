@@ -1,3 +1,4 @@
+import {horizon} from './visibility.js';
 import * as T from 'three';
 import {microstructure} from './microstructure.js';
 
@@ -182,6 +183,24 @@ const mud=`
   outgoingLight+=mix(vec3(.21,.29,.31),vec3(1.12,.94,.73),sun)*sparkle*openSky;
 `;
 
+// Share the sky gradient with the background. A tree against the bright
+// sky should disappear into warm air, while its base meets cool valley fog.
+export const skyGradient=`
+  vec3 skyColor(vec3 dir){
+    float t=smoothstep(.035,.39,dir.y+.018*sin(dir.z*39.+dir.x*51.));
+    return mix(vec3(.305,.429,.41),vec3(1.,.914,.621),t);
+  }
+`;
+
+// Stable, interleaved coverage keeps the normal depth buffer, even where
+// several layers of cutout leaves overlap. Never animate the threshold.
+export const fadePixels=`
+  if(coverage<1.){
+    float threshold=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
+    if(coverage<=threshold)discard;
+  }
+`;
+
 export function lighting(uniforms,rootMap) {
   const beadMap=beads();
   return function forestMaterial(material,kind){
@@ -190,9 +209,12 @@ export function lighting(uniforms,rootMap) {
     material.onBeforeCompile=shader=>{
       Object.assign(shader.uniforms,uniforms,{micro:{value:microstructure()},rootMap:{value:rootMap},beadMap:{value:beadMap}});
       const blade=leaves?'varying vec3 leafNormal;':floor?'varying float moistureLevel;':'';
-      shader.vertexShader=blade+'uniform vec3 animal;varying vec3 site;\n'+
+      const fading=!floor&&kind!=='litter'&&kind!=='debris';
+      const mixIn=fading?'varying float coverage;':'';
+      shader.vertexShader=mixIn+(fading?'attribute float fadeEnd;':'')+blade+'uniform vec3 animal;varying vec3 site;\n'+
         (leaves||bark?breeze:canopyWind)+(leaves?'attribute float flex;\n':'')+
         shader.vertexShader.replace('#include <project_vertex>',`
+          ${fading?'coverage=1.;':''}
           #ifdef USE_INSTANCING
             vec3 foot=instanceMatrix[3].xyz;
             ${leaves?`
@@ -215,15 +237,17 @@ export function lighting(uniforms,rootMap) {
               transformed+=(delta*basis)/vec3(dot(basis[0],basis[0]),h*h,dot(basis[2],basis[2]));
             `:''}
             site=(instanceMatrix*vec4(transformed,1.)).xyz;
+            ${fading?'if(fadeEnd>0.)coverage=1.-smoothstep(.76*fadeEnd,fadeEnd,distance(site,cameraPosition));':''}
           #else
             site=transformed;
           #endif
           ${floor?'moistureLevel=color.b;vColor.b=color.r*.92;':''}
           windUV=drift(site);
           #include <project_vertex>`);
-      shader.fragmentShader=blade+'uniform sampler2D rootMap,beadMap,micro;\n'+field+
+      shader.fragmentShader=skyGradient+mixIn+blade+'uniform sampler2D rootMap,beadMap,micro;\n'+field+
         shader.fragmentShader.replace('#include <alphatest_fragment>',`
           #include <alphatest_fragment>
+          ${fading?fadePixels:''}
           float sun=${leaves?'sunTap((site.xz-site.y*slope)/span+.5,site.y)':'softSun(site)'};
           vec3 ao=texture2D(ambientMap,site.xz/span+.5).rgb;
           float lift=smoothstep(.06,1.72,site.y);
@@ -253,7 +277,14 @@ export function lighting(uniforms,rootMap) {
             outgoingLight+=vec3(.93,.58,.31)*side*(.026+growth.r)*(.39+openSky);
           `:''}
           #include <opaque_fragment>
-          ${floor?'gl_FragColor.a=1.-pool;':''}`);
+          ${floor?'gl_FragColor.a=1.-pool;':''}`).replace('#include <fog_fragment>',`
+          #include <fog_fragment>
+          vec3 ray=site-cameraPosition;
+          float farMist=smoothstep(43.,${horizon.toFixed(1)},length(ray));
+          if(farMist>0.){
+            vec3 sky=span>64.?skyColor(normalize(ray)):vec3(1.,.905,.617);
+            gl_FragColor.rgb=mix(gl_FragColor.rgb,sky,farMist);
+          }`);
     };
     return material;
   };
