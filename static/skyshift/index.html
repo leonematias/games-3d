@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Skyshift · Golden Fare</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/games-3d/static/skyshift/style.css">
+<script type="importmap">{"imports":{"three":"/games-3d/static/nuclear-tank-mobile/vendor/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="San Paloma sky taxi"></canvas>
+<header><strong>SKYSHIFT</strong><span id="location"></span><button id="missions">Missions</button><b id="cash">$0</b><button id="mute" aria-label="Mute audio">♫</button><button id="pause" aria-label="Pause">Ⅱ</button></header>
+<section id="job"><small id="stage"></small><h1 id="title"></h1><p id="detail"></p></section>
+<div id="marker"><span></span><b>◆</b></div>
+<div id="countdown" hidden></div>
+<div id="lanes" hidden>
+  <button id="up" aria-label="Climb one lane"><b>↑ X</b><span></span></button>
+  <strong id="level"></strong>
+  <button id="down" aria-label="Descend one lane"><b>↓ Z</b><span></span></button>
+</div>
+<div id="notice" role="status"></div>
+<div id="stats" hidden><small id="cab"></small><div><strong id="speed">0</strong> KM/H</div><span id="height"></span></div>
+<button id="use" hidden></button>
+<footer id="help"></footer>
+<div id="touch">
+  <div><button data-key="KeyW">▲</button><br><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div>
+  <div id="air"><button id="assist" data-key="KeyG">Guide</button><button data-key="KeyE">Rise</button><br><button data-key="Space">Brake</button><button data-key="KeyQ">Dive</button></div>
+</div>
+<dialog id="panel"><small id="speaker"></small><h2 id="line"></h2><p id="story"></p><div id="choices"></div></dialog>
+<div id="loading"><strong>SKYSHIFT</strong><p>Opening the flight deck…</p></div>
+<script type="module" src="/games-3d/static/skyshift/game.js"></script>
+</body></html>

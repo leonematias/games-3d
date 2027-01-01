@@ -1,0 +1,48 @@
+// One world unit is one navigable game kilometre. Coordinates are static gameplay positions.
+export const TUNE = {
+  step: 1 / 60, localAccel: 4.5, reverseAccel: 3, strafeAccel: 3.5,
+  brakeAccel: 10, localMax: 55, boostMultiplier: 1.8,
+  angularAccel: 4.5, angularDamping: 4.8, angularMax: 1.25,
+  assistDamping: 1.8, cruiseAccel: 28, cruiseMax: 390,
+  cruiseTurnFactor: .32, chargeSeconds: 2.2, safeClearance: 70,
+  toolRange: 32, dockRange: 50, dockSpeed: 16, heatCool: 8,
+};
+export const RESOURCES = ['ice', 'metal', 'components'];
+export const UPGRADES = {
+  salvage: {name:'Precision salvage tool', cost:{metal:4,components:2}, effect:'Recover salvage twice as fast'},
+  thrusters: {name:'Maneuvering thrusters', cost:{metal:4,components:1}, effect:'30% stronger braking and strafe'},
+  tanks: {name:'Fuel tanks', cost:{metal:5,components:2}, effect:'+50 fuel capacity'},
+  drive: {name:'Efficient drive', cost:{ice:3,components:3}, effect:'25% less cruise fuel'},
+  cargo: {name:'Cargo expansion', cost:{metal:4,components:2}, effect:'+12 cargo capacity'},
+  cooling: {name:'Cooling system', cost:{metal:3,ice:3}, effect:'35% faster cooling'},
+  scanner: {name:'Long range scanner', cost:{components:3,metal:2}, effect:'Reveal remote sites'},
+  shielding: {name:'Radiation shielding', cost:{metal:6,components:3}, effect:'Reduce Jupiter radiation'},
+};
+export const SITES = [
+  {id:'relay-power',name:'Relay · power coupling',kind:'relay',p:[180,0,-600],radius:8,region:'Moon',blurb:'Mission: restore the relay power coupling.'},
+  {id:'relay-array',name:'Relay · antenna array',kind:'relay',p:[255,20,-640],radius:8,region:'Moon',blurb:'Mission: realign the communications array.'},
+  {id:'signal-trace',name:'Asterion signal',kind:'beacon',p:[380,45,-1120],radius:6,region:'Moon',blurb:'Scan the transmission to locate the missing survey ship.'},
+  {id:'survey-wreck',name:'Asterion survey ship',kind:'salvage',p:[540,20,-1630],radius:16,region:'Moon',blurb:'Recover the sealed flight recorder.'},
+  {id:'debris-exit',name:'Wreckage clearance beacon',kind:'waypoint',p:[640,38,-1100],radius:7,region:'Moon',blurb:'Pass this beacon on the clear side of the debris field.'},
+  {id:'lost-pod',name:'Optional · supply pod',kind:'salvage',p:[540,135,-1250],radius:7,region:'Moon',blurb:'Optional detour for emergency fuel and spare components.'},
+  {id:'survey-cache',name:'Survey equipment cache',kind:'salvage',p:[870,80,-1850],radius:12,region:'Moon',blurb:'Follow-up contract: recover the Asterion survey instruments.'},
+  ...Array.from({length:9},(_,i)=>({id:`debris-${i}`,name:'Drifting hull fragment',kind:'debris',p:[350+(i%3)*70,[-32,80,0][i%3],-1250-Math.floor(i/3)*100],radius:10,region:'Moon',blurb:'Keep clear of the wreckage.'})),
+  {id:'luna-station',name:'Selene Station',kind:'station',p:[0,0,0],radius:18,region:'Moon',blurb:'The first safe harbor.'},
+  {id:'moon',name:'Moon',kind:'moon',p:[-140,-25,-760],radius:220,region:'Moon',color:0xb6b9c2,blurb:'The expedition begins here.'},
+  {id:'earth',name:'Earth',kind:'planet',p:[-1600,350,1900],radius:420,region:'Earth',color:0x3c8bbd,blurb:'Blue homeworld.'},
+  {id:'wreck',name:'Asterion Wreck',kind:'salvage',p:[88,12,-175],radius:9,region:'Moon',resource:'components',amount:5,blurb:'Recover drive components.'},
+  {id:'ice',name:'Blueglass Ice',kind:'mine',p:[-72,-6,-285],radius:14,region:'Moon',resource:'ice',amount:16,blurb:'Fuel feedstock in a bright seam.'},
+  {id:'rocks',name:'Lunar Ironfield',kind:'mine',p:[145,-22,-345],radius:18,region:'Moon',resource:'metal',amount:14,blurb:'Metal-rich asteroid cluster.'},
+  {id:'beacon',name:'Far Beacon',kind:'beacon',p:[-330,55,-1250],radius:7,region:'Moon',blurb:'A signal beyond lunar orbit.'},
+  {id:'mars',name:'Mars',kind:'planet',p:[6200,600,-10400],radius:310,region:'Mars',color:0xc5663b,blurb:'The red frontier.'},
+  {id:'ares-station',name:'Ares Outpost',kind:'station',p:[6270,610,-10000],radius:19,region:'Mars',blurb:'Refuel and rebuild at Mars.'},
+  {id:'mars-wreck',name:'Noctis Works',kind:'salvage',p:[6480,570,-10100],radius:15,region:'Mars',resource:'components',amount:9,blurb:'Abandoned industry.'},
+  {id:'belt',name:'Ceres',kind:'moon',p:[14500,-200,-15500],radius:125,region:'Belt',color:0xa7a3a0,blurb:'Gateway to the belt.'},
+  {id:'belt-mine',name:'Ceres Ore',kind:'mine',p:[14680,-170,-15450],radius:18,region:'Belt',resource:'metal',amount:18,blurb:'Dense, workable ore.'},
+  {id:'jupiter',name:'Jupiter',kind:'planet',p:[25500,500,-24000],radius:780,region:'Jupiter',color:0xc8a47d,blurb:'A giant with a hazardous radiation field.'},
+  {id:'europa-station',name:'Europa Haven',kind:'station',p:[26500,450,-23850],radius:20,region:'Jupiter',blurb:'Shelter inside the radiation belt.'},
+  {id:'europa-ice',name:'Europa Ice',kind:'mine',p:[26650,455,-23790],radius:20,region:'Jupiter',resource:'ice',amount:25,blurb:'Frozen reserves.'},
+  {id:'saturn',name:'Saturn',kind:'planet',p:[39000,-900,-38000],radius:660,region:'Saturn',color:0xd6be8f,blurb:'The far expedition goal.'},
+  {id:'uranus',name:'Uranus',kind:'planet',p:[62000,1600,-50000],radius:400,region:'Outer',color:0x88cad3,blurb:'Distant blue-green world.'},
+  {id:'neptune',name:'Neptune',kind:'planet',p:[83000,-1300,-70000],radius:380,region:'Outer',color:0x4670c6,blurb:'Beyond the current expedition.'},
+];
