@@ -8,6 +8,7 @@ import {launch,arrival,fly,wrap,floor,ceiling} from './flight.js';
 import {changeLane,nextLane,laneLabel,laneLights,levels} from './lanes.js';
 import {lessons,mission,raceLights,checkRun,rivalPosition,rivalTime,recordTime,bestTime} from './missions.js';
 import {journey,driveRoad,signal,steer,entrance,exit,endLevel,road,direction,northing} from './interchange.js';
+import {jobs,jobStage,jobPrompt,jobInstruments,checkJob,printPhoto,jobLights} from './passenger-jobs.js';
 import {rampLights} from './ramp-lights.js';
 import {airspace} from './airspace.js';
 import {trafficAudio,loadHorn} from './traffic-audio.js';
@@ -44,7 +45,8 @@ const solids=city(scene,textures),updateAirspace=airspace(scene,textures.clouds)
 const updateLanes=laneLights(scene),updateRing=raceLights(scene);
 const [driver,nico,bea]=people;
 let run=null,free=false;
-const updateRamps=rampLights(scene);
+const updateTargets=jobInstruments($('targets'));
+const updateRamps=rampLights(scene),updateJob=jobLights(scene);
 const rival=cabs[1];
 const seconds=t=>t.toFixed(2)+' s';
 const keys=new Set(),panel=$('panel');
@@ -84,6 +86,7 @@ function show(kind,name,heading,text,items){
   keys.clear();drag=null;dialogType=kind;
   panel.dataset.kind=kind;
   $('speaker').textContent=name;$('line').textContent=heading;$('story').textContent=text;
+  $('prints').replaceChildren();
   $('choices').replaceChildren();
   for(const [label,fn] of items){
     const b=document.createElement('button');b.textContent=label;
@@ -97,7 +100,7 @@ function show(kind,name,heading,text,items){
 }
 function board(){
   audio();
-  const options=Object.entries(lessons).map(([id,m])=>[m.title+'   ·   $'+m.pay,()=>startRun(id)]);
+  const options=Object.entries(lessons).map(([id,m])=>[m.title+'   ·   $'+m.pay+(m.tip?'–'+(m.pay+m.tip):''),()=>startRun(id)]);
   show('missions','FLOWER MARKET   /   DISPATCH','Choose a mission',
     'Quick launch in cab 018, or pick your own cab for the round trip.',
     [...options,['Market shift   ·   $60–90',restart],['Free flight   ·   unrestricted practice',()=>{restart();free=true;}],['Cancel',()=>{}]]);
@@ -110,36 +113,62 @@ function board(){
 $('missions').onclick=board;
 function startRun(id){
   restart();run=mission(id);takeoff(2);s.stage=id;
-  s.ship.lift=1;s.ship.pos.y+=2;
-  cabs[s.index].car.position.copy(s.ship.pos);
+  readyCab();
   if(id==='race'){
     rival.pad.visible=false;
     rivalPosition(0,rival.car.position);
   }
   placeCamera(0,true);
 }
+function readyCab(){
+  s.ship.lift=1;s.ship.pos.y+=2;
+  cabs[s.index].car.position.copy(s.ship.pos);
+}
+function rescueClimb(){
+  // Keep the outbound flight and its bonus across a retry from Northline.
+  run.clock=-3;run.passed=run.hold=0;
+  s.contacts=run.outboundContacts;s.stage='rescue';
+  takeoff(2);readyCab();placeCamera(0,true);
+  note('Bea aboard · signal up for the local');
+}
+function retry(){
+  if(run.id==='rescue'&&s.port===1&&s.ship)rescueClimb();
+  else startRun(run.id);
+}
 function result(outcome){
   const win=outcome===true,elapsed=(run.outbound||0)+run.clock;
   const record=win&&recordTime(run.id,elapsed);
-  if(win)s.earnings=run.pay;
+  if(win)s.earnings=run.pay+run.bonus;
   let message;
   if(win){
     message=(record?'Personal best! ':'')+'Flight time '+seconds(elapsed)+'. ';
     message+=run.id==='race'?'You beat Pacific by '+seconds(rivalTime-run.clock)+'.':'Traffic contacts: '+s.contacts+'.';
+    if(run.id==='photo')message+=' Nico got '+run.passed+'/3 shots.'+(run.bonus?' Full set · +$25.':'');
+    if(run.id==='rescue')message+=' Both lifts are online.'+(run.bonus?' Rapid pickup · +$20.':'');
+  }else if(run.id==='photo'){
+    message='Nico needs two photos. Hold thrust and the indicated direction together until the gold frame turns green and passes the cab.';
+  }else if(run.id==='rescue'){
+    message='Brake inside each gold strip and hold still for one second. Retry from Northline with Bea aboard.'+(run.bonus?' Your $20 bonus is safe.':'');
   }else if(outcome==='Pacific wins'){
     message='Pacific crossed in '+seconds(rivalTime)+'. Hold forward and Boost (Shift) on the straights.';
   }else if(outcome==='Time’s up'){
     message='Signal down (Z), steer right (D) and keep the throttle open. Tap A before the merge, then dock with F.';
   }else message='Aim for the centre of the gold ring. Tap the highlighted lane arrow after each pass.';
   cue(win?880:120);
-  show('result',run.title,win?(run.id==='race'?'Race won':'Mission complete')+'  ·  $'+run.pay:outcome,
-    message,[['Retry',()=>startRun(run.id)],['Missions',()=>{restart();board();}],['Flight deck',restart]]);
+  show('result',run.title,win?(run.id==='race'?'Race won':'Mission complete')+'  ·  $'+s.earnings:outcome,
+    message,[[!win&&run.id==='rescue'?'Retry climb':'Retry',retry],['Missions',()=>{restart();board();}],['Flight deck',restart]]);
+  if(run.id==='photo')$('prints').append(...run.photos);
 }
 function pause(){
   if(panel.open){if(dialogType==='pause'||dialogType==='missions'){panel.close();dialogType='';}return;}
   if(run){
-    show('pause',run.title,'Flight paused',run.brief+(s.ship?.junction?' W for thrust, Space to brake. R restarts the mission.':' Hold W to fly. Z steps down and X steps up. Hold Q or E for manual height.'),
-      [['Resume',()=>{}],['Retry',()=>startRun(run.id)],['Missions',()=>{restart();board();}]]);
+    const advice=!s.ship?'Walk to Bea, then back to cab 018.':
+      run.id==='photo'?'Hold thrust and match the direction shown until the picture is taken.':
+      run.id==='rescue'&&s.port?'Hold Space or Brake inside each gold strip. Retry restarts the climb.':
+      s.ship.junction?'W for thrust, Space to brake. R restarts the mission.':
+      'Hold W to fly. Z steps down and X steps up. Hold Q or E for manual height.';
+    show('pause',run.title,s.ship?'Flight paused':'Job paused',run.brief+' '+advice,
+      [['Resume',()=>{}],['Retry',retry],['Missions',()=>{restart();board();}]]);
     return;
   }
   show('pause','SAN PALOMA  /  '+docks[s.port].name,'Shift paused',
@@ -185,7 +214,14 @@ function takeoff(index){
   cabs[index].pad.visible=false;passengerPositions();keys.clear();orbit=0;look=.1;
   // Drop the departing cab from the last shadow map before freezing it.
   parkShadows();renderer.shadowMap.needsUpdate=true;
-  if(!free&&!run?.route)journey(s.ship,s.port,run?.id==='interchange',run?.id==='express');
+  if(!free&&!run?.route){
+    journey(s.ship,s.port,run?.id==='interchange',run?.id==='express');
+    if(jobs[run?.id]){
+      const j=s.ship.junction;
+      j.working=run.id==='photo'||s.port===1;
+      j.lock=j.working?'local':'express';
+    }
+  }
   document.querySelector('#air [data-key="KeyE"]').textContent=s.ship.junction?'Trim ↑':'Rise';
   document.querySelector('#air [data-key="KeyQ"]').textContent=s.ship.junction?'Trim ↓':'Dive';
   if(run){$('assist').dataset.key='ShiftLeft';$('assist').textContent='Boost';return;}
@@ -206,7 +242,12 @@ function settle(sh,dt){
   sh.yaw=a.angle+wrap((a.port?0:pi)-a.angle)*smooth;
   sh.thrust*=.92;sh.bank*=.94;sh.pitch*=.94;sh.speed*=.97;sh.vy*=.97;
   if(t>=1){
-    if(run?.id==='interchange'&&a.port===1){
+    if(run?.id==='rescue'&&a.port===1){
+      run.outbound=run.clock;run.outboundContacts=s.contacts;
+      run.bonus=run.clock<=25?run.tip:0;
+      s.stage='meet';land(1);
+      note(run.bonus?'Rapid pickup · $20 bonus secured':'Northline · find Bea');
+    }else if(run?.id==='interchange'&&a.port===1){
       land(1);s.stage='interchange';takeoff(2);run.passed=1;
       run.outbound=run.clock;run.clock=-3;
       note('Northline · signal up for the return');
@@ -228,6 +269,12 @@ function land(port,recover=false){
   stand(port);cue(660);
 }
 function talk(){
+  if(run?.id==='rescue'){
+    show('bea','BEA   /   LIFT RESCUE','Two lift relays are out',
+      'People are stuck on levels 5 and 7. Take me up the local ramps. Brake inside each gold strip and hover for a second while I reset the relay.',
+      [['Take Bea to Flower Market',()=>{s.stage='board';}],['Review the route later',()=>{}]]);
+    return;
+  }
   show('bea','BEA   /   LIFT MECHANIC','One seat going up?',
     'The market lift is stuck. Take me up to Nico. I can borrow his tools, or you can grab my kit from the orange locker for an extra $20.',
     [['Collect the kit  ·  +$20',()=>{s.stage='tools';}],['Take Bea straight up',()=>{s.stage='board';}]]);
@@ -257,7 +304,7 @@ function interaction(){
   else if(['choose','out','back','board'].includes(s.stage)){
     const candidates=(s.port?[s.index]:fleet.map((_,i)=>i)).map(i=>[i,walker.distanceTo(berth(s.port,i))]).sort((a,b)=>a[1]-b[1]);
     const [i,distance]=candidates[0],car=fleet[i];
-    if(distance<4.6)return [car.id+' · '+car.name+' / '+car.kind,()=>takeoff(i)];
+    if(distance<4.6)return [car.id+' · '+car.name+' / '+car.kind,run?.id==='rescue'?rescueClimb:()=>takeoff(i)];
   }
 }
 function use(){if(!panel.open){audio();interaction()?.[1]();}}
@@ -288,7 +335,7 @@ addEventListener('keydown',e=>{
   else if(k==='Escape'&&inspecting)portrait(false);
   else if(k==='Escape')pause();
   else if(k==='KeyM'&&s.stage==='choose')board();
-  else if(k==='KeyR'&&run)startRun(run.id);
+  else if(k==='KeyR'&&run)retry();
   else if(k==='KeyG'&&run)return;
   else if(s.ship&&(k==='KeyZ'||k==='KeyX'))stepLane(k==='KeyX'?1:-1);
   else if(k==='KeyF')use();
@@ -413,7 +460,7 @@ const gatePreview=new T.Vector3();
 function interchangeHud(sh,dest){
   const j=sh.junction,port=j.port,route=j.route||j.lock||'local';
   const down=!port,key=down?'↓ Z':'↑ X',distance=entrance(port,route)-j.d;
-  const stage=(j.lesson?(port?'SCHOOL 2/2':'SCHOOL 1/2'):run?'EXPRESS  '+Math.max(0,run.deadline-Math.max(0,run.clock)).toFixed(1)+' s':port?'BEA':'NICO')+'  /  '+dest.name;
+  const stage=jobs[run?.id]?jobStage(run,port):(j.lesson?(port?'SCHOOL 2/2':'SCHOOL 1/2'):run?'EXPRESS  '+Math.max(0,run.deadline-Math.max(0,run.clock)).toFixed(1)+' s':port?'BEA':'NICO')+'  /  '+dest.name;
   const label=route==='express'?'Express':'Local';
   const left=exit(port,route)-j.d;
   $('level').textContent=j.bypass?'Return loop':j.merged?'Approach':j.committed?label+' → L'+endLevel(port):j.signal?'Signalling':'Signal';
@@ -439,8 +486,10 @@ function interchangeHud(sh,dest){
     if(!j.signal)return [stage,'Signal '+(down?'down':'up')+'  '+key,
       (j.lock?label+' to L'+endLevel(port):'Local or express')+' · '+metric(distance)+'. Tap the gold arrow, then hold W.'];
     if(!j.route)return [stage,'Steer right · D',j.lock?'Take the '+label.toLowerCase()+' ramp. Hold W or ▲ to move.':'Tap right once for local, twice for express.'];
+    if(j.working&&run.id==='photo')return [stage,'Local · '+metric(distance),'Hold thrust. After entry, hold left for Nico’s first shot.'];
     return [stage,label+' · '+metric(distance),'Hold W or ▲ to enter.'+(j.lock?'':route==='local'?' Tap D again for express.':' Tap A for local.')];
   }
+  if(j.working)return jobPrompt(run,sh);
   if(j.merging)return [stage,'Joining L'+endLevel(port),'Keep moving into the gap.'];
   if(j.wait)return [stage,'Let traffic pass','Stay on the throttle. Waiting for a clear gap.'];
   if(left<=140)return [stage,j.mergeRequest?'Merge requested':'Merge left · A',
@@ -486,11 +535,12 @@ function dockHud(sh,dest){
 function hud(){
   const sh=s.ship,port=docks[s.port],dest=docks[targetPort()];
   $('luz').hidden=!!sh;
-  $('job').hidden=inspecting;
+  $('job').hidden=inspecting||s.stage==='done';
+  updateTargets(run,sh);
   $('missions').hidden=s.stage!=='choose';
   $('lanes').hidden=!sh||!!sh.landing||!!sh.junction?.committed;
   document.body.classList.toggle('managed',!!sh?.junction);
-  $('countdown').hidden=!run||run.clock>.65;
+  $('countdown').hidden=!run||!sh||run.clock>.65;
   if(!$('countdown').hidden)$('countdown').textContent=run.clock<0?Math.ceil(-run.clock):'GO';
   $('cash').textContent='$'+s.earnings;
   $('location').textContent=sh?'San Paloma':port.name;
@@ -518,8 +568,12 @@ function hud(){
     $('cab').textContent='Cab '+fleet[s.index].id;
     $('speed').textContent=Math.round(Math.hypot(sh.speed,sh.vy)*3.6);
     $('height').textContent='ALT  '+metric(sh.pos.y);
-    $('help').textContent=sh.junction?'W  Thrust  ·  Z X  Signal ↓ ↑  ·  D  Exit right  ·  A  Merge left  ·  Space  Brake  ·  '+(run?'R  Retry':'G  Guide  ·  R  Recover'):'W S  Thrust    ·    A D  Turn    ·    Z X  Lane ↓ ↑    ·    Q E  Dive / rise    ·    Shift  Boost    ·    Space  Brake    ·    '+(run?'R  Retry':'G  Guide    ·    R  Recover');
+    $('help').textContent=sh.junction?.working&&sh.junction.committed?
+      'W  Thrust   ·   A D  Steer   ·   Q E  Trim   ·   Space  Brake   ·   R  Retry':sh.junction?'W  Thrust  ·  Z X  Signal ↓ ↑  ·  D  Exit right  ·  A  Merge left  ·  Space  Brake  ·  '+(run?'R  Retry':'G  Guide  ·  R  Recover'):'W S  Thrust    ·    A D  Turn    ·    Z X  Lane ↓ ↑    ·    Q E  Dive / rise    ·    Shift  Boost    ·    Space  Brake    ·    '+(run?'R  Retry':'G  Guide    ·    R  Recover');
   }else{
+    if(run?.id==='rescue')info=s.stage==='meet'?
+      ['LIFT RESCUE   /   NORTHLINE','Pick up Bea','Find the lift mechanic under the clock. The timer is paused.']:
+      ['LIFT RESCUE   /   NORTHLINE','Return to cab 018','Walk back to the yellow taxi and board with Bea.'];
     if(free&&s.stage==='choose')info=['PRACTICE','Free flight','Choose a cab. Use Q and E for unrestricted flight.'];
     if(s.stage==='meet')marker(new T.Vector3(0,66.2,-908),'Bea');
     else if(s.stage==='tools')marker(new T.Vector3(10,66.4,-904),'Tools');
@@ -555,13 +609,13 @@ function step(dt){
     const {car}=cabs[s.index];
     car.position.copy(sh.pos);car.rotation.set(sh.pitch,-sh.yaw,sh.bank,'YXZ');
     if(run&&!sh.landing){
-      const outcome=checkRun(run,sh.pos,cue);
+      const outcome=checkJob(run,sh,dt,note,cue)||checkRun(run,sh.pos,cue);
       if(outcome)result(outcome);
     }
   }else walk(dt);
 }
 function draw(dt,snap=false){
-  updateRamps(s.ship,s.time,traffic.ramps);
+  updateRamps(s.ship,s.time,traffic.ramps);updateJob(run,s.ship);
   updateAirspace(s.ship,s.time);updateLanes(s.ship,s.time);updateRing(run,s.time);
   renderer.shadowMap.autoUpdate=!s.ship;
   const sh=s.ship;
@@ -600,7 +654,7 @@ function draw(dt,snap=false){
     actor.mixer.update(dt);
     actor.animate?.(dt,inspecting);
   }
-  placeCamera(dt,snap);traffic.update(s.time,true,camera);hud();render(scene,camera);
+  placeCamera(dt,snap);traffic.update(s.time,true,camera);hud();render(scene,camera);printPhoto(run,canvas);
 }
 let last=performance.now(),accum=0;
 function tick(dt){
@@ -616,14 +670,14 @@ function frame(now){
 }
 restart();
 const params=new URLSearchParams(location.search);
-if(params.get('mission')==='interchange')startRun('interchange');
+if(Object.hasOwn(lessons,params.get('mission')))startRun(params.get('mission'));
 traffic.update(0);draw(0);$('loading').hidden=true;
-window.__skyshift={state:()=>({mission:run&&{id:run.id,passed:run.passed,clock:run.clock},port:s.port,stage:s.stage,index:s.index,earnings:s.earnings,tool:s.tool,ship:s.ship,walker:walker.toArray(),heading:pi-driver.body.rotation.y,cameraYaw:Math.atan2(-camera.matrixWorld.elements[8],camera.matrixWorld.elements[10]),action:interaction()?.[0],time:s.time}),renderer};
+window.__skyshift={state:()=>({mission:run&&{id:run.id,passed:run.passed,clock:run.clock,bonus:run.bonus,hold:run.hold,shot:run.shot},port:s.port,stage:s.stage,index:s.index,earnings:s.earnings,tool:s.tool,ship:s.ship,walker:walker.toArray(),heading:pi-driver.body.rotation.y,cameraYaw:Math.atan2(-camera.matrixWorld.elements[8],camera.matrixWorld.elements[10]),action:interaction()?.[0],time:s.time}),renderer};
 if(params.has('test')){
   window.__skyshift.rampCars=()=>traffic.ramps.cars.map(({route,port,d,pos,speed})=>({route,port,d,pos:pos.toArray(),speed}));
-  window.__skyshift.advance=(seconds,render=false)=>{
+  window.__skyshift.advance=(seconds,render=false,snap=true)=>{
     if(!panel.open)tick(seconds);
-    if(render){resize();draw(Math.max(seconds,.3),true);}else hud();
+    if(render){if(snap)resize();draw(snap?Math.max(seconds,.3):seconds,snap);}else hud();
     return window.__skyshift.state();
   };
 }else requestAnimationFrame(frame);

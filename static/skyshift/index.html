@@ -9,7 +9,7 @@
 <body>
 <canvas id="view" aria-label="San Paloma sky taxi"></canvas>
 <header><strong>SKYSHIFT</strong><span id="location"></span><button id="missions">Missions</button><b id="cash">$0</b><button id="luz" title="View driver (C)" aria-pressed="false">Luz</button><button id="mute" aria-label="Mute audio">♫</button><button id="pause" aria-label="Pause">Ⅱ</button></header>
-<section id="job"><small id="stage"></small><h1 id="title"></h1><p id="detail"></p></section>
+<section id="job"><small id="stage"></small><h1 id="title"></h1><p id="detail"></p><div id="targets" hidden><b></b><b></b><b></b></div></section>
 <div id="marker"><span></span><b>◆</b></div>
 <div id="countdown" hidden></div>
 <div id="lanes" hidden>
@@ -25,7 +25,7 @@
   <div><button data-key="KeyW">▲</button><br><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div>
   <div id="air"><button id="assist" data-key="KeyG">Guide</button><button data-key="KeyE">Rise</button><br><button data-key="Space">Brake</button><button data-key="KeyQ">Dive</button></div>
 </div>
-<dialog id="panel"><small id="speaker"></small><h2 id="line"></h2><p id="story"></p><div id="choices"></div></dialog>
+<dialog id="panel"><small id="speaker"></small><h2 id="line"></h2><p id="story"></p><div id="prints"></div><div id="choices"></div></dialog>
 <div id="loading"><strong>SKYSHIFT</strong><p>Opening the flight deck…</p></div>
 <script type="module" src="/games-3d/static/skyshift/game.js"></script>
 </body></html>

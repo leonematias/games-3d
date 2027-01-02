@@ -118,7 +118,7 @@ export function signal(j,dir,note){
 export function steer(j,right,note){
   if(j.bypass||j.merged)return;
   if(j.committed){
-    if(!right){
+    if(!right&&!j.working){
       if(j.lesson&&exit(j.port,j.route)-j.d>140)note('Wait for the merge prompt');
       else j.mergeRequest=true;
     }
@@ -159,7 +159,7 @@ function loopStep(j,sh,dt){
 
 export function driveRoad(sh,keys,dt,traffic,note,cue){
   const j=sh.junction,{port,d}=j,sign=direction(port);
-  const guide=keys.has('KeyG')&&!j.lesson&&!j.expressOnly;
+  const guide=keys.has('KeyG')&&!j.lock;
   const gas=guide||keys.has('KeyW'),brake=keys.has('Space')||keys.has('KeyS');
   const turn=Number(keys.has('KeyD'))-Number(keys.has('KeyA'));
   if(guide&&!j.bypass){
@@ -232,7 +232,7 @@ export function driveRoad(sh,keys,dt,traffic,note,cue){
     const split=j.route?smoothstep(j.d,fork-85,fork):0;
     const merge=j.merging?smoothstep(j.d,j.merging,j.merging+30):0;
     if(merge===1&&!j.merged){
-      j.merged=true;cue(840);note(j.clean?(j.lesson||j.expressOnly?'Clean merge':'Clean merge · +$5 tip'):'Merged · follow the dock lights');
+      j.merged=true;cue(840);note(j.clean?(j.lock?'Clean merge':'Clean merge · +$5 tip'):'Merged · follow the dock lights');
     }
     const u=T.MathUtils.lerp(17,lanes[route],split*(1-merge));
     const lead=smoothstep(j.d,6,port?122:88);

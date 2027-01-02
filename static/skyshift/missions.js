@@ -1,10 +1,12 @@
 import * as T from 'three';
+import {jobs} from './passenger-jobs.js';
 import {levels} from './lanes.js';
 import {berth} from './world.js';
 
 const gates=points=>points.map(([distance,lane])=>new T.Vector3(0,levels[lane-1],-distance));
 export const lessons={
   interchange:{title:'Driving school',pay:75,brief:'Signal, take three local ramps down, merge and dock. Bring cab 018 back up the express ramp. No timer.'},
+  ...jobs,
   school:{title:'Lane school',pay:35,brief:'Fly through four rings. Tap the lane arrows to change height. No time limit.',
     route:gates([[165,8],[395,7],[625,8],[835,9]])},
   express:{title:'Northline Express',pay:65,brief:'Signal down with Z, steer right into the express ramp and merge left. Reach docking clearance within 25 seconds.',
@@ -43,7 +45,7 @@ export function rivalPosition(time,out){
 }
 
 export function mission(id){
-  return {id,...lessons[id],passed:0,clock:-3,previous:new T.Vector3()};
+  return {id,...lessons[id],bonus:0,shot:0,photos:[],hold:0,passed:0,clock:-3,previous:new T.Vector3()};
 }
 export function checkRun(run,p,chime){
   if(run.deadline&&run.clock>run.deadline)return 'Time’s up';

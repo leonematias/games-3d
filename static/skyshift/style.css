@@ -120,3 +120,21 @@ dialog a{text-decoration:none;text-align:center}
  .managed #lanes{top:46%;bottom:auto}
  .managed #notice{top:12px;max-width:36vw}
 }
+#prints:not(:empty){display:flex;gap:5px;margin-bottom:18px}
+#prints canvas{min-width:0;flex:1;max-width:50%;height:auto;aspect-ratio:16/9;border:2px solid #ffe9bd;border-radius:3px}
+#targets{display:flex;gap:5px;margin-top:8px;font:12px Arial}
+#targets b{flex:1;text-align:center;border:1px solid #7ae7da40;border-radius:4px;padding:4px;color:#acd2d8}
+#targets [data-status=done]{color:#67ffd4;background:#22665b}
+#targets [data-status=miss]{color:#ffab98}
+#targets [data-status=target],#targets [data-status=locked]{
+  border-color:currentColor;color:var(--gold);
+  background:linear-gradient(90deg,#ffc33c38 var(--progress),transparent var(--progress))
+}
+#targets [data-status=locked]{color:#67ffd4;background:linear-gradient(90deg,#39e7bf55 var(--progress),transparent var(--progress))}
+#touch button.aim{box-shadow:0 0 0 2px var(--gold);color:var(--gold)}
+#touch button.aim:active{background:var(--gold);color:var(--ink)}
+@media(min-width:800px){
+  #panel[data-kind="missions"]{width:min(810px,92vw)}
+  #panel[data-kind="missions"] #choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #panel[data-kind="missions"] button:last-child{grid-column:1/-1;text-align:center}
+}
