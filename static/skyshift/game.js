@@ -410,7 +410,7 @@ function placeCamera(dt,snap=false){
     return;
   }
   const angle=orbit+(ship?ship.yaw:0),pitch=look-(ship?ship.pitch:0);
-  let dist=ship?(small?11:8.2):(small?5.1:3.8);
+  let dist=ship?(small?10.8:7.15):(small?5.1:3.8);
   focus.copy(ship?ship.pos:walker);focus.y+=ship?1.72:1.19;
   const dx=-Math.sin(angle)*Math.cos(pitch),dz=Math.cos(angle)*Math.cos(pitch);
   if(ship){
@@ -426,7 +426,7 @@ function placeCamera(dt,snap=false){
     const d=docks[s.port];
     for(let t=.65;t<dist;t+=.14){
       const x=focus.x+t*dx,z=focus.z+t*dz,l=(z-d.z)*d.sign;
-      if(l>12.3||Math.abs(x)>7.35&&l>7.2||cabs.some(({car})=>Math.abs(car.position.y-d.y)<2&&Math.abs(x-car.position.x)<1.24&&Math.abs(z-car.position.z)<2.52)){
+      if(l>12.3||Math.abs(x)>7.35&&l>7.2||cabs.some(({car})=>Math.abs(car.position.y-d.y)<2&&Math.abs(x-car.position.x)<1.55&&Math.abs(z-car.position.z)<2.65)){
         dist=t;break;
       }
     }
@@ -639,11 +639,14 @@ function draw(dt,snap=false){
     const active=sh&&i===s.index;
     const far=!active&&car.position.distanceToSquared(eye)>(distant.visible?175:205)**2;
     car.visible=!far;distant.visible=far;
-    if(far){distant.position.copy(car.position);distant.position.y+=.7;return;}
-    if(run?.id==='race'&&i===1){update(run.clock>0?1:0,s.time);return;}
-    if(active){update(sh.thrust,s.time);return;}
+    if(far){
+      distant.position.copy(car.position);distant.position.y+=.67;
+      distant.quaternion.copy(car.quaternion);return;
+    }
+    if(run?.id==='race'&&i===1){update(run.clock>0?1:0,s.time,dt);return;}
+    if(active){update(sh.thrust,s.time,dt);return;}
     car.position.y=(s.port&&i===s.index?docks[1].y:docks[0].y)+.52+.056*Math.sin(s.time*2+i);
-    update(0);
+    update(0,s.time,dt,true,sh?null:walker);
   });
   if(sound){
     const {ctx,vol,engine,gain}=sound;

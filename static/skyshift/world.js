@@ -7,12 +7,12 @@ export const docks = [
   {name:'Northline', y:64, z:-900, sign:-1, color:'#57ffdf'}
 ];
 export const fleet = [
-  ['044','Kite','Agile', 'hatch','#ee5534',61,2.1],
-  ['207','Pacific','Fast', 'sedan','#11949e',80,1.42],
-  ['018','Sunbird','Balanced','cab','#ffad09',69,1.72],
-  ['105','Pearl','Agile','hatch','#e6e6d6',61,2.1],
-  ['312','Comet','Fast','sedan','#4860a0',80,1.42]
-].map(([id,name,kind,model,color,max,turn],i)=>({id,name,kind,model,color,max,turn,x:(i-2)*5.6}));
+  ['044','Kite','Agile','#ee5534',61,2.1],
+  ['207','Pacific','Fast','#11949e',80,1.42],
+  ['018','Sunbird','Balanced','#ffad09',69,1.72],
+  ['105','Pearl','Agile','#e6e6d6',61,2.1],
+  ['312','Comet','Fast','#4860a0',80,1.42]
+].map(([id,name,kind,color,max,turn],i)=>({id,name,kind,color,max,turn,x:(i-2)*5.6}));
 export const berth = (port,i)=>new T.Vector3(port?0:fleet[i].x,docks[port].y+.52,docks[port].z-6*docks[port].sign);
 const pi=Math.PI;
 const cube=new T.BoxGeometry(),flat=new T.PlaneGeometry(),materials=new Map();
