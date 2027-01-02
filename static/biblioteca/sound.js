@@ -1,3 +1,4 @@
+import { voices } from './voices.js';
 import { createMusic } from '../music/music-player.js';
 import { createSounds } from '../rift-hunt/sounds.js';
 
@@ -10,6 +11,7 @@ export function sound() {
   let ctx,
     master,
     music,
+    dialogue,
     fx,
     noise,
     muted = false;
@@ -42,6 +44,7 @@ export function sound() {
       master.gain.value = muted ? 0 : level;
       master.connect(ctx.createDynamicsCompressor()).connect(ctx.destination);
       music = createMusic({ context: ctx, destination: master, volume: 0.57 });
+      dialogue = voices(ctx, master, music);
       // Decode the one-shot while walking, well before the first camera cut.
       music
         .play(exploration, { fade: 1.4 })
@@ -89,15 +92,26 @@ export function sound() {
   }
   return {
     start,
+    speak(id) {
+      if (!muted) dialogue?.play(id);
+    },
+    stopVoice() {
+      dialogue?.stop();
+    },
+    jaw() {
+      return dialogue?.jaw() ?? 0;
+    },
     get score() {
-      return { playing: music?.current, position: music?.position() ?? 0, muted };
+      return { voice: dialogue?.id, playing: music?.current, position: music?.position() ?? 0, muted };
     },
     mute() {
       muted = !muted;
       // Keep the music and the scheduled impacts on the film clock when muted.
       if (ctx) {
-        if (muted) session();
-        else resume();
+        if (muted) {
+          dialogue.stop();
+          session();
+        } else resume();
         master.gain.setTargetAtTime(muted ? 0 : level, ctx.currentTime, 0.012);
       }
       return muted;

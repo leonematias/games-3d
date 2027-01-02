@@ -1,3 +1,4 @@
+import { lines } from './lines.js';
 import * as T from 'three';
 import { stageMystery, viewer } from './exhibits.js';
 import { liftX } from './kit.js';
@@ -161,7 +162,6 @@ export async function mystery({
     trail = $('#trail');
   let previous,
     speaker,
-    until = 0,
     task = '',
     timer = 0,
     active = true,
@@ -190,11 +190,9 @@ export async function mystery({
     flags[id] = true;
     save();
   }
-  const synth = window.speechSynthesis;
   function quiet() {
-    if (speaker) synth?.cancel();
+    if (speaker) audio.stopVoice();
     speaker = null;
-    until = 0;
   }
   function close() {
     quiet();
@@ -236,21 +234,11 @@ export async function mystery({
     e.preventDefault();
     close();
   };
-  function talk(n, line, answers) {
+  function talk(n, id, answers) {
     if (!met.includes(n.name)) met.push(n.name);
-    show('conversation', n.role, n.name, line, answers);
+    show('conversation', n.role, n.name, lines[id].text, answers);
     speaker = n;
-    until = performance.now() + line.length * 53;
-    if (synth && window.SpeechSynthesisUtterance && !audio.score.muted && !flags.quiet) {
-      const u = new SpeechSynthesisUtterance(line);
-      u.lang = 'en-US';
-      u.rate = 0.94;
-      u.pitch = [0.96, 0.82, 1.1, 0.74, 1.16][people.indexOf(n)];
-      u.onend = () => {
-        if (speaker === n) until = 0;
-      };
-      synth.speak(u);
-    }
+    if (!flags.quiet) audio.speak(id);
   }
   function examine(id, back = close) {
     const [name, desc] = items[id];
@@ -284,17 +272,13 @@ export async function mystery({
     examine(id);
   }
   function visit(n) {
-    const say = (line, ...answers) => talk(n, line, answers);
+    const say = (id, ...answers) => talk(n, id, answers);
     const bye = ['See you later', close];
     if (n === people[0]) {
-      if (flags.letter)
-        return say(
-          'I’ve sent the survey to the archive. Tonight, the city will know who drew those plans.',
-          bye,
-        );
+      if (flags.letter) return say('archive', bye);
       if (flags.copy)
         return say(
-          'Is that his writing? I’d know that crooked M anywhere.',
+          'writing',
           [
             'Give her the signed copy',
             () => {
@@ -306,7 +290,7 @@ export async function mystery({
         );
       if (flags.slip)
         return say(
-          'Martín signed every survey on the last page. Could you make me a copy at Consultas?',
+          'signature',
           [
             'I’ll bring you a copy',
             () => {
@@ -318,12 +302,12 @@ export async function mystery({
           bye,
         );
       return say(
-        'They took my brother’s name off the plans. One copy survived, hidden in an atlas upstairs. Will you look for it?',
+        'brother',
         [
           'What happened to him?',
           () =>
             say(
-              'He drew four shafts under the library. They called them foundations. He called them engines. Bring me a copy of the signed page, please.',
+              'engines',
               [
                 'I promise',
                 () => {
@@ -345,97 +329,44 @@ export async function mystery({
       );
     }
     if (n === people[1]) {
-      if (flags.pass)
-        return say(
-          'Go through the entrance between the flags. The lift is beside Devoluciones. Elena is upstairs at Consultas.',
-          bye,
-        );
+      if (flags.pass) return say('flags', bye);
       const issue = () => receive('pass');
       return say(
-        'The reading room is closing. What brings you here at this hour?',
+        'closing',
         flags.slip
-          ? [
-              'Show Martín’s request slip',
-              () =>
-                say(
-                  'Sosa! I remember that family. Ask Elena about the missing volume. Use this at the lift.',
-                  ['Take the visitor pass', issue],
-                ),
-            ]
+          ? ['Show Martín’s request slip', () => say('sosa', ['Take the visitor pass', issue])]
           : ['Sign the visitor register', issue],
-        [
-          'I’m doing research',
-          () =>
-            say(
-              'Write your name here. Elena at Consultas keeps the old survey records.',
-              ['Sign for a visitor pass', issue],
-              bye,
-            ),
-        ],
+        ['I’m doing research', () => say('register', ['Sign for a visitor pass', issue], bye)],
         bye,
       );
     }
     if (n === people[2]) {
-      if (flags.book)
-        return say(
-          'Martín’s signature is right there. You can copy that page here at the catalogue, before you start the engines.',
-          bye,
-        );
-      if (flags.card)
-        return say(
-          'The study is at the far end of the mezzanine. Ask Raúl for the crank before you climb the ramp.',
-          bye,
-        );
+      if (flags.book) return say('copy', bye);
+      if (flags.card) return say('study', bye);
       const clue = () => {
         flags.index = true;
-        say('Cartografía, drawer C. The atlas is number 47. Check the old card drawers on this counter.', [
-          'Look up C-47',
-          close,
-        ]);
+        say('drawer', ['Look up C-47', close]);
       };
       return say(
-        flags.slip
-          ? 'That torn slip is older than most of the people in this room.'
-          : 'Looking for something? Someone has been tearing entries out of my catalogue.',
+        flags.slip ? 'slip' : 'catalogue',
         [flags.slip ? 'Show the torn slip' : 'Ask about the missing atlas', clue],
-        [
-          'Who took the cards?',
-          () =>
-            say(
-              'A surveyor. He was afraid someone would find the ignition plans. Only one card is left.',
-              ['Which drawer?', clue],
-              bye,
-            ),
-        ],
+        ['Who took the cards?', () => say('surveyor', ['Which drawer?', clue], bye)],
         bye,
       );
     }
     if (n === people[3]) {
-      if (flags.crank)
-        return say('Climb both flights. Ask Lucía about the compass rose before opening the shutter.', bye);
-      if (!flags.card)
-        return say('I can lend you a tool if you have a reservation card. Ask Elena at Consultas.', bye);
+      if (flags.crank) return say('climb', bye);
+      if (!flags.card) return say('tool', bye);
       return say(
-        'C-47? The study shutter seized years ago. This crank fits, but the dial has to point the right way.',
+        'crank',
         ['Borrow the crank', () => receive('crank')],
-        [
-          'What does the dial mean?',
-          () =>
-            say('It’s a compass. Lucía is studying the stars up on Entrepiso 1. She can read it.', [
-              'Borrow the crank',
-              () => receive('crank'),
-            ]),
-        ],
+        ['What does the dial mean?', () => say('compass', ['Borrow the crank', () => receive('crank')])],
       );
     }
     return say(
-      'See those four stars on the shutter? At the Planetario we use the long side of that cross to find south.',
+      'cross',
       [flags.chart ? 'Review the star chart' : 'Take the star chart', () => receive('chart')],
-      [
-        'Why is it here?',
-        () =>
-          say('I found the same mark beneath our dome in Palermo. If this place ever moves, fly there.', bye),
-      ],
+      ['Why is it here?', () => say('palermo', bye)],
       bye,
     );
   }
@@ -508,14 +439,13 @@ export async function mystery({
               : 'Copy the last page of the atlas at Consultas and return it to Amalia before launch.',
         );
       if (flags.book && !flags.key) options.push(['Inspect the atlas', () => examine('book')]);
-      if (synth)
-        options.push([
-          flags.quiet ? 'Enable spoken dialogue' : 'Mute spoken dialogue',
-          () => {
-            flags.quiet = !flags.quiet;
-            notebook();
-          },
-        ]);
+      options.push([
+        flags.quiet ? 'Enable spoken dialogue' : 'Mute spoken dialogue',
+        () => {
+          flags.quiet = !flags.quiet;
+          notebook();
+        },
+      ]);
     } else if (tab === 'Inventory') {
       options = pack.map((id) => [items[id][0], () => examine(id, () => notebook(tab))]);
       if (!options.length) body = 'Items you find will appear here.';
@@ -687,7 +617,7 @@ export async function mystery({
       save();
     }
     const at = checkpoint();
-    set.update(dt, t, p, at.top, speaker, performance.now() < until, camera);
+    set.update(dt, t, p, at.top, speaker, !!audio.score.voice, audio.jaw(), camera);
     if (speaker) player.root.visible = false;
     if (!target || dialog.open) return;
     const dx = target.x - p.x,
@@ -744,6 +674,7 @@ export async function mystery({
       if (!active) return;
       flags.launched = true;
       save();
+      quiet();
       active = false;
       set.hide();
       journal.hidden = trail.hidden = true;

@@ -246,7 +246,7 @@ export async function stageMystery(scene, w, people, flags) {
       set.visible = false;
       actors.forEach((a) => a.dispose());
     },
-    update(dt, t, p, top, speaker, talking, camera) {
+    update(dt, t, p, top, speaker, talking, jaw, camera) {
       doors.forEach((fn) => fn(dt));
       lobby.visible = !top;
       hall.visible = study.visible = top;
@@ -263,7 +263,7 @@ export async function stageMystery(scene, w, people, flags) {
           a.pose({
             blink: Math.max(0, 1 - Math.abs(((t + i) % 3.7) - 2) / 0.11),
             smile: 0.16,
-            jaw: focus && talking ? 0.22 + 0.2 * Math.sin(t * 19) : 0,
+            jaw: focus ? jaw : 0,
             brow: focus ? 0.14 : 0,
           });
         }

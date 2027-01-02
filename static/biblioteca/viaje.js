@@ -1,3 +1,4 @@
+import { lines } from './lines.js';
 import * as T from 'three';
 import { firmament } from './firmament.js';
 const { smoothstep: smooth, clamp, lerp } = T.MathUtils;
@@ -56,25 +57,20 @@ export function voyage({ scene, ground, gal, library, maps, audio, controls, cam
   const text = (id, t) => {
     if ($(id).textContent !== t) $(id).textContent = t;
   };
-  function call(name, message) {
-    radioTime = 8.5;
+  function call(id) {
+    const { speaker: name, text: message, seconds } = lines[id];
+    radioTime = Math.max(8.5, seconds + 1);
+
     radio.hidden = false;
     radio.children[0].textContent = name + '   /   Radio';
     radio.children[1].textContent = message;
     audio.relay(1);
-    // Retain the same device voices and quiet setting as the library dialogues.
+    // The notebook setting follows the crew into orbit.
     let quiet = false;
     try {
       quiet = JSON.parse(localStorage.getItem('biblioteca.volume.v1'))?.flags?.quiet;
     } catch {}
-    if (!quiet && !audio.score.muted && window.speechSynthesis && window.SpeechSynthesisUtterance) {
-      const voice = new SpeechSynthesisUtterance(message);
-      voice.rate = 0.94;
-      voice.lang = 'en-US';
-      voice.pitch = name === 'Lucía' ? 1.16 : name === 'Raúl' ? 0.74 : 1.1;
-      speechSynthesis.cancel();
-      speechSynthesis.speak(voice);
-    }
+    if (!quiet) audio.speak(id);
   }
   function select(i) {
     stage = i;
@@ -92,21 +88,7 @@ export function voyage({ scene, ground, gal, library, maps, audio, controls, cam
     try {
       localStorage.setItem(saveKey, String(stage));
     } catch {}
-    const messages = [
-      [
-        'Lucía',
-        'The reactors are in sync. Climb toward the gold diamond. We need all four stars of the Cross.',
-      ],
-      ['Raúl', 'Acrux locked. There’s a storm above the river. Watch for crosswinds.'],
-      ['Elena', 'We’re above the clouds. The books are starting to lift off the tables.'],
-      ['Lucía', 'Three stars fixed. Look for Imai on the far side of the Cross.'],
-      ['Raúl', 'All four signals are steady. Bring us to the centre and climb to orbit.'],
-      [
-        'Lucía',
-        'Welcome to orbit. Leave the helm and switch on the Zeiss projector. There’s one last plate inside.',
-      ],
-    ];
-    call(...messages[i]);
+    call(['sync', 'storm', 'books', 'imai', 'signals', 'orbit'][i]);
     if (i === 0) audio.voyage();
     if (orbit()) controls.reset(PI, -0.27);
   }
@@ -132,10 +114,7 @@ export function voyage({ scene, ground, gal, library, maps, audio, controls, cam
     if (release < 13) return;
     if (!spoken) {
       spoken = 1;
-      call(
-        'Lucía',
-        'We’ve spent decades looking at the stars from this building. Let’s go there. Fly alongside the library.',
-      );
+      call('meet');
     }
     const dx = q.x - other.x,
       dz = q.z - other.z,
@@ -207,7 +186,7 @@ export function voyage({ scene, ground, gal, library, maps, audio, controls, cam
       projected = true;
       audio.open();
       controls.reset(0, 0.19);
-      call('Elena', 'The library carries our knowledge. The Planetarium carries the map to our next home.');
+      call('home');
       return true;
     }
     if (mode === 'above' && near === 'Reveal destination') {
@@ -345,9 +324,10 @@ export function voyage({ scene, ground, gal, library, maps, audio, controls, cam
     finalLibrary = new V();
   function update(dt, mode) {
     elapsed += dt;
-    if ((radioTime -= dt) < 0) radio.hidden = true;
-    if (radioTime > 0 && audio.score.muted && window.speechSynthesis?.speaking)
-      window.speechSynthesis.cancel();
+    if ((radioTime -= dt) < 0 && !radio.hidden && !audio.score.voice) {
+      radio.hidden = true;
+      audio.stopVoice();
+    }
     if (stage < 0) return;
     ground.visible = km < 1.5;
     if (!orbit()) {
