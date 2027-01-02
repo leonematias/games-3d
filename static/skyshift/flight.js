@@ -1,7 +1,7 @@
 import {levels} from './lanes.js';
 import * as T from 'three';
 import {brakingDistance} from '../solar-system/flight.js';
-import {berth,fleet} from './world.js';
+import {berth,docks,fleet} from './world.js';
 const clamp=T.MathUtils.clamp;
 const approach=(a,b,d)=>a+clamp(b-a,-d,d);
 export const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -36,7 +36,10 @@ export function launch(index,port){
 export function arrival(ship,port){
   const point=berth(port,ship.index);point.y+=2;
   const range=horizontal(ship.pos,point),dy=point.y-ship.pos.y;
-  const near=range<39&&Math.abs(dy)<10;
+  const dock=docks[port],out=(dock.z-ship.pos.z)*dock.sign;
+  // Only capture from the open side, between the sill and the lintel.
+  const linedUp=out>=18||Math.abs(ship.pos.x-point.x)<2.6;
+  const near=linedUp&&range<39&&out>2&&Math.abs(ship.pos.x)<15&&dy<2.28&&dy>-7;
   const ready=near&&Math.hypot(ship.speed,ship.vy)<18;
   return {range,dy,point,near,ready,brake:range<brakingDistance(Math.max(0,ship.speed),48)+48&&ship.speed>16};
 }
@@ -44,7 +47,9 @@ export function fly(s,target,keys,dt,solids,traffic,note){
   const spec=fleet[s.index],a=arrival(s,target),p=s.pos;
   if(s.lift<1){
     s.lift=Math.min(1,s.lift+dt/.56);
-    p.y=berth(1-target,s.index).y+2*T.MathUtils.smoothstep(s.lift,0,1);
+    const pad=berth(1-target,s.index),t=T.MathUtils.smoothstep(s.lift,0,1);
+    p.y=pad.y+2*t;
+    if(!s.junction)p.z=pad.z-docks[1-target].sign*14*t;
     return;
   }
   const angle=Math.atan2(a.point.x-p.x,p.z-a.point.z);

@@ -306,7 +306,7 @@ export async function cast(scene){
   function parkShadows(){
     shadows.count=0;
     for(const [i,{car,pad}] of cabs.entries()){
-      if(!pad.visible)continue;
+      if(!pad.visible||pad.parent!==shadows.parent)continue;
       matrix.makeScale(1,1,cabs[i].length/4.42);
       matrix.setPosition(car.position);
       shadows.setMatrixAt(shadows.count++,matrix);
@@ -321,5 +321,5 @@ export async function cast(scene){
       o.material.color.set(o.name.includes('cap')?'#ff7b24':'#27778a');
     }
   });
-  return {people,cabs,parkShadows,traffic:traffic(scene,tram.scene,cabs)};
+  return {people,cabs,parkShadows,shadows,createTraffic:()=>traffic(scene,tram.scene,cabs)};
 }

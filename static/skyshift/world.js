@@ -1,5 +1,4 @@
 import * as T from 'three';
-import {skyline} from './skyline.js';
 import {mergeGeometries} from '../destructable-meshes/vendor/BufferGeometryUtils.js';
 
 export const docks = [
@@ -46,7 +45,7 @@ let seed=125;
 const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 const pick=a=>a[Math.floor(rand()*a.length)];
 // Bake stationary fittings by material. Keep translucent signs and animated items separate.
-function batch(group){
+export function batch(group){
   const parts=new Map();
   for(const o of [...group.children]){
     if(!o.isMesh||o.material.map||o.material.transparent)continue;
@@ -65,8 +64,8 @@ function clock(group){
     for(let i=0;i<60;i++){c.rotate(pi/30);c.fillRect(-4,-245,8,i%5?13:43);}
     c.rotate(-1);c.fillRect(-9,-135,18,150);c.rotate(1.7);c.fillRect(-6,-194,12,205);
   });
-  mesh(group,new T.CircleGeometry(5,64),new T.MeshBasicMaterial({map}),0,11,12).rotation.y=pi;
-  mesh(group,new T.TorusGeometry(5.2,.5,10,64),'#ac6f35',0,11,12.1);
+  mesh(group,new T.CircleGeometry(3.1,64),new T.MeshBasicMaterial({map}),0,8.24,12).rotation.y=pi;
+  mesh(group,new T.TorusGeometry(3.22,.24,10,64),'#ac6f35',0,8.24,12.1);
 }
 function concourse(group,port,art,glow){
   // Backlit bronze grille, clerestory and a fictional route diagram.
@@ -123,13 +122,13 @@ function concourse(group,port,art,glow){
   }
   mesh(group,mergeGeometries(cards),new T.MeshBasicMaterial({map:art}),0,0,0);
 }
-function platform(scene,port,deck,art){
+export function concourseDeck(scene,port,deck,art){
   const p=docks[port],group=new T.Group();scene.add(group);
   group.position.set(0,p.y,p.z);group.rotation.y=port?pi:0;
   const glow=new T.MeshBasicMaterial({color:p.color});
   const dark='#182c46',metal='#384961',brass='#dd974c';
   const floor=paint(512,512,(c,w,h)=>{
-    c.fillStyle=port?'#546278':'#71667a';c.fillRect(0,0,w,h);
+    c.fillStyle=port?'#384d62':'#4a4854';c.fillRect(0,0,w,h);
     for(let y=0;y<512;y+=128)for(let x=0;x<512;x+=256){
       c.fillStyle='#28242166';c.fillRect(x,y,256,3);c.fillRect(x,y,3,128);
       c.fillStyle='#acc7ff66';c.fillRect(x,y+3,256,2);
@@ -138,7 +137,7 @@ function platform(scene,port,deck,art){
     for(let i=0;i<20000;i++){c.fillStyle='#33222113';c.fillRect(rand()*w,rand()*h,2,2);}
   });
   floor.wrapS=floor.wrapT=T.RepeatWrapping;floor.repeat.set(6,4);
-  const paving=new T.MeshStandardMaterial({map:floor,roughness:port ? .63 : .51,metalness:.23,envMapIntensity:.32});
+  const paving=new T.MeshStandardMaterial({map:floor,roughness:.46,metalness:.33,envMapIntensity:.14});
   // Local deck coordinates stay aligned with the shop lights at either port.
   paving.onBeforeCompile=shader=>{
     shader.uniforms.pools={value:deck};
@@ -166,32 +165,38 @@ function platform(scene,port,deck,art){
       float door=abs(abs(wall.x)-5.7);
       float stripe=exp(-door*2.6)*(1.-smoothstep(1.7,3.,wall.y));
       totalEmissiveRadiance+=glass*(neon*.75+portLight*stripe*.24)*(.4+diffuseColor.g*3.);
+      // Diffuse streaks from the overhead rails and the closed blast gate.
+      float rail=exp(-abs(abs(floorXZ.x)-8.)*1.32)+exp(-abs(abs(floorXZ.x)-3.2)*2.1);
+      float portalX=floorXZ.x+ray.x*(-14.8-floorXZ.y)/min(-.01,ray.y);
+      float light=exp(-abs(abs(portalX)-12.)*.58)+.26*exp(-abs(portalX)*.55);
+      totalEmissiveRadiance+=vec3(.042,.065,.089)*rail+
+        portLight*light*smoothstep(.5,7.,-ray.y)*(.15+.8*diffuseColor.g);
       float path=exp(-abs(abs(floorXZ.x)-1.6)*5.);
       totalEmissiveRadiance+=portLight*.09*path*smoothstep(-1.,1.,floorXZ.y);
     `);
   };
   box(group,paving,0,-.25,1,36,.5,26).receiveShadow=true;
-  box(group,dark,0,-1.3,1,36,1.8,26);
-  box(group,glow,0,-.65,1,36.2,.21,26.2);
-  box(group,metal,0,-2.45,2,32,.7,23);
-  box(group,dark,0,-7,9,23,11,9);
-  label(group,port?'03    NORTHLINE':'01    FLOWER MARKET',dark,p.color,0,-4,4.45,18,2.7,pi);
   for(const s of [-1,1]){
-    for(const y of [.4,1])box(group,metal,17.8*s,y,1,.1,.09,26);
-    for(let z=-12;z<=14;z+=2)box(group,metal,17.8*s,.5,z,.09,1,.1);
     for(let z=-11;z<=13;z+=3)box(group,glow,17.5*s,.01,z,.15,.035,2.4);
     for(const z of [-11,11]){
       box(group,dark,s*16.5,2.7,z,.35,5.6,.35);
       box(group,glow,s*16.5,4.4,z,.41,2,.41);
     }
-    // Passenger shelters, canopies and planters.
+    // Service counters sit under the side galleries.
     box(group,metal,s*12,1.95,11,8,4,2);
     for(let k=0;k<11;k++){
-      box(group,k%2?'#ffe5ba':port?'#178584':'#be4931',s*12+(k-5)*.8,4.1,9,.805,.25,5).rotation.x=-.13;
+      box(group,port?(k%2?dark:metal):k%2?'#ffe5ba':'#be4931',s*12+(k-5)*.8,4.1,9,.805,.25,5).rotation.x=-.13;
     }
     label(group,port?(s>0?'WORKSHOP':'TICKETS'):(s>0?'FLORISTA':'CAFÉ   018'),dark,'#ffd28b',s*12,2.6,9.97,6.8,1.15,pi);
     for(let n=0;n<3;n++){
       const x=s*(9.8+n*2.2);
+      if(port){
+        box(group,metal,x,.56,8.53,2.07,1.12,1.24);
+        box(group,dark,x,.63,7.89,1.77,.72,.08);
+        for(let j=0;j<3;j++)box(group,brass,x,.43+.19*j,7.82,1.44,.028,.065);
+        box(group,glow,x,1.06,7.88,1.79,.041,.084);
+        continue;
+      }
       box(group,'#92543a',x,.49,8.5,2,.96,1.15);
       for(let k=0;k<16;k++){
         const u=x+rand()*1.85-.92,v=8.5+rand()-.5;
@@ -204,14 +209,14 @@ function platform(scene,port,deck,art){
   box(group,brass,0,4.6,13.2,36,.17,1.3);
   const stationSign=label(group,port?'NORTHLINE    /    03':'FLOWER MARKET    /    01',dark,'#ffd77a',0,3.14,12.63,12,1.95,pi);
   if(port){
-    box(group,metal,0,12,14,14,19,2);
+    box(group,metal,0,8,14,14,10,2);
     for(const side of [-1,1]){
       for(const x of [6.25,6.7]){
-        box(group,brass,side*x,12,12.8,.16,19,.6);
+        box(group,brass,side*x,8,12.8,.16,10,.6);
       }
       for(let k=0;k<3;k++)box(group,metal,side*(8+k*2),8-k,14,2,11-2*k,2);
     }
-    for(const y of [17,18,19])box(group,brass,0,y,12.9,11-(y-17)*1.9,.26,.6);
+
     clock(group);
     box(group,'#b54422',-10,1,4,1.9,2,1.3);
     label(group,'TOOLS',dark,'#fff1ad',-10,1.48,3.33,1.8,.45,pi);
@@ -236,12 +241,6 @@ function platform(scene,port,deck,art){
     box(group,glow,x,.04,-10.4,4.8,.03,.13);
   }
   for(const side of [-1,1]){
-    // Cantilevers tie each stop to a tower on either side of the avenue.
-    box(group,dark,side*30,-1.7,9,28,3,7);
-    box(group,brass,side*30,-1.5,9,28,.22,7.25);
-    box(group,metal,side*29,-7,9,30,1.45,5).rotation.z=-.38*side;
-    for(let x=19;x<44;x+=3)box(group,metal,side*x,.6,5.7,.2,1.35,.2);
-    box(group,metal,side*31,1.2,5.7,26,.2,.2);
     // Backlit departure boards and recessed panelling behind the concourse.
     box(group,'#29606a',side*4.7,1.12,12.52,2.3,2.22,.24);
     for(const dx of [-.87,0,.87])box(group,brass,side*4.7+dx,1.25,12.34,.085,2.5,.16);
@@ -256,15 +255,4 @@ function platform(scene,port,deck,art){
   batch(group);
   for(const o of group.children)o.receiveShadow=true;
   return group;
-}
-export function city(scene,textures){
-  const solids=skyline(scene,textures);
-  docks.forEach((p,i)=>{
-    platform(scene,i,textures.decks[i],textures.art);
-    for(const side of [-1,1])solids.push({x:side*30,z:p.z+p.sign*9,w:15,d:5,low:p.y-14,top:p.y+2});
-    solids.push({x:0,z:p.z+p.sign*1,w:19.6,d:14.5,low:p.y-4,top:p.y+.15});
-    solids.push({x:0,z:p.z+p.sign*13,w:19,d:3,low:p.y-13,top:p.y+(i?23:6)});
-    solids.push({x:0,z:p.z+p.sign*9,w:13,d:6,low:p.y-14,top:p.y});
-  });
-  return solids;
 }
