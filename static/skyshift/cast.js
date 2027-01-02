@@ -155,7 +155,7 @@ const pool=paint(256,512,(c,w,h)=>{
   }
   light(128,405,55,62,'#ff3914');
 });
-function taxi(scene,spec,i){
+export function taxi(scene,spec,i){
   const {car,end,bow,blades,board,ports}=buildCab(spec);
   const jets=exhaust(car,end,ports);
   const local=new T.Vector3();

@@ -1,10 +1,8 @@
 import * as T from 'three';
 import {mergeGeometries} from '../destructable-meshes/vendor/BufferGeometryUtils.js';
 
-export const docks = [
-  {name:'Flower Market', y:360, z:0, sign:1, color:'#ffba40'},
-  {name:'Northline', y:64, z:-900, sign:-1, color:'#57ffdf'}
-];
+import {docks} from './dispatch.js';
+export {docks};
 export const fleet = [
   ['044','Kite','Agile','#ee5534',61,2.1],
   ['207','Pacific','Fast','#11949e',80,1.42],
@@ -12,7 +10,7 @@ export const fleet = [
   ['105','Pearl','Agile','#e6e6d6',61,2.1],
   ['312','Comet','Fast','#4860a0',80,1.42]
 ].map(([id,name,kind,color,max,turn],i)=>({id,name,kind,color,max,turn,x:(i-2)*5.6}));
-export const berth = (port,i)=>new T.Vector3(port?0:fleet[i].x,docks[port].y+.52,docks[port].z-6*docks[port].sign);
+export const berth = (port,i)=>new T.Vector3(port?docks[port].x:fleet[i].x,docks[port].y+.52,docks[port].z-6*docks[port].sign);
 const pi=Math.PI;
 const cube=new T.BoxGeometry(),flat=new T.PlaneGeometry(),materials=new Map();
 export function material(color){

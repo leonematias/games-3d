@@ -138,3 +138,34 @@ dialog a{text-decoration:none;text-align:center}
   #panel[data-kind="missions"] #choices{grid-template-columns:repeat(2,minmax(0,1fr))}
   #panel[data-kind="missions"] button:last-child{grid-column:1/-1;text-align:center}
 }
+#city{margin-left:auto;color:#102738;background:#73e9da;border:none}
+#city:not([hidden])+#missions,#city:not([hidden])~#cash{margin-left:0}
+#panel[data-kind=city]{width:min(1070px,95vw);max-height:92dvh}
+#panel[data-kind=city] #choices{grid-template-columns:1fr 1fr;gap:7px}
+#panel[data-kind=city] #choices button{background:#10202f;border-color:#52717d;color:var(--paper);text-align:left;padding:10px 11px;font-size:15px}
+#panel[data-kind=city] #choices button:hover,#panel[data-kind=city] #choices button:focus{border-color:var(--tint);background:#1e3946}
+#panel[data-kind=city] #choices b{margin-right:8px;color:var(--tint)}
+#panel[data-kind=city] #choices em{float:right;color:var(--gold);font-style:normal}
+#panel[data-kind=city] #choices span{font-size:12px;color:#b5d1d6}
+#panel[data-kind=city] #prints{display:block;float:left;width:46%;margin:0 20px 16px 0}
+.plan{position:relative;aspect-ratio:4/3;border-radius:9px;border:1px solid #47727d;background:linear-gradient(90deg,#133d54 24%,transparent 24%,transparent 70%,#123f39 70%),repeating-linear-gradient(0deg,#133041 0 18px,transparent 19px 20px),#1e4651;margin:10px 0 42px}
+.plan:after{content:attr(data-route);position:absolute;top:104%;width:100%;left:0;color:#ffcc62;font-weight:bold;text-align:center}
+.plan svg{width:100%;height:100%}
+.plan button{position:absolute;transform:translate(-50%,-50%);font:700 15px Arial;border-radius:50%;padding:0;width:33px;height:33px;border:2px solid var(--tint);color:var(--tint);background:#0a202f}
+.plan button:disabled,.plan button.picked{background:var(--tint);color:#132941}
+.plan button:disabled{outline:2px solid white;outline-offset:3px}
+#panel[data-kind=garage]{width:min(490px,92vw);max-height:92dvh}
+#panel[data-kind=garage] button{text-align:left}
+#panel[data-kind=garage] button:disabled{background:#18333e;color:#a6b4bb;border-color:#364955}
+@media(max-width:1020px){
+ #panel[data-kind=city]{width:min(575px,95vw)}
+ #panel[data-kind=city] #prints{float:none;width:100%}
+}
+@media(max-width:640px){
+ #location{display:none}
+ #city,#missions,#luz{font-size:12px;padding:8px 6px}
+ #city:not([hidden])~#cash{display:none}
+ #panel[data-kind=city] #choices{grid-template-columns:1fr}
+ .plan button{width:26px;height:26px;font-size:12px}
+ header{gap:5px}
+}

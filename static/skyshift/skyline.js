@@ -16,7 +16,7 @@ const sky=`
     c+=vec3(.32,.135,.039)*pow(west,70.)*high;
     return mix(c,vec3(.009,.021,.089),smoothstep(.02,.87,ray.y));
   }`;
-function heavens(scene,clouds){
+export function heavens(scene,clouds){
   const material=new T.ShaderMaterial({
     uniforms:{sun:{value:key},clouds:{value:clouds}},side:T.BackSide,depthWrite:false,
     vertexShader:`varying vec3 dir;

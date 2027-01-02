@@ -490,6 +490,17 @@ export function buildCab(spec){
   body.pod(carbon,[[z-.24,0,.64,y-.18,y+.02],[z-.045,0,.69,y-.16,y+.129],[z+.14,0,.791,y-.17,y+.106]],.026);
   for(const sign of [-1,1])for(let i=-3;i<=3;i++)
     light.block(amber,i*.076,y+.039,z+(sign<0?-.181:.147),.071,.066,.025);
+  if(spec.model){
+    // Coachbuilt editions use the fleet underpinnings and unique aero kits.
+    const sport=spec.id==='911';
+    for(const side of [-1,1]){
+      body.block(carbon,side*1.13,.28,.08,.145,.21,3.26);
+      light.block(color,side*1.212,.295,.08,.02,.047,3.1);
+      body.block(carbon,side*.85,sport?1.22:1.02,end-.32,.105,sport?.61:.4,.33);
+    }
+    body.block(color,0,sport?1.55:1.23,end-.33,2.38,.087,sport?.52:.33);
+    light.block('#ff6050',0,sport?1.55:1.23,end-.062,1.24,.042,.035);
+  }
   attach(car,body,metalFinish(),'Body');
   attach(car,windows,windowFinish(),'Glass');
   attach(car,light,lampFinish,'Running lights');

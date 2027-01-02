@@ -4,11 +4,15 @@ import {docks,fleet,berth} from './world.js';
 import {city,hangar} from './hangars.js';
 import {sunDirection} from './district.mjs';
 import {cityTextures} from './skyline.js';
-import {cast,reflectCity} from './cast.js';
+import {cityMenu,carSpec,model} from './city-menu.js';
+import {BAR,SHOP,credit,specs,wallet,ownedCar} from './dispatch.js';
+import {route,drive} from './routes.js';
+import {paloma} from './paloma.js';
+import {cast,taxi,reflectCity} from './cast.js';
 import {launch,arrival,fly,wrap,floor,ceiling} from './flight.js';
 import {changeLane,nextLane,laneLabel,laneLights,levels} from './lanes.js';
 import {lessons,mission,raceLights,checkRun,rivalPosition,rivalTime,recordTime,bestTime} from './missions.js';
-import {journey,driveRoad,signal,steer,entrance,exit,endLevel,road,direction,northing} from './interchange.js';
+import {journey,driveRoad,signal,steer,entrance,exit,endLevel,road as rampPoint,direction,northing} from './interchange.js';
 import {jobs,jobStage,jobPrompt,jobInstruments,checkJob,printPhoto,jobLights} from './passenger-jobs.js';
 import {rampLights} from './ramp-lights.js';
 import {airspace} from './airspace.js';
@@ -19,7 +23,8 @@ const $=id=>document.getElementById(id),pi=Math.PI,clamp=T.MathUtils.clamp;
 const canvas=$('view'),renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
 const outside=new T.Scene(),interiors=[];
 outside.name='San Paloma';
-let scene=outside;
+let scene=outside,metro,trip,road;
+let exploring=false;
 const camera=new T.PerspectiveCamera(61,1,.08,2000);
 function resize(){
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
@@ -57,14 +62,17 @@ function prepareCity(){
 }
 function loadLevel(port){
   const flying=port==null;
-  if(flying){prepareCity();solids=buildings.slice();}
-  scene=flying?outside:(interiors[port]??=hangar(port,textures,outside.environment));
+  if(flying){
+    if(exploring){
+      metro??=paloma(textures);scene=metro.scene;solids=metro.solids.slice();
+    }else{prepareCity();scene=outside;solids=buildings.slice();}
+  }else scene=interiors[port]??=hangar(port,textures,outside.environment);
   for(const actor of people)scene.add(actor.root);
   scene.add(shadows);
   shadows.visible=!flying;
   cabs.forEach(({car,pad},i)=>{
     car.removeFromParent();pad.removeFromParent();
-    if(port===1&&i!==s.index)return;
+    if(port&&i!==s.index)return;
     scene.add(car,pad);
     if(flying&&i!==s.index&&!(run?.id==='race'&&i===1)){
       // The unused taxis remain in their market berths on both levels.
@@ -93,7 +101,51 @@ $('luz').onclick=()=>portrait(!inspecting);
 let orbit=0,look=.1,noticeUntil=0,drag,muted=false,sound,dialogType='';
 const cameraGoal=new T.Vector3(),focus=new T.Vector3();
 const warm=new T.Color('#b486af'),cool=new T.Color('#395481');
-const targetPort=()=>1-s.port;
+const targetPort=()=>exploring?(trip?.to??s.port):1-s.port;
+const original=cabs[2],purchases=new Map();
+function swapCab(spec){
+  if(spec&&!purchases.has(spec.id)){
+    const cab=taxi(outside,spec,2);reflectCity([cab],textures.windows);purchases.set(spec.id,cab);
+  }
+  const replacement=spec?purchases.get(spec.id):original;
+  if(replacement===cabs[2])return;
+  const prior=cabs[2];prior.car.removeFromParent();prior.pad.removeFromParent();prior.distant.visible=false;
+  cabs[2]=replacement;
+  replacement.car.position.copy(berth(0,2));replacement.car.rotation.set(0,0,0);
+  replacement.pad.position.set(0,360.065,-6);replacement.pad.rotation.z=0;replacement.pad.visible=true;
+}
+function parkCab(port){
+  const {car,pad}=cabs[s.index],reverse=docks[port].sign<0;
+  car.position.copy(berth(port,s.index));car.rotation.set(0,reverse?pi:0,0);
+  pad.visible=true;pad.rotation.z=reverse?pi:0;pad.position.set(car.position.x,car.position.y-.45,car.position.z);
+}
+const dispatch=cityMenu(s,show,order=>{
+  if(!exploring){
+    exploring=true;free=false;swapCab(ownedCar());loadLevel(0);parkShadows();
+  }
+  trip=order;s.stage='city';passengerPositions();note('Fare booked · '+docks[trip.to].name+' · $'+trip.pay);
+},()=>{
+  // The replaced fleet taxi goes back to its own stall at Flower Market.
+  parkCab(0);swapCab(ownedCar());s.index=2;parkCab(s.port);loadLevel(s.port);parkShadows();
+});
+function openCity(){
+  if(!s.ship&&!panel.open&&!run&&(s.stage==='choose'||exploring)){
+    audio();portrait(false);dispatch.menu();
+  }
+}
+$('city').onclick=openCity;
+function venuePoint(){
+  const p=docks[s.port];return new T.Vector3(p.x,p.y,p.z+8*p.sign);
+}
+function inCity(){
+  const p=docks[s.port];
+  if(!trip&&walker.distanceTo(venuePoint())<(s.port===BAR?4.6:3.5))
+    return [s.port===SHOP?'Cars & upgrades':s.port===BAR?'Talk to Val · bar fares':'Talk to '+p.host,dispatch.service];
+  const candidates=s.port?[s.index]:fleet.map((_,i)=>i).sort((a,b)=>walker.distanceToSquared(berth(0,a))-walker.distanceToSquared(berth(0,b)));
+  const index=candidates.find(i=>walker.distanceTo(berth(s.port,i))<4.6);
+  if(index===undefined)return;
+  return trip?['Board '+model(carSpec(index))+' · '+docks[trip.to].name,()=>takeoff(index)]:['Choose a fare',dispatch.menu];
+}
 const metric=v=>Math.round(v)+' m';
 function note(msg){$('notice').textContent=msg;noticeUntil=s.time+2;}
 function audio(){
@@ -184,7 +236,7 @@ function retry(){
 function result(outcome){
   const win=outcome===true,elapsed=(run.outbound||0)+run.clock;
   const record=win&&recordTime(run.id,elapsed);
-  if(win)s.earnings=run.pay+run.bonus;
+  if(win){s.earnings=run.pay+run.bonus;credit(s.earnings);}
   let message;
   if(win){
     message=(record?'Personal best! ':'')+'Flight time '+seconds(elapsed)+'. ';
@@ -206,7 +258,13 @@ function result(outcome){
   if(run.id==='photo')$('prints').append(...run.photos);
 }
 function pause(){
-  if(panel.open){if(dialogType==='pause'||dialogType==='missions'){panel.close();dialogType='';}return;}
+  if(panel.open){if(['pause','missions','city','garage','deal','host'].includes(dialogType)){panel.close();dialogType='';}return;}
+  if(exploring){
+    show('pause','SAN PALOMA   /   CITY','City paused','Cash, cars and parts stay in this browser.',
+      [['Resume',()=>{}],...(s.ship?[['Return to departure',()=>land(s.port,true)]]:[['City map',dispatch.menu]]),
+      ['Back to Flower Market',restart],['Missions',()=>{restart();board();}]]);
+    return;
+  }
   if(run){
     const advice=s.ship?.landing?.parked?'Press Enter to go inside.':!s.ship?(run.id==='interchange'?'Return to cab 018.':'Walk to Bea, then back to cab 018.'):
       run.id==='photo'?'Hold thrust and match the direction shown until the picture is taken.':
@@ -229,6 +287,18 @@ $('mute').onclick=()=>{
   $('mute').textContent=muted?'×':'♫';$('mute').setAttribute('aria-label',muted?'Enable audio':'Mute audio');
 };
 function passengerPositions(){
+  if(exploring){
+    const man=[0,3,7,10,SHOP].includes(s.port),host=man?nico:bea;
+    nico.root.visible=bea.root.visible=false;
+    host.root.visible=!s.ship&&!trip;host.root.position.copy(venuePoint());
+    host.body.rotation.y=docks[s.port].sign>0?pi:0;
+    if([BAR,SHOP].includes(s.port)&&!s.ship){
+      const visitor=man?bea:nico,p=docks[s.port];
+      visitor.root.visible=true;
+      visitor.root.position.set(p.x+5*p.sign,p.y,p.z+p.sign*(man?.38:5.68));
+    }
+    return;
+  }
   nico.root.visible=s.stage==='choose'||s.stage==='deliver';
   nico.root.position.set(s.stage==='choose'?4.7:0,360,8);
   nico.body.rotation.y=pi;
@@ -240,12 +310,13 @@ function stand(port,start=false){
   loadLevel(port);parkShadows();
   const p=docks[port];
   walker.set(start?0:berth(port,s.index).x+1.88,p.y,start?8.35:p.z-2*p.sign);
-  orbit=start||port?0:pi;look=.05;
+  orbit=start||p.sign<0?0:pi;look=.05;
   driver.body.rotation.y=pi-orbit;driver.root.visible=true;
-  sun.target.position.set(0,p.y,p.z);sun.position.copy(sun.target.position).add(lightOffset);
+  sun.target.position.set(p.x,p.y,p.z);sun.position.copy(sun.target.position).add(lightOffset);
   passengerPositions();keys.clear();placeCamera(0,true);
 }
 function restart(){
+  exploring=false;trip=road=null;swapCab(null);
   run=null;free=false;noticeUntil=0;$('notice').textContent='';
   $('assist').dataset.key='KeyG';$('assist').textContent='Guide';
   Object.assign(s,{port:0,index:2,stage:'choose',ship:null,earnings:0,tool:false,runTime:0,contacts:0});
@@ -259,6 +330,14 @@ function takeoff(index){
   s.index=index;s.ship=launch(index,s.port);driver.root.visible=false;
   cabs[index].pad.visible=false;passengerPositions();keys.clear();orbit=0;look=.1;
   loadLevel(null);
+  if(exploring){
+    road=route(s.port,trip.to,index);
+    $('assist').dataset.key='KeyG';$('assist').textContent='Guide';
+    for(const [key,text] of [['KeyE','Trim ↑'],['KeyQ','Trim ↓']])
+      document.querySelector('#air [data-key="'+key+'"]').textContent=text;
+    note('Signal '+(road.dir>0?'up · X':'down · Z')+' or hold Guide');
+    placeCamera(0,true);return;
+  }
   if(!free&&!run?.route){
     journey(s.ship,s.port,run?.id==='interchange',run?.id==='express');
     if(jobs[run?.id]){
@@ -291,7 +370,7 @@ function settle(sh,dt){
   sh.pos.lerpVectors(a.from,pad,cross?T.MathUtils.smoothstep(t,.34,1):smooth);
   sh.pos.x=T.MathUtils.lerp(a.from.x,pad.x,align);
   sh.pos.y=T.MathUtils.lerp(a.from.y,pad.y+2.15,align)-2.15*T.MathUtils.smoothstep(t,.55,1);
-  sh.yaw=a.angle+wrap((a.port?0:pi)-a.angle)*align;
+  sh.yaw=a.angle+wrap((docks[a.port].sign<0?0:pi)-a.angle)*align;
   sh.thrust*=.92;sh.bank*=.94;sh.pitch*=.94;sh.speed*=.97;sh.vy*=.97;
   if(t>=1){
     a.parked=true;sh.speed=sh.vy=sh.bank=sh.pitch=sh.thrust=0;
@@ -301,6 +380,10 @@ function settle(sh,dt){
 function enterHangar(){
   const a=s.ship?.landing;
   if(!a?.parked)return;
+  if(exploring){
+    const pay=trip.pay;s.earnings+=pay;trip=null;land(a.port);
+    note(credit(pay)?'Fare complete  ·  +$'+pay:'+$'+pay+' · session only');return;
+  }
   if(run?.id==='rescue'&&a.port===1){
     run.outbound=run.clock;run.outboundContacts=s.contacts;
     run.bonus=run.clock<=25?run.tip:0;
@@ -323,8 +406,8 @@ function reboard(i){
 function land(port,recover=false){
   if(!recover&&!run&&port!==s.port&&s.ship?.junction?.clean)s.earnings+=5;
   s.port=port;s.ship=null;
-  const {car,pad}=cabs[s.index];car.position.copy(berth(port,s.index));car.rotation.set(0,port?pi:0,0);
-  pad.visible=true;pad.rotation.z=port?pi:0;pad.position.set(car.position.x,car.position.y-.45,car.position.z);
+  parkCab(port);
+  if(exploring){road=null;stand(port);cue(660);return;}
   if(!recover&&port===1&&s.stage==='out'){
     s.earnings+=30;s.stage='meet';note('Nico delivered · +$30');
   }else if(!recover&&port===0&&s.stage==='back'){
@@ -345,7 +428,7 @@ function talk(){
 }
 function finish(){
   const tip=s.tool?20:0;
-  s.earnings+=tip;
+  s.earnings+=tip;credit(s.earnings);
   try{localStorage.setItem('skyshift.best',Math.max(s.earnings,Number(localStorage.getItem('skyshift.best'))||0));}catch{}
   show('done','NICO   /   FLOWER MARKET','Shift complete  ·  $'+s.earnings,
     (tip?'You brought the kit! The lift is running. Here’s your extra $20.':'I lent Bea my tools. The lift is running again.')+
@@ -356,6 +439,11 @@ const closeTo=(x,z,r)=>Math.hypot(walker.x-x,walker.z-z)<r;
 function interaction(){
   if(s.ship?.landing?.parked)return ['Enter '+docks[s.ship.landing.port].name,enterHangar];
   if(s.ship?.landing||run?.route||s.stage==='done')return;
+  if(exploring){
+    if(!s.ship)return inCity();
+    if(road.length-road.d<9&&s.ship.speed<18)return ['Dock at '+docks[trip.to].name,()=>approachBay(trip.to)];
+    return;
+  }
   if(s.ship?.junction&&!s.ship.junction.merged)return;
   if(s.ship){
     const dest=targetPort(),a=arrival(s.ship,dest);
@@ -376,6 +464,10 @@ function use(){if(!panel.open){audio();interaction()?.[1]();}}
 $('use').onclick=use;
 function stepLane(dir){
   if(panel.open||!s.ship||s.ship.landing)return;
+  if(road){
+    if(dir===road.dir){road.signal=true;note('Ramp reserved');cue(520);}
+    return;
+  }
   if(s.ship.junction)signal(s.ship.junction,dir,note);
   else changeLane(s.ship,dir);
   cue(dir>0?560:360);
@@ -399,7 +491,8 @@ addEventListener('keydown',e=>{
   if(!['Tab','Enter'].includes(k))e.preventDefault();
   if(e.repeat)return;
   audio();
-  if(k==='KeyC'&&!s.ship)portrait(!inspecting);
+  if(k==='KeyB')openCity();
+  else if(k==='KeyC'&&!s.ship)portrait(!inspecting);
   else if(k==='Escape'&&inspecting)portrait(false);
   else if(k==='Escape')pause();
   else if(k==='KeyM'&&s.stage==='choose')board();
@@ -428,6 +521,13 @@ canvas.onpointermove=e=>{
 canvas.onlostpointercapture=()=>drag=null;
 function canStand(x,z){
   const dock=docks[s.port],local=(z-dock.z)*dock.sign;
+  const dx=x-dock.x;
+  if(s.port>1){
+    if(Math.abs(dx)>17.1||local< -11.4||local>10.8)return false;
+    if(scene.userData.obstacles.some(o=>Math.abs(dx*dock.sign-o.x)<o.w&&Math.abs(local-o.z)<o.d))return false;
+    for(const npc of [nico,bea])if(npc.root.visible&&Math.hypot(x-npc.root.position.x,z-npc.root.position.z)<.78)return false;
+    return Math.abs(dx)>1.59||Math.abs(local+6)>2.84;
+  }
   if(Math.abs(Math.abs(x)-16.5)<.48&&Math.abs(Math.abs(local)-11)<.48)return false;
   if(Math.abs(x)>17.2||local< -11.4||local>12||Math.abs(x)>7.5&&local>7.3)return false;
   if(Math.abs(local-7.4)<.4&&Math.abs(Math.abs(x)-6.8)<.4)return false;
@@ -464,12 +564,12 @@ function placeCamera(dt,snap=false){
     return;
   }
   const angle=orbit+(ship?ship.yaw:0),pitch=look-(ship?ship.pitch:0);
-  let dist=ship?(small?10.8:7.15):(small?5.1:3.8);
+  let dist=ship?(small?10.8:7.15):(s.port>1?(small?6.2:5.6):(small?5.1:3.8));
   focus.copy(ship?ship.pos:walker);focus.y+=ship?1.72:1.19;
   const dx=-Math.sin(angle)*Math.cos(pitch),dz=Math.cos(angle)*Math.cos(pitch);
   if(ship?.landing?.parked){
     const d=docks[ship.landing.port];
-    camera.position.set(ship.pos.x+(ship.pos.x>0?-3.8:3.8),d.y+3.15,d.z-11.28*d.sign);
+    camera.position.set(ship.pos.x+(ship.pos.x>d.x?-3.8:3.8),d.y+3.15,d.z-11.28*d.sign);
     camera.lookAt(ship.pos.x,d.y+1.625,ship.pos.z);
     camera.fov=small?77:58;camera.updateProjectionMatrix();camera.updateMatrixWorld();return;
   }
@@ -486,7 +586,7 @@ function placeCamera(dt,snap=false){
     const d=docks[s.port];
     for(let t=.65;t<dist;t+=.14){
       const x=focus.x+t*dx,z=focus.z+t*dz,l=(z-d.z)*d.sign;
-      if(l>12.3||l< -12.8||Math.abs(x)>17.66||Math.abs(x)>7.35&&l>7.2||cabs.some(({car})=>Math.abs(car.position.y-d.y)<2&&Math.abs(x-car.position.x)<1.55&&Math.abs(z-car.position.z)<2.65)){
+      if(l>12.3||l< -12.8||Math.abs(x-d.x)>17.66||s.port<2&&Math.abs(x)>7.35&&l>7.2||cabs.some(({car})=>Math.abs(car.position.y-d.y)<2&&Math.abs(x-car.position.x)<1.55&&Math.abs(z-car.position.z)<2.65)){
         dist=t;break;
       }
     }
@@ -499,7 +599,7 @@ function placeCamera(dt,snap=false){
   camera.updateProjectionMatrix();camera.updateMatrixWorld();
 }
 const status={
-  choose:['01   /   FLIGHT DECK','Choose your cab','Walk up to any of the five taxis. Nico needs a ride to Northline.'],
+  choose:['01   /   FLIGHT DECK','Choose your cab','Pick a cab for Nico, or open City map for 14 stops, bar fares and upgrades.'],
   meet:['02   /   NORTHLINE','Meet Bea','Walk to the mechanic beneath the clock.'],
   tools:['02   /   WORKSHOP','Find the orange locker','Collect Bea’s tools for a $20 tip.'],
   board:['02   /   RETURN FARE','Back to your cab','Bea is ready. Walk to your parked taxi.'],
@@ -553,7 +653,7 @@ function interchangeHud(sh,dest){
     return [stage,ready?'Dock now · F':metric(a.range)+' to dock',ready?'Use the gold prompt to park.':'Hold W for the station approach. Brake with Space.'];
   }
   if(!j.committed){
-    const gate=road(port,route,entrance(port,route),gatePreview);
+    const gate=rampPoint(port,route,entrance(port,route),gatePreview);
     $('marker').hidden=distance<18;
     marker(gate,label+' → L'+endLevel(port)+' · '+metric(distance));
     if(j.wait)return [stage,'Amber · gap opening','Hold forward. The ramp will release you when clear.'];
@@ -606,17 +706,35 @@ function dockHud(sh,dest){
   if(run)return ['EXPRESS   /   '+metric(a.range),Math.min(run.deadline,Math.max(0,run.deadline-run.clock)).toFixed(1)+' s to dock',msg];
   return [(s.port?'BEA':'NICO')+'   /   '+metric(a.range)+' away',dest.name,msg];
 }
+function cityFlight(sh,dest){
+  $('marker').hidden=true;
+  const up=road.dir>0,remaining=road.length-road.d;
+  $('lanes').hidden=road.signal||!!sh.landing;
+  for(const [id,active] of [['up',up],['down',!up]]){
+    const b=$(id);b.disabled=!active;b.classList.toggle('suggest',active);
+    b.lastElementChild.textContent=up?'Climb':'Descend';
+    b.setAttribute('aria-label',up?'Signal climb':'Signal descent');
+  }
+  $('level').textContent='Ramp';
+  const stage='CITY   /   '+dest.id+'   /   $'+trip.pay;
+  if(sh.landing)return [stage,'Docking','Aligning with the bay…'];
+  if(remaining<9&&sh.speed<18)return [stage,dest.name,'Press F or tap Dock to park inside.'];
+  return [stage,dest.name+'  ·  '+metric(remaining),!road.signal?
+    'Signal '+(up?'up with X':'down with Z')+' for the ramp. Hold W or Guide.':
+    'Hold W for thrust. Follow the lights to bay '+dest.id+' at '+dest.y+' m.'];
+}
 function hud(){
   const sh=s.ship,port=docks[s.port],dest=docks[targetPort()];
   $('luz').hidden=!!sh;
   $('job').hidden=inspecting||s.stage==='done';
   updateTargets(run,sh);
+  $('city').hidden=!!s.ship||!!run||(!exploring&&s.stage!=='choose');
   $('missions').hidden=s.stage!=='choose';
   $('lanes').hidden=!sh||!!sh.landing||!!sh.junction?.committed;
   document.body.classList.toggle('managed',!!sh?.junction);
   $('countdown').hidden=!run||!sh||run.clock>.65;
   if(!$('countdown').hidden)$('countdown').textContent=run.clock<0?Math.ceil(-run.clock):'GO';
-  $('cash').textContent='$'+s.earnings;
+  $('cash').textContent='$'+(exploring||s.stage==='choose'?wallet.cash:s.earnings);
   $('location').textContent=sh?'San Paloma':port.name;
   $('stats').hidden=$('air').hidden=!sh;
   const action=interaction();$('use').hidden=!action;
@@ -633,7 +751,7 @@ function hud(){
     $('use').textContent='Enter '+p.name+'  ↵';
     $('stage').textContent='DOCKED   /   '+p.y+' M';
     $('title').textContent=p.name+' hangar';
-    $('detail').textContent='Cab '+fleet[s.index].id+' secured. Enter to continue on foot.';
+    $('detail').textContent='Cab '+(exploring?carSpec(s.index):fleet[s.index]).id+' secured. Enter to continue on foot.';
     $('location').textContent=p.name;
     $('stats').hidden=$('air').hidden=$('lanes').hidden=$('touch').hidden=true;
     $('help').textContent='Enter  ·  Go inside';
@@ -644,18 +762,29 @@ function hud(){
   let info=status[s.stage];
   if(sh){
     const gate=run?.route?.[run.passed];
-    if(!sh.junction){
+    if(!sh.junction&&!road){
       laneHud(sh,gate);
       $('up').setAttribute('aria-label','Climb one lane');
       $('down').setAttribute('aria-label','Descend one lane');
     }
-    if(run?.route&&!gate){$('marker').hidden=true;info=[run.title,'Finish','All rings cleared'];}
+    if(road)info=cityFlight(sh,dest);
+    else if(run?.route&&!gate){$('marker').hidden=true;info=[run.title,'Finish','All rings cleared'];}
     else info=sh.junction?interchangeHud(sh,dest):gate?courseHud(sh,gate):dockHud(sh,dest);
-    $('cab').textContent='Cab '+fleet[s.index].id;
+    $('cab').textContent='Cab '+(road?carSpec(s.index):fleet[s.index]).id;
     $('speed').textContent=Math.round(Math.hypot(sh.speed,sh.vy)*3.6);
     $('height').textContent='ALT  '+metric(sh.pos.y);
-    $('help').textContent=sh.junction?.working&&sh.junction.committed?
+    $('help').textContent=road?'W  Thrust    ·    A D  Steer    ·    Q E  Trim    ·    Shift  Boost    ·    Space  Brake    ·    G  Guide':sh.junction?.working&&sh.junction.committed?
       'W  Thrust   ·   A D  Steer   ·   Q E  Trim   ·   Space  Brake   ·   R  Retry':sh.junction?'W  Thrust  ·  Z X  Signal ↓ ↑  ·  D  Exit right  ·  A  Merge left  ·  Space  Brake  ·  '+(run?'R  Retry':'G  Guide  ·  R  Recover'):'W S  Thrust    ·    A D  Turn    ·    Z X  Lane ↓ ↑    ·    Q E  Dive / rise    ·    Shift  Boost    ·    Space  Brake    ·    '+(run?'R  Retry':'G  Guide    ·    R  Recover');
+  }else if(exploring){
+    const car=carSpec(s.index);
+    if(trip){
+      info=['CITY FARE   /   $'+trip.pay,'To '+dest.name,'Walk to '+(s.port?'your cab':'a cab')+' and press F. B changes your fare.'];
+      marker(berth(s.port,s.index).add(new T.Vector3(0,2.2,0)),model(car));
+    }else{
+      info=[port.id+'   /   '+port.room,port.name,s.port===SHOP?'Meet Sol to buy a car or upgrade '+model(car)+'.':s.port===BAR?'Ask Val at the counter for late fares with a $60 tip.':'Find '+port.host+' for a tipped fare, or choose a trip on the map.'];
+      marker(venuePoint().add(new T.Vector3(0,2.14,0)),port.host);
+    }
+    $('help').textContent='B  City map    ·    W S  Walk    ·    A D / Drag  Turn    ·    F  Interact    ·    Esc  Pause';
   }else{
     if(run?.id==='interchange')info=['DRIVING SCHOOL   /   NORTHLINE','Return to cab 018','Walk back to the yellow cab and board for the express climb.'];
     if(run?.id==='rescue')info=s.stage==='meet'?
@@ -676,7 +805,7 @@ function step(dt){
 
   const sh=s.ship;
   if(sh){
-    traffic.ramps.update(dt,sh.junction);traffic.update(s.time);
+    if(!road){traffic.ramps.update(dt,sh.junction);traffic.update(s.time);}
     if(sh.landing?.parked)return;
     if(run&&!sh.landing){
       const before=run.clock;
@@ -690,7 +819,12 @@ function step(dt){
     if(sh.landing)settle(sh,dt);
     else{
       const report=msg=>{if(msg.startsWith('Traffic'))s.contacts++;note(msg);};
-      if(sh.junction&&sh.lift===1)driveRoad(sh,keys,dt,traffic,report,cue);
+      if(road){
+        if(sh.lift<1){
+          sh.lift=Math.min(1,sh.lift+dt/.56);
+          sh.pos.y=docks[s.port].y+.52+2*T.MathUtils.smoothstep(sh.lift,0,1);
+        }else drive(road,sh,specs(carSpec(s.index)),keys,dt);
+      }else if(sh.junction&&sh.lift===1)driveRoad(sh,keys,dt,traffic,report,cue);
       else fly(sh,targetPort(),keys,dt,solids,traffic,msg=>{report(msg);cue(95);});
     }
     const {car}=cabs[s.index];
@@ -702,7 +836,8 @@ function step(dt){
   }else walk(dt);
 }
 function draw(dt,snap=false){
-  if(s.ship){
+  if(road)metro.update(road,s.time);
+  else if(s.ship){
     updateRamps(s.ship,s.time,traffic.ramps);updateJob(run,s.ship);
     updateAirspace(s.ship,s.time);updateLanes(s.ship,s.time);updateRing(run,s.time);
   }
@@ -713,7 +848,7 @@ function draw(dt,snap=false){
     // A parked cab is only a few pixels tall from the next block.
     if(car.parent!==scene){distant.visible=false;return;}
     const active=sh&&i===s.index;
-    const far=!active&&car.position.distanceToSquared(eye)>(distant.visible?175:205)**2;
+    const far=!road&&!active&&car.position.distanceToSquared(eye)>(distant.visible?175:205)**2;
     car.visible=!far;distant.visible=far;
     if(far){
       distant.position.copy(car.position);distant.position.y+=.67;
@@ -721,7 +856,7 @@ function draw(dt,snap=false){
     }
     if(run?.id==='race'&&i===1){update(run.clock>0?1:0,s.time,dt);return;}
     if(active){update(sh.thrust,s.time,dt,sh.landing?.parked);return;}
-    car.position.y=(s.port&&i===s.index?docks[1].y:docks[0].y)+.52+.056*Math.sin(s.time*2+i);
+    car.position.y=(s.port&&i===s.index?docks[s.port].y:docks[0].y)+.52+.056*Math.sin(s.time*2+i);
     update(0,s.time,dt,true,sh?null:walker);
   });
   if(sound){
@@ -730,7 +865,7 @@ function draw(dt,snap=false){
     gain.gain.setTargetAtTime(muted||panel.open?0:1,ctx.currentTime,.03);
     engine.frequency.setTargetAtTime(55+(sh?Math.abs(sh.speed)*1.45:0),ctx.currentTime,.05);
     vol.gain.setTargetAtTime(sh&&!sh.landing?.parked ? .068+.032*sh.thrust : 0,ctx.currentTime,.08);
-    if(!muted&&!panel.open)sound.lanes.update(sh?traffic.vehicles:[],sh?sh.pos:walker,orbit+(sh?.yaw||0),sh);
+    if(!muted&&!panel.open)sound.lanes.update(sh&&!road?traffic.vehicles:[],sh?sh.pos:walker,orbit+(sh?.yaw||0),sh);
   }
   const high=T.MathUtils.smoothstep(eye.y,50,365);
   sun.intensity=.56+1.79*high;
@@ -749,7 +884,7 @@ function draw(dt,snap=false){
     actor.animate?.(dt,inspecting);
   }
   placeCamera(dt,snap);
-  if(sh)traffic.update(s.time,true,camera);
+  if(sh&&!road)traffic.update(s.time,true,camera);
   hud();render(scene,camera);printPhoto(run,canvas);
 }
 let last=performance.now(),accum=0;
@@ -770,7 +905,7 @@ if(Object.hasOwn(lessons,params.get('mission')))startRun(params.get('mission'));
 draw(0);$('loading').hidden=true;
 window.__skyshift={
   get music(){return {playing:sound?.music.current,level:sound?.level};},
-  state:()=>({level:scene.name,inside:scene!==outside,mission:run&&{id:run.id,passed:run.passed,clock:run.clock,bonus:run.bonus,hold:run.hold,shot:run.shot},port:s.port,stage:s.stage,index:s.index,earnings:s.earnings,tool:s.tool,ship:s.ship,walker:walker.toArray(),heading:pi-driver.body.rotation.y,cameraYaw:Math.atan2(-camera.matrixWorld.elements[8],camera.matrixWorld.elements[10]),action:interaction()?.[0],time:s.time}),renderer};
+  state:()=>({level:scene.name,inside:!s.ship,city:exploring&&{wallet,trip,car:carSpec(s.index),remaining:road&&road.length-road.d},mission:run&&{id:run.id,passed:run.passed,clock:run.clock,bonus:run.bonus,hold:run.hold,shot:run.shot},port:s.port,stage:s.stage,index:s.index,earnings:s.earnings,tool:s.tool,ship:s.ship,walker:walker.toArray(),heading:pi-driver.body.rotation.y,cameraYaw:Math.atan2(-camera.matrixWorld.elements[8],camera.matrixWorld.elements[10]),action:interaction()?.[0],time:s.time}),renderer};
 if(params.has('test')){
   window.__skyshift.rampCars=()=>traffic?.ramps.cars.map(({route,port,d,pos,speed})=>({route,port,d,pos:pos.toArray(),speed}));
   window.__skyshift.advance=(seconds,render=false,snap=true)=>{

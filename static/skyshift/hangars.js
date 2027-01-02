@@ -1,3 +1,4 @@
+import {venue} from './venues.js';
 // The door at local -Z faces the avenue. Both the flight model and the
 // walkable room put the cab at z=-6, nine metres behind the threshold.
 import * as T from 'three';
@@ -9,10 +10,10 @@ const panel=new T.PlaneGeometry();
 const white=new T.MeshBasicMaterial({color:'#daefff'});
 const red=new T.MeshBasicMaterial({color:'#ff5134'});
 const warm=new T.MeshBasicMaterial({color:'#ffbe78'});
-const signs=['01','03'];
+const signs=docks.map(d=>d.id);
 function root(scene,port){
-  const {y,z}=docks[port],g=new T.Group();
-  g.position.set(0,y,z);g.rotation.y=port?pi:0;scene.add(g);
+  const {x,y,z,sign}=docks[port],g=new T.Group();
+  g.position.set(x,y,z);g.rotation.y=sign<0?pi:0;scene.add(g);
   return g;
 }
 function plate(g,map,x,y,z,w,h,angle=0){
@@ -40,7 +41,7 @@ function stencil(port,number){
     const color=docks[port].color;
     c.fillStyle='#121d30';c.fillRect(0,0,w,h);
     c.fillStyle=color;c.fillRect(0,0,w,9);c.fillRect(0,h-9,w,9);
-    c.textAlign='center';c.font='bold 44px Arial';c.fillText(port?'N O R T H L I N E':'F L O W E R   M A R K E T',512,71);
+    c.textAlign='center';c.font='bold 44px Arial';c.fillText(docks[port].name.toUpperCase().split('').join(' '),512,71);
     c.fillStyle='#d5e5e9';c.font='italic 900 379px Arial';c.fillText(number,489,392);
     c.fillStyle='#121d30';c.fillRect(160,252,700,8);
     for(const side of [-1,1])for(let i=0;i<7;i++){
@@ -78,13 +79,13 @@ function pads(g,port,light){
   }
 }
 
-function exterior(scene,port,solids){
+export function exterior(scene,port,solids){
   const p=docks[port],g=root(scene,port),light=new T.MeshBasicMaterial({color:p.color});
   const glass=siding(port);
-  const stop=(x,z,w,d,low,high)=>solids.push({x,z:p.z+p.sign*z,w:w/2+1.28,d:d/2+2.54,low:p.y+low-1.55,top:p.y+high+.16});
+  const stop=(x,z,w,d,low,high)=>solids.push({x:x+p.x,z:p.z+p.sign*z,w:w/2+1.28,d:d/2+2.54,low:p.y+low-1.55,top:p.y+high+.16});
   // The central tower is narrower than the two through lanes at x=±17.
   // The expanded bay fits between the two nearest traffic decks.
-  const height=port?96:103;
+  const height=port>1?24:port?96:103;
   for(const [bottom,top] of [[-p.y-12,-5],[15,height]]){
     const h=top-bottom,y=(bottom+top)/2;
     box(g,glass,0,y,0,23,h,23);
@@ -134,7 +135,7 @@ function exterior(scene,port,solids){
 }
 export function city(scene,textures){
   const solids=skyline(scene,textures);
-  docks.forEach((_,i)=>exterior(scene,i,solids));
+  docks.slice(0,2).forEach((_,i)=>exterior(scene,i,solids));
   return solids;
 }
 
@@ -252,9 +253,10 @@ export function hangar(port,textures,environment){
     label(g,'SAN  PALOMA    /    MARKET    DEPOT',black,'#fcbb65',0,6.734,12.015,23,2.546,pi);
   }
   batch(g);
-  concourseDeck(room,port,textures.decks[port],textures.art);
+  if(port>1)venue(room,g,port);
+  else concourseDeck(room,port,textures.decks[port],textures.art);
   const key=new T.DirectionalLight('#e7f3ff',2.14);
-  key.target.position.set(0,p.y,p.z);
+  key.target.position.set(p.x,p.y,p.z);
   key.position.copy(key.target.position).add(new T.Vector3(-8,29,11*p.sign));
   key.castShadow=true;
   const n=matchMedia('(pointer:coarse)').matches?768:1024;
@@ -264,11 +266,11 @@ export function hangar(port,textures,environment){
   room.add(key,key.target,new T.HemisphereLight('#acbfe4','#775f61',1.19));
   const rim=new T.DirectionalLight(p.color,1.61);
   rim.target.position.copy(key.target.position);
-  rim.position.set(5,p.y+5,p.z-p.sign*15);
+  rim.position.set(p.x+5,p.y+5,p.z-p.sign*15);
   room.add(rim,rim.target);
   for(const s of [-1,1]){
     const flood=new T.PointLight(p.color,67,16);
-    flood.position.set(s*10,p.y+5,p.z-p.sign*10.8);room.add(flood);
+    flood.position.set(p.x+s*10,p.y+5,p.z-p.sign*10.8);room.add(flood);
   }
   return room;
 }

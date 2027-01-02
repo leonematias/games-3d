@@ -31,7 +31,7 @@ function protect(s,dt){
 export function launch(index,port){
   const pos=berth(port,index);
   // Lift clear of the pad before accepting a dive command.
-  return {pos,lift:0,yaw:port?Math.PI:0,index,speed:0,vy:0,bank:0,pitch:0,cool:0,clear:false,thrust:0};
+  return {pos,lift:0,yaw:docks[port].sign<0?Math.PI:0,index,speed:0,vy:0,bank:0,pitch:0,cool:0,clear:false,thrust:0};
 }
 export function arrival(ship,port){
   const point=berth(port,ship.index);point.y+=2;
@@ -39,7 +39,7 @@ export function arrival(ship,port){
   const dock=docks[port],out=(dock.z-ship.pos.z)*dock.sign;
   // Only capture from the open side, between the sill and the lintel.
   const linedUp=out>=18||Math.abs(ship.pos.x-point.x)<2.6;
-  const near=linedUp&&range<39&&out>2&&Math.abs(ship.pos.x)<15&&dy<2.28&&dy>-7;
+  const near=linedUp&&range<39&&out>2&&Math.abs(ship.pos.x-dock.x)<15&&dy<2.28&&dy>-7;
   const ready=near&&Math.hypot(ship.speed,ship.vy)<18;
   return {range,dy,point,near,ready,brake:range<brakingDistance(Math.max(0,ship.speed),48)+48&&ship.speed>16};
 }
