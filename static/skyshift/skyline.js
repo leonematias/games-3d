@@ -11,25 +11,33 @@ const sky=`
   vec3 horizon(vec3 ray,float y){
     float high=smoothstep(36.,390.,y);
     float west=max(0.,dot(ray,sun));
-    vec3 c=mix(vec3(.042,.104,.218),vec3(.22,.158,.336),high);
-    c+=vec3(.96,.26,.095)*pow(west,14.)*high;
+    vec3 c=mix(vec3(.012,.061,.124),vec3(.23,.129,.265),high);
+    c+=vec3(1.,.285,.079)*pow(west,14.)*high;
+    c+=vec3(.32,.135,.039)*pow(west,70.)*high;
     return mix(c,vec3(.009,.021,.089),smoothstep(.02,.87,ray.y));
   }`;
-function heavens(scene){
+function heavens(scene,clouds){
   const material=new T.ShaderMaterial({
-    uniforms:{sun:{value:key}},side:T.BackSide,depthWrite:false,
+    uniforms:{sun:{value:key},clouds:{value:clouds}},side:T.BackSide,depthWrite:false,
     vertexShader:`varying vec3 dir;
       void main(){
         dir=position;
         gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*dir,1.)).xyww;
       }`,
     fragmentShader:sky+`
+      uniform sampler2D clouds;
       varying vec3 dir;
       void main(){
         vec3 ray=normalize(dir);
         float d=distance(ray,sun);
         vec3 c=horizon(ray,cameraPosition.y);
-        c+=vec3(1.,.53,.22)*(.53*exp(-d*9.)+1.6*(1.-smoothstep(.031,.033,d)));
+        // Thin high clouds share the harbour's baked noise, projected
+        // onto a distant horizontal layer, with a warm sunward rim.
+        vec2 uv=ray.xz*.26/max(.035,ray.y+.12);
+        float cloud=texture2D(clouds,uv).r*.74+texture2D(clouds,uv*2.7).r*.26;
+        float veil=smoothstep(.32,.69,cloud)*smoothstep(.02,.15,ray.y);
+        c=mix(c,vec3(.19,.142,.27)+vec3(1.,.305,.085)*exp(-d*3.4),veil*.65);
+        c+=vec3(1.,.54,.18)*(.56*exp(-d*10.)+2.*(1.-smoothstep(.029,.0305,d)));
         gl_FragColor=vec4(mix(c,mist,bank(cameraPosition.y)),1.);
         #include <colorspace_fragment>
       }`
@@ -78,19 +86,30 @@ function glassMaterial(windows,light){
         vec3 reflectRay=reflect(ray,n);
         vec3 skyLight=horizon(reflectRay,world.y);
         float grazing=1.-abs(dot(ray,n));
-        float reflectivity=.11+.39*grazing*grazing;
+        float reflectivity=.078+.41*grazing*grazing;
         // An opposite bank of windows moves across the glazing as the cab banks.
         vec2 across=vec2(dot(reflectRay.xz,vec2(n.z,-n.x)),reflectRay.y);
         vec3 opposite=texture2D(windows,pane*.68+across*.92).rgb;
         vec3 mirror=skyLight*(.34+access)+vec3(.25,.32,.53)*opposite.b+vec3(.42,.24,.14)*opposite.r;
-        vec3 base=vec3(.015,.026,.058)+vec3(.045,.073,.13)*access+sunlit*vec3(.34,.18,.105);
-        vec3 c=base*.56+mirror*reflectivity*room.g;
+        vec3 base=vec3(.006,.012,.029)+vec3(.042,.069,.128)*access+sunlit*vec3(.68,.27,.085);
+        vec3 c=base*.48+mirror*reflectivity*room.g*(.55+.67*access);
         vec3 lamps=room.r*vec3(1.,.54,.205)+room.b*mix(vec3(.27,.62,1.),edge,.35);
-        c+=lamps*(.42+family*.15);
+        c+=lamps*(.68+family*.18);
+        // Warm reflected ceilings between darker floor slabs. The close
+        // return moves with the eye while the office lighting stays fixed.
+        float reveal=abs(fract(pane.y*16.+.11)-.5);
+        c+=lamps*.38*line(reveal,.085,size.y*.21);
+        c+=vec3(.85,.275,.065)*sunlit*pow(grazing,3.)*room.g;
         // Dark mechanical storeys, bronze fins and vertical service channels.
         float rib=abs(mod(uv.x+3.,12.+family*2.)-3.);
         float structure=max(line(rib,.34,size.x),max(line(side,1.45,size.x),line(floorDist,2.2,size.y)));
-        c=mix(c,base*(.62+.46*smoothstep(.0,1.,rib)),structure);
+        c=mix(c,base*(.34+.36*smoothstep(.0,1.,rib)),structure);
+        float sill=line(abs(floorDist-2.22),.11,size.y);
+        c+=sill*(vec3(.065,.107,.152)+vec3(.9,.4,.09)*sunlit);
+        // Recessed maintenance alcoves repeat along the horizontal bands.
+        float bay=abs(fract((uv.x+family*2.)*.16)-.5);
+        float recess=line(bay,.37,size.x*.16)*line(floorDist,.83,size.y);
+        c=mix(c,vec3(.002,.006,.017)+edge*line(abs(level-2.28),.11,size.y)*.38,recess);
         float rail=abs(side-.88);
         float band=abs(floorDist-1.43);
         float lit=step(1.,family);
@@ -106,7 +125,11 @@ function glassMaterial(windows,light){
         c=mix(c,base*.43+dash*(.06+edge*.38),louvre*step(1.5,family));
         c+=vec3(.5,.74,1.)*line(abs(rib-.3),.054,size.x)*.21;
         c+=vec3(1.,.56,.29)*pow(max(0.,dot(reflectRay,sun)),52.)*lightData.g*room.g;
-        float fog=range*mix(.00315,.0021,smoothstep(80.,400.,cameraPosition.y));
+        // Separate the cool harbour haze from the sunlit air aloft.
+        float high=smoothstep(80.,395.,cameraPosition.y);
+        float fog=range*mix(.0033,.00225,high);
+        c+=vec3(.62,.232,.071)*lightData.g*pow(max(dot(ray,sun),0.),9.)*high*
+           (1.-exp(-range*.0036));
         c=mix(c,horizon(ray,cameraPosition.y),1.-exp(-fog*fog));
         // Merge the foot of the tower into the cloud deck. At low altitude
         // the same short visibility range must apply to distant walls and sky.
@@ -151,8 +174,8 @@ export async function cityTextures(){
 
 // Build the same three solid tiers as the traffic simulation. Only their
 // visible skin is chamfered. Keep decorative pylons inside the roof setbacks.
-export function skyline(scene,{windows,light,art}){
-  heavens(scene);
+export function skyline(scene,{windows,light,art,clouds}){
+  heavens(scene,clouds);
   const blocks=district(),solids=[];
   const parts=[],posters=[],blades=[],roofs=[],caps=[];
   const position=[],normal=[],uv=[],atlas=[],trim=[],style=[],indices=[];

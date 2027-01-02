@@ -33,11 +33,12 @@ function ribbon(scene,port,route){
       uniform vec3 tint; uniform float clock,strength;
       void main(){
         float x=abs(lane.x);
-        float edge=smoothstep(.86,.92,x);
+        float edge=smoothstep(.91,.96,x);
+        float trace=exp(-abs(x-.88)*35.);
         float phase=fract((lane.y+2.4*x-clock*9.)/15.);
-        float arrow=(1.-smoothstep(.065,.103,abs(phase-.5)))*step(x,.64);
-        float alpha=(.085+edge*.8+arrow*.66)*strength*(1.-smoothstep(105.,250.,range));
-        gl_FragColor=vec4(tint,alpha);
+        float arrow=(1.-smoothstep(.034,.065,abs(phase-.5)))*(1.-smoothstep(.49,.55,x));
+        float alpha=(.045+edge*.85+arrow*.68+trace*.35)*strength*(1.-smoothstep(105.,250.,range));
+        gl_FragColor=vec4(mix(tint,vec3(1.),trace*.7),alpha*smoothstep(4.,10.,range));
       }`
   });
   scene.add(new T.Mesh(g,mat));

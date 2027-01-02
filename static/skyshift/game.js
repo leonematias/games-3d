@@ -1,8 +1,9 @@
+import {optics} from './optics.js';
 import * as T from 'three';
 import {city,docks,fleet,berth} from './world.js';
 import {sunDirection} from './district.mjs';
 import {cityTextures} from './skyline.js';
-import {cast} from './cast.js';
+import {cast,reflectCity} from './cast.js';
 import {launch,arrival,fly,wrap,floor,ceiling} from './flight.js';
 import {changeLane,nextLane,laneLabel,laneLights,levels} from './lanes.js';
 import {lessons,mission,raceLights,checkRun,rivalPosition,rivalTime,recordTime,bestTime} from './missions.js';
@@ -34,9 +35,11 @@ const shadowSize=matchMedia('(pointer:coarse)').matches?768:1024;
 sun.castShadow=true;sun.shadow.mapSize.set(shadowSize,shadowSize);
 Object.assign(sun.shadow.camera,{left:-26,right:26,top:26,bottom:-26,near:1,far:90});
 sun.shadow.normalBias=.035;
-const [textures,{people,cabs,traffic}]=await Promise.all([cityTextures(),cast(scene)]).catch(error=>{
+const [textures,{people,cabs,traffic,parkShadows}]=await Promise.all([cityTextures(),cast(scene)]).catch(error=>{
   $('loading').querySelector('p').textContent='Could not load the fleet. Reload to retry.';throw error;
 });
+reflectCity(cabs,textures.windows);
+const render=optics(renderer);
 const solids=city(scene,textures),updateAirspace=airspace(scene,textures.clouds);
 const updateLanes=laneLights(scene),updateRing=raceLights(scene);
 const [driver,nico,bea]=people;
@@ -152,6 +155,7 @@ function passengerPositions(){
   bea.root.position.set(0,64,-908);bea.body.rotation.y=0;
 }
 function stand(port,start=false){
+  parkShadows();
   const p=docks[port];
   walker.set(start?0:berth(port,s.index).x+1.88,p.y,start?8.35:p.z-2*p.sign);
   orbit=start||port?0:pi;look=.05;
@@ -163,7 +167,7 @@ function restart(){
   run=null;free=false;noticeUntil=0;$('notice').textContent='';
   $('assist').dataset.key='KeyG';$('assist').textContent='Guide';
   Object.assign(s,{port:0,index:2,stage:'choose',ship:null,earnings:0,tool:false,runTime:0,contacts:0});
-  cabs.forEach(({car,pad},i)=>{car.position.copy(berth(0,i));car.rotation.set(0,0,0);pad.visible=true;pad.position.set(car.position.x,360.065,-6);});
+  cabs.forEach(({car,pad},i)=>{car.position.copy(berth(0,i));car.rotation.set(0,0,0);pad.visible=true;pad.rotation.z=0;pad.position.set(car.position.x,360.065,-6);});
   stand(0,true);
 }
 function takeoff(index){
@@ -171,6 +175,8 @@ function takeoff(index){
   if(s.stage==='board')s.stage='back';
   s.index=index;s.ship=launch(index,s.port);driver.root.visible=false;
   cabs[index].pad.visible=false;passengerPositions();keys.clear();orbit=0;look=.1;
+  // Drop the departing cab from the last shadow map before freezing it.
+  parkShadows();renderer.shadowMap.needsUpdate=true;
   if(!free&&!run?.route)journey(s.ship,s.port,run?.id==='interchange',run?.id==='express');
   document.querySelector('#air [data-key="KeyE"]').textContent=s.ship.junction?'Trim ↑':'Rise';
   document.querySelector('#air [data-key="KeyQ"]').textContent=s.ship.junction?'Trim ↓':'Dive';
@@ -205,7 +211,7 @@ function land(port,recover=false){
   if(!recover&&!run&&port!==s.port&&s.ship?.junction?.clean)s.earnings+=5;
   s.port=port;s.ship=null;
   const {car,pad}=cabs[s.index];car.position.copy(berth(port,s.index));car.rotation.set(0,port?pi:0,0);
-  pad.visible=true;pad.position.set(car.position.x,car.position.y-.45,car.position.z);
+  pad.visible=true;pad.rotation.z=port?pi:0;pad.position.set(car.position.x,car.position.y-.45,car.position.z);
   if(!recover&&port===1&&s.stage==='out'){
     s.earnings+=30;s.stage='meet';note('Nico delivered · +$30');
   }else if(!recover&&port===0&&s.stage==='back'){
@@ -565,7 +571,7 @@ function draw(dt,snap=false){
     }
     actor.mixer.update(dt);
   }
-  placeCamera(dt,snap);traffic.update(s.time,true,camera);hud();renderer.render(scene,camera);
+  placeCamera(dt,snap);traffic.update(s.time,true,camera);hud();render(scene,camera);
 }
 let last=performance.now(),accum=0;
 function tick(dt){

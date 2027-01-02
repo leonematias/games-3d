@@ -142,11 +142,32 @@ function platform(scene,port,deck,art){
   // Local deck coordinates stay aligned with the shop lights at either port.
   paving.onBeforeCompile=shader=>{
     shader.uniforms.pools={value:deck};
+    shader.uniforms.stationSign={value:stationSign.material.map};
+    shader.uniforms.portLight={value:new T.Color(p.color)};
+    shader.uniforms.deckPose={value:new T.Vector3(p.y,p.z,p.sign)};
     shader.vertexShader='varying vec2 padUV;\n'+shader.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\n padUV=vec2(position.x+.5,.5-position.z);');
-    shader.fragmentShader='uniform sampler2D pools; varying vec2 padUV;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`
+    shader.fragmentShader=`uniform sampler2D pools,stationSign;
+      uniform vec3 deckPose,portLight;
+      varying vec2 padUV;
+      `+shader.fragmentShader.replace('#include <emissivemap_fragment>',`
       #include <emissivemap_fragment>
-      totalEmissiveRadiance+=texture2D(pools,padUV).rgb*(.38+diffuseColor.g*1.5);
+      totalEmissiveRadiance+=texture2D(pools,padUV).rgb*(.35+diffuseColor.g*1.5);
+      // Project the reflected ray onto the actual back wall. A blurred
+      // mip of the same sign gives broken reflections on brushed panels.
+      vec2 floorXZ=vec2((padUV.x-.5)*36.,1.+(.5-padUV.y)*26.);
+      vec2 eyeXZ=(cameraPosition.xz-vec2(0.,deckPose.y))*deckPose.z;
+      vec2 ray=floorXZ-eyeXZ;
+      float t=(12.63-floorXZ.y)/max(.05,ray.y);
+      vec2 wall=vec2(floorXZ.x+ray.x*t,(cameraPosition.y-deckPose.x)*t);
+      vec2 signUV=(wall-vec2(0.,3.14))/vec2(-12.,1.95)+.5;
+      float glass=smoothstep(.1,1.,ray.y)*(1.-smoothstep(3.,6.,wall.y));
+      vec3 neon=texture2D(stationSign,clamp(signUV,0.,1.),3.).rgb;
+      float door=abs(abs(wall.x)-5.7);
+      float stripe=exp(-door*2.6)*(1.-smoothstep(1.7,3.,wall.y));
+      totalEmissiveRadiance+=glass*(neon*.75+portLight*stripe*.24)*(.4+diffuseColor.g*3.);
+      float path=exp(-abs(abs(floorXZ.x)-1.6)*5.);
+      totalEmissiveRadiance+=portLight*.09*path*smoothstep(-1.,1.,floorXZ.y);
     `);
   };
   box(group,paving,0,-.25,1,36,.5,26).receiveShadow=true;
@@ -181,7 +202,7 @@ function platform(scene,port,deck,art){
   }
   box(group,dark,0,2.3,13.2,36,4.6,1);
   box(group,brass,0,4.6,13.2,36,.17,1.3);
-  label(group,port?'NORTHLINE    /    03':'FLOWER MARKET    /    01',dark,'#ffd77a',0,3.14,12.63,12,1.95,pi);
+  const stationSign=label(group,port?'NORTHLINE    /    03':'FLOWER MARKET    /    01',dark,'#ffd77a',0,3.14,12.63,12,1.95,pi);
   if(port){
     box(group,metal,0,12,14,14,19,2);
     for(const side of [-1,1]){

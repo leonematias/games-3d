@@ -1,3 +1,4 @@
+import {sunDirection} from './district.mjs';
 import {rampTraffic} from './interchange.js';
 import {streams} from './lanes.js';
 import * as T from 'three';
@@ -26,13 +27,17 @@ function actor(scene,asset){
   const root=new T.Group();root.add(body);scene.add(root);shade(root,1.1,1);
   body.traverse(o=>{
     if(o.isMesh){
-      o.castShadow=true;o.frustumCulled=false;
+      // Skip small accessories in the deck shadow. Keep animated clothing.
+      o.castShadow=(o.geometry.index?.count||o.geometry.attributes.position.count)>1500;
+      o.frustumCulled=false;
       // Cool edge light from the boarding rails and warm bounce from stalls.
       o.material=o.material.clone();
       o.material.onBeforeCompile=shader=>{
         shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
           float rim=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
-          outgoingLight+=diffuseColor.rgb*vec3(.46,.31,.24)+vec3(.035,.135,.25)*rim*rim*rim;
+          vec3 facing=inverseTransformDirection(normal,viewMatrix);
+          vec3 bounce=mix(vec3(.025,.082,.18),vec3(.69,.26,.068),smoothstep(-.6,.8,facing.x));
+          outgoingLight+=diffuseColor.rgb*vec3(.32,.23,.21)+bounce*rim*rim*1.45;
           #include <opaque_fragment>
         `);
       };
@@ -96,6 +101,56 @@ function exhaust(car,end){
     material.uniforms.clock.value=time;
   };
 }
+// Project the reflected ray onto the nearest side of a box around each
+// vehicle. Window coordinates stay fixed as the cab changes height or banks.
+export function reflectCity(cabs,windows){
+  const sun=new T.Vector3(...sunDirection).normalize();
+  for(const {car} of cabs)car.traverse(o=>{
+    if(!o.isMesh||!['Paint','Glass','Body'].includes(o.name))return;
+    o.material.onBeforeCompile=shader=>{
+      shader.uniforms.offices={value:windows};
+      shader.uniforms.keyDir={value:sun};
+      shader.uniforms.glazing={value:o.name==='Glass'?1:0};
+      shader.fragmentShader='uniform sampler2D offices; uniform vec3 keyDir; uniform float glazing;\n'+
+        shader.fragmentShader.replace('#include <opaque_fragment>',`
+        vec3 V=normalize(vViewPosition);
+        vec3 N=inverseTransformDirection(normal,viewMatrix);
+        vec3 R=inverseTransformDirection(reflect(-V,normal),viewMatrix);
+        vec3 P=cameraPosition-inverseTransformDirection(V,viewMatrix)*length(vViewPosition);
+        vec3 h=P+R*(32./max(.35,max(abs(R.x),abs(R.z))));
+        vec2 facade=vec2(mix(h.x,h.z,smoothstep(-.1,.1,abs(R.x)-abs(R.z))),h.y);
+        vec3 lamps=texture2D(offices,facade/vec2(84.,78.)).rgb;
+        float openSky=smoothstep(.13,.8,R.y)*smoothstep(110.,445.,P.y);
+        float edge=1.-clamp(dot(normal,V),0.,1.);
+        float line=exp(-abs(sin(h.y*.071))*14.);
+        vec3 blue=vec3(.064,.55,1.),amber=vec3(1.,.36,.093);
+        vec3 city=lamps.r*amber+lamps.b*blue+line*mix(blue,amber,smoothstep(-.3,.3,R.x))*.7;
+        vec3 reflection=mix(city,vec3(.22,.32,.62),openSky);
+        reflection+=vec3(1.,.48,.14)*pow(max(dot(R,keyDir),0.),32.)*smoothstep(140.,360.,P.y);
+        outgoingLight+=reflection*(.085+.37*glazing+.49*edge*edge);
+        outgoingLight+=vec3(.024,.29,.44)*max(-N.y,0.)*edge;
+        #include <opaque_fragment>
+      `);
+    };
+  });
+}
+
+// The near contact and the longer reflection share the existing pad draw.
+// Tail bars face aft. The two cyan pools sit under the lift assemblies.
+const pool=paint(256,512,(c,w,h)=>{
+  function light(x,y,rx,ry,rgb){
+    c.save();c.translate(x,y);c.scale(rx,ry);
+    const g=c.createRadialGradient(0,0,0,0,0,1);
+    g.addColorStop(0,rgb+'f2');g.addColorStop(.28,rgb+'86');g.addColorStop(1,rgb+'00');
+    c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
+  }
+  light(w/2,h/2,118,180,'#061122');
+  for(const x of [82,174]){
+    for(const y of [175,326])light(x,y,52,84,'#16ecff');
+    light(x,419,22,90,'#2acbff');
+  }
+  light(128,405,55,62,'#ff3914');
+});
 function taxi(scene,model,spec,i){
   const car=model.clone();
   car.traverse(o=>{
@@ -107,7 +162,7 @@ function taxi(scene,model,spec,i){
       if(o.name==='Glass'){o.material.color.set('#254052');o.material.roughness=.17;o.material.metalness=.6;}
     }
     if(o.name==='Tail')o.material.emissive.set('#fe3210');
-    o.castShadow=true;
+    o.castShadow=false;
   });
   const trimStart=car.children.length;
   const short=spec.model==='hatch',end=short?1.88:spec.model==='cab'?2.31:2.38;
@@ -143,7 +198,7 @@ function taxi(scene,model,spec,i){
   }
   for(const [mat,geometries] of hardware)mesh(car,mergeGeometries(geometries),mat,0,0,0);
   scene.add(car);car.position.copy(berth(0,i));
-  const pad=shade(scene,3.9,6.6);pad.position.set(spec.x,docks[0].y+.068,-6);
+  const pad=shade(scene,4.8,8.6);pad.material.map=pool;pad.position.set(spec.x,docks[0].y+.068,-6);
   const distant=box(scene,new T.MeshBasicMaterial({color:spec.color}),0,0,0,2,1.4,end*2);
   distant.visible=false;
   return {car,pad,update,distant};
@@ -167,11 +222,37 @@ function traffic(scene,tram){
     if(painted){instances.setColorAt(0,cars[0].color);instances.instanceColor.setUsage(T.DynamicDrawUsage);}
     scene.add(instances);parts.push(instances);
   }
+  piece(new T.BoxGeometry(1.85,.36,4.2),new T.MeshLambertMaterial({color:'#0b1629'}),0,-.51,0);
   piece(new T.BoxGeometry(2.26,.85,4.9),new T.MeshLambertMaterial(),0,0,0,true);
   piece(new T.BoxGeometry(1.96,.67,2.96),new T.MeshLambertMaterial({color:'#273342'}),0,.73,.09);
   piece(new T.BoxGeometry(1.8,.14,2.52),new T.MeshLambertMaterial(),0,1.13,.09,true);
   piece(new T.BoxGeometry(1.72,.16,.08),new T.MeshBasicMaterial({color:'#ff4128'}),0,.13,2.46);
   piece(new T.BoxGeometry(1.56,.2,.08),new T.MeshBasicMaterial({color:'#fff6ce'}),0,.08,-2.46);
+  // Camera-facing navigation lamps keep oncoming traffic legible in fog.
+  const lamps=new T.ShaderMaterial({
+    transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+    vertexShader:`
+      varying vec2 st;
+      varying vec3 tint;
+      void main(){
+        mat4 car=modelViewMatrix*instanceMatrix;
+        float rear=sign(car[2].z);
+        vec4 p=car*vec4(0.,.1,rear*2.52,1.);
+        st=uv*2.-1.;
+        tint=mix(vec3(.43,.82,1.),vec3(1.,.085,.035),step(0.,rear));
+        tint*=smoothstep(.16,.78,abs(car[2].z))*(1.-smoothstep(128.,318.,-p.z));
+        p.xy+=position.xy;
+        gl_Position=projectionMatrix*p;
+      }`,
+    fragmentShader:`
+      varying vec2 st;
+      varying vec3 tint;
+      void main(){
+        float falloff=exp(-5.*dot(st,st));
+        gl_FragColor=vec4(tint,falloff*.68);
+      }`
+  });
+  piece(new T.PlaneGeometry(7.8,3.6),lamps,0,0,0);
   // One fading pair of navigation trails per visible car. The soft tail is
   // painted on geometry so its depth test still works beside tall buildings.
   const trail=paint(128,128,c=>{
@@ -202,7 +283,7 @@ function traffic(scene,tram){
       if(!render)return;
       // Keep every car in the simulation and in the stereo mixer.
       bounds.center.copy(c.pos);
-      if(!view.intersectsSphere(bounds))return;
+      if(!view.intersectsSphere(bounds)||camera.position.distanceToSquared(c.pos)>610*610)return;
       dummy.position.copy(c.pos);
       const yaw=c.along?(c.dir===1?Math.PI:0):-c.dir*Math.PI/2;
       dummy.rotation.set(c.pitch||0,yaw+(c.yaw||0),0,'YXZ');
@@ -236,6 +317,26 @@ export async function cast(scene){
   env.mapping=T.EquirectangularReflectionMapping;env.colorSpace=T.SRGBColorSpace;scene.environment=env;
   const models={cab,sedan,hatch};
   const cabs=fleet.map((s,i)=>taxi(scene,models[s.model].scene,s,i));
+  // One low-poly shadow pass for the parked fleet. Align it to the berths
+  // when the driver changes station. No moving flight shadows on the deck.
+  const hull=mergeGeometries([
+    new T.BoxGeometry(2.05,.76,4.42).translate(0,.54,0),
+    new T.BoxGeometry(1.82,.57,2.57).translate(0,1.19,0),
+    new T.BoxGeometry(.89,.26,.33).translate(0,1.62,0)
+  ]);
+  const shadows=new T.InstancedMesh(hull,new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}),cabs.length);
+  scene.add(shadows);shadows.castShadow=true;shadows.frustumCulled=false;
+  const matrix=new T.Matrix4();
+  function parkShadows(){
+    shadows.count=0;
+    for(const [i,{car,pad}] of cabs.entries()){
+      if(!pad.visible)continue;
+      matrix.makeScale(1,1,fleet[i].model==='hatch' ? .86 : 1);
+      matrix.setPosition(car.position);
+      shadows.setMatrixAt(shadows.count++,matrix);
+    }
+    shadows.instanceMatrix.needsUpdate=true;
+  }
   const people=[driver,porter,mechanic].map(a=>actor(scene,a));
   // Keep the cap visible against the cool station wall.
   people[2].body.traverse(o=>{
@@ -243,5 +344,5 @@ export async function cast(scene){
       o.material.color.set(o.name.includes('cap')?'#ff7b24':'#27778a');
     }
   });
-  return {people,cabs,traffic:traffic(scene,tram.scene)};
+  return {people,cabs,parkShadows,traffic:traffic(scene,tram.scene)};
 }
