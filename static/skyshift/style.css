@@ -67,6 +67,7 @@ dialog a{text-decoration:none;text-align:center}
   #job h1{font-size:21px}
   #job p{font-size:14px}
 }
+#luz[aria-pressed=true]{color:var(--ink);background:var(--gold)}
 #missions{margin-left:auto;color:var(--gold);border-color:#ffc33ca6}
 #missions:not([hidden])+#cash{margin-left:0}
 #countdown{position:absolute;top:43%;left:50%;transform:translate(-50%,-50%);color:var(--gold);font:italic 900 84px/1 Arial;text-shadow:0 4px 0 var(--ink),0 0 20px #041a29;pointer-events:none}
@@ -92,8 +93,13 @@ dialog a{text-decoration:none;text-align:center}
   #panel p{font-size:15px;margin-bottom:12px}
   #notice{top:21%}
 }
-@media(max-width:410px){
+@media(max-width:470px){
   header:has(#missions:not([hidden])) #location{display:none}
+}
+@media(max-width:365px){
+  header{gap:4px;padding:7px}
+  header button{padding:7px}
+  #location{display:none}
 }
 @media(max-height:550px){
   #lanes{right:10px;top:50%;bottom:auto;transform:translateY(-50%);gap:1px}

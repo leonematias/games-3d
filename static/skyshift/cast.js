@@ -1,3 +1,4 @@
+import {fitDriver} from './luz.js';
 import {sunDirection} from './district.mjs';
 import {rampTraffic} from './interchange.js';
 import {streams} from './lanes.js';
@@ -311,9 +312,10 @@ export async function cast(scene){
   const assets=await Promise.all([
     ...['cab','sedan','hatch','northline-tram'].map(m=>loader.loadAsync(dir+m+'.glb')),
     ...['mechanic-jo','ground-crew-felix','coach-bea'].map(n=>loader.loadAsync('/games-3d/character/api/characters/'+n+'/glb')),
-    new T.TextureLoader().loadAsync(dir+'meridian-reflection.webp')
+    new T.TextureLoader().loadAsync(dir+'meridian-reflection.webp'),
+    new T.ImageLoader().loadAsync('/games-3d/static/skyshift/assets/luz.jpg')
   ]);
-  const [cab,sedan,hatch,tram,driver,porter,mechanic,env]=assets;
+  const [cab,sedan,hatch,tram,driver,porter,mechanic,env,portrait]=assets;
   env.mapping=T.EquirectangularReflectionMapping;env.colorSpace=T.SRGBColorSpace;scene.environment=env;
   const models={cab,sedan,hatch};
   const cabs=fleet.map((s,i)=>taxi(scene,models[s.model].scene,s,i));
@@ -338,6 +340,7 @@ export async function cast(scene){
     shadows.instanceMatrix.needsUpdate=true;
   }
   const people=[driver,porter,mechanic].map(a=>actor(scene,a));
+  fitDriver(people[0],portrait);
   // Keep the cap visible against the cool station wall.
   people[2].body.traverse(o=>{
     if(o.isMesh&&/baseball_cap|hoodie/.test(o.name)){

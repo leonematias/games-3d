@@ -50,6 +50,12 @@ const seconds=t=>t.toFixed(2)+' s';
 const keys=new Set(),panel=$('panel');
 const s={port:0,index:2,stage:'choose',ship:null,earnings:0,tool:false,time:0,runTime:0,contacts:0};
 const walker=driver.root.position;
+let inspecting=false,portraitAngle=.22;
+function portrait(active){
+  inspecting=active;portraitAngle=.22;
+  $('luz').setAttribute('aria-pressed',active);
+}
+$('luz').onclick=()=>portrait(!inspecting);
 let orbit=0,look=.1,noticeUntil=0,drag,muted=false,sound,dialogType='';
 const cameraGoal=new T.Vector3(),focus=new T.Vector3();
 const warm=new T.Color('#b486af'),cool=new T.Color('#395481');
@@ -155,6 +161,7 @@ function passengerPositions(){
   bea.root.position.set(0,64,-908);bea.body.rotation.y=0;
 }
 function stand(port,start=false){
+  portrait(false);
   parkShadows();
   const p=docks[port];
   walker.set(start?0:berth(port,s.index).x+1.88,p.y,start?8.35:p.z-2*p.sign);
@@ -173,6 +180,7 @@ function restart(){
 function takeoff(index){
   if(s.stage==='choose'){s.stage='out';s.runTime=0;s.contacts=0;}
   if(s.stage==='board')s.stage='back';
+  portrait(false);
   s.index=index;s.ship=launch(index,s.port);driver.root.visible=false;
   cabs[index].pad.visible=false;passengerPositions();keys.clear();orbit=0;look=.1;
   // Drop the departing cab from the last shadow map before freezing it.
@@ -276,7 +284,9 @@ addEventListener('keydown',e=>{
   if(!['Tab','Enter'].includes(k))e.preventDefault();
   if(e.repeat)return;
   audio();
-  if(k==='Escape')pause();
+  if(k==='KeyC'&&!s.ship)portrait(!inspecting);
+  else if(k==='Escape'&&inspecting)portrait(false);
+  else if(k==='Escape')pause();
   else if(k==='KeyM'&&s.stage==='choose')board();
   else if(k==='KeyR'&&run)startRun(run.id);
   else if(k==='KeyG'&&run)return;
@@ -297,6 +307,7 @@ for(const b of document.querySelectorAll('[data-key]')){
 canvas.onpointerdown=e=>{audio();canvas.setPointerCapture(e.pointerId);drag=e.pointerId;};
 canvas.onpointermove=e=>{
   if(drag!==e.pointerId)return;
+  if(inspecting){portraitAngle+=e.movementX*.009;return;}
   orbit+=e.movementX*.006;look=clamp(look+e.movementY*.004,-.32,1.06);
 };
 canvas.onlostpointercapture=()=>drag=null;
@@ -311,9 +322,11 @@ function canStand(x,z){
 }
 function walk(dt){
   const right=keys.has('KeyD')||keys.has('KeyX'),left=keys.has('KeyA')||keys.has('KeyZ');
-  orbit=wrap(orbit+(right-left)*dt*Math.PI*.75);
+  if(inspecting)portraitAngle+=(right-left)*dt*2;
+  else orbit=wrap(orbit+(right-left)*dt*Math.PI*.75);
   const forward=(+keys.has('KeyW'))-(+keys.has('KeyS')),run=keys.has('ShiftLeft');
   if(forward){
+    if(inspecting)portrait(false);
     const step=forward*dt*(run?6:3.3);
     const x=walker.x+Math.sin(orbit)*step,z=walker.z-Math.cos(orbit)*step;
     if(canStand(x,walker.z))walker.x=x;
@@ -327,6 +340,14 @@ function placeCamera(dt,snap=false){
     orbit=T.MathUtils.damp(orbit,0,5,dt);look=T.MathUtils.damp(look,.1,5,dt);
   }
   if(!ship)driver.body.rotation.y=pi-orbit;
+  if(inspecting&&!ship){
+    driver.head.localToWorld(focus.set(0,-30,-64));
+    camera.position.set(Math.sin(orbit+portraitAngle),.05,-Math.cos(orbit+portraitAngle))
+      .multiplyScalar(small?.86:.77).add(focus);
+    camera.lookAt(focus);camera.fov=small?45:31;
+    camera.updateProjectionMatrix();camera.updateMatrixWorld();
+    return;
+  }
   const angle=orbit+(ship?ship.yaw:0),pitch=look-(ship?ship.pitch:0);
   let dist=ship?(small?11:8.2):(small?5.1:3.8);
   focus.copy(ship?ship.pos:walker);focus.y+=ship?1.72:1.19;
@@ -464,6 +485,8 @@ function dockHud(sh,dest){
 }
 function hud(){
   const sh=s.ship,port=docks[s.port],dest=docks[targetPort()];
+  $('luz').hidden=!!sh;
+  $('job').hidden=inspecting;
   $('missions').hidden=s.stage!=='choose';
   $('lanes').hidden=!sh||!!sh.landing||!!sh.junction?.committed;
   document.body.classList.toggle('managed',!!sh?.junction);
@@ -476,6 +499,11 @@ function hud(){
   if(action)$('use').textContent='F   /   '+action[0];
   $('marker').hidden=!!action;
   if(noticeUntil<s.time)$('notice').textContent='';
+  if(inspecting){
+    $('marker').hidden=true;
+    $('help').textContent='A D / Drag  Orbit    ·    C  Return';
+    return;
+  }
   if(s.stage==='done'){$('marker').hidden=true;return;}
   let info=status[s.stage];
   if(sh){
@@ -498,7 +526,7 @@ function hud(){
     else if(s.stage==='deliver')marker(new T.Vector3(0,362.2,8),'Nico');
     else if(s.stage==='choose')$('marker').hidden=true;
     else marker(berth(s.port,s.index).add(new T.Vector3(0,2.2,0)),'Cab '+fleet[s.index].id);
-    $('help').textContent='W S  Walk    ·    A D / Drag  Turn    ·    Shift  Run    ·    F  Interact    ·    Esc  Pause';
+    $('help').textContent='C  Luz    ·    W S  Walk    ·    A D / Drag  Turn    ·    Shift  Run    ·    F  Interact    ·    Esc  Pause';
   }
   [$('stage').textContent,$('title').textContent,$('detail').textContent]=info;
 }
@@ -570,6 +598,7 @@ function draw(dt,snap=false){
       actor.play(Math.hypot(dx,dz)<3?'talk':'idle');
     }
     actor.mixer.update(dt);
+    actor.animate?.(dt,inspecting);
   }
   placeCamera(dt,snap);traffic.update(s.time,true,camera);hud();render(scene,camera);
 }
