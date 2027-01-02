@@ -2496,6 +2496,66 @@
    ],
    "score": "scores/rift-hunt/teeth-at-your-back.json",
    "rendered": "2026-12-21T12:18:01"
+  },
+  "skyshift/ion-drift": {
+   "title": "Ion Drift",
+   "game": "skyshift",
+   "about": "Cab 018 climbs out of the neon canyons of San Paloma.\nA lonely rooftop call turns into a fast, weightless night flight.\nDetuned pads, a glass signal and pulsing bass carry the deck. Broken electro drums, a plucked sequencer and a wide answering synth ride the throttle.",
+   "tags": [
+    "electronic",
+    "night flight",
+    "layers"
+   ],
+   "files": {
+    "base": "skyshift/ion-drift.base.mp3",
+    "flight": "skyshift/ion-drift.flight.mp3"
+   },
+   "loop": [
+    10.15,
+    85.15
+   ],
+   "body": [
+    7.5,
+    82.5
+   ],
+   "duration": 82.5,
+   "bpm": 128.0,
+   "key": "F# minor",
+   "barSeconds": 1.875,
+   "lufs": -16.05,
+   "bytes": 3108203,
+   "sections": [
+    [
+     "Platform",
+     0.0
+    ],
+    [
+     "Departure",
+     7.5
+    ],
+    [
+     "Slipstream",
+     22.5
+    ],
+    [
+     "Cloud gap",
+     37.5
+    ],
+    [
+     "Updraft",
+     45.0
+    ],
+    [
+     "Upper line",
+     52.5
+    ],
+    [
+     "Northline",
+     67.5
+    ]
+   ],
+   "score": "scores/skyshift/ion-drift.json",
+   "rendered": "2027-01-01T21:16:29"
   }
  }
 }

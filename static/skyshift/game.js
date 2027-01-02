@@ -68,13 +68,27 @@ function audio(){
   if(!sound){
     const ctx=new AudioContext(),gain=ctx.createGain(),engine=ctx.createOscillator(),vol=ctx.createGain();
     gain.connect(ctx.destination);vol.connect(gain);engine.connect(vol);vol.gain.value=0;engine.type='triangle';engine.start();
-    const music=createMusic({context:ctx,volume:.24,destination:gain});
-    music.play('golden-fare/meter-on-lexington').catch(()=>{});
+    const music=createMusic({context:ctx,volume:.34,destination:gain});
+    music.play('skyshift/ion-drift').catch(error=>console.warn('music:',error.message));
     const lanes=trafficAudio(ctx,gain);
     loadHorn(ctx).then(lanes.setHorn).catch(()=>{}); // Passing engines still work offline.
-    sound={ctx,gain,engine,vol,lanes};
+    sound={ctx,gain,engine,vol,lanes,music,level:0};
   }
   if(sound.ctx.state==='suspended')sound.ctx.resume();
+}
+// The two stems share one clock. Separate attack and release thresholds
+// keep the beat steady when traffic makes the cab hunt around a lane speed.
+function scoreFlight(ship){
+  const {music,level}=sound;
+  const speed=ship&&!ship.landing?Math.hypot(ship.speed,ship.vy):0;
+  const fast=speed>=(level===1?30:38);
+  const next=fast ? 1 : speed>=(level>0?7:14) ? .52 : 0;
+  if(next===level)return;
+  const fade=next>level ? .75 : 1.25;
+  if(music.setLayer('flight',next,fade)){
+    music.setVolume(.34+.12*next,fade);
+    sound.level=next;
+  }
 }
 function cue(hz){
   if(!sound)return;
@@ -633,6 +647,7 @@ function draw(dt,snap=false){
   });
   if(sound){
     const {ctx,vol,engine,gain}=sound;
+    scoreFlight(sh);
     gain.gain.setTargetAtTime(muted||panel.open?0:1,ctx.currentTime,.03);
     engine.frequency.setTargetAtTime(55+(sh?Math.abs(sh.speed)*1.45:0),ctx.currentTime,.05);
     vol.gain.setTargetAtTime(sh ? .068+.032*sh.thrust : 0,ctx.currentTime,.08);
@@ -672,7 +687,9 @@ restart();
 const params=new URLSearchParams(location.search);
 if(Object.hasOwn(lessons,params.get('mission')))startRun(params.get('mission'));
 traffic.update(0);draw(0);$('loading').hidden=true;
-window.__skyshift={state:()=>({mission:run&&{id:run.id,passed:run.passed,clock:run.clock,bonus:run.bonus,hold:run.hold,shot:run.shot},port:s.port,stage:s.stage,index:s.index,earnings:s.earnings,tool:s.tool,ship:s.ship,walker:walker.toArray(),heading:pi-driver.body.rotation.y,cameraYaw:Math.atan2(-camera.matrixWorld.elements[8],camera.matrixWorld.elements[10]),action:interaction()?.[0],time:s.time}),renderer};
+window.__skyshift={
+  get music(){return {playing:sound?.music.current,level:sound?.level};},
+  state:()=>({mission:run&&{id:run.id,passed:run.passed,clock:run.clock,bonus:run.bonus,hold:run.hold,shot:run.shot},port:s.port,stage:s.stage,index:s.index,earnings:s.earnings,tool:s.tool,ship:s.ship,walker:walker.toArray(),heading:pi-driver.body.rotation.y,cameraYaw:Math.atan2(-camera.matrixWorld.elements[8],camera.matrixWorld.elements[10]),action:interaction()?.[0],time:s.time}),renderer};
 if(params.has('test')){
   window.__skyshift.rampCars=()=>traffic.ramps.cars.map(({route,port,d,pos,speed})=>({route,port,d,pos:pos.toArray(),speed}));
   window.__skyshift.advance=(seconds,render=false,snap=true)=>{
