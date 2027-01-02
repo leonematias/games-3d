@@ -44,7 +44,7 @@ export function rampTraffic(){
     for(let i=0;i<count;i++){
       const route=['local','outbound','express','inbound'][i%4];
       const car={port,route,d:i*stride-310,dir:-direction(port),along:true,speed:42,
-        pos:new T.Vector3(),color:new T.Color(['#ffb539','#91a6ce','#42e5bc','#ec704d'][i%4])};
+        pos:new T.Vector3()};
       byPort[port].push(car);cars.push(car);
     }
   }

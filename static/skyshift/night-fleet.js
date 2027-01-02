@@ -4,7 +4,7 @@
 import * as T from 'three';
 import {paint} from './world.js';
 
-const designs={
+export const designs={
   Sunbird:{
     hull:[[-2.43,.84,.42,.59],[-2.13,1.04,.23,.72],[-1.31,1.079,.1,.855],
       [.82,1.1,.1,.94],[1.93,1.109,.14,1.07],[2.39,1.02,.21,1]],
@@ -60,7 +60,7 @@ grain.wrapS=grain.wrapT=T.RepeatWrapping;
 
 // Batch the bevels, insets and trim into one surface per finish. Quads are
 // flat shaded except for the canopy which carries continuous arch normals.
-function surface(){
+export function surface(){
   const positions=[],colors=[],coords=[],normals=[];
   function face(color,points,smooth,uv){
     const tint=new T.Color(color);
@@ -155,7 +155,7 @@ function attach(group,part,material,name){
 function markings(car,spec,end,compact){
   const map=paint(384,160,c=>{
     c.fillStyle='#efe3cd';
-    c.font='900 158px Arial';c.textAlign='center';c.fillText(spec.id,192,137,340);
+    c.font='italic 900 158px Arial';c.textAlign='center';c.fillText(spec.id,192,137,340);
     c.clearRect(0,76,384,3);
   });
   const marks=surface();
@@ -164,11 +164,12 @@ function markings(car,spec,end,compact){
   }
   for(const s of [-1,1]){
     const comet=spec.name==='Comet';
-    const x=s*(compact?1.137:comet?1.219:1.158),z=compact?1.251:comet?1.212:1.474;
+    const x=s*(compact?1.157:comet?1.219:1.158),z=compact?1.251:comet?1.212:1.474;
     const y=compact ? .636:.57,w=compact ? .327:comet ? .34:.407;
     stamp([[x,y-.16,z+s*w],[x,y-.16,z-s*w],[x,y+.16,z-s*w],[x,y+.16,z+s*w]],spec.name==='Pearl'?'#302e30':'#cec3af');
   }
-  stamp([[-.86,.445,end+.024],[-.44,.445,end+.024],[-.44,.62,end+.024],[-.86,.62,end+.024]]);
+  const [cx,cy]=({Sunbird:[-.653,.569],Pacific:[0,.597],Pearl:[0,.637],Kite:[-.313,.676],Comet:[0,.707]})[spec.name];
+  stamp([[cx-.196,cy-.078,end+.075],[cx+.196,cy-.078,end+.075],[cx+.196,cy+.078,end+.075],[cx-.196,cy+.078,end+.075]]);
   attach(car,marks,new T.MeshBasicMaterial({map,vertexColors:true,side:T.DoubleSide,alphaTest:.35}),'Fleet number');
 }
 
@@ -185,50 +186,122 @@ function liftVanes(car,compact){
   return attach(car,blades,metalFinish(),'Lift vanes');
 }
 
-// A pair of separate tail housings leave a recessed, ventilated centre channel.
-function tail(body,light,end,color,name){
-  const compact=name==='Kite'||name==='Pearl';
-  const h=name==='Pacific' ? .86:name==='Kite'?1.18:1;
-  const span=compact?1.05:1.095;
-  const z=end;
-  body.pod(ink,[[z-.15,0,.56,.32,h],[z+.006,0,.46,.34,h-.02]],.03);
-  for(let j=0;j<7;j++)body.block(carbon,0,.425+j*.06,z+.013,.24+j*.017,.019,.024);
-  for(const s of [-1,1]){
-    const panel=(c,points,offset=0,surface=body)=>surface.face(c,points.map(([x,y])=>[s*x,y,z+offset]));
-    body.pod(carbon,[[z-.32,s*.61,span-.14,.22,h-.012],[z+.01,s*.603,span-.14,.245,h-.016]],.117);
-    panel(carbon,[[.08,.25],[span-.09,.25],[span,.39],[span,h-.13],[span-.12,h],[.23,h],[.13,.46],[.08,.43]],.015);
-    panel(edge,[[.115,.43],[.218,h],[.232,h],[.139,.44]],.019);
-    panel(rubber,[[.22,h-.21],[span-.03,h-.11],[span-.12,h-.008],[.21,h-.008]],.021);
-    // Edge-lit red blade with a step in the middle.
-    const y=h-.115,r=name==='Comet' ? .13:.068;
-    const path=[[.24,y-r],[.54,y-r],[.63,y],[span-.09,y+.012]];
-    for(let k=1;k<path.length;k++){
-      const [a,b]=path[k-1],[x,v]=path[k];
-      for(const [c,w,d] of [['#9d0d09',.044,.024],[red,.029,.026],['#ff8672',.009,.028]])
-        panel(c,[[a,b-w],[x,v-w],[x,v+w],[a,b+w]],d,light);
-    }
-    const x=s*.65;
-    body.block(edge,x,.334,z+.018,.65,.167,.03);
-    body.block(ink,x,.334,z+.038,.61,.137,.018);
-    for(let k=0;k<7;k++)body.block(edge,x+(k-3)*.077,.34,z+.052,.012,.095,.025);
-    light.block('#15889e',x,.355,z+.058,.54,.018,.012);
-    light.block(ice,x,.31,z+.064,.548,.036,.012);
-    light.block('#eaffff',x,.31,z+.072,.52,.012,.006);
-    // Shallow intakes on the chamfer above the lights.
-    body.pod(color,[[z-.74,s*.841,.585,h-.167,h+.231],[z-.28,s*.824,.594,h-.135,h+.209],[z+.012,s*.8,.516,h-.082,h+.016]],.052);
-    for(const [width,c,dy] of [[.099,edge,.012],[.079,ink,.015]]){
-      body.face(c,[[s*(.69-width),h+.173+dy,z-.225],[s*(.69+width),h+.173+dy,z-.225],
-        [s*(.67+width),h+.039+dy,z-.023],[s*(.67-width),h+.039+dy,z-.023]]);
-    }
-    light.block(red,s*(span-.008),y,z-.09,.024,.036,.21);
-    // Recessed service hatch, flush latch and two keepers beside the keel.
-    const latch=s*.304;
-    body.block(edge,latch,.565,z+.018,.134,.167,.009);
-    body.block(carbon,latch,.565,z+.024,.116,.15,.007);
-    for(const dy of [-.051,.051])body.block(alloy,latch,.565+dy,z+.029,.017,.014,.008);
+// Stations are shared with the chase effects so each plume actually starts
+// in the corresponding aperture. Values are x, height, width and cant.
+const drives={
+  Sunbird:[[.65,.31,.55,0]],
+  Pacific:[[.585,.358,.795,0]],
+  Pearl:[[.323,.306,.399,0]],
+  Kite:[[.704,.333,.397,0]],
+  Comet:[[.52,.342,.317,.13],[.88,.395,.253,.13]]
+};
+
+// Each outline is one side of the tail, read from the centre towards the edge.
+// Traffic at distance uses the same light signatures as the high detail cabs.
+export const signatures={
+  Sunbird:[[[.22,.817],[.54,.817],[.63,.889],[1.009,.906]]],
+  Kite:[[[.69,.825],[.914,.825],[.914,1.265],[.69,1.265]],[[.73,1.045],[.855,1.045]]],
+  Pearl:[[[.827,.492],[.827,.949],[.877,.999],[.937,.999],[.987,.949],[.987,.492],[.827,.492]]],
+  Pacific:[[[0,.77],[.77,.77],[.974,.811]]],
+  Comet:[[[.455,.643],[.69,.925]],[[.65,.643],[.881,.925]],[[.848,.643],[1.075,.925]]]
+};
+export function ribbon(surface,color,path,z,s,width){
+  for(let i=1;i<path.length;i++){
+    const [a,b]=path[i-1],[x,y]=path[i];
+    const r=.5*width/Math.hypot(a-x,b-y);
+    const u=(b-y)*r,v=(x-a)*r;
+    surface.face(color,[[s*(a-u),b-v,z],[s*(x-u),y-v,z],[s*(x+u),y+v,z],[s*(a+u),b+v,z]]);
   }
 }
 
+function tail(body,light,z,color,name){
+  function cross(c,rows){body.pod(c,rows.map(([d,w,b,t])=>[z+d,0,w,b,t]),.067);}
+  if(name==='Kite'){
+    // An upright split cargo hatch framed by two red crash pillars.
+    cross(carbon,[[-.67,1.9,.186,1.605],[-.2,1.89,.162,1.497],[.02,1.81,.28,1.417]]);
+    body.block(rubber,0,.91,z+.021,.038,1.033,.019);
+    for(let i=0;i<5;i++)body.block(edge,0,.277+i*.036,z+.036,.64,.013,.03);
+  }else if(name==='Pacific'){
+    // Low boat tail. The nickel waist wraps around the full-width brake line.
+    cross(color,[[-.66,2.12,.185,1.02],[-.225,2.039,.272,.946],[.04,1.872,.329,.794]]);
+    cross('#adb8c4',[[-.445,2.151,.719,1.005],[.024,2.012,.713,.881]]);
+    body.block(ink,0,.76,z+.046,1.91,.104,.028);
+    body.block(alloy,0,.473,z+.05,1.714,.025,.023);
+  }else if(name==='Pearl'){
+    // A glazed central hatch nests between the two high ceramic fenders.
+    cross(rubber,[[-.417,1.554,.169,1.058],[.019,1.441,.204,.89]]);
+    cross(glass,[[-.575,1.35,.527,1.132],[-.119,1.31,.505,.986],[.044,1.126,.494,.954]]);
+    body.block(alloy,0,.48,z+.05,1.045,.017,.015);
+  }else if(name==='Comet'){
+    cross(ink,[[-.73,2.185,.19,.978],[-.17,2.285,.235,1.012],[.03,2.029,.313,.943]]);
+    for(const y of [.472,.541,.863,.932])body.block(edge,0,y,z+.043,.177+y*.521,.025,.055);
+    body.block(ink,0,.703,z+.05,.452,.207,.025);
+  }else{
+    // Recess the grille between the two halves of Sunbird's stepped tail.
+    body.pod(ink,[[z-.15,0,.56,.32,1],[z+.006,0,.46,.34,.98]],.03);
+    for(let j=0;j<7;j++)body.block(carbon,0,.425+j*.06,z+.013,.24+j*.017,.019,.024);
+    cross(carbon,[[-1.03,1.45,1.12,1.357],[-.27,1.51,.932,1.165],[0,1.42,.909,1.02]]);
+  }
+  for(const s of [-1,1]){
+    const pod=(c,rows,r=.055)=>body.pod(c,rows.map(([d,x,w,b,t])=>[z+d,s*x,w,b,t]),r);
+    const panel=(c,points,d=.047)=>body.face(c,points.map(([x,y])=>[s*x,y,z+d]));
+    if(name==='Kite'){
+      pod(color,[[-.79,.907,.315,.24,1.612],[-.224,.883,.461,.213,1.53],[.037,.837,.446,.274,1.374]],.089);
+      body.block(glass,s*.307,1.12,z+.039,.527,.494,.025);
+      body.block(ink,s*.828,1.04,z+.045,.345,.555,.034);
+      body.block(color,s*.32,.677,z+.041,.55,.309,.028);
+      for(let j=0;j<4;j++)body.block(carbon,s*.819,.508+j*.047,z+.048,.322,.024,.021);
+      for(const y of [.608,1.207])body.block(alloy,s*1.098,y,z-.23,.025,.092,.161);
+    }else if(name==='Pearl'){
+      pod(color,[[-.95,.894,.448,.179,1.179],[-.55,.854,.536,.192,1.235],
+        [-.187,.85,.573,.221,1.147],[.051,.861,.454,.314,1.057]],.108);
+      body.block(ink,s*.904,.742,z+.061,.252,.595,.028);
+      body.block(alloy,s*.894,.393,z+.052,.236,.033,.021);
+    }else if(name==='Comet'){
+      pod(color,[[-1.27,.912,.465,.737,1.061],[-.47,.928,.496,.658,1.277],
+        [-.12,.953,.486,.613,1.177],[.04,.84,.577,.548,.993]]);
+      panel(rubber,[[.359,.599],[.918,.599],[1.111,.949],[.623,.949]],.052);
+      panel(color,[[.071,.266],[.286,.294],[.591,.975],[.432,.994]],.054);
+      for(let j=0;j<4;j++){
+        const d=z-.754+j*.108;
+        body.block(ink,s*.902,1.211+j*.014,d,.302,.028,.061);
+      }
+    }else if(name==='Pacific'){
+      pod('#a9b6bf',[[-.995,.951,.421,.78,1.042],[-.49,.923,.425,.718,1.012],[.024,.887,.267,.728,.881]]);
+      body.block(color,s*.935,.593,z-.036,.144,.206,.088);
+      body.block(alloy,s*.742,.661,z+.054,.281,.019,.021);
+    }else{
+      pod(carbon,[[-.371,.61,.958,.181,1.064],[.042,.617,.968,.232,.986]],.098);
+      panel('#353842',[[.093,.25],[.972,.25],[1.098,.39],[1.098,.857],[.98,.985],[.23,.985],[.137,.46],[.093,.43]]);
+      panel(edge,[[.115,.43],[.218,.99],[.232,.99],[.139,.44]],.049);
+      panel(ink,[[.199,.746],[1.075,.821],[.991,.978],[.209,.978]],.051);
+      pod(color,[[-.832,.863,.581,.901,1.237],[-.29,.834,.609,.88,1.21],[.051,.816,.518,.921,1.017]]);
+      for(const [width,c,dy] of [[.099,edge,.012],[.079,ink,.015]]){
+        body.face(c,[[s*(.69-width),1.173+dy,z-.225],[s*(.69+width),1.173+dy,z-.225],
+          [s*(.67+width),1.039+dy,z-.023],[s*(.67-width),1.039+dy,z-.023]]);
+      }
+      body.block(edge,s*.304,.565,z+.049,.134,.167,.009);
+      body.block(carbon,s*.304,.565,z+.055,.116,.15,.007);
+      for(const dy of [-.051,.051])body.block(alloy,s*.304,.565+dy,z+.06,.017,.014,.008);
+      for(let j=0;j<3;j++)body.block(ink,s*.415,1.315-j*.052,z-.86+j*.192,.294,.021,.072);
+    }
+    const width=name==='Pearl' ? .041 : name==='Pacific' ? .039 : .058;
+    for(const path of signatures[name]){
+      ribbon(light,'#981320',path,z+.078,s,width+.029);
+      ribbon(light,red,path,z+.08,s,width);
+      ribbon(light,'#ff9586',path,z+.082,s,width*.32);
+    }
+    for(const [x,y,w,a] of drives[name]){
+      const vent=(part,c,h,dy,d,extra=0)=>ribbon(part,c,[[x-w/2-extra,y+dy-a*w/2],[x+w/2+extra,y+dy+a*w/2]],z+d,s,h);
+      vent(body,edge,.158,.023,.058,.052);
+      vent(body,ink,.125,.023,.064,.036);
+      for(let j=-3;j<=3;j++)body.block(edge,s*(x+w*j/7),y+.028+w*a*j/7,z+.068,.01,.086,.016);
+      vent(light,'#15889e',.018,.046,.078);
+      vent(light,ice,.041,0,.08);
+      vent(light,'#eaffff',.014,0,.083);
+    }
+  }
+}
 function nose(body,light,color,name,z){
   for(const s of [-1,1]){
     const pod=(c,rows,b)=>body.pod(c,rows.map(([z,x,...rest])=>[z,s*x,...rest]),b);
@@ -273,7 +346,7 @@ function sides(body,light,color,name,end,doors){
       skin.face(c,profile.map(([z,y])=>[s*depth,y,z]));
     }
     const paint=name==='Sunbird'||kite?'#38373b':color;
-    const rear=comet?1.214:compact?1.132:1.153;
+    const rear=comet?1.214:compact?1.151:1.153;
     const dx=pearl ? .977:comet?1.184:compact?1.056:1.131;
     const back=comet?1.634:end-.15;
     const belt=kite?1.51:pearl?1.16:limo ? .84:comet ? .98:.95;
@@ -324,7 +397,10 @@ function sides(body,light,color,name,end,doors){
         plate(color,x+.004,[[-1.814,.479],[-1.552,.466],[-1.486,.684],[-1.751,.679]]);
         for(const z of [-1.738,-1.538])body.block(edge,s*(x+.008),.637,z,.01,.023,.022);
       }
-      if(limo)body.block('#a6b1bb',s*1.141,.817,.29,.021,.038,2.85);
+      if(limo){
+        body.block('#adb9bf',s*1.145,.822,.266,.013,.042,2.851);
+        plate('#b3bfc3',1.143,[[-1.38,.692],[-1.18,.799],[1.038,.799],[1.379,.974],[1.551,.971],[1.107,.847],[-1.201,.847]]);
+      }
     }
     if(kite||pearl)body.pod(color,[[.69,s*.948,.23,.259,belt-.36],[1.08,s*.91,.36,.28,belt],[1.36,s*.881,.42,.35,belt],[1.73,s*.84,.36,.37,belt-.129]],.071);
   }
@@ -419,40 +495,5 @@ export function buildCab(spec){
   attach(car,light,lampFinish,'Running lights');
   markings(car,spec,end,compact);
   const blades=liftVanes(car,compact);
-  return {car,end,bow,blades,board};
-}
-
-// Traffic keeps the hero silhouettes at lane distance. Two instanced draws
-// per shape let the paint vary without tinting the glass and navigation lights.
-export function commuter(name){
-  const {hull,glass:roof}=designs[name];
-  const shell=surface(),trim=surface();
-  const [nose]=hull[0],[aft,w,,t]=hull.at(-1);
-  const [crest,,,peak]=roof[Math.floor(roof.length/2)];
-  const short=name==='Kite'||name==='Pearl';
-  const frame=(z,width,y,h)=>[[-width,y,z],[width,y,z],[width,h,z],[-width,h,z]];
-  shell.loft('#ffffff',hull.map(([z,w,b,t])=>frame(z,w,b,t)));
-  trim.loft('#16202d',[
-    frame(nose+.19,.67,.23,.45),frame(nose+.8,.91,.016,.31),
-    frame(aft-.43,.91,.056,.31),frame(aft,.72,.21,.45)
-  ]);
-  const rows=[roof[0],roof[1],roof[Math.floor(roof.length/2)],roof.at(-2),roof.at(-1)];
-  trim.loft('#253648',rows.map(([z,w,b,t])=>[[-w,b,z],[w,b,z],[w*.81,t,z],[-w*.81,t,z]]));
-  trim.face('#40576b',[[0,peak+.004,crest-.23],[.55,peak+.004,crest],[0,peak+.004,crest+.45],[-.55,peak+.004,crest]]);
-  trim.face(amber,frame(crest+.22,.28,peak-.01,peak+.067));
-  trim.face(carbon,frame(aft+.005,w,.225,t));
-  for(const side of [-1,1]){
-    const strip=(c,x,y,u,v,z,h)=>trim.face(c,[[x*side,y,z],[u*side,v,z],[u*side,v+h,z],[x*side,y+h,z]]);
-    const y=t-.156;
-    strip(red,.2,y-.08,.53,y-.08,aft+.02,.073);
-    strip(red,.53,y-.08,.64,y,aft+.02,.073);
-    strip(red,.64,y,w-.035,y,aft+.02,.073);
-    strip(ice,.37,.271,.81,.271,aft+.022,.048);
-    const tip=short?nose-.28:nose;
-    const lamp=short ? .41:hull[0][3]-.115;
-    if(short)shell.loft('#eeeeee',[frame(tip,.22,.23,.643),frame(nose+.56,.32,.2,.856)]
-      .map(row=>row.map(([x,y,z])=>[x+side*.779,y,z])));
-    strip(ivory,short ? .635:.19,lamp,short ? .929:.822,lamp,tip-.018,.071);
-  }
-  return {shell:shell.geo().translate(0,-.67,0),trim:trim.geo().translate(0,-.67,0)};
+  return {car,end,bow,blades,board,ports:drives[name]};
 }

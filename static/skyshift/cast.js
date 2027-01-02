@@ -1,4 +1,5 @@
-import {buildCab,commuter} from './night-fleet.js';
+import {buildCab} from './night-fleet.js';
+import {trafficFleet,lowHull} from './traffic-fleet.js';
 import {fitDriver} from './luz.js';
 import {sunDirection} from './district.mjs';
 import {rampTraffic} from './interchange.js';
@@ -56,7 +57,7 @@ function actor(scene,asset){
 }
 // Two hot cores and two transparent sleeves in one draw. Local +Z is aft.
 const plume=new T.CylinderGeometry(1,1,1,32,18,true).translate(0,.5,0).rotateX(Math.PI/2);
-function exhaust(car,end){
+function exhaust(car,end,ports){
   const material=new T.ShaderMaterial({
     uniforms:{clock:{value:0},power:{value:0}},
     transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
@@ -90,8 +91,13 @@ function exhaust(car,end){
         gl_FragColor=vec4(c,brightness);
       }`
   });
-  const jets=new T.InstancedMesh(plume,material,4);
-  for(let i=0;i<4;i++)jets.setMatrixAt(i,new T.Matrix4().makeTranslation(i<2?-.65:.65,.31,end+.076));
+  const jets=new T.InstancedMesh(plume,material,ports.length*4);
+  let i=0;
+  for(const side of [-1,1])for(const [x,y,width,angle] of ports){
+    const m=new T.Matrix4().makeRotationZ(side*angle);
+    m.scale(new T.Vector3(width/.55,1,1)).setPosition(side*x,y,end+.088);
+    jets.setMatrixAt(i++,m);jets.setMatrixAt(i++,m);
+  }
   jets.frustumCulled=false;car.add(jets);
   return (power,time)=>{
     jets.visible=power>.02;
@@ -150,8 +156,8 @@ const pool=paint(256,512,(c,w,h)=>{
   light(128,405,55,62,'#ff3914');
 });
 function taxi(scene,spec,i){
-  const {car,end,bow,blades,board}=buildCab(spec);
-  const jets=exhaust(car,end);
+  const {car,end,bow,blades,board,ports}=buildCab(spec);
+  const jets=exhaust(car,end,ports);
   const local=new T.Vector3();
   function update(power,time,dt,parked=false,walker=null){
     jets(power,time);
@@ -165,40 +171,34 @@ function taxi(scene,spec,i){
   }
   scene.add(car);car.position.copy(berth(0,i));
   const pad=shade(scene,4.8,8.6);pad.material.map=pool;pad.position.set(spec.x,docks[0].y+.068,-6);
-  const distant=new T.Group(),{shell,trim}=commuter(spec.name);
+  const distant=new T.Group(),[[shell],[trim],[lamps]]=lowHull(spec.name);
   scene.add(distant);
-  mesh(distant,shell,new T.MeshLambertMaterial({color:spec.color}),0,0,0);
-  mesh(distant,trim,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),0,0,0);
+  mesh(distant,shell,new T.MeshLambertMaterial({color:spec.color}),0,-.67,0);
+  mesh(distant,mergeGeometries([trim,lamps]),new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),0,-.67,0);
   distant.visible=false;
   return {car,pad,update,distant,length:end-bow};
 }
 // Through traffic and climbing or descending cars share one set of
 // instanced pieces for near and far cars, including running lights.
-function traffic(scene,tram){
+function traffic(scene,tram,cabs){
   const ramps=rampTraffic(),cars=[...ramps.cars],trams=[];
   for(const {layer,j,along,track,y,dir} of streams){
     if(along&&j<2&&(layer===2||layer===8))continue;
     for(let i=0;i<23;i++){
       cars.push({along,track,y,dir,speed:25+(layer*13+j*7)%29,offset:i*65+Math.sin(i*333+j)*14+j*34,
-        pos:new T.Vector3(),color:new T.Color(['#f9dd9a','#b74e30','#628991','#235778','#e6e4dc','#8d5355'][i%6])});
+        pos:new T.Vector3()});
     }
   }
   const parts=[];
-  function piece(geo,mat,x,y,z,painted=false,batch=parts){
+  function piece(geo,mat,x,y,z){
     geo.translate(x,y,z);
     const instances=new T.InstancedMesh(geo,mat,cars.length);
     instances.instanceMatrix.setUsage(T.DynamicDrawUsage);instances.frustumCulled=false;
-    if(painted){instances.setColorAt(0,cars[0].color);instances.instanceColor.setUsage(T.DynamicDrawUsage);}
-    scene.add(instances);batch.push(instances);
+    scene.add(instances);parts.push(instances);
   }
-  const styles=['Sunbird','Kite','Comet'].map(name=>{
-    const {shell,trim}=commuter(name),batch=[];
-    piece(shell,new T.MeshLambertMaterial(),0,0,0,true,batch);
-    piece(trim,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),0,0,0,false,batch);
-    return batch;
-  });
+  const models=trafficFleet(scene,cars,cabs);
+  const batches=[parts,models.batches];
   // Camera-facing navigation lamps keep oncoming traffic legible in fog.
-  const batches=[parts,...styles];
   const lamps=new T.ShaderMaterial({
     transparent:true,depthWrite:false,blending:T.AdditiveBlending,
     vertexShader:`
@@ -210,7 +210,7 @@ function traffic(scene,tram){
         vec4 p=car*vec4(0.,.1,rear*2.52,1.);
         st=uv*2.-1.;
         tint=mix(vec3(.43,.82,1.),vec3(1.,.085,.035),step(0.,rear));
-        tint*=smoothstep(.16,.78,abs(car[2].z))*(1.-smoothstep(128.,318.,-p.z));
+        tint*=smoothstep(5.,32.,-p.z)*smoothstep(.16,.78,abs(car[2].z))*(1.-smoothstep(128.,318.,-p.z));
         p.xy+=position.xy;
         gl_Position=projectionMatrix*p;
       }`,
@@ -233,9 +233,18 @@ function traffic(scene,tram){
       c.beginPath();c.moveTo(x,0);c.lineTo(x-9,128);c.lineTo(x+9,128);c.fill();
     }
   });
-  piece(new T.PlaneGeometry(3,6).rotateX(Math.PI/2),new T.MeshBasicMaterial({
+  const streak=new T.MeshBasicMaterial({
     map:trail,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,blending:T.AdditiveBlending
-  }),0,.12,5.49);
+  });
+  // In passing range let the lights on the hull carry direction. The
+  // longer tracers only need to show the distant route through the haze.
+  streak.onBeforeCompile=shader=>{
+    shader.vertexShader='varying float strength;\n'+shader.vertexShader.replace('#include <project_vertex>',
+      '#include <project_vertex>\nstrength=smoothstep(9.,37.,-mvPosition.z);');
+    shader.fragmentShader='varying float strength;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',
+      'diffuseColor.a*=strength;\n#include <opaque_fragment>');
+  };
+  piece(new T.PlaneGeometry(3,6).rotateX(Math.PI/2),streak,0,.12,5.49);
   for(let i=0;i<5;i++){
     const model=tram.clone();model.scale.setScalar(.012);scene.add(model);
     trams.push({model,pos:model.position,speed:27,dir:i%2?-1:1,along:false,tram:true});
@@ -245,7 +254,7 @@ function traffic(scene,tram){
   function update(t,render=false,camera){
     if(render)for(const batch of batches)for(const p of batch)p.count=0;
     if(render)view.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-    cars.forEach((c,index)=>{
+    cars.forEach(c=>{
       if(!c.route){
         const path=((c.offset+1500+c.speed*t)%1500-750)*c.dir;
         c.pos.set(c.along?c.track:path,c.y,c.along?path-450:c.track);
@@ -253,16 +262,14 @@ function traffic(scene,tram){
       if(!render)return;
       // Keep every car in the simulation and in the stereo mixer.
       bounds.center.copy(c.pos);
-      if(!view.intersectsSphere(bounds)||camera.position.distanceToSquared(c.pos)>610*610)return;
+      const d2=camera.position.distanceToSquared(c.pos);
+      if(!view.intersectsSphere(bounds)||d2>610*610)return;
       dummy.position.copy(c.pos);
       const yaw=c.along?(c.dir===1?Math.PI:0):-c.dir*Math.PI/2;
       dummy.rotation.set(c.pitch||0,yaw+(c.yaw||0),0,'YXZ');
       dummy.updateMatrix();
       for(const p of parts)p.setMatrixAt(p.count++,dummy.matrix);
-      for(const p of styles[index%styles.length]){
-        if(p.instanceColor)p.setColorAt(p.count,c.color);
-        p.setMatrixAt(p.count++,dummy.matrix);
-      }
+      models.draw(c,dummy.matrix,d2);
     });
     if(render)for(const batch of batches)for(const p of batch){
       p.instanceMatrix.needsUpdate=true;
@@ -314,5 +321,5 @@ export async function cast(scene){
       o.material.color.set(o.name.includes('cap')?'#ff7b24':'#27778a');
     }
   });
-  return {people,cabs,parkShadows,traffic:traffic(scene,tram.scene)};
+  return {people,cabs,parkShadows,traffic:traffic(scene,tram.scene,cabs)};
 }
